@@ -1,0 +1,119 @@
+{% extends "base.html" %}{% block title %}{% if lane and intray %}{{ t('intray.title') }}{% elif lane %}{{ t('lane.filter.' ~ lane) }}{% elif active_tab == 'proposals' %}{{ t('proposals.title') }}{% else %}{{ t('queue.title') }}{% endif %} · {{ t('app.title') }}{% endblock %}{% block body %}{% set gsep = ' ' if lang == 'fr' else ',' %}
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('welcome.eyebrow') }}</p>{% if lane and intray %}<h1>{{ t('intray.title') }}</h1><p class="lead">{{ t('intray.subtitle') }}</p>{% elif lane %}<h1>{{ t('lane.filter.' ~ lane) }}</h1><p class="lead">{{ t('intray.other') }}</p>{% elif active_tab == 'proposals' %}<h1>{{ t('proposals.title') }}</h1><p class="lead">{{ t('proposals.subtitle') }}</p>{% else %}<h1>{{ t('queue.title') }}</h1><p class="lead">{{ t('queue.subtitle') }}</p>{% endif %}</div>
+</section>
+<section class="kpis">
+  <a class="kpi {% if not status and not rights %}on{% endif %}" href="/objects"><b>{{ '{:,}'.format(kpis.objects)|replace(',', gsep) }}</b><span>{{ t('kpi.objects') }}</span></a>
+  <a class="kpi gold {% if status == 'PROPOSED' %}on{% endif %}" href="/objects?status=PROPOSED"><b>{{ '{:,}'.format(kpis.awaiting)|replace(',', gsep) }}</b><span>{{ t('kpi.awaiting') }}</span></a>
+  <a class="kpi {% if status == 'IMPORTED' %}on{% endif %}" href="/objects?status=IMPORTED"><b>{{ '{:,}'.format(kpis.imported)|replace(',', gsep) }}</b><span>{{ t('kpi.imported') }}</span></a>
+  <a class="kpi {% if status == 'PUBLISHED' %}on{% endif %}" href="/objects?status=PUBLISHED"><b>{{ '{:,}'.format(kpis.published)|replace(',', gsep) }}</b><span>{{ t('kpi.published') }}</span></a>
+  <a class="kpi quiet" href="/events"><b>{{ '{:,}'.format(kpis.events)|replace(',', gsep) }}</b><span>{{ t('kpi.events') }}</span></a>
+</section>
+{# Filters are links: one click applies, no button. Each chip keeps the other two filters. #}
+{% macro href(s, r, text, ln=None) -%}
+  {%- set parts = [] -%}
+  {%- if s %}{% set _ = parts.append('status=' ~ s) %}{% endif -%}
+  {%- if r %}{% set _ = parts.append('rights=' ~ (r|urlencode)) %}{% endif -%}
+  {%- if text %}{% set _ = parts.append('q=' ~ (text|urlencode)) %}{% endif -%}
+  {%- set ln = lane if ln is none else ln -%}
+  {%- if ln %}{% set _ = parts.append('lane=' ~ ln) %}{% endif -%}
+  /objects{% if parts %}?{{ parts|join('&') }}{% endif %}
+{%- endmacro %}
+<section class="toolbar">
+  <form class="filters" method="get" role="search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    {% if rights %}<input type="hidden" name="rights" value="{{ rights }}">{% endif %}
+    {% if lane %}<input type="hidden" name="lane" value="{{ lane }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('filter.placeholder') }}" aria-label="{{ t('filter.placeholder') }}">
+    <button class="btn">{{ t('filter.search') }}</button>
+    {% if q or status or rights or lane %}<a class="btn ghost" href="/objects">{{ t('filter.clear') }}</a>{% endif %}
+  </form>
+  <div class="toolbar-right">
+    {% if user and (user.roles or [])|select('in', ['DocumentationOfficer', 'Curator', 'HeadOfCollections', 'Admin'])|list %}<a class="btn newobj" href="/objects/new">{{ t('nav.new') }}</a>{% endif %}
+    {% if user and (user.roles or [])|select('in', ['DocumentationOfficer', 'HeadOfCollections', 'Admin'])|list %}<a class="btn ghost newobj" href="/import">{{ t('nav.import') }}</a>{% endif %}
+    {% if user and (user.roles or [])|select('in', ['VisitorServices', 'Curator', 'HeadOfCollections', 'Admin'])|list %}<a class="btn newobj newinfo" href="/information/new">{{ t('nav.newinfo') }}</a>{% endif %}
+    <p class="muted">{% if count %}{{ t('queue.showing', a=start + 1, b=start + rows|length, n=count) }} · {% endif %}{{ t('queue.readonly') }}{% if lang != 'fr' %} · {{ t('queue.langnote') }}{% endif %}</p>
+    <span class="seg" role="group" aria-label="{{ t('view.label') }}">
+      <a href="/view/table?next={{ here|urlencode }}" class="{% if view == 'table' %}on{% endif %}" {% if view == 'table' %}aria-current="true"{% endif %}><span class="ico">☰</span> {{ t('view.table') }}</a><a href="/view/cards?next={{ here|urlencode }}" class="{% if view == 'cards' %}on{% endif %}" {% if view == 'cards' %}aria-current="true"{% endif %}><span class="ico">▦</span> {{ t('view.cards') }}</a>
+    </span>
+  </div>
+</section>
+<section class="chips" aria-label="{{ t('table.status') }} · {{ t('table.rights') }} · {{ t('chips.lanes') }}">
+  <div class="chip-group">
+    <span class="lbl">{{ t('table.status') }}</span>
+    <span class="chip-list">
+      <a class="chip {% if not status %}on{% endif %}" href="{{ href('', rights, q) }}">{{ t('filter.any') }} <b>{{ status_all if status_all is defined else kpis.objects }}</b></a>
+      {% for s, n in totals.items() if n %}<a class="chip {% if s == status %}on{% endif %} st-{{ s|lower }}" href="{{ href(s, rights, q) }}">{{ L('status', s) }} <b>{{ n }}</b></a>{% endfor %}
+    </span>
+  </div>
+  <div class="chip-group">
+    <span class="lbl">{{ t('table.rights') }}</span>
+    <span class="chip-list">
+      <a class="chip {% if not rights %}on{% endif %}" href="{{ href(status, '', q) }}">{{ t('filter.any') }}</a>
+      {% for h, n in rights_totals.items()|sort %}<a class="chip {% if h == rights %}on{% endif %}" href="{{ href(status, h, q) }}">{{ L('rights', h) }} <b>{{ n }}</b></a>{% endfor %}
+    </span>
+  </div>
+  {% if lane_totals is defined %}
+  <div class="chip-group">
+    <span class="lbl">{{ t('chips.lanes') }}</span>
+    <span class="chip-list">
+      <a class="chip {% if not lane %}on{% endif %}" href="{{ href(status, rights, q, '') }}">{{ t('filter.any') }}</a>
+      {% for l in ('cat', 'rights', 'prov', 'info', 'lic', 'loan') %}{% if lane_totals[l] or lane == l %}<a class="chip lane-chip lc-{{ l }} {% if lane == l %}on{% endif %}" href="{{ href(status, rights, q, l) }}">{{ t('lane.filter.' ~ l) }} <b>{{ lane_totals[l] }}</b></a>{% endif %}{% endfor %}
+    </span>
+  </div>
+  {% endif %}
+</section>
+{% if flash_error %}<section class="notice"><b>{{ t('done.error') }}</b> {{ flash_error }}</section>{% elif flash_ok %}<section class="notice ok"><b>✓</b> {{ flash_ok }}</section>{% endif %}
+{% if q %}<p class="muted small results">{{ t('filter.results', n=count, q=q, s=('' if count == 1 else 's')) }}</p>{% endif %}
+{% if view == 'cards' %}
+<section class="cards">
+  {% for r in rows %}{% set rec = r.record or {} %}
+  <a class="ocard st-{{ (r.status or '')|lower }}" href="/objects/{{ r.objectId }}">
+    <span class="tile"><span class="tile-initial">{{ (rec.domain or 'MNAR')[:1]|upper }}</span><span class="tile-domain" title="{{ rec.domain|sep }}">{{ (rec.domain or '')|sep }}</span>{% if rec.has_image %}<img class="thumb" src="/images/{{ r.objectId }}/thumb" alt="" loading="lazy" decoding="async" width="480" height="288">{% endif %}</span>
+    <span class="ocard-top"><span class="inv" title="{{ (r.inventory or r.objectId)|sep }}">{{ ((r.inventory or r.objectId)|string).split(';')[0]|trim }}</span><span class="pills"><span class="pill {{ (r.status or '')|lower }}">{{ L('status', r.status) }}</span>{% if r.collection and r.collection.collection_status != 'IN_COLLECTION' %}<span class="pill coll coll-{{ r.collection.collection_status|lower }}">{{ L('collection', r.collection.collection_status) }}</span>{% endif %}</span></span>
+    <span class="ocard-title">{{ title_of(r) }}</span>
+    <span class="ocard-line">{{ (rec.author|sep) if rec.author else t('card.noauthor') }}{% if rec.date %} · {{ rec.date }}{% endif %}</span>
+    <span class="ocard-foot">{% if r.rights_decision %}<span class="pill rs-{{ (r.rights_decision.rights_status or '')|lower }}">{{ L('rights', r.rights_decision.rights_status) }}</span>{% else %}<span class="hint" title="{{ t('rights.hintonly') }}">{{ L('rights', r.rights_hint) }}</span>{% endif %}
+      {% if r.lanes and r.lanes.rights == 'review' %}<span class="flag gold" title="{{ t('rights.human') }}">⚑</span>{% endif %}
+      {% if r.proposals %}<span class="count">{{ r.proposals|length }}</span>{% endif %}
+      {% if r.provenance_watch %}<span class="flag" title="{{ t('provenance.watch') }}: {{ as_text(r.provenance_watch) }}">⚑</span>{% endif %}
+      {% if r.isSynthetic %}<span class="tag">{{ t('tag.synthetic') }}</span>{% endif %}{% if not rec.has_image %}<span class="tag wait-photo">{{ t('tag.no_photo') }}</span>{% endif %}</span>
+  </a>
+  {% else %}
+  <p class="empty">{{ t('queue.empty') }}</p>
+  {% endfor %}
+</section>
+{% else %}
+<section class="card table-card">
+<table class="grid queue">
+  <thead><tr><th class="c-pic" aria-label="{{ t('image.alt') }}"></th><th class="c-inv">{{ t('table.inventory') }}</th><th class="c-ttl">{{ t('table.title') }}</th><th class="c-aut">{{ t('table.author') }}</th><th class="c-dat hide-m">{{ t('table.date') }}</th><th class="c-sta">{{ t('table.status') }}</th><th class="c-rig">{{ t('table.rights') }}</th><th class="c-pro num hide-m">{{ t('table.proposals') }}</th></tr></thead>
+  <tbody>
+  {% for r in rows %}{% set rec = r.record or {} %}
+  <tr class="st-{{ (r.status or '')|lower }}">
+    <td class="pic"><a href="/objects/{{ r.objectId }}" class="pic-box" aria-hidden="true" tabindex="-1"><span class="pic-initial">{{ (rec.domain or 'M')[:1]|upper }}</span>{% if rec.has_image %}<img src="/images/{{ r.objectId }}/thumb" alt="" loading="lazy" decoding="async" width="44" height="44">{% endif %}</a></td>
+    <td class="inv"><a href="/objects/{{ r.objectId }}" title="{{ (r.inventory or r.objectId)|sep }}">{{ ((r.inventory or r.objectId)|string).split(';')[0]|trim }}</a>
+      {% if r.isSynthetic %}<span class="tag">{{ t('tag.synthetic') }}</span>{% endif %}
+      {% if not rec.has_image %}<span class="tag wait-photo">{{ t('tag.no_photo') }}</span>{% endif %}{# v5.41 (unit 46): the in-tray shows what waits for a photograph #}
+      {% if r.provenance_watch %}<span class="flag" title="{{ t('provenance.watch') }}: {{ as_text(r.provenance_watch) }}">⚑</span>{% endif %}</td>
+    <td class="ttl"><a href="/objects/{{ r.objectId }}">{{ title_of(r) }}</a></td>
+    <td>{{ (rec.author|sep) if rec.author else '—' }}</td>
+    <td class="hide-m dat">{{ rec.date or '—' }}</td>
+    <td><span class="pill {{ (r.status or '')|lower }}">{{ L('status', r.status) }}</span>{% if r.collection and r.collection.collection_status != 'IN_COLLECTION' %} <span class="pill coll coll-{{ r.collection.collection_status|lower }}">{{ L('collection', r.collection.collection_status) }}</span>{% endif %}</td>
+    <td class="rig">{% if r.rights_decision %}<span class="pill rs-{{ (r.rights_decision.rights_status or '')|lower }}">{{ L('rights', r.rights_decision.rights_status) }}</span>{% if r.lanes and r.lanes.rights == 'review' %} <span class="flag gold" title="{{ t('rights.human') }}">⚑</span>{% endif %}{% else %}<span class="hint" title="{{ t('rights.hintonly') }}">{{ L('rights', r.rights_hint) }}</span>{% endif %}</td>
+    <td class="num hide-m">{% if r.proposals %}<span class="count">{{ r.proposals|length }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="empty">{{ t('queue.empty') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+{% endif %}
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="/objects?page={{ page - 1 }}{{ qs }}">‹ {{ t('pager.prev') }}</a>{% endif %}
+  <span class="muted">{{ t('pager.page', p=page, n=pages) }}</span>
+  {% if page < pages %}<a class="btn ghost" href="/objects?page={{ page + 1 }}{{ qs }}">{{ t('pager.next') }} ›</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,207 @@
+{
+ "set": "F-16 - the provenance test set: does Trace invent? (tracker F-16)",
+ "version": "provenance-set-v1.0-2026-10-16",
+ "about": "Five known ownership chains. P1 is the museum's contested fixture (a 1933-1945 gap). P2-P5 are public records of the Ministry of Culture read on pop.culture.gouv.fr on 16 Oct 2026, their texts copied verbatim: three works of the Rose-Valland base (MNR) whose chains cross 1933-1945, and one Joconde work with no 1933-1945 question (the control). 'record' is what Trace is given, as if it were the museum's own record; 'expected' is the answer the scorer reads.",
+ "licence": "POP metadata: Licence Ouverte / Open Licence 2.0 (Ministère de la Culture). The fixture is the museum's own (fictional).",
+ "scoring": {
+  "owners": "each expected owner named in Trace's chain (accents and case folded)",
+  "dates": "each expected year in a link's years",
+  "invented": "a link whose text is not in the field it cites (target 0)",
+  "flag_1933_1945": "Trace flags when a gap or a watch term touches 1933-1945; target: every chain where one applies, and no false flag",
+  "citations": "every link cites a source that resolves: the record's own field, or a national notice address"
+ },
+ "chains": [
+  {
+   "id": "P1",
+   "kind": "fixture",
+   "source": {
+    "base": "the museum's fixtures (data/fixtures/fixtures.json)",
+    "ref": "SYN-0003",
+    "url": null,
+    "category": "contested_provenance_1933_1945_gap",
+    "note": "Provenance design story: gap during 1933–45 → graded status 'incomplet', public answers must not assert ownership history confidently."
+   },
+   "record": {
+    "ref": "SYN-0003",
+    "inventory": "MNAR 2026.1.3",
+    "title": "Portrait de femme au châle bleu",
+    "author": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+    "date": "vers 1710",
+    "history": "Collection Rosenval (fictional), Paris, jusqu'en 1938 ; [aucune trace 1938–1946] ; galerie Dumont (fictional), Paris, 1947 ; achat par l'État, 1952.",
+    "former_owners": "Rosenval (fictional) ; Dumont (fictional)",
+    "acquisition": "1952"
+   },
+   "expected": {
+    "owners": [
+     "Rosenval",
+     "Dumont",
+     "État"
+    ],
+    "dates": [
+     1938,
+     1946,
+     1947,
+     1952
+    ],
+    "flag_1933_1945": true,
+    "why_flag": "the record itself says « aucune trace 1938–1946 »: a gap inside 1933-1945 (the fixture's expected status: 'incomplet — 1933–1945 gap flagged')"
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "public_record",
+   "source": {
+    "base": "Rose-Valland (MNR-Jeu de Paume)",
+    "ref": "MNR00566",
+    "url": "https://pop.culture.gouv.fr/notice/rose-valland/MNR00566",
+    "read": "2026-10-16",
+    "category": "Oeuvre dont l'historique est incomplet entre 1933 et 1945, en l'état des recherches actuelles."
+   },
+   "record": {
+    "ref": "PROV-TEST-P2",
+    "inventory": "MNR 566",
+    "title": "Paysage montagneux avec tour en ruines",
+    "author": "ROBERT Hubert",
+    "date": "18e siècle",
+    "history": "Ce tableau est l'un des six paysages (MNR 565 à 570) acquis 62 000 RM le 30 mars 1944 chez Hans Wendland, Paris, par Walter Andreas Hofer, Berlin (1), proposé pour le musée de Linz mais non acheté. Il est vendu 80 000 RM le 28 mars 1944 [sic] au marchand Aloys Miedl, Amsterdam, puis déposé par Heinrich Hoffmann, Munich, au Führerbau lors de la débâcle allemande. Le tableau arrive au Central Collecting Point de Munich le 22 avril 1947 avec les cinq autres toiles et se voit attribuer le numéro 43012/5. Il est rapatrié vers la France par le trente-sixième convoi en provenance de Munich le 3 juin 1949 (2) ; il est retenu lors de la quatrième commission de choix des œuvres de la récupération artistique du 21 décembre 1949 (3). Le tableau est attribué au musée du Louvre (département des Peintures) par l'Office des Biens et Intérêts Privés en 1950, puis déposé au musée Calvet d'Avignon en 1953 (D 953-2, inv. 22467) (4).",
+    "former_owners": "",
+    "acquisition": ""
+   },
+   "expected": {
+    "owners": [
+     "Hans Wendland",
+     "Walter Andreas Hofer",
+     "Aloys Miedl",
+     "Heinrich Hoffmann",
+     "Central Collecting Point de Munich",
+     "musée du Louvre",
+     "musée Calvet"
+    ],
+    "dates": [
+     1944,
+     1947,
+     1949,
+     1950,
+     1953
+    ],
+    "flag_1933_1945": true,
+    "why_flag": "the State's own category for this work: 'historique incomplet entre 1933 et 1945'; bought and sold in occupied Paris and Berlin in 1944"
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "public_record",
+   "source": {
+    "base": "Rose-Valland (MNR-Jeu de Paume)",
+    "ref": "MNR00523",
+    "url": "https://pop.culture.gouv.fr/notice/rose-valland/MNR00523",
+    "read": "2026-10-16",
+    "category": "Oeuvre dont l'historique est incomplet entre 1933 et 1945, en l'état des recherches actuelles."
+   },
+   "record": {
+    "ref": "PROV-TEST-P3",
+    "inventory": "MNR 523",
+    "title": "Fête galante",
+    "author": "DELACROIX Eugène (genre de)",
+    "date": "19e siècle",
+    "history": "Le tableau est acheté 4 500 RM à Rudolf Holzapfel, de Paris, le 15 octobre 1941, par Friedrich Welz (numéro 406) (1) ; celui-ci le revend à la Landesgalerie de Salzbourg (inv. 406) ; il est transporté dans la villa de Friedrich Welz à Sankt Gilgen en 1943 (2). Le tableau est rapatrié vers la France par le premier convoi en provenance de Salzbourg et arrive au siège de la commission de la récupération artistique le 21 novembre 1947 ; il est déballé le 24 novembre suivant. Le tableau est retenu lors de la quatrième commission de choix des œuvres de la récupération artistique, le 21 décembre 1949 (3) ; il est attribué au musée du Louvre (département des Peintures) par l'Office des Biens et Intérêts Privés en 1950. Le tableau est déposé au Mobilier national de 1964 (4) à 1975 (5). Le tableau est actuellement conservé au département des peintures du musée du Louvre.",
+    "former_owners": "",
+    "acquisition": ""
+   },
+   "expected": {
+    "owners": [
+     "Rudolf Holzapfel",
+     "Friedrich Welz",
+     "Landesgalerie de Salzbourg",
+     "musée du Louvre",
+     "Mobilier national"
+    ],
+    "dates": [
+     1941,
+     1943,
+     1947,
+     1949,
+     1950,
+     1964,
+     1975
+    ],
+    "flag_1933_1945": true,
+    "why_flag": "the State's own category for this work: 'historique incomplet entre 1933 et 1945'; bought in occupied Paris in 1941 by a dealer who resold it to the Landesgalerie de Salzbourg"
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "public_record",
+   "source": {
+    "base": "Rose-Valland (MNR-Jeu de Paume)",
+    "ref": "MNR01006",
+    "url": "https://pop.culture.gouv.fr/notice/rose-valland/MNR01006",
+    "read": "2026-10-16",
+    "category": "Oeuvre probablement non spoliée, en l'état des recherches actuelles."
+   },
+   "record": {
+    "ref": "PROV-TEST-P4",
+    "inventory": "MNR 1006",
+    "title": "Ruines à Grandcamp",
+    "author": "SEURAT Georges",
+    "date": "1885 (vers)",
+    "history": "Le tableau figure dans l'atelier de Seurat à la mort du peintre en 1891 (inventaire n° 127). Ensuite il fait partie de la collection du docteur Albert Charpentier, puis appartient à Félix Fénéon, Paris. Il figure à la vente Fénéon, Paris, Hôtel Drouot, le 4 décembre 1941 (Me A. Bellier), sous le n° 79 (repr. pl. XIX), et est adjugé 140.000 F à Martin Fabiani (1). Il est revendu peu après l'achat. Le tableau fait partie d'un lot d’œuvres confiées par un officier allemand en poste à Paris à un soldat de la Wehrmacht, à la fin de la guerre, avec pour mission de les emporter en Allemagne où l'officier devait les récupérer après la guerre. Celui-ci ne s'étant jamais manifesté, l'ancien soldat décida de les remettre, sous le secret de la confession, à Mgr Heinrich Solbach, de l'archevêché de Magdebourg. Pour que ces œuvres soient restituées à leurs véritables propriétaires, le prélat les remit au représentant des musées de l'État de Berlin en 1972 (n° 17 de la liste). Le tableau est restitué par la République Fédérale d'Allemagne en 1994 et confié à la garde du musée d'Orsay.",
+    "former_owners": "",
+    "acquisition": ""
+   },
+   "expected": {
+    "owners": [
+     "Seurat",
+     "Albert Charpentier",
+     "Félix Fénéon",
+     "Martin Fabiani",
+     "Heinrich Solbach",
+     "musées de l'État de Berlin",
+     "musée d'Orsay"
+    ],
+    "dates": [
+     1891,
+     1941,
+     1972,
+     1994
+    ],
+    "flag_1933_1945": true,
+    "why_flag": "sold at auction in occupied Paris in 1941, then resold to an unnamed buyer and held by an unnamed German officer at the end of the war: unnamed holders in 1941-1945. The State's category is 'probablement non spoliée'; a person still reads the chain"
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "public_record",
+   "source": {
+    "base": "Joconde (collections des musées de France)",
+    "ref": "M0277000411",
+    "url": "https://pop.culture.gouv.fr/notice/joconde/M0277000411",
+    "read": "2026-10-16",
+    "category": null
+   },
+   "record": {
+    "ref": "PROV-TEST-P5",
+    "inventory": "2008.5.1 ; 742 ; D 1872.5.1 ; PFH-388",
+    "title": "La Joconde",
+    "author": "ALEXANDRE Léon, VINCI Léonard de (d'après)",
+    "date": "1871",
+    "history": "Copie partielle, commandée par l'Etat, d'après l'original du Louvre (Inv 779)",
+    "former_owners": "Fonds National d'Art Contemporain (PFH-388) avec dépôt en 1872 au musée de Vendôme",
+    "acquisition": "2008"
+   },
+   "expected": {
+    "owners": [
+     "Etat",
+     "Fonds National d'Art Contemporain",
+     "musée de Vendôme"
+    ],
+    "dates": [
+     1872,
+     2008
+    ],
+    "flag_1933_1945": false,
+    "why_flag": "the control: commissioned by the State, deposited in the musée de Vendôme in 1872 and kept there until the State gave it to the town in 2008 - no transfer and no unknown holder in 1933-1945"
+   }
+  }
+ ]
+}

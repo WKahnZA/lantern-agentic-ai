@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}{{ t('act.correct.title', t=title) if correction else t('edit.title', t=title) }} · {{ t('app.title') }}{% endblock %}{% block body %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}">{{ record.inventory or rec.objectId }}</a> <span class="sep">/</span> {{ t('act.correct') if correction else (t('act.editthen') if can_validate else t('act.editfor')) }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('lane.cat') }}{% if not correction %} · {{ t('proposal.edit.seq', ts=prop.ts|ts(lang)) }} · {{ (prop.agent or {}).get('name', 'Folio') }}{% endif %}</p><h1>{{ t('act.correct.title', t=title) if correction else t('edit.title', t=title) }}</h1><p class="lead">{{ t('act.correct.lead') if correction else t('edit.lead') }}</p>
+  {% if correction and rec.status == 'PUBLISHED' %}<p class="human small">{{ t('act.correct.pub') }}</p>{% endif %}</div>
+</section>
+{% if record.has_image or record.register_entry %}<section class="cartel {% if record.has_image %}with-photo{% endif %}">{# v5.35 - the object's photograph (and archive entry) beside the fields, as on the hand form #}
+  {% if record.has_image %}<figure class="photo"><a href="/images/{{ rec.objectId }}/original" target="_blank" rel="noopener"><img src="/images/{{ rec.objectId }}/original" alt="{{ t('image.alt') }} — {{ title }}" decoding="async"></a><figcaption>{{ t('hand.photo') }}</figcaption></figure>{% endif %}
+  <div class="cartel-text"><p class="eyebrow">{{ (record.inventory or rec.objectId)|sep }}</p>{% if record.dimensions %}<p class="cartel-tech">{{ record.dimensions|sep }}</p>{% endif %}
+    {% include "register_entry.html" %}</div>
+</section>{% endif %}
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+<section class="card edit-card">
+  <form method="post" action="{{ '/objects/' ~ rec.objectId ~ '/correct' if correction else '/objects/' ~ rec.objectId ~ '/edit/' ~ prop.seq }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <dl class="edit-fields">
+      {% for row in rows %}
+      <dt><label for="f_{{ row.field }}">{{ L('pfield', row.field) }}</label>{% if row.field == 'keywords' %}<span class="muted small"> ({{ t('edit.keywords') }})</span>{% endif %}</dt>
+      <dd>
+        <p class="current"><span class="lbl">{{ t('edit.current') }}</span> {{ row.current or '—' }}</p>
+        {# v5.35.2 - a proposal's box shows row.box: a declared gap is an empty box (its reason below), never « — »; a correction keeps the record's text #}
+        {% set box = row.box if row.box is defined else (row.proposed|replace(' · ', ', ')|replace(' ; ', ', ') if row.field == 'keywords' else row.proposed) %}
+        {% if row.field == 'description' %}<textarea id="f_{{ row.field }}" name="f_{{ row.field }}" rows="5"{% if row.gap %} placeholder="{{ t('review.gap.ph') }}"{% endif %}>{{ box }}</textarea>
+        {% else %}<input id="f_{{ row.field }}" name="f_{{ row.field }}" type="text" value="{{ box }}"{% if row.gap %} placeholder="{{ t('review.gap.ph') }}"{% endif %}>{% endif %}
+        {% if row.why %}<p class="muted small why">{{ row.why }}</p>{% endif %}
+        {% if row.read %}<p class="muted small why read-why">{{ t('read.none') if row.read.none else t('read.photo') }}{% for r in row.read.uncertain %}<br><b>{{ t('read.uncertain') }}</b>{{ t('punct.colon') }}« {{ r.text }} » ({{ r.place }}){% endfor %}</p>{% endif %}{# v5.35.3 #}
+      </dd>
+      {% endfor %}
+      {% if correction %}<dt class="reason-dt"><label for="reason">{{ t('act.reason') }}</label></dt><dd class="reason"><input id="reason" name="reason" type="text" required></dd>{% endif %}
+    </dl>
+    <p class="actions">
+      {% if correction %}<button class="btn approve" name="action" value="correct">✓ {{ t('act.correct.save') }}</button>
+      {% elif can_validate %}<button class="btn approve" name="action" value="validate">✓ {{ t('act.validate') }}</button>
+      <button class="btn ghost" name="action" value="save">{{ t('act.save') }} — {{ t('act.accept') }}</button>
+      {% else %}<button class="btn approve" name="action" value="save">✓ {{ t('act.save') }} — {{ t('act.accept') }}</button>{% endif %}
+      <a class="btn ghost" href="/objects/{{ rec.objectId }}#lane-cat">{{ t('act.cancel') }}</a>
+      <span class="muted small soon">{{ t('act.signed') }}</span>
+    </p>
+  </form>
+</section>
+{% endblock %}

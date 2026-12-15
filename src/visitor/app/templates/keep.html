@@ -1,0 +1,9 @@
+{# v0.6.7: Keep exploring - included by page.html and by fragment.html -#}
+{% if followups %}
+<section class="keep" aria-labelledby="keep-h">
+    <h2 id="keep-h" class="sec-h">{{ t('keep_h') }}</h2>
+    <div class="chips">
+      {% for f in followups %}<form method="post" action="/ask#answer" class="chipf">{% if f.ref %}<input type="hidden" name="ref" value="{{ f.ref }}">{% endif %}<input type="hidden" name="lang" value="{{ lang or 'auto' }}"><button class="chip" name="q" value="{{ f.q }}">{{ f.q }}</button></form>{% endfor %}
+    </div>
+</section>
+{% endif %}

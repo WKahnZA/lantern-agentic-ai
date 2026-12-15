@@ -1,0 +1,13 @@
+{
+ "_note": "the SHAPE of the evaluation runner's results file (v1.4+) for the offline tests - not a real run",
+ "page": "(the public address)",
+ "run_at": "2026-10-14T18:20:00Z",
+ "runner": "echo-eval-runner-v1.5-2026-10-14",
+ "n": 60,
+ "disclosure": {
+  "shown_in_answer_language": 60,
+  "pages": 60,
+  "missing": 0,
+  "other_language": 0
+ }
+}

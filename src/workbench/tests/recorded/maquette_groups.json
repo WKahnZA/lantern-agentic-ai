@@ -1,0 +1,100 @@
+{
+ "_note": "Recorded answers for the offline checks of Maquette v0.4.0 (unit 53, 21 Oct 2026): the theme's embedding, the research index's nearest works and the model's groups, written in each service's own JSON shape - stand-ins, not a live run (STEPS.md measures three themes live).",
+ "theme": "paysages hollandais avec du bétail",
+ "theme_vector": [
+  1.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "index_value": [
+  {
+   "objectId": "P1",
+   "@search.score": 0.91
+  },
+  {
+   "objectId": "P2",
+   "@search.score": 0.88
+  },
+  {
+   "objectId": "P5",
+   "@search.score": 0.85
+  },
+  {
+   "objectId": "P3",
+   "@search.score": 0.8
+  },
+  {
+   "objectId": "P4",
+   "@search.score": 0.79
+  },
+  {
+   "objectId": "P6",
+   "@search.score": 0.75
+  },
+  {
+   "objectId": "P8",
+   "@search.score": 0.7
+  },
+  {
+   "objectId": "ZZZ",
+   "@search.score": 0.5
+  },
+  {
+   "objectId": "P9",
+   "@search.score": 0.4
+  }
+ ],
+ "work_vectors": {
+  "P1": [
+   0.9,
+   0.1,
+   0,
+   0
+  ],
+  "P2": [
+   0.8,
+   0.2,
+   0,
+   0
+  ],
+  "P3": [
+   0.5,
+   0.5,
+   0,
+   0
+  ],
+  "P4": [
+   0.6,
+   0.3,
+   0.1,
+   0
+  ],
+  "P5": [
+   0.85,
+   0.1,
+   0.05,
+   0
+  ],
+  "P7": [
+   0.3,
+   0.6,
+   0.1,
+   0
+  ],
+  "P9": [
+   0.1,
+   0.1,
+   0.9,
+   0
+  ],
+  "P10": [
+   0.7,
+   0.2,
+   0.1,
+   0
+  ]
+ },
+ "groups_ok": "{\"groups\": [{\"title\": \"Troupeaux au bord de l'eau\", \"reason\": \"Des bêtes près de l'eau, comme le dit une notice : « vaches au bord d'une rivière ».\", \"fields\": [\"description\", \"title\"], \"works\": [\"P1\", \"P5\", \"P2\"]}, {\"title\": \"Paysages d'ailleurs\", \"reason\": \"Un paysage italien et une vue de ville, de la même école.\", \"fields\": [\"title\", \"school\"], \"works\": [\"P3\", \"P4\", \"P8\"]}, {\"title\": \"Un portrait\", \"reason\": \"Un « portrait en pied ».\", \"fields\": [\"description\"], \"works\": [\"P9\", \"P1\"]}, {\"title\": \"Inventé\", \"reason\": \"Des œuvres qui n'existent pas.\", \"fields\": [\"colour\"], \"works\": [\"Q1\", \"Q2\"]}]}",
+ "groups_quote_not_held": "{\"groups\": [{\"title\": \"Moulins\", \"reason\": \"Chacune montre un « moulin à vent ».\", \"fields\": [\"description\", \"technique\"], \"works\": [\"P1\", \"P2\"]}]}"
+}

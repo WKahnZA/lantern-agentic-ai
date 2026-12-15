@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block title %}{{ t('info.form.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.18.1 — one language on screen: the Workbench's. The officer writes the entry in the language she works in; the other language is an optional fold-out. #}
+{% set me = 'en' if lang == 'en' else 'fr' %}{% set other = 'fr' if me == 'en' else 'en' %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> {{ t('info.form.title') }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('info.form.eyebrow') }}</p><h1>{{ t('info.form.title') }}</h1><p class="lead">{{ t('info.form.lead') }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+<form class="intake" method="post" action="/information/new">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="intake-grid">
+    <section class="card">
+      <h2>{{ t('info.form.title') }}</h2>
+      <dl class="edit-fields">
+        <dt><label for="category">{{ t('info.f.category') }} <span class="req">*</span></label></dt>
+        <dd><select id="category" name="category" required>{% for c in categories %}<option value="{{ c }}" {% if values.category == c %}selected{% endif %}>{{ L('infocat', c) }}</option>{% endfor %}</select></dd>
+        <dt><label for="title_{{ me }}">{{ t('info.f.title') }} <span class="req">*</span></label></dt>
+        <dd><input id="title_{{ me }}" name="title_{{ me }}" type="text" required value="{{ values['title_' ~ me] or '' }}" placeholder="{{ 'Opening hours' if me == 'en' else "Horaires d'ouverture" }}"></dd>
+        <dt><label for="text_{{ me }}">{{ t('info.f.text') }} <span class="req">*</span></label></dt>
+        <dd><textarea id="text_{{ me }}" name="text_{{ me }}" rows="6" required>{{ values['text_' ~ me] or '' }}</textarea></dd>
+      </dl>
+      <details class="fold" {% if values['title_' ~ other] or values['text_' ~ other] %}open{% endif %}>
+        <summary>{{ t('info.f.other') }}</summary>
+        <p class="muted small">{{ t('info.f.other.help') }}</p>
+        <dl class="edit-fields">
+          <dt><label for="title_{{ other }}">{{ t('info.f.title_other') }}</label></dt>
+          <dd><input id="title_{{ other }}" name="title_{{ other }}" type="text" value="{{ values['title_' ~ other] or '' }}"></dd>
+          <dt><label for="text_{{ other }}">{{ t('info.f.text_other') }}</label></dt>
+          <dd><textarea id="text_{{ other }}" name="text_{{ other }}" rows="4">{{ values['text_' ~ other] or '' }}</textarea></dd>
+        </dl>
+      </details>
+    </section>
+    <div class="intake-side">
+      <section class="card">
+        <h2>{{ t('info.f.validity') }}</h2>
+        <p class="muted small">{{ t('info.f.help') }}</p>
+        <dl class="edit-fields one">
+          <dt><label for="valid_from">{{ t('info.f.valid_from') }}</label></dt><dd><input id="valid_from" name="valid_from" type="text" inputmode="numeric" pattern="\d{4}-\d{2}-\d{2}" value="{{ values.valid_from or '' }}" placeholder="2026-10-07"></dd>
+          <dt><label for="valid_to">{{ t('info.f.valid_to') }}</label></dt><dd><input id="valid_to" name="valid_to" type="text" inputmode="numeric" pattern="\d{4}-\d{2}-\d{2}" value="{{ values.valid_to or '' }}" placeholder="2026-12-31"></dd>
+          <dt><label for="location">{{ t('info.f.location') }}</label></dt><dd><input id="location" name="location" type="text" value="{{ values.location or '' }}" placeholder="Palais des Arts Réunis"></dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+  <p class="actions intake-actions">
+    <button class="btn approve primary">✓ {{ t('info.submit') }}</button>
+    <a class="btn ghost" href="/objects">{{ t('act.cancel') }}</a>
+    <span class="muted small soon">{{ t('info.writes') }}</span>
+  </p>
+</form>
+{% endblock %}

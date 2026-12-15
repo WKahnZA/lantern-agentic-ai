@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero">
+  <p class="eyebrow">{{ t('welcome.eyebrow') }}</p>
+  <h1>{{ t('welcome.title') }}</h1>
+  <p class="lead">{{ t('welcome.text') }}</p>
+  <a class="btn primary" href="/login">{% if auth_mode == 'persona' %}{{ t('welcome.signin.persona') }}{% else %}{{ t('welcome.signin.entra') }}{% endif %}</a>
+  <p class="rule">{{ t('welcome.note') }}</p>
+</section>
+{% endblock %}

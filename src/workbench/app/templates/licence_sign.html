@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}{{ t('sign.title.' ~ mode) }} · {{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.36 (16 Oct 2026, L-08): sign a paid licence with the licensee's billing details and issue its invoice in the same request - or issue
+   the invoice of a paid licence signed without one. Only a licensee in France is invoiced for now (decisions page 10d). #}
+{% set a = q.assessment or {} %}{% set d = q.decision or {} %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}#lane-lic">{{ title }}</a> <span class="sep">/</span> {{ t('sign.title.' ~ mode) }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('lane.lic.eyebrow') }}</p><h1>{{ t('sign.title.' ~ mode) }} — {{ title }}</h1><p class="lead">{{ t('sign.lead.' ~ mode) }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+{% if not ready %}<section class="notice"><b>✕</b> {{ t('sign.notready') }}</section>{% endif %}
+<form class="intake" method="post" action="/objects/{{ rec.objectId }}/licence/{{ q.seq }}{% if mode == 'invoice' %}/invoice{% endif %}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if mode == 'sign' %}<input type="hidden" name="action" value="issue">{% endif %}
+  <div class="intake-grid">
+    <section class="card">
+      <h2>{{ t('sign.licensee') }}</h2>
+      <p class="muted small">{{ t('sign.country.only') }}</p>
+      <dl class="edit-fields">
+        <dt><label for="lic_name">{{ t('sign.f.name') }} <span class="req">*</span></label></dt><dd><input id="lic_name" name="lic_name" type="text" required value="{{ values.lic_name or '' }}"></dd>
+        <dt><label for="lic_address">{{ t('sign.f.address') }} <span class="req">*</span></label></dt><dd><input id="lic_address" name="lic_address" type="text" required value="{{ values.lic_address or '' }}"></dd>
+        <dt><label for="lic_postcode">{{ t('sign.f.postcode') }} <span class="req">*</span></label></dt><dd><input id="lic_postcode" name="lic_postcode" type="text" inputmode="numeric" maxlength="5" required value="{{ values.lic_postcode or '' }}"></dd>
+        <dt><label for="lic_city">{{ t('sign.f.city') }} <span class="req">*</span></label></dt><dd><input id="lic_city" name="lic_city" type="text" required value="{{ values.lic_city or '' }}"></dd>
+        <dt><label for="lic_country">{{ t('sign.f.country') }} <span class="req">*</span></label></dt>
+        <dd><select id="lic_country" name="lic_country">{% for c in countries %}<option value="{{ c }}" {% if (values.lic_country or 'FR') == c %}selected{% endif %}>{{ L('licountry', c) }}</option>{% endfor %}</select></dd>
+        <dt><label for="lic_siren">{{ t('sign.f.siren') }}</label></dt><dd><input id="lic_siren" name="lic_siren" type="text" inputmode="numeric" value="{{ values.lic_siren or '' }}"></dd>
+        <dt><label for="lic_vat_number">{{ t('sign.f.vat_number') }}</label></dt><dd><input id="lic_vat_number" name="lic_vat_number" type="text" value="{{ values.lic_vat_number or '' }}"></dd>
+        <dt><label for="lic_reference">{{ t('sign.f.reference') }}</label></dt><dd><input id="lic_reference" name="lic_reference" type="text" value="{{ values.lic_reference or '' }}"></dd>
+        {% if mode == 'sign' %}<dt><label for="reason">{{ t('sign.f.note') }}</label></dt><dd><input id="reason" name="reason" type="text" value="{{ values.reason or '' }}"></dd>{% endif %}
+      </dl>
+    </section>
+    <div class="intake-side">
+      <section class="card">
+        <h2>{{ t('sign.request') }}</h2>
+        <p><b>{{ q.requester }}</b>{% if q.organisation %} · {{ q.organisation }}{% endif %}</p>
+        <p class="small">{{ L('licuse', q.use) }} · {{ L('licformat', q.format) }} · {{ L('licterritory', q.territory) }}{% if q.duration_months %} · {{ q.duration_months }} {{ 'mois' if lang == 'fr' else 'months' }}{% endif %}</p>
+        {% set terms = ((d.terms_en if lang == 'en' else d.terms) if mode == 'invoice' else (a.terms_en if lang == 'en' else a.terms)) %}
+        {% if terms %}<p class="small muted">{{ t('lic.terms') }}{{ t('punct.colon') }}{{ terms }}</p>{% endif %}
+        {% if mode == 'invoice' %}<p class="small">{{ t('lic.issued_person') }} · {{ d.actor|actor(lang) }} · {{ d.ts|ts(lang) }} · {{ d.licence_id }}</p>{% endif %}
+      </section>
+      <section class="card">
+        <h2>{{ t('sign.amounts') }}</h2>
+        <dl class="edit-fields">
+          <dt>{{ t('invp.net') }}</dt><dd>{{ prices.net }}</dd>
+          <dt>{{ t('invp.vat', rate=prices.rate) }}</dt><dd>{{ prices.vat }}</dd>
+          <dt>{{ t('invp.total') }}</dt><dd><b>{{ prices.total }}</b></dd>
+        </dl>
+        {% if not vat_confirmed %}<p class="small"><span class="tag warn">{{ t('inv.vat.warn') }}</span></p>{% if vat_question %}<p class="muted small">{{ vat_question }}</p>{% endif %}{% endif %}
+      </section>
+    </div>
+  </div>
+  <p class="actions intake-actions">
+    <button class="btn approve primary"{% if not ready %} disabled{% endif %}>✓ {{ t('act.sign_invoice') if mode == 'sign' else t('act.invoice_only') }}</button>
+    <a class="btn ghost" href="/objects/{{ rec.objectId }}#lane-lic">{{ t('act.cancel') }}</a>
+    <span class="muted small soon">{{ t('act.signed') }}</span>
+  </p>
+</form>
+{% endblock %}

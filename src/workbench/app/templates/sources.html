@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% block title %}{{ t('src.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.37 (16 Oct 2026, unit 14) - the research sources Trace consults. Plain words on screen: no technical term but the two kinds. #}
+{% set pill = {'built_in': 'registered', 'trial': 'proposed', 'trusted': 'validated', 'off': 'withdrawn', 'draft': 'imported'} %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> {{ t('src.title') }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('src.eyebrow') }}</p><h1>{{ t('src.title') }}</h1><p class="lead">{{ t('src.lead') }}</p></div>
+</section>
+{% if not store_ok %}<section class="notice"><b>!</b> {{ t('src.nostore') }}</section>{% endif %}
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+{% if done %}<section class="notice ok"><b>✓</b> {{ t('src.done.' ~ done) }}</section>{% endif %}
+
+<section class="card" id="list">
+  <h2>{{ t('src.list') }}</h2>
+  <div class="table-wrap"><table class="grid sources">
+    <thead><tr><th>{{ t('src.col.name') }}</th><th>{{ t('src.col.kind') }}</th><th>{{ t('src.col.status') }}</th><th>{{ t('src.col.test') }}</th><th>{{ t('src.col.findings') }}</th>{% if can_add or can_trust %}<th>{{ t('src.col.actions') }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for s in sources %}
+      <tr id="src-{{ s.id }}">
+        <td><b>{{ s.name }}</b><br><span class="small muted">{{ s.holds[lang] if s.holds is mapping else s.holds }}</span>{% if s.site %}<br><span class="small muted">{{ t('src.site') }}{{ t('punct.colon') }}{{ s.site }}</span>{% endif %}{% if s.file %}<br><span class="small muted">{{ t('src.file') }}{{ t('punct.colon') }}{{ s.file }} · {{ t('src.rows', n=s.rows_n) }}</span>{% endif %}</td>
+        <td>{{ t('src.kind.' ~ s.kind) }}</td>
+        <td><span class="pill {{ pill[s.status] }}">{{ t('src.status.' ~ s.status) }}</span>{% if s.status == 'trusted' and s.trusted_by %}<br><span class="small muted">{{ t('src.by', who=s.trusted_by) }}</span>{% elif s.status == 'off' and s.off_by %}<br><span class="small muted">{{ t('src.by', who=s.off_by) }}</span>{% elif s.status == 'trial' and s.added_by %}<br><span class="small muted">{{ t('src.addedby', who=s.added_by) }}</span>{% endif %}</td>
+        <td>{% if s.last_test %}{% if s.last_test.ran %}{{ t('src.test.line', n=s.last_test.n, q=s.last_test.query) }}{% else %}{{ t('src.test.failed') }}{% endif %}<br><span class="small muted">{{ s.last_test.at|ts(lang) }}</span>{% elif s.kind == 'built_in' %}<span class="muted">{{ t('src.test.builtin') }}</span>{% else %}—{% endif %}</td>
+        <td>{% if s.findings %}{{ t('src.findings.line', c=s.findings.consulted, a=s.findings.answered, m=s.findings.matches) }}{% else %}<span class="muted">{{ t('src.findings.none') }}</span>{% endif %}</td>
+        {% if can_add or can_trust %}<td class="actions">
+          {% if s.kind != 'built_in' and can_add and s.status != 'off' %}<form method="post" action="/sources/{{ s.id }}/retest" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sample" value="{{ sample }}"><button class="btn small ghost">{{ t('src.retest') }}</button></form>{% endif %}
+          {% if s.kind != 'built_in' and can_trust %}
+            {% if s.status in ('trial', 'off') %}<form method="post" action="/sources/{{ s.id }}/trust" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small approve">{{ t('src.trust') }}</button></form>{% endif %}
+            {% if s.status in ('trial', 'trusted') %}<form method="post" action="/sources/{{ s.id }}/off" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small reject">{{ t('src.off') }}</button></form>{% endif %}
+          {% endif %}
+        </td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="small muted">{{ t('src.statuses.help') }}{% if not can_trust %} {{ t('src.trust.who') }}{% endif %}</p>
+</section>
+
+{% if draft %}
+<section class="card" id="test">
+  <h2>{{ t('src.test.title', name=draft.name) }}</h2>
+  {% set lt = draft.last_test or {} %}
+  {% if lt.ran %}
+    <p>{{ t('src.test.ran', n=lt.n, q=lt.query) }}</p>
+    {% if lt.results %}<ol class="small">{% for r in lt.results %}<li><b>{{ r.title }}</b>{% if r.maker %} · {{ r.maker }}{% endif %}{% if r.date %} · {{ r.date }}{% endif %}{% if r.url %} · <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ t('src.open') }}</a>{% endif %}</li>{% endfor %}</ol>
+    {% else %}<p class="muted">{{ t('src.test.empty') }}</p>{% endif %}
+    {% if can_add %}<form method="post" action="/sources/{{ draft.id }}/save"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn approve">{{ t('src.save') }}</button> <span class="small muted">{{ t('src.save.help') }}</span></form>{% endif %}
+  {% else %}
+    {% set e = lt.error or 'unknown' %}{% set k = e.split(':')[0] %}{% set d = e.split(':', 1)[1] if ':' in e else '' %}
+    <p><b>{{ t('src.test.failed') }}</b> — {% if k == 'refused' %}{{ t('src.refused.' ~ d) }}{% elif k == 'definition' %}{{ t('src.why.definition') }} {% for c in d.split(',') %}{{ t('src.err.' ~ c) }}{% if not loop.last %} · {% endif %}{% endfor %}{% elif k == 'failed' %}{{ t('src.why.failed', detail=d) }}{% else %}{{ t('src.why.unknown') }}{% endif %}</p>
+    <p class="small muted">{{ t('src.save.blocked') }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_add %}
+<section class="card" id="add">
+  <h2>{{ t('src.add') }}</h2>
+  <p class="chip-list"><a class="btn small {% if kind == 'search_link' %}{% else %}ghost{% endif %}" href="/sources?kind=search_link{% if draft %}&draft={{ draft.id }}{% endif %}#add">{{ t('src.kind.search_link') }}</a> <a class="btn small {% if kind == 'list' %}{% else %}ghost{% endif %}" href="/sources?kind=list{% if draft %}&draft={{ draft.id }}{% endif %}#add">{{ t('src.kind.list') }}</a></p>
+  {% if kind == 'search_link' %}
+  <form class="intake" method="post" action="/sources/test">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="search_link">{% if draft and draft.kind == 'search_link' %}<input type="hidden" name="draft" value="{{ draft.id }}">{% endif %}
+    <dl class="edit-fields">
+      <dt><label for="name">{{ t('src.f.name') }} <span class="req">*</span></label></dt><dd><input id="name" name="name" type="text" required maxlength="80" value="{{ form.name or '' }}"></dd>
+      <dt><label for="holds">{{ t('src.f.holds') }} <span class="req">*</span></label></dt><dd><input id="holds" name="holds" type="text" required maxlength="200" value="{{ form.holds or '' }}"></dd>
+      <dt><label for="link">{{ t('src.f.link') }} <span class="req">*</span></label></dt><dd><input id="link" name="link" type="url" required value="{{ form.link or '' }}" placeholder="https://…{query}…"><br><span class="small muted">{{ t('src.f.link.help') }}</span></dd>
+      <dt><label for="language">{{ t('src.f.language') }}</label></dt><dd><select id="language" name="language">{% for l in ('fr', 'en', 'de', 'it', 'es', 'nl', 'other') %}<option value="{{ l }}" {% if (form.language or 'fr') == l %}selected{% endif %}>{{ t('src.lang.' ~ l) }}</option>{% endfor %}</select></dd>
+      <dt><label for="sample">{{ t('src.f.sample') }}</label></dt><dd><input id="sample" name="sample" type="text" value="{{ form.sample or sample }}"></dd>
+    </dl>
+    <p><label><input type="checkbox" name="terms_ack" value="1" required> {{ t('src.f.terms') }}</label></p>
+    <p><button class="btn primary">{{ t('src.test') }}</button></p>
+    <p class="small muted">{{ t('src.login.help') }}</p>
+    <p class="small muted">{{ t('src.js.help') }}</p>
+  </form>
+  {% else %}
+  <form class="intake" method="post" action="/sources/test" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="list">{% if draft and draft.kind == 'list' %}<input type="hidden" name="draft" value="{{ draft.id }}">{% endif %}
+    <dl class="edit-fields">
+      <dt><label for="lname">{{ t('src.f.name') }} <span class="req">*</span></label></dt><dd><input id="lname" name="name" type="text" required maxlength="80" value="{{ form.name or '' }}"></dd>
+      <dt><label for="lholds">{{ t('src.f.holds') }} <span class="req">*</span></label></dt><dd><input id="lholds" name="holds" type="text" required maxlength="200" value="{{ form.holds or '' }}"></dd>
+      <dt><label for="file">{{ t('src.f.file') }}{% if not (draft and draft.kind == 'list') %} <span class="req">*</span>{% endif %}</label></dt><dd><input id="file" name="file" type="file" accept=".csv,.xlsx" {% if not (draft and draft.kind == 'list') %}required{% endif %}>{% if draft and draft.kind == 'list' and draft.file %}<br><span class="small muted">{{ t('src.f.file.kept', name=draft.file, n=draft.rows_n) }}</span>{% endif %}</dd>
+      {% set header = (draft.header if draft and draft.kind == 'list' else []) or [] %}
+      {% for f in ('title', 'maker', 'date', 'owners', 'link') %}
+      <dt><label for="col_{{ f }}">{{ t('src.col.f.' ~ f) }}{% if f == 'title' %} <span class="req">*</span>{% endif %}</label></dt>
+      <dd>{% if header %}<select id="col_{{ f }}" name="col_{{ f }}"><option value="">—</option>{% for h in header %}<option value="{{ h }}" {% if form['col_' ~ f] == h %}selected{% endif %}>{{ h }}</option>{% endfor %}</select>{% else %}<span class="small muted">{{ t('src.col.after') }}</span>{% endif %}</dd>
+      {% endfor %}
+      <dt><label for="lsample">{{ t('src.f.sample') }}</label></dt><dd><input id="lsample" name="sample" type="text" value="{{ form.sample or sample }}"></dd>
+    </dl>
+    <p><button class="btn primary">{{ t('src.test') }}</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+<p class="small muted">{{ t('src.safety') }}</p>
+{% endblock %}

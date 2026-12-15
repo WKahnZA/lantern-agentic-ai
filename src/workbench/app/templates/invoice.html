@@ -1,0 +1,73 @@
+{% extends "base.html" %}{% block title %}{{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.36 (16 Oct 2026, L-08): one invoice as it was issued - from its InvoiceIssued event alone (an invoice never changes once issued), in
+   French with English beside it (invoices must be in French); the staff warning while the VAT rate is to be confirmed (decisions page 10a);
+   prints without the menu, the warning kept. #}
+{% set s = ev.seller or {} %}{% set b = ev.buyer or {} %}{% set k = ev.bank or {} %}{% set w = ev.work or {} %}{% set vb = ev.vat_basis or {} %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}#lane-lic">{{ w.title or rec.objectId }}</a> <span class="sep">/</span> {{ ev.invoice_no }}</p>
+{% if vb.status != 'CONFIRMED' %}
+<section class="notice inv-warn"><p><span class="tag warn">{{ tf('inv.vat.warn') }}</span></p><p class="small" lang="en">{{ te('inv.vat.warn') }}</p>
+  {% if vb.question_fr %}<p class="small">{{ vb.question_fr }}</p>{% endif %}{% if vb.question_en %}<p class="small muted" lang="en">{{ vb.question_en }}</p>{% endif %}</section>
+{% endif %}
+{% if ev.test_record %}<section class="notice"><b>{{ tf('inv.test') }}</b> <span class="small" lang="en">{{ te('inv.test') }}</span></section>{% endif %}
+<article class="card invoice" lang="fr">
+  <header class="invoice-head">
+    <h1>{{ tf('invp.title') }} <span class="muted" lang="en">/ {{ te('invp.title') }}</span><br>{{ tf('invp.no') }} {{ ev.invoice_no }}</h1>
+    <dl>
+      <dt>{{ tf('invp.issue_date') }} <span class="muted" lang="en">/ {{ te('invp.issue_date') }}</span></dt><dd>{{ ev.issue_date }}</dd>
+      <dt>{{ tf('invp.service_date') }} <span class="muted" lang="en">/ {{ te('invp.service_date') }}</span></dt><dd>{{ ev.service_date }}</dd>
+      <dt>{{ tf('invp.due_date') }} <span class="muted" lang="en">/ {{ te('invp.due_date') }}</span></dt><dd><b>{{ ev.due_date }}</b></dd>
+    </dl>
+  </header>
+  <div class="invoice-parties">
+    <section>
+      <h2>{{ tf('invp.seller') }} <span class="muted" lang="en">/ {{ te('invp.seller') }}</span></h2>
+      <p><b>{{ s.name }}</b></p>
+      {% if s.status_fr %}<p class="small">{{ s.status_fr }}{% if s.status_en %} <span class="muted" lang="en">/ {{ s.status_en }}</span>{% endif %}</p>{% endif %}
+      <p>{{ s.address }}</p><p>{{ s.postcode }} {{ s.city }}{% if s.country %}, {{ s.country }}{% endif %}</p>
+      <p class="small">SIREN {{ s.siren }} · {{ tf('invp.vat_no') }} <span class="muted" lang="en">/ {{ te('invp.vat_no') }}</span> {{ s.vat_number }}</p>
+      {% if s.email %}<p class="small">{{ s.email }}</p>{% endif %}
+    </section>
+    <section>
+      <h2>{{ tf('invp.buyer') }} <span class="muted" lang="en">/ {{ te('invp.buyer') }}</span></h2>
+      <p><b>{{ b.name }}</b></p>
+      <p>{{ b.address }}</p><p>{{ b.postcode }} {{ b.city }}, {{ L('licountry', b.country or 'FR') }}</p>
+      {% if b.siren %}<p class="small">SIREN {{ b.siren }}</p>{% endif %}
+      {% if b.vat_number %}<p class="small">{{ tf('invp.vat_no') }} <span class="muted" lang="en">/ {{ te('invp.vat_no') }}</span> {{ b.vat_number }}</p>{% endif %}
+      {% if b.reference %}<p class="small">{{ tf('invp.reference') }} <span class="muted" lang="en">/ {{ te('invp.reference') }}</span>&nbsp;: {{ b.reference }}</p>{% endif %}
+    </section>
+  </div>
+  <table class="invoice-lines">
+    <thead><tr><th>{{ tf('invp.designation') }}<br><span class="muted" lang="en">{{ te('invp.designation') }}</span></th><th>{{ tf('invp.qty') }}<br><span class="muted" lang="en">{{ te('invp.qty') }}</span></th>
+      <th>{{ tf('invp.unit') }}<br><span class="muted" lang="en">{{ te('invp.unit') }}</span></th><th>{{ tf('invp.rate') }}<br><span class="muted" lang="en">{{ te('invp.rate') }}</span></th>
+      <th>{{ tf('invp.amount') }}<br><span class="muted" lang="en">{{ te('invp.amount') }}</span></th></tr></thead>
+    <tbody>
+    {% for l in ev.lines or [] %}
+      <tr><td>{{ l.description_fr }}<br><span class="muted" lang="en">{{ l.description_en }}</span>
+        {% if l.terms_fr %}<br><span class="small">{{ l.terms_fr }}</span>{% endif %}{% if l.terms_en %}<br><span class="small muted" lang="en">{{ l.terms_en }}</span>{% endif %}</td>
+        <td class="num">{{ l.quantity }}</td><td class="num">{{ l.unit_price }} €</td><td class="num">{{ l.vat_rate }} %</td><td class="num">{{ l.net }} €</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="4">{{ tf('invp.net') }} <span class="muted" lang="en">/ {{ te('invp.net') }}</span></th><td class="num">{{ ev.net }} €</td></tr>
+      <tr><th colspan="4">{{ tf('invp.vat', rate=ev.vat_rate) }} <span class="muted" lang="en">/ {{ te('invp.vat', rate=ev.vat_rate) }}</span></th><td class="num">{{ ev.vat }} €</td></tr>
+      <tr><th colspan="4">{{ tf('invp.total') }} <span class="muted" lang="en">/ {{ te('invp.total') }}</span></th><td class="num"><b>{{ ev.total }} €</b></td></tr>
+    </tfoot>
+  </table>
+  <p class="small">{{ tf('invp.nature') }} <span class="muted" lang="en">/ {{ te('invp.nature') }}</span> · {{ ev.licence_id }}</p>
+  <section>
+    <h2>{{ tf('invp.terms') }} <span class="muted" lang="en">/ {{ te('invp.terms') }}</span></h2>
+    <ul class="invoice-mentions">{% for mn in ev.mentions or [] %}<li>{{ mn.fr }}<br><span class="muted" lang="en">{{ mn.en }}</span></li>{% endfor %}</ul>
+  </section>
+  <section>
+    <h2>{{ tf('invp.bank') }} <span class="muted" lang="en">/ {{ te('invp.bank') }}</span></h2>
+    <p class="small">{{ tf('invp.holder') }} <span class="muted" lang="en">/ {{ te('invp.holder') }}</span>&nbsp;: {{ k.holder }} · IBAN {{ k.iban }} · BIC {{ k.bic }}</p>
+  </section>
+</article>
+<section class="card no-print">
+  <h2>{{ t('invp.payments') }}</h2>
+  {% if inv.payment_rows %}<ul>{% for p in inv.payment_rows %}<li>{{ t('pay.row', amount=eur(p.amount), date=p.date, method=L('paymethod', p.method)) }}{% if p.reference %} · {{ p.reference }}{% endif %} · {{ p.actor|actor(lang) }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted small">{{ t('pay.none') }}</p>{% endif %}
+  <p><b>{{ t('invp.balance') }}</b> {{ eur(inv.balance) }} · {{ L('invstate', inv.state) }}{% if can_pay and inv.balance > 0 %} · <a href="/objects/{{ rec.objectId }}#invoice-{{ ev.invoice_no }}">{{ t('pay.title') }}</a>{% endif %}</p>
+  <p class="muted small">{{ t('invp.print') }}</p>
+</section>
+{% endblock %}

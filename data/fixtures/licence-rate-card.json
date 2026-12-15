@@ -1,0 +1,51 @@
+{
+ "kind": "licence_rate_card",
+ "version": "v0.2",
+ "date": "2026-10-16",
+ "changes": "v0.2 (16 Oct 2026, Workbench v5.36): the invoicing block - the terms every licence invoice carries; the fees above are unchanged",
+ "museum": "Musée National des Arts Réunis (fictional)",
+ "notice": "FICTIONAL rate card for the demonstration: every amount is invented to show the mechanism. A real museum sets its own card; French public-information re-use fees are capped at cost recovery (CRPA L. 324-2) - counsel confirms what may be charged for which image.",
+ "currency": "EUR",
+ "per": "image",
+ "default_duration_months": 36,
+ "long_term_factor": 1.5,
+ "territory_factor": {"france": 1.0, "eu": 1.4, "world": 2.0},
+ "tiers": {
+  "personal":   {"web": 0, "print": 0, "high_resolution": 0},
+  "education":  {"web": 0, "print": 0, "high_resolution": 0},
+  "research":   {"web": 0, "print": 0, "high_resolution": 0},
+  "editorial":  {"web": 40, "print": 60, "high_resolution": 90},
+  "catalogue":  {"web": 30, "print": 40, "high_resolution": 60},
+  "commercial": {"web": 180, "print": 350, "high_resolution": 450},
+  "advertising": {"web": 400, "print": 600, "high_resolution": 750},
+  "film_tv":    {"web": 150, "print": 250, "high_resolution": 300}
+ },
+ "services": {"new_photography_per_object": 90, "rush_48h_factor": 1.5},
+ "use_labels": {
+  "personal": {"fr": "personnel", "en": "personal"}, "education": {"fr": "pédagogique", "en": "educational"}, "research": {"fr": "de recherche", "en": "research"},
+  "editorial": {"fr": "éditorial (livre, presse, documentaire)", "en": "editorial (book, press, documentary)"},
+  "catalogue": {"fr": "catalogue d'exposition d'un musée partenaire", "en": "a partner museum's exhibition catalogue"},
+  "commercial": {"fr": "commercial (produits dérivés, emballages)", "en": "commercial (merchandise, packaging)"},
+  "advertising": {"fr": "publicitaire", "en": "advertising"}, "film_tv": {"fr": "audiovisuel (film, télévision)", "en": "film and television"}
+ },
+ "invoicing": {
+  "notice": "FICTIONAL placeholders (decisions page 10b): the museum is fictional, and so are its identifiers and bank details. The VAT rate is a question for the museum's finance office (10a): staged at 20 %, status TO_CONFIRM, and every invoice carries a staff warning until the status reads CONFIRMED.",
+  "series": "MNAR-LIC",
+  "digits": 6,
+  "currency": "EUR",
+  "nature": "services",
+  "vat": {"rate": "20", "status": "TO_CONFIRM", "basis": "CGI art. 278", "rounding": "per line, to the cent, half up",
+          "question_fr": "Taux de TVA à confirmer par le service financier du musée : 20 % (CGI art. 278) appliqué pour la démonstration, ou 10 % pour une cession de droits d'auteur (CGI art. 279 g ; BOFiP BOI-TVA-LIQ-30-20-100 § 220 ; autres droits à 20 %, § 270) ; et l'assujettissement d'un musée public pour cette activité reste à établir (CGI art. 256 B).",
+          "question_en": "VAT rate to be confirmed by the museum's finance office: 20 % (French Tax Code art. 278) applied for the demonstration, or 10 % for a transfer of authors' rights (art. 279 g; BOFiP BOI-TVA-LIQ-30-20-100 § 220; other rights at 20 %, § 270); and whether a public museum is liable to VAT for this activity is still to be established (art. 256 B)."},
+  "payment_days": 30,
+  "late_rate": "12.40",
+  "late_rate_fr": "taux de la BCE majoré de 10 points pour le 2e semestre 2026, C. com. art. L441-10",
+  "late_rate_en": "the ECB rate plus 10 points for the second half of 2026, Commercial Code art. L441-10",
+  "recovery_fee": "40.00",
+  "licensee_countries": ["FR"],
+  "seller": {"name": "Musée National des Arts Réunis", "status_fr": "établissement public (fictif)", "status_en": "public institution (fictional)",
+             "address": "1 rue de l'Exemple (adresse fictive)", "postcode": "75000", "city": "Paris", "country": "France",
+             "siren": "000 000 000 (fictif)", "vat_number": "FR00 000000000 (fictif)", "email": "images@mnar.example"},
+  "bank": {"holder": "Musée National des Arts Réunis (fictif)", "iban": "FR76 0000 0000 0000 0000 0000 000 (fictif)", "bic": "XXXXFRPPXXX (fictif)"}
+ }
+}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}{% block title %}{{ t('imp.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{% if running %}<meta http-equiv="refresh" content="5">{% endif %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> {% if batch %}<a href="/import">{{ t('imp.title') }}</a> <span class="sep">/</span> {{ t('imp.batch', name=batch) }}{% else %}{{ t('imp.title') }}{% endif %}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('imp.eyebrow') }}</p><h1>{{ t('imp.title') }}</h1><p class="lead">{{ t('imp.lead') }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+{% if notice %}<section class="notice ok"><b>✓</b> {{ notice }}</section>{% endif %}
+{% if not batch %}
+<form class="intake" method="post" action="/import" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="intake-grid">
+    <section class="card">
+      <h2>{{ t('imp.files') }}</h2>
+      <dl class="edit-fields one">
+        <dt><label for="export">{{ t('imp.export') }} <span class="req">*</span></label></dt>
+        <dd><input id="export" name="export" type="file" accept=".csv,.txt,text/csv" required><p class="muted small">{{ t('imp.export.help') }}</p></dd>
+        <dt><label for="photos">{{ t('imp.photos') }}</label></dt>
+        <dd><input id="photos" name="photos" type="file" accept=".zip,application/zip"><p class="muted small">{{ t('imp.photos.help') }}</p></dd>
+        <dt><label for="mapping">{{ t('imp.mapping') }}</label></dt>
+        <dd><input id="mapping" name="mapping" type="file" accept=".json,application/json"><p class="muted small">{{ t('imp.mapping.help') }}</p></dd>
+      </dl>
+      <p class="muted small">{{ t('imp.limits', rows=limits.rows, csv=limits.csv, zip=limits.zip, photo=limits.photo, x=x_rows) }}</p>
+      <p class="muted small">{{ t('imp.store.' ~ store_kind) }}</p>
+    </section>
+    <div class="intake-side">
+      <section class="card">
+        <h2>{{ t('imp.photo.rights') }}</h2>
+        <p class="muted small">{{ t('imp.photo.rights.help') }}</p>
+        <dl class="edit-fields one">
+          <dt><label for="photo_rights_holder">{{ t('intake.photo.holder') }}</label></dt><dd><select id="photo_rights_holder" name="photo_rights_holder">{% for h in photo_holders %}<option value="{{ h }}"{% if h == 'unknown' %} selected{% endif %}>{{ t('intake.photo.holder.' ~ h) }}</option>{% endfor %}</select>
+            <span class="muted small">{{ t('intake.photo.policy.' ~ (photo_policy or 'case-by-case')) }}</span></dd>
+          <dt><label for="photo_credit">{{ t('intake.photo.credit') }}</label></dt><dd><input id="photo_credit" name="photo_credit" type="text" placeholder="MNAR / atelier photographique"></dd>
+          <dt><label for="photo_licence">{{ t('intake.photo.licence') }}</label></dt><dd><input id="photo_licence" name="photo_licence" type="text" placeholder="CC0 · Licence Ouverte 2.0 · droits réservés"></dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>{{ t('imp.how') }}</h2>
+        <p class="small">{{ t('imp.how.dates') }}</p>
+        <p class="small">{{ t('imp.how.events') }}</p>
+      </section>
+    </div>
+  </div>
+  <p class="actions intake-actions">
+    <button class="btn approve primary">{{ t('imp.submit') }}</button>
+    <a class="btn ghost" href="/objects">{{ t('act.cancel') }}</a>
+    <span class="muted small soon">{{ t('imp.writes') }}</span>
+  </p>
+</form>
+<section class="card">
+  <h2>{{ t('imp.recent') }}</h2>
+  {% if batches %}<ul>{% for b in batches %}<li><a href="/import/{{ b }}">{{ t('imp.batch', name=b) }}</a></li>{% endfor %}</ul>{% else %}<p class="muted">{{ t('imp.none') }}</p>{% endif %}
+</section>
+{% else %}
+{% set c = rep.counts %}
+<section class="card">
+  <h2>{{ t('imp.report') }}</h2>
+  <div class="kpis">
+    <div class="kpi"><b>{{ c.rows_read }}</b><span>{{ t('imp.k.rows') }}</span></div>
+    <div class="kpi gold"><b>{{ c.ok }}</b><span>{{ t('imp.k.ok') }}</span></div>
+    <div class="kpi quiet"><b>{{ c.refused }}</b><span>{{ t('imp.k.refused') }}</span></div>
+    <div class="kpi"><b>{{ c.photos_matched }}</b><span>{{ t('imp.k.photos') }}</span></div>
+    <div class="kpi quiet"><b>{{ c.dates_understood }}</b><span>{{ t('imp.k.dates') }}</span></div>
+  </div>
+  <p class="small">{{ t('imp.k.detail', nophoto=c.objects_without_photo, unmatched=c.photos_unmatched, types=c.photos_type_refused, big=c.photos_too_large, text=c.dates_text_only, resume=c.resume) }}</p>
+  <p class="small">{{ t('imp.titles', named=c.titles.named, untitled=c.titles.untitled, empty=c.titles.empty) }}
+    {{ t('imp.makers') }} {% for q, n in c.makers_by_qualifier|dictsort %}{{ t('imp.q.' ~ q) }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  <p class="small muted">{{ t('imp.mapping.found', name=rep.mapping.name, n=rep.mapping.fields|length) }}{% if rep.mapping.ignored_columns %} {{ t('imp.mapping.ignored', cols=rep.mapping.ignored_columns|join(', ')) }}{% endif %}</p>
+  <p class="actions"><a class="btn ghost" href="/import/{{ batch }}/report.csv">{{ t('imp.report.csv') }}</a></p>
+</section>
+{% if rep.personal_data %}
+<section class="notice"><b>!</b> <strong>{{ t('imp.personal') }}</strong> - {{ t('imp.personal.help') }}
+  <ul>{% for p in rep.personal_data %}<li>{{ p.column }}{{ t('punct.colon') }}{{ t('imp.personal.' ~ ('email' if p.kind.startswith('e-mail') else 'phone')) }} ({{ p.rows }}){% if p.mapped %} - {{ t('imp.personal.mapped') }}{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if refused %}
+<section class="card">
+  <h2>{{ t('imp.refused.head') }}</h2>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{ t('imp.col.line') }}</th><th>{{ t('imp.col.inventory') }}</th><th>{{ t('imp.col.reason') }}</th><th>{{ t('imp.col.detail') }}</th></tr></thead>
+    <tbody>{% for r in refused %}<tr><td>{{ r.line }}</td><td>{{ r.inventory }}</td><td>{{ t('imp.reason.' ~ r.reason) }}</td><td>{{ r.detail or '' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% if sample %}
+<section class="card">
+  <h2>{{ t('imp.sample') }}</h2>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>{{ t('imp.col.line') }}</th><th>{{ t('imp.col.inventory') }}</th><th>{{ t('imp.col.title') }}</th><th>{{ t('imp.col.maker') }}</th><th>{{ t('imp.col.date') }}</th><th>{{ t('imp.col.photos') }}</th></tr></thead>
+    <tbody>{% for r in sample %}<tr><td>{{ r.line }}</td><td>{{ r.inventory }}</td><td>{{ r.fields.title or '' }}</td>
+      <td>{% if r.maker %}{{ r.maker.text }} <span class="muted small">({{ t('imp.q.' ~ r.maker.qualifier) }})</span>{% endif %}</td>
+      <td>{{ r.date.text }}{% if r.date['from'] is not none or r.date['to'] is not none %} <span class="muted small">{{ r.date['from'] if r.date['from'] is not none else '…' }}–{{ r.date['to'] if r.date['to'] is not none else '…' }}</span>{% endif %}</td>
+      <td>{{ r.photos|length }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+<section class="card">
+  <h2>{{ t('imp.load') }}</h2>
+  {% if state and state.error %}<p class="notice"><b>✕</b> {{ t('imp.err.load', why=state.error) }}</p>{% endif %}
+  {% if running %}
+    <p><strong>{{ t('imp.running', done=state.this_run_done or 0, total=state.this_run_total or c.ok) }}</strong></p>
+  {% elif last %}
+    <p>{{ t('imp.done', loaded=last.counts.loaded, completed=last.counts.completed, unchanged=last.counts.unchanged, errors=last.counts.errors, already=state.already_in or 0) }}</p>
+    {% if last.counts.flagged %}<p class="small">{{ t('imp.done.flagged', n=last.counts.flagged) }}</p>{% endif %}
+    {% if last.objects_per_s %}<p class="small muted">{{ t('imp.speed', ops=last.objects_per_s, secs=last.seconds) }}</p>{% endif %}
+    <p class="actions"><a class="btn ghost" href="/import/{{ batch }}/load.csv">{{ t('imp.load.csv') }}</a></p>
+  {% endif %}
+  {% if too_many %}
+    <p class="notice">{{ t('imp.too_many', n=c.ok, max=limits.rows) }}</p>
+  {% elif not running and not (state and state.done) and c.ok %}
+    <p class="small">{{ t('imp.plan', pace=rep.plan.pace_per_s, time=plan_time, n=c.ok, cost=rep.plan.proposals_cost_usd, per=proposals.per) }}</p>
+    <form method="post" action="/import/{{ batch }}/load">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="confirm_rows" value="{{ c.ok }}">
+      <p class="actions"><button class="btn approve primary">{{ t('imp.confirm', n=c.ok) }}</button> <span class="muted small soon">{{ t('imp.confirm.help') }}</span></p>
+    </form>
+  {% endif %}
+</section>
+{% if state and state.runs and not running %}
+<section class="card">
+  <h2>{{ t('imp.prop.title') }}</h2>
+  <p class="small">{{ t('imp.prop.help', backlog=proposals.backlog, budget=proposals.budget) }}</p>
+  <form method="post" action="/import/proposals">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="/import/{{ batch }}">
+    <p class="actions"><button class="btn">{{ t('imp.prop.button') }}</button></p>
+  </form>
+</section>
+{% endif %}
+<p><a href="/import">{{ t('imp.back') }}</a></p>
+{% endif %}
+{% endblock %}

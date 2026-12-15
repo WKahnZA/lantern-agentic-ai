@@ -1,0 +1,571 @@
+{% extends "base.html" %}{% block title %}{{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> {{ record.inventory or rec.objectId }}</p>
+{% set rd = rec.rights_decision %}
+{% if done == 'error' %}<section class="notice"><b>{{ t('done.error') }}</b> {{ flash_error or '—' }} <span class="small">{{ t('done.error.hint') }}</span></section>
+{% elif done %}<section class="notice ok"><b>✓</b> {{ t('done.' ~ done) }}</section>{% endif %}
+{% set cf = rec.content_flag %}{% if cf and not cf.cleared %}<section class="notice content-flag" role="alert"><b>{{ t('content.flag.title') }}</b>
+  {% if cf.status == 'unavailable' %}{{ t('content.flag.unavailable') }}{% else %}{{ t('content.flag.found') }}{% endif %}
+  <ul class="small">{% for f in cf.flags %}<li>{% if f.kind == 'prompt_attack' %}{{ t('content.flag.attack') }}{% else %}{{ t('content.where.' ~ f.where) }} · {{ f.category }} {{ f.severity }}/6{% endif %}</li>{% endfor %}</ul>
+  <span class="small">{{ t('content.flag.gate') }}</span>
+  {% if can_content %}<form class="inline" method="post" action="/objects/{{ rec.objectId }}/content/clear"><input type="hidden" name="csrf" value="{{ csrf }}"><label>{{ t('content.clear.reason') }} <input name="reason" required minlength="5"></label> <button type="submit">{{ t('content.clear.button') }}</button></form>{% endif %}
+</section>{% elif cf and cf.cleared %}<section class="notice"><span class="small">{{ t('content.cleared') }} {{ cf.cleared.by or '—' }} · « {{ cf.cleared.reason }} »{% if rec.assistants_requested and rec.assistants_requested.after == 'content_cleared' %} · <span id="content-asked">{{ t('content.cleared.asked') }}</span>{% endif %}</span></section>{% endif %}
+<section class="cartel {% if record.has_image %}with-photo{% endif %}">
+  {% if record.has_image %}<figure class="photo"><a href="/images/{{ rec.objectId }}/original" target="_blank" rel="noopener"><img src="/images/{{ rec.objectId }}/original" alt="{{ t('image.alt') }} — {{ title }}" decoding="async"></a><figcaption>{{ t('image.credit', m=(source_museum or record.museum_name or 'MNAR')) }}</figcaption></figure>{% endif %}
+  <div class="cartel-text">
+  <p class="eyebrow">{{ (record.inventory or rec.objectId)|sep }}{% if record.domain %} · {{ record.domain|sep }}{% endif %}{% if not record.has_image %} · <span class="tag wait-photo">{{ t('tag.no_photo') }}</span>{% endif %}</p>
+  <h1>{{ title }}</h1>
+  <p class="cartel-line">{{ (record.author|sep) if record.author else t('object.anon') }}{% if record.date %} · {{ record.date }}{% endif %}</p>
+  {% if record.technique or record.dimensions %}<p class="cartel-tech">{{ (record.technique or '')|sep }}{% if record.technique and record.dimensions %} · {% endif %}{{ (record.dimensions or '')|sep }}</p>{% endif %}
+  {% set coll = rec.collection %}{% set gone = coll and coll.collection_status not in ('IN_COLLECTION', 'ON_LOAN') %}{% set on_loan = coll and coll.collection_status == 'ON_LOAN' %}
+  <p class="cartel-status"><span class="pill {{ (rec_status or '')|lower }}">{{ L('status', rec_status) }}</span>
+    {% if gone %}<span class="pill coll coll-{{ coll.collection_status|lower }}">{{ L('collection', coll.collection_status) }}</span>{% endif %}
+    {% if rd %}<span class="pill rs-{{ (rd.rights_status or '')|lower }}">{{ L('rights', rd.rights_status) }}</span>{% else %}<span class="hint" title="{{ t('rights.hintonly') }}">{{ L('rights', rec.rights_hint) }} <i class="muted">({{ t('rights.hintonly') }})</i></span>{% endif %}
+    {% if rec.isSynthetic %}<span class="tag">{{ t('tag.synthetic') }}</span>{% endif %}</p>
+  {# what happens next — the human actions still open, one line per lane, named by role #}
+  <div class="next {% if not lanes.next %}quiet{% endif %}">
+    <p class="next-title">{{ t('lanes.title') }}</p>
+    {% if gone %}
+    <p class="small gone-line"><b>{{ L('collection', coll.collection_status) }}</b> · {{ coll.ts|ts(lang) }} · {{ coll.actor|actor(lang) }} — <i>{{ coll.reason }}</i>{% if coll.reference %} ({{ coll.reference }}){% endif %}</p>
+    <p class="small">{{ t('coll.gone.next') }}</p>
+    {% elif lanes.next %}
+    <ol class="next-list">
+      {% for lane, role in lanes.next %}
+      {% set who = t('next.you', role=L('role', role)) if (user and role in (user.roles or [])) else L('role', role) %}
+      <li class="next-{{ lane }} {% if user and role in (user.roles or []) %}mine{% endif %}"><a href="#lane-{{ lane }}">{% if lane == 'cat' %}{{ t('next.cat', role=who) }}{% elif lane == 'rights' %}{{ t('next.rights', role=who, s=L('rights', rd.rights_status if rd else rec.rights_hint)) }}{% else %}{{ t('next.prov', role=who) }}{% endif %}</a></li>
+      {% endfor %}
+    </ol>
+    <p class="muted small">{{ t('act.signed') }}</p>
+    {% elif rec_status == 'PUBLISHED' %}<p class="small">{{ t('lanes.published') }}</p>
+    {% elif rec_status == 'WITHDRAWN' %}<p class="small">{{ t('lanes.withdrawn') }}</p>
+    {% elif lanes.cat == 'done' and lanes.rights in ('decided', 'confirmed') and lanes.prov in ('clear', 'done') %}<p class="small">{{ t('lanes.ready') }}</p>
+    {% else %}<p class="small">{{ t('lanes.none') }}</p>{% endif %}
+  </div>
+  </div>
+</section>
+<div class="object-grid">
+  <section class="card record-card">
+    <h2>{{ t('object.record') }}</h2>
+    <dl class="record">
+      {% for k in RECORD_FIELDS %}{% if record.get(k) %}<dt>{{ L('field', k) }}</dt><dd>{{ record.get(k)|sep }}</dd>{% endif %}{% endfor %}
+    </dl>
+    {% include "register_entry.html" %}{# v5.35 - the archive entry, when the object came with one #}
+    {% if source_museum %}<p class="holder">{{ t('object.holder', m=source_museum) }}</p>{% endif %}
+    {# v5.11 — the object's place in the collection: never deleted, a signed status with a reason #}
+    <div class="coll {% if gone %}gone{% endif %}" id="lane-coll">
+      <p class="coll-title">{{ t('coll.title') }}</p>
+      {% if coll %}
+      <p class="coll-now"><span class="pill coll coll-{{ coll.collection_status|lower }}">{{ L('collection', coll.collection_status) }}</span> <span class="muted small">{{ coll.ts|ts(lang) }} · {{ coll.actor|actor(lang) }} — <i>{{ coll.reason }}</i>{% if coll.reference %} ({{ coll.reference }}){% endif %}{% if coll.keep_public %} · {{ t('coll.kept_public') }}{% endif %}</span></p>
+      {% if gone %}<p class="muted small">{{ t('coll.gone.public') }}</p>{% endif %}
+      {% if on_loan %}<p class="small loan-line">{{ t('coll.on_loan', venue=(coll.venue or coll.borrower), city=(coll.city or ''), country=(coll.country or ''), until=(coll.until or '—')) }}{% if coll.agreement %} · {{ coll.agreement }}{% endif %} — {{ t('coll.loan.public') }}</p>{% endif %}
+      {% if (rec.collection_history or [])|length > 1 %}<p class="muted small">{{ t('coll.history') }}{{ t('punct.colon') }}{% for h in rec.collection_history[:-1] %}{{ L('collection', h.collection_status) }} ({{ h.ts|ts(lang) }}){% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+      {% else %}<p class="muted small">{{ t('coll.in') }}</p>{% endif %}
+      {% if can_collection %}
+      <details class="again"><summary class="btn ghost small">✎ {{ t('coll.change') }}</summary>
+        <p class="muted small">{{ t('coll.lead') }}</p>
+        <form class="actions decide coll-form" method="post" action="/objects/{{ rec.objectId }}/status">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <select name="collection_status" aria-label="{{ t('act.newstatus') }}">{% for st in collection_statuses %}{% if st != (coll.collection_status if coll else 'IN_COLLECTION') %}<option value="{{ st }}">{{ L('collection', st) }}</option>{% endif %}{% endfor %}</select>
+          <input type="text" name="reason" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}" required>
+          <input type="text" name="reference" placeholder="{{ t('coll.reference') }}" aria-label="{{ t('coll.reference') }}">
+          <label class="small check"><input type="checkbox" name="keep_public" value="1"> {{ t('coll.keep_public') }}</label>
+          <details class="fold loan-fields"><summary>{{ t('coll.loan.fields') }}</summary>
+            <input type="text" name="borrower" placeholder="{{ t('coll.loan.borrower') }}" aria-label="{{ t('coll.loan.borrower') }}">
+            <input type="text" name="venue" placeholder="{{ t('coll.loan.venue') }}" aria-label="{{ t('coll.loan.venue') }}">
+            <input type="text" name="city" placeholder="{{ t('coll.loan.city') }}" aria-label="{{ t('coll.loan.city') }}">
+            <input type="text" name="country" placeholder="{{ t('coll.loan.country') }}" aria-label="{{ t('coll.loan.country') }}">
+            <input type="text" name="loan_from" inputmode="numeric" placeholder="{{ t('coll.loan.from') }}" aria-label="{{ t('coll.loan.from') }}">
+            <input type="text" name="until" inputmode="numeric" placeholder="{{ t('coll.loan.until') }}" aria-label="{{ t('coll.loan.until') }}">
+            <input type="text" name="agreement" placeholder="{{ t('coll.loan.agreement') }}" aria-label="{{ t('coll.loan.agreement') }}">
+          </details>
+          <button class="btn ghost" type="submit">✓ {{ t('coll.save') }}</button>
+          <span class="muted small soon">{{ t('act.signed') }}</span>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </section>
+  <div class="lanes">
+    {# lane 1 — cataloguing: Folio's proposals, the curator decides #}
+    <section class="card lane lane-cat ls-{{ lanes.cat }}" id="lane-cat">
+      <header class="lane-head">
+        <div><p class="lane-no">{{ t('lane.cat.eyebrow') }}</p><h2>{{ t('lane.cat') }} {% if proposals %}<span class="count">{{ proposals|length }}</span>{% endif %}</h2><p class="lane-who">{{ t('lane.cat.who') }}</p></div>
+        <span class="pill ls ls-{{ lanes.cat }}">{{ L('lanestate', lanes.cat) }}</span>
+      </header>
+      {% if rec.assistants_working %}
+      <div class="working" role="status" aria-live="polite">
+        <p><span class="spin">↻</span> <b>{{ t('working.title') }}</b></p>
+        <p class="small">{{ t('working.text', ts=rec.assistants_requested.ts|ts(lang), who=rec.assistants_requested.actor|actor(lang)) }}{% if rec.assistants_requested.national_ref %} {{ t('working.chosen', ref=rec.assistants_requested.national_ref) }}{% endif %}{% if rec.assistants_requested.reason and not rec.assistants_requested.national_ref %} — <i>{{ rec.assistants_requested.reason }}</i>{% endif %}</p>
+        {% if watch %}<p class="small watch-late" data-watch-late{% if watch.left %} hidden{% endif %}>{{ t('working.late') }}</p>{% endif %}
+      </div>
+      {% elif rec.assistants_completed %}{# v5.42.2 (unit 52b, brief item 5): Folio's time - what the curator waits for - apart from the whole pass's, with Trace's research; times with one decimal, rounded up, the French decimal comma #}{% set ac = rec.assistants_completed %}{% set tm = ac.get('timings_s') or {} %}{% set dec = ',' if lang == 'fr' else '.' %}{% set f_s = ('%.1f'|format([(tm.get('folio_s')|float) - 0.000001, 0.0]|max|round(1, 'ceil')))|replace('.', dec) %}{% set p_s = ('%.1f'|format([(ac.get('total_s')|float) - 0.000001, 0.0]|max|round(1, 'ceil')))|replace('.', dec) %}{% set t_s = ('%.1f'|format([(tm.get('trace_s')|float) - 0.000001, 0.0]|max|round(1, 'ceil')))|replace('.', dec) %}<p class="muted small host-done">{% if tm.get('folio_s') is not none %}{{ t('host.done.folio', f=f_s) }} · {% if tm.get('trace_s') is not none %}{{ t('host.done.pass_trace', s=p_s, tr=t_s) }}{% else %}{{ t('host.done.pass', s=p_s) }}{% endif %}{% elif ac.get('for') == 'trace' and tm.get('trace_s') is not none %}{{ t('host.done.trace', tr=t_s) }}{% else %}{{ t('host.done', s=ac.total_s) }}{% endif %}</p>{% endif %}
+      {% if can_cat and not gone and not rec.assistants_working and (proposals or rec.assistants_completed or (cf and cf.cleared)) %}
+      <details class="again ask"><summary class="btn secondary small">↻ {{ t('act.ask') }}</summary>
+        <p class="muted small">{{ t('act.ask.lead') }}</p>
+        <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/assistants">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="text" name="reason" placeholder="{{ t('act.ask.reason') }}" aria-label="{{ t('act.ask.reason') }}">
+          <button class="btn secondary" type="submit">↻ {{ t('act.ask') }}</button>
+          <span class="muted small soon">{{ t('act.signed') }}</span>
+        </form>
+      </details>{% endif %}
+      {% set is_info = (rec.record_type or record.record_type) == 'info' %}
+      {% if is_info %}
+        <p class="info-note"><span class="pill info">{{ t('info.badge') }}{% if record.category %} · {{ L('infocat', record.category) }}{% endif %}</span> {{ t('info.lane') }}{% if info_note and t(info_note) %} <span class="muted">{{ t(info_note) }}</span>{% endif %}</p>
+        {% if record.valid_to %}<p class="small {% if record.valid_to < today %}bad{% else %}muted{% endif %}">{{ t('info.valid_to') }} {{ record.valid_to }}{% if record.valid_to < today %} — {{ t('info.expired') }}{% endif %}</p>{% endif %}
+        {% if lanes.cat == 'pending' and (can_info or can_validate) and not lanes.gone %}
+        <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/validate-information">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn approve" type="submit">✓ {{ t('act.validate.info') }}</button>
+        </form>
+        {% elif lanes.cat == 'pending' %}<p class="muted small">{{ t('act.notyours', role=L('role', 'VisitorServices')) }}</p>{% endif %}
+      {% elif not proposals %}<p class="muted">{{ t('lane.cat.none') }}{% if rec.assistants_requested %} <span class="human">· {{ t('lane.requested') }} {{ rec.assistants_requested.ts|ts(lang) }}</span>{% endif %}</p>
+        {# v5.35 - nothing to review: a curator may catalogue the object by hand (the seven fields of the M1 bar) #}
+        {% if lanes.cat == 'pending' and can_validate and not lanes.gone and rec_status not in ('VALIDATED', 'PUBLISHED', 'WITHDRAWN') and not rec.assistants_working %}<p class="actions hand"><a class="btn approve" href="/objects/{{ rec.objectId }}/catalogue">✎ {{ t('hand.open') }}</a> <span class="muted small soon">{{ t('hand.open.note') }}</span></p>{% endif %}{% endif %}
+      {% if proposals and lang != 'fr' %}<p class="muted small frnote">{{ t('proposal.frnote') }}</p>{% endif %}
+      {% if rec.last_edit %}<p class="edit-note small"><b>{{ L('event', 'RecordEdited') }}</b> · {{ rec.last_edit.ts|ts(lang) }} · {{ rec.last_edit.actor|actor(lang) }}{% if rec.last_edit.decision == 'returned' %} — {{ t('act.return') }}{{ t('punct.colon') }}<i>{{ rec.last_edit.reason }}</i>{% elif rec.last_edit.edits %} — {% for f, v in rec.last_edit.edits.items() %}{{ L('pfield', f) }} → <i>{{ as_text(v) }}</i>{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</p>{% endif %}
+      {% if rec.publication %}<p class="edit-note small pub"><b>{{ t('pub.written') }}</b> · {{ rec.publication.ts|ts(lang) }}{% if rec.publication.republish %} · {{ t('pub.republished') }}{% endif %}{% if rec.publication.corpus_version %} · <code>{{ rec.publication.corpus_version }}</code>{% endif %}</p>{% endif %}
+      {% if rec.withdrawal and rec_status == 'WITHDRAWN' %}<p class="edit-note small bad"><b>{{ t('pub.withdrawn') }}</b> · {{ rec.withdrawal.ts|ts(lang) }}{% if rec.withdrawn_reason %} — <i>{{ rec.withdrawn_reason }}</i>{% endif %}</p>
+      {% set wdn = rec.withdrawal_noted %}{% if wdn and (wdn.seq or 0) >= (rec.withdrawal.seq or 0) %}<p class="edit-note small" id="withdrawal-noted">{{ t('wd.noted') }} · {{ wdn.ts|ts(lang) }} · {{ wdn.actor|actor(lang) }}{% if wdn.note %} — <i>{{ wdn.note }}</i>{% endif %}</p>
+      {% else %}<p class="edit-note small" id="withdrawal-told">{{ t('wd.told') }}</p>{% if can_rights %}<form class="inline" method="post" action="/objects/{{ rec.objectId }}/withdrawal/noted"><input type="hidden" name="csrf" value="{{ csrf }}"><label>{{ t('wd.note.label') }} <input name="note" maxlength="500"></label> <button class="btn" type="submit">{{ t('wd.note.button') }}</button></form>{% endif %}{% endif %}{% endif %}
+      {% if rec.validation %}<p class="edit-note small ok"><b>{{ L('event', 'RecordValidated') }}</b> · {{ rec.validated_at|ts(lang) }} · {{ rec.validated_by|actor(lang) }}{% if rec.corrected %} — {{ t('cat.corrected') }} {{ rec.corrected.ts|ts(lang) }}{{ t('punct.colon') }}<i>{{ rec.corrected.reason }}</i>{% endif %}</p>
+      {% if rec_status in ('VALIDATED', 'PUBLISHED') and can_validate %}<p class="actions"><a class="btn ghost" href="/objects/{{ rec.objectId }}/correct">✎ {{ t('act.correct') }}</a> <span class="muted small soon">{{ t('act.again.note') }}</span></p>{% endif %}{% endif %}
+      {% set total = proposals|length %}
+      {% for p in proposals|reverse %}{% set is_latest = loop.first %}{% set n = total - loop.index0 %}{% set open_cat = lanes.cat in ('review', 'edited') and is_latest %}
+      {% if loop.index == 2 %}<details class="earlier"><summary class="btn ghost small">{{ t('proposal.earlier', n=total - 1) }}</summary>{% endif %}
+      <article class="proposal {% if not is_latest %}superseded{% endif %}">
+        <p class="meta"><b>{{ t('proposal.seq', n=n, total=total) }}</b> · {% if is_latest %}<span class="latest">{{ t('proposal.latest') }}</span>{% else %}<span class="muted">{{ t('proposal.superseded', by=total) }}</span>{% endif %} · {{ (p.agent or {}).get('name', 'Folio') }}{% if (p.agent or {}).get('model') %} · {{ p.agent.model }}{% endif %} · {{ p.ts|ts(lang) }} · <span class="human">{{ t('proposal.human') }}</span></p>
+        {% if p.tools %}<p class="tools small"><b>{{ t('proposal.tools') }}</b>{{ t('punct.colon') }}{% for u in p.tools %}<span class="tag tool {% if u.by_model %}model{% endif %} {% if u.by_person %}person{% endif %}" {% if u.by_model %}title="{{ t('proposal.tools.model') }}"{% endif %}>{{ u.text }}</span> {% endfor %}</p>{% endif %}
+        {% for u in p.tools if u.candidates and is_latest and not rec.assistants_working %}
+        <div class="candidates">
+          <p class="small">{{ t('cand.title') }}</p>
+          <ul>
+            {% for c in u.candidates %}
+            <li><b>{{ c.holder or '—' }}</b> · {{ c.ref }}{% set facts = [c.date, c.dimensions, c.technique, c.denomination]|select|list %}{% if facts %} · <span class="muted">{{ facts|join(' · ') }}</span>{% endif %}{% if c.url %} · <a href="{{ c.url }}" target="_blank" rel="noopener">{{ t('cand.open') }}</a>{% endif %}
+              {% if can_cat and not lanes.gone %}<form class="inline" method="post" action="/objects/{{ rec.objectId }}/assistants"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="national_ref" value="{{ c.ref }}"><input type="hidden" name="reason" value="{{ c.holder or '' }} {{ c.ref }}"><button class="btn ghost small" type="submit">✓ {{ t('cand.use') }}</button></form>{% endif %}</li>
+            {% endfor %}
+          </ul>
+          {% if not can_cat %}<p class="muted small">{{ t('cand.notyours') }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        {% if p.feedback %}<p class="feedback small"><b>{{ t('proposal.feedback') }}</b>{{ t('punct.colon') }}<i>{{ p.feedback }}</i></p>{% endif %}
+        {% if p.image_seen %}<p class="tools small"><b>{{ t('proposal.saw') }}</b>{{ t('punct.colon') }}<i>{{ p.image_seen[lang] if p.image_seen[lang] is defined else p.image_seen.en }}</i></p>{% endif %}
+        <div class="diff-wrap">
+        <table class="grid small diff">
+          <colgroup><col style="width:15%"><col style="width:21%"><col style="width:26%"><col style="width:14%"><col style="width:24%"></colgroup>
+          <thead><tr><th>{{ t('proposal.field') }}</th><th>{{ t('proposal.current') }}</th><th>{{ t('proposal.proposed') }}</th><th>{{ t('proposal.confidence') }}</th><th>{{ t('proposal.why') }}</th></tr></thead>
+          <tbody>
+          {% for row in p.rows %}
+          <tr>
+            <td class="fld">{{ L('pfield', row.field) }}</td>
+            <td class="cur">{{ row.current or '—' }}</td>
+            <td class="new {% if row.same %}same{% endif %} {% if row.gap %}gap{% endif %}">{% if row.gap %}<span class="gap-mark">— {{ t('proposal.gap') }}</span>{% else %}{{ row.proposed }}{% endif %}{% if row.proposed_en %}<span class="in-en small"><b>{{ t('proposal.in_en') }}</b>{{ t('punct.colon') }}{{ row.proposed_en }}</span>{% endif %}{% if row.citation %}<span class="cite small">{{ t('proposal.cite') }}{% if row.citation.holder %} · {{ row.citation.holder }}{% endif %}{% if row.citation.url %} · <a href="{{ row.citation.url }}" target="_blank" rel="noopener">{{ row.citation.ref }}</a>{% else %} · {{ row.citation.ref }}{% endif %}{% if row.citation.chosen_by %} · {{ t('proposal.cite.chosen') }} {{ row.citation.chosen_by }}{% endif %}</span>{% endif %}{% if row.authority %}<span class="authority"><b>{{ t('proposal.authority') }}</b>{{ t('punct.colon') }}{{ row.authority.preferred }}{{ row.authority.dates }}{% if row.authority.count %} · {{ t('proposal.authority.objects', n=row.authority.count) }}{% endif %}{% if row.authority.id %} · <code>{{ row.authority.id }}</code>{% endif %}</span>{% endif %}{% if row.range %}<span class="authority">{{ row.range }}</span>{% endif %}{% if row.read %}<span class="cite small read">{{ t('read.none.tag') if row.read.none else t('read.tag') }}{% for r in row.read.uncertain %} · <b>{{ t('read.uncertain') }}</b>{{ t('punct.colon') }}« {{ r.text }} » ({{ r.place }}){% endfor %}</span>{% endif %}</td>
+            <td class="conf-cell">{% if row.confidence is not none %}<span class="pct">{{ ((row.confidence or 0) * 100)|round|int }} %</span><span class="meter {{ conf_class(row.confidence) }}"><i style="width:{{ ((row.confidence or 0) * 100)|round|int }}%"></i></span>{% else %}—{% endif %}</td>
+            <td class="why">{{ row.why or '' }}{% if p.check and p.check.judge %}{% set jd = p.check.judge %}{# v5.42.0: the judge's mark beside the field #}{% if jd.status == 'running' %}<span class="judge small pending">{{ t('judge.title') }}{{ t('punct.colon') }}{{ t('judge.pending') }}</span>{% elif jd.status == 'done' and jd.marks and row.field in jd.marks %}{% set jm = jd.marks[row.field] %}<span class="judge small judge-{{ jm.mark }}"{% if jm.why %} title="{{ jm.why }}"{% endif %}>{{ t('judge.title') }}{{ t('punct.colon') }}{{ t('judge.mark.' ~ jm.mark) }}{% if jm.failure_mode %} · {{ t('judge.fm.' ~ jm.failure_mode) }}{% elif jm.photo %} · {{ t('judge.photo') }}{% endif %}</span>{% endif %}{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        {% if p.rows|selectattr('gap')|list %}<p class="muted small gap-note">{{ t('proposal.gap.note') }}</p>{% endif %}
+        {% if p.check %}<p class="check check-{{ p.check.verdict }}"><b>{{ t('check.title') }}</b> · <span class="verdict">{{ t('check.' ~ p.check.verdict) }}</span>{% for f in p.check.flags %} <span class="tag {% if p.check.verdict == 'needs_attention' %}warn{% endif %}">{{ f[lang] if f[lang] is defined else f.en }}</span>{% endfor %} <span class="muted small">· {{ p.check.ts|ts(lang) }}</span>{% if p.check.judge %}{% set jd = p.check.judge %}{% set jsecs = '%.1f'|format(jd.seconds or 0) %} <span class="muted small judge-note">· {% if jd.status == 'running' %}{{ t('judge.running', s=(jd.budget_s or 45)|int) }}{% elif jd.status == 'done' %}{{ t('judge.ran', runtime=jd.runtime, s=(jsecs.replace('.', ',') if lang == 'fr' else jsecs)) }}{% else %}{{ t('judge.did_not_run', why=t('why.' ~ (jd.kind or 'error'))) }}{% endif %}</span>{% endif %}</p>
+        {% elif rec.assistants_requested %}<p class="check muted small">{{ t('check.none') }}</p>{% endif %}
+        {% if p.flags %}<p class="flags"><b>{{ t('proposal.flags') }}</b> {% for f in p.flags %}<span class="tag warn {% if not f.translated %}fr{% endif %}" {% if not f.translated %}title="{{ t('proposal.flag.fr') }}"{% endif %}>{% if f.label %}<b>{{ f.label }}</b> — {% endif %}{{ f.text }}</span> {% endfor %}</p>{% endif %}
+        {% if open_cat and can_cat %}
+        {# v5.35.2 - the review in place: the proposal's fields are boxes under the diff (which stays); a declared gap is an empty box with the
+           assistant's reason; Validate with no box changed is still "accepted as is", a changed box is an edit. The first, disabled button
+           is the form's default: Enter in a box submits nothing - only a pressed button decides. #}
+        <form class="decide review" method="post" action="/objects/{{ rec.objectId }}/cataloguing">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="proposal_seq" value="{{ p.seq }}">
+          <button type="submit" disabled hidden aria-hidden="true" tabindex="-1"></button>
+          <p class="muted small review-lead">{{ t('review.lead') }}</p>
+          <dl class="edit-fields review-fields">
+            {% for row in p.rows %}
+            <dt><label for="rv-{{ row.field }}">{{ L('pfield', row.field) }}</label>{% if row.field == 'keywords' %}<span class="muted small"> ({{ t('edit.keywords') }})</span>{% endif %}</dt>
+            <dd>{% if row.field == 'description' %}<textarea id="rv-{{ row.field }}" name="f_{{ row.field }}" rows="5"{% if row.gap %} placeholder="{{ t('review.gap.ph') }}"{% endif %}>{{ row.box }}</textarea>
+              {% else %}<input id="rv-{{ row.field }}" name="f_{{ row.field }}" type="text" value="{{ row.box }}"{% if row.gap %} placeholder="{{ t('review.gap.ph') }}"{% endif %}>{% endif %}
+              {% if row.gap %}<p class="muted small why gap-why">{{ t('proposal.gap') }}{{ t('punct.colon') }}{{ row.why }}</p>{% endif %}
+              {% if row.read %}<p class="muted small why read-why">{{ t('read.none') if row.read.none else t('read.photo') }}{% for r in row.read.uncertain %}<br><b>{{ t('read.uncertain') }}</b>{{ t('punct.colon') }}« {{ r.text }} » ({{ r.place }}){% endfor %}</p>{% endif %}</dd>
+            {% endfor %}
+          </dl>
+          <p class="actions decide">
+          {% if can_validate %}<button class="btn approve" name="action" value="validate">✓ {{ t('act.validate') }}</button>
+          <a class="btn ghost" href="/objects/{{ rec.objectId }}/edit/{{ p.seq }}">✎ {{ t('act.editthen') }}</a>
+          {% else %}<button class="btn approve" name="action" value="accept">✓ {{ t('act.accept') }}</button>
+          <a class="btn ghost" href="/objects/{{ rec.objectId }}/edit/{{ p.seq }}">✎ {{ t('act.editfor') }}</a>{% endif %}
+          <span class="return"><input type="text" name="reason" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}"><button class="btn reject" name="action" value="return">✕ {{ t('act.return') }}</button></span>
+          <span class="muted small soon">{{ t('lane.cat.validate.note') if can_validate else t('act.signed') }}</span>
+          </p>
+        </form>
+        {% elif open_cat %}<p class="muted small">{{ t('act.notyours', role=L('role', 'Curator')) }}</p>{% endif %}
+      </article>
+      {% if loop.last and total > 1 %}</details>{% endif %}
+      {% endfor %}
+    </section>
+    {# lane 2 — rights and licences: Cachet's decision, the rights officer confirms #}
+    <section class="card lane lane-rights ls-{{ lanes.rights }}" id="lane-rights">
+      <header class="lane-head">
+        <div><p class="lane-no">{{ t('lane.rights.eyebrow') }}</p><h2>{{ t('lane.rights') }}</h2><p class="lane-who">{{ t('lane.rights.who') }}</p></div>
+        <span class="pill ls ls-{{ lanes.rights }}">{% if lanes.rights == 'review' %}{{ t('lane.rights.review') }}{% else %}{{ L('lanestate', lanes.rights) }}{% endif %}</span>
+      </header>
+      {% if rd %}
+        <p class="rights-head"><span class="pill rs-{{ (rd.rights_status or '')|lower }}">{{ L('rights', rd.rights_status) }}</span>
+          <span class="muted small">{{ rd.ts|ts(lang) }} · {% if rd.by_person %}{{ t('rights.confirmed') }}{% else %}{{ t('rights.decided') }}{% endif %} {{ rd.actor|actor(lang) }} · {{ rd.rule_version }}</span></p>
+        <dl class="record rights">
+          <dt>{{ t('rights.rule') }}</dt><dd><b>{{ rd.rule }}</b> — {{ rx.note }}</dd>
+          {% if rx.basis %}<dt>{{ t('rights.basis') }}</dt><dd>{% for k, v in rx.basis %}{{ k }}{{ t('punct.colon') }}{{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>{% endif %}
+          {% if rx.loan %}<dt>{{ t('rights.loan') }}</dt><dd class="rights-loan">{{ rx.loan }}</dd>{% endif %}
+          <dt>{{ t('rights.text') }}</dt><dd>{{ rx.text }}</dd>
+          <dt>{{ t('rights.media') }}</dt><dd>{{ rx.media }}</dd>
+          <dt>{{ t('rights.statement') }}</dt><dd><a href="{{ rd.rightsstatements_uri }}" target="_blank" rel="noopener">{{ rd.rightsstatements_uri }}</a></dd>
+        </dl>
+        {% if lanes.rights == 'review' %}<p class="human small">⚑ {{ t('rights.human') }}{% if rd.escalate_to %} ({{ L('role', rd.escalate_to) }}){% endif %}</p>
+        {% if can_rights %}
+        <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/rights">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn approve" name="action" value="confirm">✓ {{ t('act.confirm.long') }}</button>
+          <span class="override"><select name="status" aria-label="{{ t('act.newstatus') }}">{% for st in rights_statuses %}<option value="{{ st }}" {% if st == rd.rights_status %}selected{% endif %}>{{ L('rights', st) }}</option>{% endfor %}</select>
+          <input type="text" name="reason" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}" required><button class="btn ghost" name="action" value="override">✎ {{ t('act.override.long') }}</button></span>
+          <span class="muted small soon">{{ t('act.signed') }}</span>
+        </form>
+        {% else %}<p class="muted small">{{ t('act.notyours', role=L('role', 'RightsOfficer')) }}</p>{% endif %}
+        {% elif lanes.rights == 'decided' %}<p class="muted small">{{ t('rights.auto') }}</p>{% endif %}
+        {% if lanes.rights in ('decided', 'confirmed') and can_rights and not lanes.gone %}
+        <details class="again"><summary class="btn ghost small">✎ {{ t('act.again.rights') }}</summary>
+        <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/rights">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <span class="override"><select name="status" aria-label="{{ t('act.newstatus') }}">{% for st in rights_statuses %}<option value="{{ st }}" {% if st == rd.rights_status %}selected{% endif %}>{{ L('rights', st) }}</option>{% endfor %}</select>
+          <input type="text" name="reason" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}" required><button class="btn ghost" name="action" value="override">✎ {{ t('act.override.long') }}</button></span>
+          <span class="muted small soon">{{ t('act.again.note') }}</span>
+        </form></details>{% endif %}
+      {% else %}
+        <p class="muted">{{ t('rights.none') }} <span class="hint">{{ L('rights', rec.rights_hint) }}</span></p>
+      {% endif %}
+    </section>
+    {# licences (v5.19, E-05b) — the register of image-use requests: the assistant answers by rule, the rights officer signs the fee-bearing ones #}
+    {% if not (record.record_type == 'info') %}
+    <section class="card lane lane-lic {% if lanes.next and ('lic', 'RightsOfficer') in lanes.next %}ls-review{% else %}ls-clear{% endif %}" id="lane-lic">
+      <header class="lane-head">
+        <div><p class="lane-no">{{ t('lane.lic.eyebrow') }}</p><h2>{{ t('lane.lic') }}</h2><p class="lane-who">{{ t('lane.lic.who') }}</p></div>
+        <span class="pill {% if licensable %}rs-public_domain{% else %}ls-clear{% endif %}">{{ t('lic.state.licensable') if licensable else t('lic.state.notlicensable') }}</span>{# v5.42.3 (24b part K): a short state, like the other lanes' #}
+      </header>
+      <p class="small lic-note">{{ t('lic.licensable') if licensable else t('lic.notlicensable') }}</p>{# v5.42.3: the sentence, under the lane's heading #}
+      {% if licence_rows %}
+      <ol class="lic-list">
+      {% for q in licence_rows %}
+        <li class="lic {% if q.waits %}lic-waits{% endif %}">
+          <p><b>{{ q.requester }}</b>{% if q.organisation %} · {{ q.organisation }}{% endif %} · {{ L('licuse', q.use) }} · {{ L('licformat', q.format) }} · {{ L('licterritory', q.territory) }}{% if q.duration_months %} · {{ q.duration_months }} {{ 'mois' if lang == 'fr' else 'months' }}{% endif %}
+            <span class="muted small">· {{ q.ts|ts(lang) }} · {{ q.actor|actor(lang) }}</span>{% if q.purpose %}<br><span class="muted small">{{ q.purpose }}</span>{% endif %}</p>
+          {% set a = q.assessment %}
+          {% if a %}
+            <p class="small"><b>{{ t('lic.assessed') }}</b> · <span class="pill lt-{{ (a.tier or '')|lower }}">{{ L('lictier.decided' if q.decision else 'lictier', a.tier) }}</span>{# v5.42.8 (unit 66): once signed or declined, no 'to sign' #}
+              {% if a.tier == 'RATE_CARD' %} · {{ t('lic.fee') }} {{ '%.2f'|format(a.fee_eur or 0) }} €{% endif %} — {{ a.reason_en if lang == 'en' else a.reason }}</p>
+            {% if a.tier in ('OPEN_ACCESS', 'RATE_CARD') %}<p class="small muted">{{ t('lic.terms') }}{{ t('punct.colon') }}{{ a.terms_en if lang == 'en' else a.terms }}</p>{% endif %}
+          {% else %}
+            <p class="small muted">{{ t('lic.awaiting') }}</p>
+            {% if watch %}<p class="small watch-late" data-watch-late{% if watch.left %} hidden{% endif %}>{{ t('working.late') }}</p>{% endif %}{# v5.42.3 (24b part K): the page watches for the answer; past 3 minutes it says so #}
+          {% endif %}
+          {% set d = q.decision %}
+          {% if d and d.type == 'LicenceIssued' %}
+            <p class="small ok">✓ {% if d.issued_by_rule %}{{ t('lic.issued_rule') }}{% else %}{{ t('lic.issued_person') }} · {{ d.actor|actor(lang) }}{% endif %} · {{ d.licence_id }}{% if d.licensee and d.licensee.name %} · {{ d.licensee.name }}{% endif %}{% if q.revoked %} · <b>{{ t('lic.revoked') }}</b>{% endif %}</p>
+            {# v5.36 (L-08): a paid licence's invoice - its summary, the invoice page, a payment recorded once; or "Issue the invoice" when it has none #}
+            {% if q.invoice %}{% set i = q.invoice %}
+            <div class="lic-invoice" id="invoice-{{ i.no }}">
+              <p class="small"><b>{{ t('inv.title') }}</b> · {{ t('inv.summary', no=i.no, date=i.issue_date, net='%.2f €'|format(i.net), rate=i.vat_rate, vat='%.2f €'|format(i.vat), total='%.2f €'|format(i.total), due=i.due_date, paid='%.2f €'|format(i.paid), balance='%.2f €'|format(i.balance)) }}
+                · <span class="pill{% if i.state == 'paid' %} ok{% elif i.state == 'overdue' %} bad{% endif %}">{{ L('invstate', i.state) }}</span> · <a href="/objects/{{ rec.objectId }}/invoice/{{ i.no }}">{{ t('inv.open') }}</a></p>
+              {% if i.vat_status != 'CONFIRMED' %}<p class="small"><span class="tag warn">{{ t('inv.vat.warn') }}</span></p>{% endif %}
+              {% if can_lic and i.balance > 0 %}
+              <form class="actions pay" method="post" action="/objects/{{ rec.objectId }}/invoice/{{ i.no }}/payment">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="form_id" value="{{ i.form_id }}">
+                <label class="small">{{ t('pay.amount') }} <input type="text" name="amount" value="{{ '%.2f'|format(i.balance) }}" inputmode="decimal" size="9"></label>
+                <label class="small">{{ t('pay.date') }} <input type="date" name="date" value="{{ today }}"></label>
+                <label class="small">{{ t('pay.method') }} <select name="method">{% for mth in ('transfer', 'cheque', 'card', 'other') %}<option value="{{ mth }}">{{ L('paymethod', mth) }}</option>{% endfor %}</select></label>
+                <label class="small">{{ t('pay.reference') }} <input type="text" name="reference" size="14"></label>
+                <button class="btn approve">{{ t('act.pay') }}</button>
+                <span class="muted small">{{ t('pay.once') }}</span>
+              </form>
+              {% endif %}
+            </div>
+            {% elif q.needs_invoice %}
+            <p class="small muted">{{ t('inv.none') }}{% if can_lic %} <a class="btn ghost small" href="/objects/{{ rec.objectId }}/licence/{{ q.seq }}/sign">{{ t('act.inv.issue') }}</a>{% endif %}</p>
+            {% endif %}
+          {% elif d and d.type == 'LicenceDeclined' %}
+            <p class="small"><b>✕ {{ t('lic.declined') }}</b> · {{ d.actor|actor(lang) }} — {{ d.reason }}</p>
+          {% elif q.waits and a.tier == 'RATE_CARD' %}
+            {% if can_lic %}
+            <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/licence/{{ q.seq }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              {% if q.sign_billing %}<a class="btn approve" href="/objects/{{ rec.objectId }}/licence/{{ q.seq }}/sign">✓ {{ t('act.lic.sign_invoice') }}</a>{# v5.36: a paid licence is signed with the licensee's billing details, and invoiced #}
+              {% else %}<button class="btn approve" name="action" value="issue">✓ {{ t('act.lic.issue') }}</button>{% endif %}
+              <span class="override"><input type="text" name="reason" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}"><button class="btn ghost" name="action" value="decline">✕ {{ t('act.lic.decline') }}</button></span>
+              <span class="muted small soon">{{ t('act.signed') }}</span>
+            </form>
+            {% else %}<p class="muted small">{{ t('act.notyours', role=L('role', 'RightsOfficer')) }}</p>{% endif %}
+          {% elif q.waits %}{# v5.42.9 (unit 68): a waiting request of any other tier (not licensable as it stands, the depositor's or the person's consent) - Decline with its reason, no Sign #}
+            {% if can_lic %}
+            <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/licence/{{ q.seq }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <span class="override"><input type="text" name="reason" placeholder="{{ t('act.lic.decline_why') }}" aria-label="{{ t('act.reason') }}"><button class="btn ghost" name="action" value="decline">✕ {{ t('act.lic.decline') }}</button></span>
+              <span class="muted small soon">{{ t('act.signed') }}</span>
+            </form>
+            {% else %}<p class="muted small">{{ t('act.notyours', role=L('role', 'RightsOfficer')) }}</p>{% endif %}
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ol>
+      {% else %}<p class="muted small">{{ t('lic.none') }}</p>{% endif %}
+      {% if can_lic_request and not lanes.gone %}<p class="actions"><a class="btn ghost small" href="/objects/{{ rec.objectId }}/licence/new">{{ t('lic.new') }}</a></p>{% endif %}
+    </section>
+    {% endif %}
+    {# loans (v5.22, E-21) — a partner's request; Maquette's feasibility is computed when read; the head of collections agrees or declines #}
+    {% if not (record.record_type == 'info') %}
+    <section class="card lane lane-loan {% if lanes.next and ('loan', 'HeadOfCollections') in lanes.next %}ls-review{% else %}ls-clear{% endif %}" id="lane-loan">
+      <header class="lane-head">
+        <div><p class="lane-no">{{ t('lane.loan.eyebrow') }}</p><h2>{{ t('lane.loan') }}</h2><p class="lane-who">{{ t('lane.loan.who') }}</p></div>
+      </header>
+      {% if loan_rows %}
+      <ol class="lic-list">
+      {% for q in loan_rows %}
+        <li class="lic {% if q.waits %}lic-waits{% endif %}">
+          <p><b>{{ q.borrower }}</b>{% if q.venue and q.venue != q.borrower %} · {{ q.venue }}{% endif %}{% if q.city %} · {{ q.city }}{% endif %}{% if q.country %} · {{ q.country }}{% endif %}{% if q.loan_from or q.until %} · {{ q.loan_from or '…' }} → {{ q.until or '…' }}{% endif %}{% if q.exhibition %} · « {{ q.exhibition }} »{% endif %}
+            <span class="muted small">· {{ q.ts|ts(lang) }} · {{ q.actor|actor(lang) }}</span>{% if q.purpose %}<br><span class="muted small">{{ q.purpose }}</span>{% endif %}</p>
+          {% if q.dossier_id %}{% set ds = q.dossier or {} %}{% set tw = q.this_work or {} %}
+          <p class="small dossier-line"><b>{{ t('loan.dossier.line', id=q.dossier_id, n=(ds.works or [])|length, total='%.0f'|format((ds.totals or {}).total or 0), this='%.0f'|format(tw.total or 0)) }}</b></p>
+          <p class="small muted">{{ t('loan.dossier.costs', fee='%.0f'|format(tw.fee or 0), pack='%.0f'|format((tw.packing or 0) + (tw.condition or 0)), ship='%.0f'|format((tw.transport or 0) + (tw.courier or 0)), premium=(('%.0f'|format(tw.premium) ~ ' €') if tw.premium is not none else t('loan.dossier.premium.none'))) }}</p>
+          <details class="fold small"><summary>{{ t('loan.dossier.works') }}</summary><ul>{% for w in ds.works or [] %}<li>{% if w.ref == rec.objectId %}<b>{{ w.title }}</b>{% else %}<a href="/objects/{{ w.ref }}#lane-loan">{{ w.title }}</a>{% endif %} — {{ '%.0f'|format(w.total or 0) }} €</li>{% endfor %}</ul></details>
+          {% endif %}
+          {% set d = q.decision %}
+          {% if q.waits and q.feasibility %}
+            <p class="small"><b>{{ t('loan.feas') }}</b> · <span class="pill pf pf-{{ q.feasibility.flag|lower }}">{{ t('plan.flag.' ~ q.feasibility.flag) }}</span></p>
+            <ul class="small reasons">{% for x in q.feasibility.reasons %}<li class="sev-{{ x.severity }}">{{ x.en if lang == 'en' else x.fr }}</li>{% endfor %}</ul>
+            {% if can_loan %}
+            <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/loan/{{ q.seq }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button class="btn approve" name="action" value="agree">✓ {{ t('act.loan.agree') }}</button>
+              <span class="override"><input type="text" name="reason" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}"><button class="btn ghost" name="action" value="decline">✕ {{ t('act.loan.decline') }}</button></span>
+              <span class="muted small soon">{{ t('act.signed') }}</span>
+            </form>
+            {% else %}<p class="muted small">{{ t('act.notyours', role=L('role', 'HeadOfCollections')) }}</p>{% endif %}
+          {% elif d and d.type == 'LoanAgreed' %}
+            <p class="small ok">✓ {{ t('loan.agreed') }} · {{ d.actor|actor(lang) }} · {{ t('loan.feas') }}{{ t('punct.colon') }}{{ t('plan.flag.' ~ (d.feasibility.flag if d.feasibility else 'CONDITIONAL')) }}{% if d.note %} — {{ d.note }}{% endif %}</p>
+            <p class="muted small">{{ t('loan.next') }}</p>
+            {% set tm = q.terms %}{# v5.40 (unit 42): the money the signed agreement records #}
+            {% if tm %}<p class="small loan-terms"><b>{{ t('loan.terms.title') }}</b> · {{ t('loan.terms.basis.' ~ tm.basis) }}{% if tm.basis != 'no-charge' %} · {{ tm.amount_text }}{% endif %} · {{ tm.partner }}{% if tm.period_from or tm.period_to %} · {{ tm.period_from or '…' }} → {{ tm.period_to or '…' }}{% endif %}{% if tm.agreement_url %} · <a href="{{ tm.agreement_url }}" target="_blank" rel="noopener">{{ t('loan.terms.agreement') }} ↗</a>{% endif %} <span class="muted small">· {{ tm.ts|ts(lang) }} · {{ tm.actor|actor(lang) }}</span></p>
+            {% else %}<p class="small muted loan-terms-none">{{ t('loan.terms.none') }}</p>{% endif %}
+            {% set av = (agreement_view or {}).get(q.seq) if tm else None %}{# v5.41.3 (unit 48): the signed agreement's PDF, its versions, its state in storage #}
+            {% if av %}{% set f = av.files[0] %}<p class="small loan-file">{% if can_loan_doc %}<a href="/objects/{{ rec.objectId }}/loan/{{ q.seq }}/agreement">{{ t('agreement.file', size=f.size_text, who=f.uploaded_by.display or f.uploaded_by.id, when=f.when_text) }}</a>{% else %}{{ t('agreement.file', size=f.size_text, who=f.uploaded_by.display or f.uploaded_by.id, when=f.when_text) }}{% endif %} <span class="muted small">· {{ t('agreement.version', n=f.version) }} · <span title="{{ t('agreement.sha', sha=f.sha256) }}">SHA-256 {{ f.sha256[:12] }}…</span></span>{% if av.state in ('changed', 'missing') %} <span class="tag warn">{{ t('agreement.state.' ~ av.state) }}</span>{% endif %}</p>
+            {% if av.files|length > 1 %}<details class="fold small"><summary>{{ t('agreement.earlier', n=av.files|length - 1) }}</summary><ul class="small">{% for g in av.files[1:] %}<li>{% if can_loan_doc %}<a href="/objects/{{ rec.objectId }}/loan/{{ q.seq }}/agreement?v={{ g.version }}">{{ t('agreement.version', n=g.version) }}</a>{% else %}{{ t('agreement.version', n=g.version) }}{% endif %} · {{ g.size_text }} · {{ g.uploaded_by.display or g.uploaded_by.id }} · {{ g.when_text }}</li>{% endfor %}</ul></details>{% endif %}{% endif %}
+            {% if q.partnership %}<p class="small">{{ t('loan.partnership', name=q.partnership.name) }} · <a href="/partnerships#{{ q.partnership.partnership_id }}">{{ q.partnership.partnership_id }}</a></p>{% endif %}
+            {% if can_loan %}
+            <details class="fold small"{% if not tm %} open{% endif %}><summary>{{ t('loan.terms.change' if tm else 'loan.terms.record') }}</summary>
+              <form class="actions terms" method="post" action="/objects/{{ rec.objectId }}/loan/{{ q.seq }}/terms" enctype="multipart/form-data">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <label>{{ t('loan.terms.basis') }} <select name="basis">{% for b in ('fee', 'cost-recovery', 'no-charge') %}<option value="{{ b }}"{% if tm and tm.basis == b %} selected{% endif %}>{{ t('loan.terms.basis.' ~ b) }}</option>{% endfor %}</select></label>
+                <label>{{ t('loan.terms.amount') }} <input name="amount_eur" inputmode="decimal" size="10" value="{{ tm.amount_eur if tm else '' }}"></label>
+                <label>{{ t('loan.terms.partner') }} <input name="partner" value="{{ tm.partner if tm else (q.borrower or '') }}"></label>
+                <label>{{ t('loan.terms.from') }} <input type="date" name="period_from" value="{{ tm.period_from if tm else (q.loan_from or '') }}"></label>
+                <label>{{ t('loan.terms.to') }} <input type="date" name="period_to" value="{{ tm.period_to if tm else (q.until or '') }}"></label>
+                <label>{{ t('loan.terms.link') }} <input type="url" name="agreement_url" placeholder="https://" value="{{ tm.agreement_url if tm else '' }}"></label>
+                <label>{{ t('agreement.upload') }} <input type="file" name="agreement_file" accept="application/pdf,.pdf"></label>
+                {% if tm and tm.agreement_file %}<p class="muted small">{{ t('agreement.current', n=tm.agreement_file.version) }}</p>{% endif %}
+                <p class="muted small">{{ t('agreement.hint') }}</p>
+                <button class="btn small">{{ t('loan.terms.save') }}</button> <span class="muted small soon">{{ t('act.signed') }}</span>
+                <p class="muted small">{{ t('loan.terms.hint') }}</p>
+              </form>
+            </details>
+            {% endif %}
+          {% elif d and d.type == 'LoanDeclined' %}
+            <p class="small"><b>✕ {{ t('loan.declined') }}</b> · {{ d.actor|actor(lang) }} — {{ d.reason }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ol>
+      {% else %}<p class="muted small">{{ t('loan.none') }}</p>{% endif %}
+      {% if can_loan_request and not lanes.gone %}<p class="actions"><a class="btn ghost small" href="/objects/{{ rec.objectId }}/loan/new">{{ t('loan.new') }}</a></p>{% endif %}
+    </section>
+    {% endif %}
+    {# lane 3 — provenance: Trace's research (v5.15) and the imported history's watch terms; the curator reads or flags #}
+    <section class="card lane lane-prov ls-{{ lanes.prov }}" id="lane-prov">
+      <header class="lane-head">
+        <div><p class="lane-no">{{ t('lane.prov.eyebrow') }}</p><h2>{{ t('lane.prov') }}</h2><p class="lane-who">{{ t('lane.prov.who') }}</p></div>
+        <span class="pill ls ls-{{ lanes.prov }}">{{ L('lanestate', lanes.prov) }}</span>
+      </header>
+      {% set pv = rec.provenance %}{% set pd = rec.provenance_deferred %}{% set must_read = rec.provenance_watch or (pv and pv.must_read) %}
+      {% if must_read %}
+        <p class="prov-flag"><b>⚑ {{ t('provenance.watch') }}</b> — {{ t('lane.prov.flag') }} <i>{{ as_text(rec.provenance_watch) if rec.provenance_watch else t('prov.touches') }}</i></p>
+      {% endif %}
+      {% if pv %}
+      <div class="trace" id="trace">
+        <p class="trace-head"><b>{{ t('prov.title') }}</b> · <span class="muted small">{{ pv.ts|ts(lang) }}{% if pv.agent %} · {{ pv.agent.name }}{% if pv.agent.model %}, {{ pv.agent.model }}{% endif %}{% endif %}{% if pv.version %} · {{ pv.version }}{% endif %}</span></p>
+        <p class="trace-summary">{{ t('prov.summary', n=(pv.chain or [])|length, g=(pv.gaps or [])|length, grade=L('grade', pv.grade)) }}
+          <span class="pill grade grade-{{ pv.grade }}" title="{{ t('prov.grade.help') }}">{{ L('grade', pv.grade) }}</span>
+          {% if pv.unverified_externally %}<span class="pill warn">{{ t('prov.unverified') }}</span>{% endif %}
+          {% if pv.image_used %}<span class="muted small">· {{ t('prov.image') }}</span>{% endif %}</p>
+        {% if pv.note %}<p class="trace-note small">{{ pv.note[lang] if pv.note is mapping else pv.note }}</p>{% endif %}
+        {% if pv.touches_1933_1945 or pv.watch %}<p class="prov-badge">⚑ {{ t('prov.badge') }}{% if pv.watch %} — {{ t('prov.watchterms') }} <i>{{ pv.watch|join(', ') }}</i>{% endif %}</p>{% endif %}
+        {% if pv.national_match %}<p class="small cite">{{ t('prov.national') }} — <b>{{ pv.national_match.holder or '—' }}</b> · {{ pv.national_match.ref }}{% if pv.national_match.citation and pv.national_match.citation.url %} · <a href="{{ pv.national_match.citation.url }}" target="_blank" rel="noopener">{{ pv.national_match.citation.url }}</a>{% endif %}{% if pv.national_match.citation and pv.national_match.citation.licence %} · <span class="muted">{{ pv.national_match.citation.licence }}</span>{% endif %}</p>
+        {% elif pv.external_status == 'ok' %}<p class="small muted">{{ t('prov.national.none') }}</p>{% endif %}
+        {% for sm in pv.source_matches or [] %}<p class="small cite">{{ t('prov.source.match') }} — <b>{{ sm.label or sm.source }}</b> · {{ sm.ref }}{% if sm.citation and sm.citation.url %} · <a href="{{ sm.citation.url }}" target="_blank" rel="noopener noreferrer">{{ sm.citation.url }}</a>{% endif %}{% if sm.trial %} · <span class="pill proposed">{{ t('prov.source.trial') }}</span>{% endif %}</p>{% endfor %}{# v5.37: a match in a source added on the Sources page #}
+        <p class="small label-row">{{ t('prov.chain') }}</p>
+        {% if pv.chain %}
+        <ol class="chain">
+          {% for l in pv.chain %}
+          <li class="link grade-{{ l.grade }} kind-{{ l.kind }} {% if l.watch %}watch{% endif %}">
+            <span class="years">{% if l.from %}{{ l.from }}{% if l.to and l.to != l.from %}–{{ l.to }}{% endif %}{% else %}—{% endif %}</span>
+            <span class="kind">{{ L('linkkind', l.kind) }}</span>
+            <q class="passage">{{ l.text }}</q>
+            <span class="src small muted">{% if l.source and l.source.kind == 'external_source' %}{{ l.source.label or l.source.source }}{% if l.source.ref %} · {{ l.source.ref }}{% endif %}{% if l.source.trial %} · <b>{{ t('prov.source.trial') }}</b>{% endif %}{% elif l.source and l.source.kind == 'national_catalogue' %}{{ t('prov.source.national') }}{% if l.source.holder %} · {{ l.source.holder }}{% endif %}{% if l.source.ref %} · {{ l.source.ref }}{% endif %}{% else %}{{ t('prov.source.museum') }}{% if l.source and l.source.field %} · {{ L('field', l.source.field) }}{% endif %}{% endif %}</span>
+            <span class="pill grade grade-{{ l.grade }}">{{ L('grade', l.grade) }}</span>
+            {% if l.watch %}<span class="pill warn">⚑ {{ l.watch|join(', ') }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}<p class="muted small">{{ t('prov.nochain') }}</p>{% endif %}
+        {% if pv.gaps %}
+        <p class="small label-row">{{ t('prov.gaps') }}</p>
+        <ul class="gaps">{# v5.42.2 (unit 52b): the origin gap #}{% for g in pv.gaps %}<li class="{% if g.touches_1933_1945 %}touch{% endif %}">{% if g.origin and g.years is none %}{{ t('trm.origin.gap', a=(g['from'] or '…'), b=(g['to'] or '…')) }}{% else %}{{ t('prov.gap.line', a=g['from'], b=g['to'], y=g.years) }}{% if g.note %} — {{ t('trm.origin.mark') if g.note == 'origin not documented' else t('prov.gap.making') }}{% endif %}{% if g.origin and g.note != 'origin not documented' %} · <b>{{ t('trm.origin.mark') }}</b>{% endif %}{% endif %}{% if g.touches_1933_1945 %} · <b>{{ t('prov.touches') }}</b>{% endif %}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if pv.sources_consulted %}<p class="small muted consulted">{{ t('prov.consulted') }}{{ t('punct.colon') }}{% for c in pv.sources_consulted %}{# v5.42.2 (unit 52b, brief item 6): each source's time; a source out of time says so #}{% set dec = ',' if lang == 'fr' else '.' %}{{ c.label or c.source }}{% if c.trial %} ({{ t('prov.source.trial') }}){% endif %} — {% if c.timed_out %}{% if c.get('limit_s') is not none %}{{ t('prov.consulted.timeout', s=('%.1f'|format([(c.get('limit_s')|float) - 0.000001, 0.0]|max|round(1, 'ceil')))|replace('.', dec)) }}{% else %}{{ t('prov.consulted.timeout0') }}{% endif %}{% elif c.status == 'ok' %}{{ t('prov.consulted.ok') }}{% if c.get('s') is not none %} {{ t('prov.consulted.in', s=('%.1f'|format([(c.get('s')|float) - 0.000001, 0.0]|max|round(1, 'ceil')))|replace('.', dec)) }}{% endif %}{% elif c.status == 'unavailable' %}{{ t('prov.consulted.down') }}{% elif c.status == 'skipped' %}{{ t('prov.consulted.skipped') }}{% else %}{{ t('prov.consulted.nc') }}{% endif %}{% if c.at %} ({{ c.at|ts(lang) }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+        {# ---- v5.42.1 BEGIN (21 Oct 2026, unit 52): Trace v1.0 - what the model read (each link with its quote), the names to confirm, the leads followed, where to look next (suggestions, never links); or why the rules alone read this chain. Older events carry no runtime: nothing here shows. #}
+        {% if pv.runtime %}
+        <div class="trace-model" id="trace-model">
+          {% set rt = pv.runtime or '' %}
+          {% if pv.model_status == 'read' %}
+          <p class="small label-row">{{ t('trm.title') }} <span class="muted">· {% if rt.startswith('foundry-agent:') %}{{ t('trm.by.agent', n=rt.split(':', 1)[1]) }}{% else %}{{ t('trm.by.model', m=rt.split(':', 1)[1] if ':' in rt else rt) }}{% endif %}</span></p>
+          <p class="small muted">{{ t('trm.intro') }}</p>
+          {# ---- v5.42.2 BEGIN (21 Oct 2026, unit 52b): the origin first - documented with its quote, or not documented (a first gap) #}
+          {% if pv.origin %}<p class="small trm-origin"><b>{{ t('trm.origin') }}</b>{{ t('punct.colon') }}{% if pv.origin.documented %}{{ t('trm.origin.kind.' ~ pv.origin.kind) }} — <b>{{ pv.origin.holder }}</b>{% if pv.origin.place %} · {{ pv.origin.place }}{% endif %}{% if pv.origin.date %} · {{ pv.origin.date }}{% endif %} <q class="passage">{{ pv.origin.quote }}</q>{% else %}{{ t('trm.origin.none') }}{% endif %}</p>{% endif %}
+          {# ---- v5.42.2 END #}
+          {% if pv.model_links %}
+          <ol class="chain model-links">
+            {% for m in pv.model_links %}
+            <li class="link grade-{{ m.grade }} {% if m.watch %}watch{% endif %}">
+              <span class="years">{% if m['from'] %}{{ m['from'] }}{% if m['to'] and m['to'] != m['from'] %}–{{ m['to'] }}{% endif %}{% else %}—{% endif %}</span>
+              <span class="kind">{{ t('trm.role.' ~ (m.role or 'none')) }}</span>
+              <b class="holder">{{ m.holder }}</b>{% if m.place %} · {{ m.place }}{% endif %}{% if m.date %} · {{ m.date }}{% endif %}{% if m.how %} · <i>{{ m.how }}</i>{% endif %}
+              <q class="passage">{{ m.quote }}</q>
+              <span class="src small muted">{% if m.source and m.source.kind == 'external_source' %}{{ m.source.label or m.source.source }}{% if m.source.ref %} · {{ m.source.ref }}{% endif %}{% if m.source.trial %} · <b>{{ t('prov.source.trial') }}</b>{% endif %}{% elif m.source and m.source.kind == 'national_catalogue' %}{{ t('prov.source.national') }}{% if m.source.holder %} · {{ m.source.holder }}{% endif %}{% if m.source.ref %} · {{ m.source.ref }}{% endif %}{% else %}{{ t('prov.source.museum') }}{% if m.source and m.source.field %} · {{ L('field', m.source.field) }}{% endif %}{% endif %}{% if m.found_in == 'lead' %} · {{ t('trm.fromlead', n=m.lead) }}{% elif m.reads is not none %} · {{ t('trm.reads', n=m.reads + 1) }}{% endif %}</span>
+              {% if m.watch %}<span class="pill warn">⚑ {{ m.watch|join(', ') }}</span>{% endif %}
+            </li>
+            {% endfor %}
+          </ol>
+          {% else %}<p class="muted small">{{ t('trm.none') }}</p>{% endif %}
+          {% if pv.dropped %}<p class="small muted">{{ t('trm.dropped', n=pv.dropped) }}</p>{% endif %}
+          {% if pv.rules_only and pv.rules_only.grade and pv.rules_only.grade != pv.grade %}<p class="small"><b>{{ t('trm.weaker', a=L('grade', pv.rules_only.grade), b=L('grade', pv.grade)) }}</b></p>{% endif %}
+          {% if pv.name_proposals %}
+          <p class="small label-row">{{ t('trm.names') }}</p>
+          <ul class="names small">{% for g in pv.name_proposals %}<li><span class="pill proposed">{{ t('trm.names.badge') }}</span> {% for v in g.variants %}<b>{{ v.name }}</b> <q class="passage">{{ v.quote }}</q>{% if not loop.last %} · {% endif %}{% endfor %}{% if g.why %} <span class="muted">— {{ g.why }}</span>{% endif %}</li>{% endfor %}</ul>
+          {% endif %}
+          {% if pv.leads %}
+          <p class="small label-row">{{ t('trm.leads') }}</p>
+          <ul class="leads small">{% for d in pv.leads %}<li><b>{{ d.name }}</b> — {{ t('trm.lead.' ~ d.status) }}{% for f in d.found or [] %}{% if f.read == 'read' %} · {{ f.label or f.source }} · {{ f.ref }}{% endif %}{% endfor %}{% if d.by == 'model' %} · {{ t('trm.lead.bymodel') }}{% endif %} <span class="muted">· {{ t('trm.lead.query') }}{{ t('punct.colon') }}<i>{{ d.query }}</i></span></li>{% endfor %}</ul>
+          {% endif %}
+          {% if pv.suggestions %}
+          <div class="suggestions">
+            <p class="small label-row">{{ t('trm.next') }} <span class="pill proposed">{{ t('trm.next.badge') }}</span></p>
+            <ul class="small">{% for s in pv.suggestions %}<li><b>{{ t('trm.kind.' ~ s.kind) }}</b> — {{ t('trm.next.search') }}{{ t('punct.colon') }}<i>{{ s.search_for }}</i>{% if s.why and (s.why[lang] or s.why.en) %} — {{ s.why[lang] or s.why.en }}{% endif %} <span class="muted">({% if s.target and s.target.type == 'gap' %}{{ t('trm.next.gap', a=s.target['from'], b=s.target['to']) }}{% elif s.target %}{{ t('trm.next.flag', w=s.target.term) }}{% endif %})</span></li>{% endfor %}</ul>
+          </div>
+          {% endif %}
+          {# ---- v5.42.2 BEGIN (21 Oct 2026, unit 52b): the chain in the profession's written form, to copy for the researcher's file #}
+          {% if pv.standard_text %}
+          <div class="prov-standard" id="prov-standard">
+            <p class="small label-row">{{ t('trm.std.title') }}</p>
+            <p class="small muted">{{ t('trm.std.help') }}</p>
+            <textarea class="prov-standard-text" readonly rows="12" style="width:100%" aria-label="{{ t('trm.std.title') }}">{{ pv.standard_text[lang] or pv.standard_text.en }}</textarea>
+            <button type="button" class="btn ghost small" onclick="var a=this.previousElementSibling;a.select();if(navigator.clipboard){navigator.clipboard.writeText(a.value)}else{document.execCommand('copy')}">{{ t('trm.std.copy') }}</button>
+          </div>
+          {% endif %}
+          {# ---- v5.42.2 END #}
+          {% else %}
+          <p class="small muted trm-fallback"><b>{{ t('trm.fallback') }}</b> — {{ pv.model_note[lang] if pv.model_note is mapping else '' }}</p>
+          {% endif %}
+        </div>
+        {% endif %}
+        {# ---- v5.42.1 END #}
+        {% if (rec.provenance_history or [])|length > 1 %}<p class="small muted">{{ t('prov.history') }}{{ t('punct.colon') }}{{ (rec.provenance_history|length) - 1 }}</p>{% endif %}
+        {% if user and (user.roles or [])|select('in', ['Curator', 'HeadOfCollections'])|list %}<p class="small"><a href="/sources?ref={{ rec.objectId }}#add">{{ t('prov.sources.add') }}</a></p>{% endif %}{# v5.37: add a source, tested on this work #}
+      </div>
+      {% endif %}
+      {% if pd %}
+      <p class="deferred {% if pd.final %}final{% endif %}"><b>⏲ {{ t('prov.deferred') }}</b> · {{ pd.ts|ts(lang) }} — {{ pd.note[lang] if pd.note is mapping else (pd.note or '') }}
+        {% if pd.final %}<br><span class="small">{{ t('prov.deferred.final') }}</span>{% elif pd.retry_after %}<br><span class="small muted">{{ t('prov.deferred.retry', at=pd.retry_after|ts(lang)) }}</span>{% endif %}</p>
+      {% endif %}
+      {% if rec.research_requested %}<div class="working" role="status" aria-live="polite"><p><span class="spin">↻</span> <b>{{ t('working.research') }}</b></p><p class="small">{{ t('prov.requested') }} {{ rec.research_requested.ts|ts(lang) }} · {{ rec.research_requested.actor|actor(lang) }} {{ t('prov.requested.wait') }}</p>{% if watch %}<p class="small watch-late" data-watch-late{% if watch.left %} hidden{% endif %}>{{ t('working.late') }}</p>{% endif %}</div>{% endif %}
+      {% if must_read or (rec.isSynthetic and pv) %}{# M13 option B (16 Oct): Read / Flag on every Trace chain of a test object - the decision that stops M13's clock #}
+        {% if rec.provenance_reviewed and lanes.prov != 'flag' %}<p class="edit-note small {% if rec.provenance_reviewed.outcome != 'flagged' %}ok{% endif %}"><b>{{ L('event', 'ProvenanceReviewed') }}</b> · {{ rec.provenance_reviewed.ts|ts(lang) }} · {{ rec.provenance_reviewed.actor|actor(lang) }} — {{ t('act.flag') if rec.provenance_reviewed.outcome == 'flagged' else t('act.read') }}{% if rec.provenance_reviewed.note %}{{ t('punct.colon') }}<i>{{ rec.provenance_reviewed.note }}</i>{% endif %}</p>
+        {% if can_prov and not lanes.gone %}<details class="again"><summary class="btn ghost small">✎ {{ t('act.again.prov') }}</summary>
+        <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/provenance">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn approve" name="action" value="read">✓ {{ t('act.read') }}</button>
+          <span class="return"><input type="text" name="note" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}"><button class="btn reject" name="action" value="flag">⚑ {{ t('act.flag') }}</button></span>
+          <span class="muted small soon">{{ t('act.again.note') }}</span>
+        </form></details>{% endif %}
+        {% elif can_prov %}
+        <form class="actions decide" method="post" action="/objects/{{ rec.objectId }}/provenance">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn approve" name="action" value="read">✓ {{ t('act.read') }}</button>
+          <span class="return"><input type="text" name="note" placeholder="{{ t('act.reason') }}" aria-label="{{ t('act.reason') }}"><button class="btn reject" name="action" value="flag">⚑ {{ t('act.flag') }}</button></span>
+        </form>
+        {% else %}<p class="muted small">{{ t('act.notyours', role=L('role', 'Curator')) }}</p>{% endif %}
+      {% elif not pv and not pd %}
+        <p class="muted">{{ t('lane.prov.none') }}</p>
+      {% endif %}
+      {% if can_prov and not lanes.gone and (pv or pd) %}
+      <form class="actions research {% if pd and pd.final %}prominent{% endif %}" method="post" action="/objects/{{ rec.objectId }}/research">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="text" name="reason" placeholder="{{ t('act.research.reason') }}" aria-label="{{ t('act.research.reason') }}">
+        <button class="btn {% if pd and pd.final %}approve{% else %}ghost{% endif %} small" type="submit">↻ {{ t('act.research.again') }}</button>
+        <span class="muted small">{{ t('act.research.note') }}</span>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+<section class="card">
+  <h2>{{ t('history.title') }}</h2>
+  <ol class="timeline">
+    {% for e in events %}
+    <li class="ev-{{ e.type|lower }}">
+      <span class="dot"></span>
+      <div class="ev"><span class="ev-type">{{ L('event', e.type) }}</span> <span class="ev-code">{{ e.type }} · {{ e.seq }}</span>
+        <span class="ev-meta">{{ e.ts|ts(lang) }} · {{ e.actor|actor(lang) }}{% if e.agent %} ({{ e.agent.name }}{% if e.agent.model %}, {{ e.agent.model }}{% endif %}){% endif %}</span></div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="muted small">{{ t('history.note') }}</p>
+</section>
+{% if watch and watch.left %}
+<div id="watch" hidden data-url="/api/objects/{{ rec.objectId|urlencode }}/working" data-seq="{{ watch.seq }}" data-left="{{ watch.left }}" data-every="{{ watch.every }}"></div>
+<script>
+/* v5.33 (14 Oct 2026; Alex: "ask the agents again doesn't refresh once the agent is finished - I had to press refresh myself"): while the
+   assistants or the research work on this object, ask every 3 s for the object's latest event (the store, not the shared copy; no-store)
+   and reload as soon as something new is there; stop when the 3 minutes from the request are up and say so. Without script the page
+   head's 12-s refresh does the same job. A reason being typed is not thrown away: the reload waits until the field is left. */
+(function () {
+  var w = document.getElementById('watch');
+  if (!w) return;
+  var url = w.getAttribute('data-url'), seq = parseInt(w.getAttribute('data-seq'), 10) || 0;
+  var every = (parseInt(w.getAttribute('data-every'), 10) || 3) * 1000;
+  var until = Date.now() + (parseInt(w.getAttribute('data-left'), 10) || 0) * 1000;
+  function late() {
+    var ps = document.querySelectorAll('[data-watch-late]');
+    for (var i = 0; i < ps.length; i++) { ps[i].hidden = false; }
+  }
+  function reload() {
+    if (document.querySelector('form[data-sent="1"]')) return;              // a form is being sent: its answer is the next page
+    var a = document.activeElement;
+    if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type === 'text')) && a.value) { setTimeout(reload, every); return; }
+    location.reload();
+  }
+  function tick() {
+    if (Date.now() >= until) { late(); return; }                             // 3 minutes: stop asking, say "still working - refresh later"
+    if (!window.fetch) { setTimeout(function () { location.reload(); }, 12000 - every); return; }
+    fetch(url, {cache: 'no-store', credentials: 'same-origin', headers: {'Accept': 'application/json'}})
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+      .then(function (s) { if (s.seq > seq || !s.working) { reload(); } else { setTimeout(tick, every); } })
+      .catch(function () { setTimeout(function () { if (Date.now() < until) { location.reload(); } else { late(); } }, 12000); });   // the store or the session: the 12-s reload, as before
+  }
+  setTimeout(tick, every);
+})();
+</script>
+{% endif %}
+{% endblock %}

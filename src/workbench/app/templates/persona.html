@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero narrow">
+  <p class="eyebrow">{{ t('persona.eyebrow') }}</p>
+  <h1>{{ t('persona.title') }}</h1>
+  <p class="lead">{{ t('persona.text') }}</p>
+</section>
+<section class="personas">
+  {% for k, p in personas.items() %}
+  <a class="persona" href="/login?persona={{ k }}">
+    <span class="avatar big">{{ initials(p.name) }}</span>
+    <span class="persona-name">{{ p.name }}</span>
+    <span class="persona-role">{% for r in p.roles %}{{ L('role', r) }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

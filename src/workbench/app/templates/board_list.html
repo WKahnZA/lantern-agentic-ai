@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}{{ value }} {{ heading }} · {{ t('board.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.34 (14 Oct 2026; Alex: "clicking on it should give me what 7 works and where are they"): the list behind one tile - the rows
+   BOARD_SETS[key] gives, the very rows the board counted, from the same read model; each row opens the object at the lane that explains it #}
+<p class="bl-back"><a href="{{ back }}">‹ {{ t('bl.back') }}</a></p>
+<section class="page-head bl-head">
+  <div>
+    <p class="eyebrow">{{ t('board.' ~ which) }} · {{ section }}</p>
+    <h1 class="bl-title"><span class="bl-value">{{ value }}</span> {{ heading }}</h1>
+    {% if note %}<p class="muted small bl-note">{{ note }}</p>{% endif %}
+    <p class="lead bl-what">{{ what }}</p>
+  </div>
+</section>
+<p class="muted small bl-count">{% if pages > 1 %}{{ t('bl.count.of', n=count, a=start + 1, b=start + rows|length) }}{% elif measure in ('sum', 'median', 'p95', 'pct', 'ratio', 'revenue') %}{{ t('bl.count.' ~ measure, n=count) }}{% else %}{{ t('bl.count', n=count) }}{% endif %}</p>
+<section class="card table-card">
+{% if rows %}
+<table class="grid bl-grid" id="bl-{{ key }}">
+  <thead><tr>{% for c in cols %}<th scope="col" class="c-{{ col_codes[loop.index0] }}">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr data-ref="{{ r.ref }}">{% for c in r.cells %}{% if loop.index0 == r.link and r.href %}<td class="ttl"><a href="{{ r.href }}">{{ c.text }}</a>{% if c.sub %} <span class="muted small inv-ref">{{ c.sub }}</span>{% endif %}</td>{% else %}{% set k = (('num ' if c.num else '') ~ ('nowrap' if c.nowrap else ''))|trim %}<td{% if k %} class="{{ k }}"{% endif %}>{% if c.cls %}<span class="{{ c.cls }}">{{ c.text }}</span>{% else %}{{ c.text }}{% endif %}{% if c.sub %}<br><span class="muted small">{{ c.sub }}</span>{% endif %}</td>{% endif %}{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{{ t('bl.empty') }}</p>
+{% endif %}
+</section>
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="/boards/{{ which }}/{{ key }}?page={{ page - 1 }}">‹ {{ t('pager.prev') }}</a>{% endif %}
+  <span class="muted">{{ t('pager.page', p=page, n=pages) }}</span>
+  {% if page < pages %}<a class="btn ghost" href="/boards/{{ which }}/{{ key }}?page={{ page + 1 }}">{{ t('pager.next') }} ›</a>{% endif %}
+</nav>
+{% endif %}
+<p class="bl-back"><a href="{{ back }}">‹ {{ t('bl.back') }}</a></p>
+<p class="muted small asof">{% if asof %}{{ t('board.asof.at', when=asof|ts(lang, true), v=version.split(' · ')[0]) }}{% else %}{{ t('board.asof', v=version.split(' · ')[0]) }}{% endif %}</p>
+{% endblock %}

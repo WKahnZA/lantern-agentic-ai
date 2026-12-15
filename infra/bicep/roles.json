@@ -1,0 +1,30 @@
+{
+  "_readme": "Role and policy definitions the templates use, BY NAME. resolve-roles.ps1 looks each one up in the subscription (az role definition list / az policy definition list) and writes roles.resolved.json (ids), stopping on any name it cannot find. No GUID is written here from memory (the 9 Oct 2026 rule). 'alt' lists earlier names of a renamed role.",
+  "roles": {
+    "searchIndexDataReader": { "name": "Search Index Data Reader" },
+    "searchIndexDataContributor": { "name": "Search Index Data Contributor" },
+    "storageBlobDataReader": { "name": "Storage Blob Data Reader" },
+    "storageBlobDataContributor": { "name": "Storage Blob Data Contributor" },
+    "storageBlobDataOwner": { "name": "Storage Blob Data Owner" },
+    "storageAccountContributor": { "name": "Storage Account Contributor" },
+    "storageQueueDataContributor": { "name": "Storage Queue Data Contributor" },
+    "storageTableDataContributor": { "name": "Storage Table Data Contributor" },
+    "cognitiveServicesOpenAIUser": { "name": "Cognitive Services OpenAI User" },
+    "cognitiveServicesUser": { "name": "Cognitive Services User" },
+    "cognitiveServicesSpeechUser": { "name": "Cognitive Services Speech User" },
+    "foundryUser": { "name": "Foundry User", "alt": ["Azure AI User"] },
+    "keyVaultSecretsUser": { "name": "Key Vault Secrets User" },
+    "acrPull": { "name": "AcrPull" },
+    "monitoringMetricsPublisher": { "name": "Monitoring Metrics Publisher" },
+    "logAnalyticsReader": { "name": "Log Analytics Reader" },
+    "tagContributor": { "name": "Tag Contributor" },
+    "cosmosDbOperator": { "name": "Cosmos DB Operator" },
+    "searchServiceContributor": { "name": "Search Service Contributor" }
+  },
+  "policies": {
+    "allowedLocations": { "displayName": "Allowed locations" },
+    "allowedLocationsResourceGroups": { "displayName": "Allowed locations for resource groups" },
+    "requireTagOnResourceGroups": { "displayName": "Require a tag on resource groups" },
+    "inheritTagFromResourceGroup": { "displayName": "Inherit a tag from the resource group if missing" }
+  }
+}

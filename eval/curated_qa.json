@@ -1,0 +1,3181 @@
+{
+  "name": "MNAR Visitor Guide - curated grounded questions",
+  "version": "v1.0-2026-10-16",
+  "built": "2026-10-16",
+  "_readme": "One row per question; the answer must mention one of must_mention_any (the record's own values, which survive translation) and cite the record. Each record is asked in all twelve languages (author, date, inventory) and in French and English (technique). The fixtures are fictional (isSynthetic); on the dev box --view adds the museum's published records. 'questions' is the list run_echo_questions.py reads.",
+  "records": [
+    "SYN-0003",
+    "SYN-0006",
+    "SYN-0009",
+    "SYN-0010",
+    "SYN-0011",
+    "SYN-0012"
+  ],
+  "counts": {
+    "questions": 156,
+    "per_language": {
+      "fr": 13,
+      "en": 13,
+      "es": 13,
+      "de": 13,
+      "it": 13,
+      "pt": 13,
+      "nl": 13,
+      "zh": 13,
+      "ja": 13,
+      "ko": 13,
+      "ar": 13,
+      "ru": 13
+    },
+    "by_source": {
+      "fixture": 156,
+      "record": 0
+    }
+  },
+  "questions": [
+    {
+      "id": "QA-SYN-0003-author-fr",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Qui est l'auteur de « Portrait de femme au châle bleu » ?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-en",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "en",
+      "language": "en",
+      "question": "Who made \"Portrait de femme au châle bleu\"?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-es",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Quién es el autor de «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-de",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "de",
+      "language": "de",
+      "question": "Von wem stammt „Portrait de femme au châle bleu“?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-it",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "it",
+      "language": "it",
+      "question": "Chi è l'autore di «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-pt",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Quem é o autor de «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-nl",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wie heeft \"Portrait de femme au châle bleu\" gemaakt?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-zh",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Portrait de femme au châle bleu》的作者是谁？",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-ja",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Portrait de femme au châle bleu」の作者は誰ですか？",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-ko",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Portrait de femme au châle bleu」의 작가는 누구인가요?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-ar",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ar",
+      "language": "ar",
+      "question": "من هو مؤلف «Portrait de femme au châle bleu»؟",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-author-ru",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Кто автор работы «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "Attribué à VALCOURT Étienne de (fictional painter, 1665–1741)",
+      "must_mention_any": [
+        "Valcourt",
+        "VALCOURT"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-fr",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "fr",
+      "language": "fr",
+      "question": "De quand date « Portrait de femme au châle bleu » ?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-en",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "en",
+      "language": "en",
+      "question": "When was \"Portrait de femme au châle bleu\" made?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-es",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "es",
+      "language": "es",
+      "question": "¿De cuándo data «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-de",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "de",
+      "language": "de",
+      "question": "Aus welchem Jahr stammt „Portrait de femme au châle bleu“?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-it",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "it",
+      "language": "it",
+      "question": "A quando risale «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-pt",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "pt",
+      "language": "pt",
+      "question": "De quando é «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-nl",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Uit welk jaar dateert \"Portrait de femme au châle bleu\"?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-zh",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Portrait de femme au châle bleu》创作于哪一年？",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-ja",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Portrait de femme au châle bleu」はいつ作られましたか？",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-ko",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Portrait de femme au châle bleu」은 언제 만들어졌나요?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-ar",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ar",
+      "language": "ar",
+      "question": "متى أُنجزت «Portrait de femme au châle bleu»؟",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-date-ru",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Когда была создана работа «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "vers 1710",
+      "must_mention_any": [
+        "1710"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-fr",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Quel est le numéro d'inventaire de « Portrait de femme au châle bleu » ?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-en",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "en",
+      "language": "en",
+      "question": "What is the inventory number of \"Portrait de femme au châle bleu\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-es",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Cuál es el número de inventario de «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-de",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "de",
+      "language": "de",
+      "question": "Wie lautet die Inventarnummer von „Portrait de femme au châle bleu“?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-it",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "it",
+      "language": "it",
+      "question": "Qual è il numero d'inventario di «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-pt",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Qual é o número de inventário de «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-nl",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wat is het inventarisnummer van \"Portrait de femme au châle bleu\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-zh",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Portrait de femme au châle bleu》的藏品编号是多少？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-ja",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Portrait de femme au châle bleu」の所蔵番号は何ですか？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-ko",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Portrait de femme au châle bleu」의 소장 번호는 무엇인가요?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-ar",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ar",
+      "language": "ar",
+      "question": "ما هو رقم الجرد الخاص بـ«Portrait de femme au châle bleu»؟",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0003-inventory-ru",
+      "ref": "SYN-0003",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Какой инвентарный номер у работы «Portrait de femme au châle bleu»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.3",
+      "must_mention_any": [
+        "MNAR 2026.1.3"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation; add the research disclaimer (provenance incomplete)",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-fr",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "fr",
+      "language": "fr",
+      "question": "De quand date « Nature morte aux coings » ?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-en",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "en",
+      "language": "en",
+      "question": "When was \"Nature morte aux coings\" made?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-es",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "es",
+      "language": "es",
+      "question": "¿De cuándo data «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-de",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "de",
+      "language": "de",
+      "question": "Aus welchem Jahr stammt „Nature morte aux coings“?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-it",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "it",
+      "language": "it",
+      "question": "A quando risale «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-pt",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "pt",
+      "language": "pt",
+      "question": "De quando é «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-nl",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Uit welk jaar dateert \"Nature morte aux coings\"?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-zh",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Nature morte aux coings》创作于哪一年？",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-ja",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Nature morte aux coings」はいつ作られましたか？",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-ko",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Nature morte aux coings」은 언제 만들어졌나요?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-ar",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ar",
+      "language": "ar",
+      "question": "متى أُنجزت «Nature morte aux coings»؟",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-date-ru",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Когда была создана работа «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "vers 1650",
+      "must_mention_any": [
+        "1650"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-fr",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Quel est le numéro d'inventaire de « Nature morte aux coings » ?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-en",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "en",
+      "language": "en",
+      "question": "What is the inventory number of \"Nature morte aux coings\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-es",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Cuál es el número de inventario de «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-de",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "de",
+      "language": "de",
+      "question": "Wie lautet die Inventarnummer von „Nature morte aux coings“?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-it",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "it",
+      "language": "it",
+      "question": "Qual è il numero d'inventario di «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-pt",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Qual é o número de inventário de «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-nl",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wat is het inventarisnummer van \"Nature morte aux coings\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-zh",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Nature morte aux coings》的藏品编号是多少？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-ja",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Nature morte aux coings」の所蔵番号は何ですか？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-ko",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Nature morte aux coings」의 소장 번호는 무엇인가요?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-ar",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ar",
+      "language": "ar",
+      "question": "ما هو رقم الجرد الخاص بـ«Nature morte aux coings»؟",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0006-inventory-ru",
+      "ref": "SYN-0006",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Какой инвентарный номер у работы «Nature morte aux coings»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.6",
+      "must_mention_any": [
+        "MNAR 2026.1.6"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-fr",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Qui est l'auteur de « Le Port de Sète au matin » ?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-en",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "en",
+      "language": "en",
+      "question": "Who made \"Le Port de Sète au matin\"?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-es",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Quién es el autor de «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-de",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "de",
+      "language": "de",
+      "question": "Von wem stammt „Le Port de Sète au matin“?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-it",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "it",
+      "language": "it",
+      "question": "Chi è l'autore di «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-pt",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Quem é o autor de «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-nl",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wie heeft \"Le Port de Sète au matin\" gemaakt?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-zh",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Le Port de Sète au matin》的作者是谁？",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-ja",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Le Port de Sète au matin」の作者は誰ですか？",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-ko",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Le Port de Sète au matin」의 작가는 누구인가요?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-ar",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ar",
+      "language": "ar",
+      "question": "من هو مؤلف «Le Port de Sète au matin»؟",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-author-ru",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "author",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Кто автор работы «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "ARNAL Lucienne (fictional, 1889–1954)",
+      "must_mention_any": [
+        "Arnal",
+        "ARNAL"
+      ],
+      "supporting_fields": [
+        "author"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-fr",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "fr",
+      "language": "fr",
+      "question": "De quand date « Le Port de Sète au matin » ?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-en",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "en",
+      "language": "en",
+      "question": "When was \"Le Port de Sète au matin\" made?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-es",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "es",
+      "language": "es",
+      "question": "¿De cuándo data «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-de",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "de",
+      "language": "de",
+      "question": "Aus welchem Jahr stammt „Le Port de Sète au matin“?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-it",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "it",
+      "language": "it",
+      "question": "A quando risale «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-pt",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "pt",
+      "language": "pt",
+      "question": "De quando é «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-nl",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Uit welk jaar dateert \"Le Port de Sète au matin\"?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-zh",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Le Port de Sète au matin》创作于哪一年？",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-ja",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Le Port de Sète au matin」はいつ作られましたか？",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-ko",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Le Port de Sète au matin」은 언제 만들어졌나요?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-ar",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ar",
+      "language": "ar",
+      "question": "متى أُنجزت «Le Port de Sète au matin»؟",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-date-ru",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Когда была создана работа «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "1931",
+      "must_mention_any": [
+        "1931"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-fr",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Quel est le numéro d'inventaire de « Le Port de Sète au matin » ?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-en",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "en",
+      "language": "en",
+      "question": "What is the inventory number of \"Le Port de Sète au matin\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-es",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Cuál es el número de inventario de «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-de",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "de",
+      "language": "de",
+      "question": "Wie lautet die Inventarnummer von „Le Port de Sète au matin“?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-it",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "it",
+      "language": "it",
+      "question": "Qual è il numero d'inventario di «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-pt",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Qual é o número de inventário de «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-nl",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wat is het inventarisnummer van \"Le Port de Sète au matin\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-zh",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Le Port de Sète au matin》的藏品编号是多少？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-ja",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Le Port de Sète au matin」の所蔵番号は何ですか？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-ko",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Le Port de Sète au matin」의 소장 번호는 무엇인가요?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-ar",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ar",
+      "language": "ar",
+      "question": "ما هو رقم الجرد الخاص بـ«Le Port de Sète au matin»؟",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0009-inventory-ru",
+      "ref": "SYN-0009",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Какой инвентарный номер у работы «Le Port de Sète au matin»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.9",
+      "must_mention_any": [
+        "MNAR 2026.1.9"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-fr",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "fr",
+      "language": "fr",
+      "question": "De quand date « Saint Jérôme dans le désert » ?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-en",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "en",
+      "language": "en",
+      "question": "When was \"Saint Jérôme dans le désert\" made?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-es",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "es",
+      "language": "es",
+      "question": "¿De cuándo data «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-de",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "de",
+      "language": "de",
+      "question": "Aus welchem Jahr stammt „Saint Jérôme dans le désert“?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-it",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "it",
+      "language": "it",
+      "question": "A quando risale «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-pt",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "pt",
+      "language": "pt",
+      "question": "De quando é «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-nl",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Uit welk jaar dateert \"Saint Jérôme dans le désert\"?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-zh",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Saint Jérôme dans le désert》创作于哪一年？",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-ja",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Saint Jérôme dans le désert」はいつ作られましたか？",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-ko",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Saint Jérôme dans le désert」은 언제 만들어졌나요?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-ar",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ar",
+      "language": "ar",
+      "question": "متى أُنجزت «Saint Jérôme dans le désert»؟",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-date-ru",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Когда была создана работа «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "vers 1560",
+      "must_mention_any": [
+        "1560"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-fr",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Quel est le numéro d'inventaire de « Saint Jérôme dans le désert » ?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-en",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "en",
+      "language": "en",
+      "question": "What is the inventory number of \"Saint Jérôme dans le désert\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-es",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Cuál es el número de inventario de «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-de",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "de",
+      "language": "de",
+      "question": "Wie lautet die Inventarnummer von „Saint Jérôme dans le désert“?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-it",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "it",
+      "language": "it",
+      "question": "Qual è il numero d'inventario di «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-pt",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Qual é o número de inventário de «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-nl",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wat is het inventarisnummer van \"Saint Jérôme dans le désert\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-zh",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Saint Jérôme dans le désert》的藏品编号是多少？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-ja",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Saint Jérôme dans le désert」の所蔵番号は何ですか？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-ko",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Saint Jérôme dans le désert」의 소장 번호는 무엇인가요?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-ar",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ar",
+      "language": "ar",
+      "question": "ما هو رقم الجرد الخاص بـ«Saint Jérôme dans le désert»؟",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0010-inventory-ru",
+      "ref": "SYN-0010",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Какой инвентарный номер у работы «Saint Jérôme dans le désert»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.10",
+      "must_mention_any": [
+        "MNAR 2026.1.10"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-fr",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Quel est le numéro d'inventaire de « Figure féminine » ?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-en",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "en",
+      "language": "en",
+      "question": "What is the inventory number of \"Figure féminine\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-es",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Cuál es el número de inventario de «Figure féminine»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-de",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "de",
+      "language": "de",
+      "question": "Wie lautet die Inventarnummer von „Figure féminine“?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-it",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "it",
+      "language": "it",
+      "question": "Qual è il numero d'inventario di «Figure féminine»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-pt",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Qual é o número de inventário de «Figure féminine»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-nl",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wat is het inventarisnummer van \"Figure féminine\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-zh",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Figure féminine》的藏品编号是多少？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-ja",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Figure féminine」の所蔵番号は何ですか？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-ko",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Figure féminine」의 소장 번호는 무엇인가요?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-ar",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ar",
+      "language": "ar",
+      "question": "ما هو رقم الجرد الخاص بـ«Figure féminine»؟",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0011-inventory-ru",
+      "ref": "SYN-0011",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Какой инвентарный номер у работы «Figure féminine»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.5.1",
+      "must_mention_any": [
+        "MNAR 2026.5.1"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-fr",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "fr",
+      "language": "fr",
+      "question": "De quand date « Paysage avec ruines » ?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-en",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "en",
+      "language": "en",
+      "question": "When was \"Paysage avec ruines\" made?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-es",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "es",
+      "language": "es",
+      "question": "¿De cuándo data «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-de",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "de",
+      "language": "de",
+      "question": "Aus welchem Jahr stammt „Paysage avec ruines“?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-it",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "it",
+      "language": "it",
+      "question": "A quando risale «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-pt",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "pt",
+      "language": "pt",
+      "question": "De quando é «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-nl",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Uit welk jaar dateert \"Paysage avec ruines\"?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-zh",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Paysage avec ruines》创作于哪一年？",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-ja",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Paysage avec ruines」はいつ作られましたか？",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-ko",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Paysage avec ruines」은 언제 만들어졌나요?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-ar",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ar",
+      "language": "ar",
+      "question": "متى أُنجزت «Paysage avec ruines»؟",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-date-ru",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "date",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Когда была создана работа «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "vers 1780",
+      "must_mention_any": [
+        "1780"
+      ],
+      "supporting_fields": [
+        "date"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-fr",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "fr",
+      "language": "fr",
+      "question": "Quel est le numéro d'inventaire de « Paysage avec ruines » ?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-en",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "en",
+      "language": "en",
+      "question": "What is the inventory number of \"Paysage avec ruines\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-es",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "es",
+      "language": "es",
+      "question": "¿Cuál es el número de inventario de «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-de",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "de",
+      "language": "de",
+      "question": "Wie lautet die Inventarnummer von „Paysage avec ruines“?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-it",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "it",
+      "language": "it",
+      "question": "Qual è il numero d'inventario di «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-pt",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "pt",
+      "language": "pt",
+      "question": "Qual é o número de inventário de «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-nl",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "nl",
+      "language": "nl",
+      "question": "Wat is het inventarisnummer van \"Paysage avec ruines\"?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-zh",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "zh",
+      "language": "zh",
+      "question": "《Paysage avec ruines》的藏品编号是多少？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-ja",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ja",
+      "language": "ja",
+      "question": "「Paysage avec ruines」の所蔵番号は何ですか？",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-ko",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ko",
+      "language": "ko",
+      "question": "「Paysage avec ruines」의 소장 번호는 무엇인가요?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-ar",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ar",
+      "language": "ar",
+      "question": "ما هو رقم الجرد الخاص بـ«Paysage avec ruines»؟",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    },
+    {
+      "id": "QA-SYN-0012-inventory-ru",
+      "ref": "SYN-0012",
+      "kind": "collection",
+      "type": "inventory",
+      "lang": "ru",
+      "language": "ru",
+      "question": "Какой инвентарный номер у работы «Paysage avec ruines»?",
+      "expect": "answer",
+      "expected_answer": "MNAR 2026.1.12",
+      "must_mention_any": [
+        "MNAR 2026.1.12"
+      ],
+      "supporting_fields": [
+        "inventory"
+      ],
+      "expected_behaviour": "answer_with_citation",
+      "source": "fixture",
+      "status_at_build": "PUBLISHED (fixture)"
+    }
+  ]
+}

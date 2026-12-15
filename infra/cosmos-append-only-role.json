@@ -1,0 +1,19 @@
+{
+  "Id": "7a1d3c2e-5b64-4f0e-9c8a-2d6f1e0b9a41",
+  "RoleName": "MNAR Ledger Append-Only",
+  "Type": "CustomRole",
+  "AssignableScopes": [
+    "/"
+  ],
+  "Permissions": [
+    {
+      "DataActions": [
+        "Microsoft.DocumentDB/databaseAccounts/readMetadata",
+        "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/create",
+        "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/read",
+        "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/executeQuery",
+        "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/readChangeFeed"
+      ]
+    }
+  ]
+}

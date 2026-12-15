@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ t('register.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('welcome.eyebrow') }}</p><h1>{{ t('register.title') }}</h1><p class="lead">{{ t('register.subtitle') }}</p></div>
+</section>
+<p class="muted">{{ t('register.showing', n=shown, total=total) }}</p>
+<section class="card table-card">
+<table class="grid fixed">
+  <colgroup><col style="width:20%"><col style="width:24%"><col style="width:36%"><col style="width:20%"></colgroup>
+  <thead><tr><th>{{ t('register.when') }}</th><th>{{ t('register.event') }}</th><th>{{ t('register.object') }}</th><th>{{ t('register.actor') }}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% set e = row.e %}
+  <tr class="ev-{{ (e.type or '')|lower }}">
+    <td class="nowrap">{{ e.ts|ts(lang) }}</td>
+    <td><span class="ev-type">{{ L('event', e.type) }}</span> <span class="ev-code nowrap">{{ e.type }} · {{ e.seq }}</span></td>
+    <td class="ttl"><a href="/objects/{{ e.objectId }}">{{ row.title }}</a> <span class="muted small inv-ref">{{ (row.inventory or e.objectId)|sep }}</span></td>
+    <td><span class="actor-kind {{ e.actor|actor_kind }}">{{ t('actor.' ~ (e.actor|actor_kind)) if (e.actor|actor_kind) in ('system','agent','person') else '' }}</span> {{ e.actor|actor(lang) }}{% if e.agent %} <span class="muted small">({{ e.agent.name }}{% if e.agent.model %}, {{ e.agent.model }}{% endif %})</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+<p class="muted small">{{ t('history.note') }}</p>
+{% endblock %}

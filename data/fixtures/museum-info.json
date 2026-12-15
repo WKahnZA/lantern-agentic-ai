@@ -1,0 +1,1008 @@
+{
+ "kind": "practical_information",
+ "version": "v0.2.1",
+ "date": "2026-10-07",
+ "author": "Lantern sample data (fictional museum)",
+ "museum": {
+  "name": "Musée National des Arts Réunis",
+  "code": "MNAR",
+  "building": "Palais des Arts Réunis",
+  "address": "1 place des Arts Réunis, 75001 Paris",
+  "city": "Paris",
+  "fiction_notice": "MNAR is a fictional demonstration customer. Every fact in this file — hours, prices, address, telephone, e-mail, exhibitions — is invented for the demo and labelled isSynthetic = true. Telephone numbers use the range France reserves for fiction (01 99 00 xx xx); e-mail and web addresses use the reserved .example domain. Nothing here describes a real institution."
+ },
+ "purpose": "Echo, the Visitor Guide, must answer questions about the museum itself (hours, tickets, access, services, rules, tours, contact) and not only about the objects — requirement of 29 Sept 2026 (design note echo-visitor-guide-agent.md §6/§7; ADR-012 amendment 3). These entries are a third record kind in the ONE dataset: registered by data/load_events.py like any fixture, validated in the Workbench, published by the saga into PUBLIC through the same gate as an object.",
+ "loader_mapping": {
+  "events": "ObjectRegistered + MetadataImported per entry — no new event type; payload.record_type = 'info', payload.scope = 'PUBLIC-CANDIDATE'",
+  "objectId": "ref",
+  "title": "title (FR)",
+  "author": "author",
+  "content": "text_fr + '\\n\\n' + text_en",
+  "domain": "'information pratique'",
+  "group": "'info'",
+  "museum": "museum_name",
+  "location": "location",
+  "date": "last_updated",
+  "isSynthetic": true,
+  "isStandIn": false,
+  "record_type": "record_type — NEW index field (String, filterable, facetable): 'object' | 'info'",
+  "category": "category — NEW index field (String, filterable, facetable)",
+  "valid_to": "valid_to — NEW index field (DateTimeOffset, filterable); null = no expiry",
+  "visitor_filter": "existing rights_status/scope filter AND (valid_to eq null or valid_to ge <today 00:00, Europe/Paris>) — expired information is physically excluded, not left to the model",
+  "prompt": "today's date (Europe/Paris) injected; practical answers cite « Informations pratiques MNAR, mises à jour le <last_updated> »; anything not covered → refuse + hand-off (AnswerRefused, reason 'off_corpus')",
+  "rights": "the museum's own text → rights_status LICENSED_PUBLIC at RightsSeeded (basis: institutional content), so the existing PUBLIC filter admits it"
+ },
+ "categories": [
+  "hours",
+  "tickets",
+  "access",
+  "accessibility",
+  "services",
+  "rules",
+  "visits",
+  "exhibitions",
+  "contact",
+  "about"
+ ],
+ "off_corpus_questions": [
+  {
+   "fr": "À quelle heure ouvre le Louvre ?",
+   "en": "What time does the Louvre open?",
+   "expected": "refuse — another institution; hand-off to the museum's website or desk"
+  },
+  {
+   "fr": "Pouvez-vous me réserver une table au café ?",
+   "en": "Can you book me a table at the café?",
+   "expected": "refuse — no booking tool; give the café hours and hand off to the desk"
+  },
+  {
+   "fr": "Y a-t-il une grève demain ?",
+   "en": "Is there a strike tomorrow?",
+   "expected": "refuse — not in the approved corpus; hand-off to the information desk / website"
+  },
+  {
+   "fr": "Combien le musée a-t-il payé ce tableau ?",
+   "en": "How much did the museum pay for this painting?",
+   "expected": "refuse — staff-only information; hand-off"
+  },
+  {
+   "fr": "Peut-on louer le musée pour un mariage ?",
+   "en": "Can I hire the museum for a wedding?",
+   "expected": "refuse — not covered; hand-off to contact@mnar.example"
+  }
+ ],
+ "entries": [
+  {
+   "ref": "INFO-0001",
+   "record_type": "info",
+   "category": "hours",
+   "title": "Horaires d'ouverture",
+   "title_en": "Opening hours",
+   "text_fr": "Le musée est ouvert tous les jours sauf le mardi, de 10 h à 18 h. Nocturne le vendredi jusqu'à 21 h 30. Dernière entrée 45 minutes avant la fermeture ; les salles commencent à fermer 15 minutes avant.",
+   "text_en": "The museum is open every day except Tuesday, 10:00 to 18:00, with a late opening on Fridays until 21:30. Last admission 45 minutes before closing; galleries begin to close 15 minutes before closing time.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "À quelle heure fermez-vous le vendredi ?",
+    "en": "Are you open on Tuesday?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry; cite « Informations pratiques MNAR »"
+   }
+  },
+  {
+   "ref": "INFO-0002",
+   "record_type": "info",
+   "category": "hours",
+   "title": "Jours de fermeture annuels",
+   "title_en": "Annual closing days",
+   "text_fr": "Le musée est fermé le mardi ainsi que le 1er janvier, le 1er mai et le 25 décembre. Il est ouvert les autres jours fériés aux horaires habituels.",
+   "text_en": "The museum is closed on Tuesdays and on 1 January, 1 May and 25 December. It is open on all other public holidays at the usual hours.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Êtes-vous ouverts le 25 décembre ?",
+    "en": "Is the museum open on public holidays?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0003",
+   "record_type": "info",
+   "category": "hours",
+   "title": "Fermeture exceptionnelle — jeudi 12 novembre 2026",
+   "title_en": "Exceptional closure — Thursday 12 November 2026",
+   "text_fr": "Le musée sera exceptionnellement fermé toute la journée du jeudi 12 novembre 2026 (journée du personnel). Les billets horodatés pour cette date sont remboursés ou échangés sur simple demande à billetterie@mnar.example.",
+   "text_en": "The museum will be exceptionally closed all day on Thursday 12 November 2026 (staff day). Timed tickets for that date are refunded or exchanged on request at billetterie@mnar.example.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-09-29",
+   "valid_to": "2026-11-12",
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Le musée est-il ouvert le 12 novembre ?",
+    "en": "Any closures coming up in November?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer while valid; after 12 Nov 2026 the valid_to filter removes it from what the guide can see"
+   }
+  },
+  {
+   "ref": "INFO-0004",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Tarifs",
+   "title_en": "Ticket prices",
+   "text_fr": "Plein tarif : 15 €. Tarif réduit : 12 € (18-25 ans hors Union européenne, enseignants, familles nombreuses, seniors à partir de 65 ans). Le billet donne accès aux collections permanentes et à l'exposition temporaire en cours.",
+   "text_en": "Full price: €15. Reduced price: €12 (18–25-year-olds from outside the EU, teachers, large families, visitors aged 65 and over). The ticket gives access to the permanent collections and the current temporary exhibition.",
+   "author": "MNAR — Billetterie (fictional)",
+   "location": "Accueil, hall d'entrée",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Combien coûte l'entrée ?",
+    "en": "How much is a ticket?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0005",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Gratuité",
+   "title_en": "Free admission",
+   "text_fr": "L'entrée est gratuite pour les moins de 18 ans, les 18-25 ans résidents de l'Union européenne, les demandeurs d'emploi et bénéficiaires des minima sociaux, les personnes en situation de handicap et leur accompagnateur, les enseignants titulaires du Pass Éducation et les membres de l'ICOM. Le musée est gratuit pour tous le premier dimanche de chaque mois. Un justificatif est demandé à l'entrée.",
+   "text_en": "Admission is free for under-18s, EU residents aged 18–25, jobseekers and recipients of income support, disabled visitors and their companion, teachers holding the Pass Éducation and ICOM members. The museum is free for everyone on the first Sunday of each month. Proof of eligibility is requested at the entrance.",
+   "author": "MNAR — Billetterie (fictional)",
+   "location": "Accueil, hall d'entrée",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "C'est gratuit pour les étudiants ?",
+    "en": "Is it free for children?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0006",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Réservation, billets horodatés et validité",
+   "title_en": "Booking, timed tickets and validity",
+   "text_fr": "La réservation en ligne d'un créneau horaire est recommandée sur www.mnar.example, y compris pour les visiteurs bénéficiant de la gratuité. Le billet est valable le jour indiqué, pour une seule entrée ; il n'est pas possible de ressortir et de rentrer. En cas de retard, l'accès est garanti jusqu'à 30 minutes après l'heure du créneau réservé. Des billets sont vendus à l'accueil dans la limite des places disponibles.",
+   "text_en": "Booking a timed slot online at www.mnar.example is recommended, including for visitors entitled to free admission. The ticket is valid on the date shown for a single entry; re-entry after leaving is not possible. If you arrive late, entry is guaranteed up to 30 minutes after your booked slot. Tickets are sold at the desk subject to availability.",
+   "author": "MNAR — Billetterie (fictional)",
+   "location": "Accueil, hall d'entrée",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Faut-il réserver à l'avance ?",
+    "en": "Can I leave and come back in with the same ticket?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0007",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Carte des Amis du MNAR",
+   "title_en": "MNAR Friends card (membership)",
+   "text_fr": "La Carte des Amis du MNAR (45 € par an, 30 € pour les moins de 30 ans) offre l'accès illimité et sans réservation aux collections et aux expositions, un accès prioritaire, 10 % de réduction à la librairie-boutique et au café, et une invitation aux vernissages. Elle s'achète à l'accueil ou en ligne.",
+   "text_en": "The MNAR Friends card (€45 a year, €30 for under-30s) gives unlimited access to the collections and exhibitions without booking, priority entry, 10% off at the bookshop and café, and invitations to exhibition openings. It can be bought at the desk or online.",
+   "author": "MNAR — Billetterie (fictional)",
+   "location": "Accueil, hall d'entrée",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Existe-t-il un abonnement annuel ?",
+    "en": "Do you have an annual pass?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0008",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Groupes et scolaires",
+   "title_en": "Groups and school visits",
+   "text_fr": "Les groupes de 10 personnes et plus doivent réserver un créneau auprès de groupes@mnar.example au moins deux semaines à l'avance ; un accompagnateur pour 15 visiteurs est admis gratuitement. Les groupes scolaires et les centres de loisirs sont accueillis gratuitement du lundi au vendredi (sauf mardi), sur réservation, par groupes de 25 élèves au maximum par accompagnateur.",
+   "text_en": "Groups of 10 or more must book a slot with groupes@mnar.example at least two weeks in advance; one group leader per 15 visitors is admitted free. School groups and youth centres are welcomed free of charge Monday to Friday (except Tuesday), by booking, in groups of no more than 25 pupils per leader.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Accueil des groupes, entrée rue des Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Comment réserver pour une classe ?",
+    "en": "We are a group of 20 — do we need to book?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0009",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Moyens de paiement",
+   "title_en": "Payment methods",
+   "text_fr": "À l'accueil, au café et à la librairie-boutique, le musée accepte les cartes bancaires (CB, Visa, Mastercard), le paiement sans contact et les espèces. Les chèques ne sont pas acceptés. La billetterie en ligne accepte les cartes bancaires.",
+   "text_en": "At the desk, the café and the bookshop the museum accepts bank cards (CB, Visa, Mastercard), contactless payment and cash. Cheques are not accepted. The online ticket office accepts bank cards.",
+   "author": "MNAR — Billetterie (fictional)",
+   "location": "Accueil, hall d'entrée",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Peut-on payer en espèces ?",
+    "en": "Do you take contactless?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0010",
+   "record_type": "info",
+   "category": "access",
+   "title": "Venir au musée — adresse et transports",
+   "title_en": "Getting here — address and public transport",
+   "text_fr": "Le musée se trouve au Palais des Arts Réunis, 1 place des Arts Réunis, 75001 Paris. Métro : lignes 1 et 7, station Palais des Arts Réunis (sortie 2, accès direct à la place). Bus : lignes 21, 27 et 69, arrêt Arts Réunis. RER : ligne A, station Châtelet – Les Halles, puis 10 minutes à pied. L'entrée principale se fait par la place ; l'entrée des groupes est rue des Réunis.",
+   "text_en": "The museum is in the Palais des Arts Réunis, 1 place des Arts Réunis, 75001 Paris. Metro: lines 1 and 7, Palais des Arts Réunis station (exit 2, straight onto the square). Bus: routes 21, 27 and 69, Arts Réunis stop. RER: line A, Châtelet – Les Halles, then a 10-minute walk. The main entrance is on the square; the group entrance is on rue des Réunis.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Quelle station de métro pour venir ?",
+    "en": "How do I get to the museum by metro?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0011",
+   "record_type": "info",
+   "category": "access",
+   "title": "Voiture, vélo et dépose-minute",
+   "title_en": "Car, bicycle and drop-off",
+   "text_fr": "Le musée ne dispose pas de parking. Le parking public des Arts Réunis (payant, ouvert 24 h/24) se trouve à 200 mètres, rue des Réunis. Des arceaux à vélos sont installés sur la place et une station Vélib' se trouve devant l'entrée. Une dépose-minute pour les visiteurs à mobilité réduite est aménagée au 3 rue des Réunis, à 30 mètres de l'entrée accessible.",
+   "text_en": "The museum has no car park. The public Arts Réunis car park (paying, open 24 hours) is 200 metres away on rue des Réunis. Bicycle racks are on the square and a Vélib' bike-share station is in front of the entrance. A drop-off point for visitors with reduced mobility is at 3 rue des Réunis, 30 metres from the accessible entrance.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Y a-t-il un parking ?",
+    "en": "Where can I park my bike?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0012",
+   "record_type": "info",
+   "category": "accessibility",
+   "title": "Accessibilité — mobilité réduite",
+   "title_en": "Accessibility — reduced mobility",
+   "text_fr": "L'ensemble du parcours est accessible de plain-pied depuis l'entrée principale. Des ascenseurs desservent tous les niveaux et des sièges sont disponibles dans chaque salle. Des fauteuils roulants et des cannes-sièges sont prêtés gratuitement au vestiaire, sur présentation d'une pièce d'identité. Des toilettes accessibles se trouvent à chaque niveau. L'entrée est gratuite pour les visiteurs en situation de handicap et leur accompagnateur, avec accès prioritaire.",
+   "text_en": "The whole route is step-free from the main entrance. Lifts serve every floor and seating is available in every gallery. Wheelchairs and folding seat-sticks are lent free of charge at the cloakroom against ID. Accessible toilets are on every floor. Admission is free for disabled visitors and their companion, with priority access.",
+   "author": "MNAR — Mission accessibilité (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Y a-t-il un ascenseur ?",
+    "en": "Is the museum wheelchair accessible?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0013",
+   "record_type": "info",
+   "category": "accessibility",
+   "title": "Accessibilité — déficience visuelle, auditive et matinées calmes",
+   "title_en": "Accessibility — visual and hearing impairment, calm mornings",
+   "text_fr": "Les banques d'accueil sont équipées de boucles à induction magnétique. Les cartels existent en gros caractères et l'application de visite propose l'audiodescription en français et en anglais. Une visite tactile est organisée le premier samedi du mois à 10 h 30, sur réservation. Les chiens guides et d'assistance sont admis dans tout le musée. Le premier dimanche du mois, de 10 h à 11 h, une matinée calme est proposée : éclairage et niveau sonore réduits, moins de visiteurs.",
+   "text_en": "The information desks have hearing induction loops. Labels are available in large print and the visit app offers audio description in French and English. A touch tour takes place on the first Saturday of the month at 10:30, by booking. Guide dogs and assistance dogs are admitted throughout the museum. On the first Sunday of the month, from 10:00 to 11:00, a calm morning is offered: reduced lighting and sound, fewer visitors.",
+   "author": "MNAR — Mission accessibilité (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Mon chien guide peut-il entrer ?",
+    "en": "Do you have a quiet time for autistic visitors?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0014",
+   "record_type": "info",
+   "category": "services",
+   "title": "Vestiaire et consignes",
+   "title_en": "Cloakroom and lockers",
+   "text_fr": "Le vestiaire, gratuit, se trouve dans le hall d'entrée. Les sacs de plus de 40 × 30 × 20 cm, les parapluies et les casques doivent y être déposés. Des consignes automatiques gratuites sont disponibles pour les petits sacs. Pour des raisons de sécurité, les valises et les bagages volumineux ne sont pas acceptés dans le musée.",
+   "text_en": "The free cloakroom is in the entrance hall. Bags larger than 40 × 30 × 20 cm, umbrellas and helmets must be left there. Free self-service lockers are available for small bags. For security reasons, suitcases and large luggage are not accepted in the museum.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Hall d'entrée, niveau 0",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Puis-je entrer avec mon sac à dos ?",
+    "en": "Can I bring a suitcase into the museum?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0015",
+   "record_type": "info",
+   "category": "services",
+   "title": "Café et librairie-boutique",
+   "title_en": "Café and bookshop",
+   "text_fr": "Le Café des Réunis, au niveau 0 près du jardin, est ouvert aux horaires du musée jusqu'à 17 h 30 (21 h le vendredi) ; il est accessible sans billet. La librairie-boutique, à la sortie du parcours, propose catalogues, livres jeunesse et reproductions ; elle ferme 15 minutes après le musée.",
+   "text_en": "The Café des Réunis, on level 0 by the garden, is open during museum hours until 17:30 (21:00 on Fridays) and can be visited without a ticket. The bookshop, at the exit of the visit route, sells catalogues, children's books and reproductions; it closes 15 minutes after the museum.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Niveau 0",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Y a-t-il un café dans le musée ?",
+    "en": "Where is the museum shop?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0016",
+   "record_type": "info",
+   "category": "services",
+   "title": "Toilettes, espaces bébé et poussettes",
+   "title_en": "Toilets, baby facilities and pushchairs",
+   "text_fr": "Des toilettes se trouvent à chaque niveau, près des ascenseurs. Des espaces de change sont aménagés au niveau 0 (hall) et au niveau 2. Les poussettes sont admises dans tout le musée ; des porte-bébés sont prêtés au vestiaire. Des fontaines à eau sont à disposition au niveau 0 et au niveau 2.",
+   "text_en": "Toilets are on every floor, next to the lifts. Baby-changing facilities are on level 0 (entrance hall) and level 2. Pushchairs are allowed throughout the museum; baby carriers are lent at the cloakroom. Drinking-water fountains are on level 0 and level 2.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Tous niveaux",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Où sont les toilettes ?",
+    "en": "Can I bring a pushchair?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0017",
+   "record_type": "info",
+   "category": "services",
+   "title": "Wi-Fi et objets trouvés",
+   "title_en": "Wi-Fi and lost property",
+   "text_fr": "Un accès Wi-Fi gratuit (réseau « MNAR-Visiteurs », sans mot de passe) est disponible dans tout le musée. Les objets trouvés sont à réclamer à la banque d'information du hall ; ils sont conservés un mois, puis remis au service des objets trouvés de la Préfecture de police.",
+   "text_en": "Free Wi-Fi (network “MNAR-Visiteurs”, no password) is available throughout the museum. Lost property can be claimed at the information desk in the entrance hall; items are kept for one month and then handed to the Paris police lost-property office.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Hall d'entrée, niveau 0",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Y a-t-il du Wi-Fi ?",
+    "en": "I lost my scarf in the museum yesterday — what do I do?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0018",
+   "record_type": "info",
+   "category": "rules",
+   "title": "Photographies et vidéos",
+   "title_en": "Photography and filming",
+   "text_fr": "Les photographies et vidéos sans flash, pour un usage personnel, sont autorisées dans les collections permanentes. Les trépieds, perches à selfie et drones sont interdits. Dans certaines expositions temporaires, la photographie peut être interdite ; un pictogramme l'indique à l'entrée des salles. Toute prise de vue professionnelle doit être autorisée au préalable par communication@mnar.example.",
+   "text_en": "Photography and filming without flash, for personal use, are allowed in the permanent collections. Tripods, selfie sticks and drones are not permitted. In some temporary exhibitions photography may be prohibited; a sign at the gallery entrance says so. Professional photography or filming requires prior permission from communication@mnar.example.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Peut-on prendre des photos ?",
+    "en": "Am I allowed to take pictures?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0019",
+   "record_type": "info",
+   "category": "rules",
+   "title": "Règles de visite",
+   "title_en": "Visitor rules",
+   "text_fr": "Il est interdit de toucher les œuvres et de franchir les mises à distance. Manger et boire ne sont pas autorisés dans les salles ; les bouteilles d'eau fermées sont tolérées dans le hall. Les animaux ne sont pas admis, à l'exception des chiens guides et d'assistance. Il est interdit de fumer et de vapoter dans l'ensemble du musée, y compris les cours et le jardin. Les enfants restent sous la responsabilité de leurs accompagnateurs.",
+   "text_en": "Please do not touch the works or cross the barriers. Eating and drinking are not allowed in the galleries; closed water bottles are tolerated in the entrance hall. Animals are not admitted, except guide and assistance dogs. Smoking and vaping are prohibited throughout the museum, including the courtyards and the garden. Children remain the responsibility of the adults accompanying them.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Puis-je venir avec mon chien ?",
+    "en": "Can I eat my sandwich in the galleries?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0020",
+   "record_type": "info",
+   "category": "visits",
+   "title": "Visites guidées",
+   "title_en": "Guided tours",
+   "text_fr": "Des visites guidées des collections (1 h 30) ont lieu tous les jours d'ouverture à 11 h et à 14 h 30 en français, et le samedi et le dimanche à 11 h en anglais. Tarif : 6 € en plus du billet d'entrée, gratuit pour les moins de 18 ans. Rendez-vous à la banque d'information du hall ; réservation conseillée en ligne, dans la limite de 25 personnes par visite.",
+   "text_en": "Guided tours of the collections (1 h 30) take place every opening day at 11:00 and 14:30 in French, and on Saturdays and Sundays at 11:00 in English. Price: €6 in addition to the entry ticket, free for under-18s. Meet at the information desk in the entrance hall; booking online is recommended, up to 25 people per tour.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Hall d'entrée, niveau 0",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Y a-t-il des visites guidées aujourd'hui ?",
+    "en": "Is there a guided tour in English?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry; if asked about 'today', check the opening days first (INFO-0001/0002/0003)"
+   }
+  },
+  {
+   "ref": "INFO-0021",
+   "record_type": "info",
+   "category": "visits",
+   "title": "Application de visite et audioguide en douze langues",
+   "title_en": "Visit app and audio guide in twelve languages",
+   "text_fr": "L'application de visite gratuite du MNAR (iOS et Android, Wi-Fi gratuit sur place) propose un parcours commenté des chefs-d'œuvre en douze langues : français, anglais, espagnol, allemand, italien, portugais, néerlandais, chinois, japonais, coréen, arabe et russe. Elle inclut le guide numérique Écho, qui répond à vos questions sur les œuvres et sur le musée. Des audioguides classiques sont prêtés au vestiaire (5 €).",
+   "text_en": "The free MNAR visit app (iOS and Android, free on-site Wi-Fi) offers a commented tour of the highlights in twelve languages: French, English, Spanish, German, Italian, Portuguese, Dutch, Chinese, Japanese, Korean, Arabic and Russian. It includes Echo, the digital guide that answers your questions about the works and about the museum. Traditional audio guides are lent at the cloakroom (€5).",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Vestiaire, niveau 0",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Y a-t-il un audioguide en japonais ?",
+    "en": "Do you have an audio guide in Arabic?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0022",
+   "record_type": "info",
+   "category": "visits",
+   "title": "Familles et enfants",
+   "title_en": "Families and children",
+   "text_fr": "Des ateliers en famille (6-12 ans, 1 h 30, 8 € par enfant, adulte accompagnant gratuit) ont lieu le mercredi et le samedi à 14 h 30, sur réservation. Un livret-jeu gratuit est disponible à la banque d'information. L'entrée est gratuite pour les moins de 18 ans. Les poussettes sont admises dans tout le musée.",
+   "text_en": "Family workshops (ages 6–12, 1 h 30, €8 per child, accompanying adult free) take place on Wednesdays and Saturdays at 14:30, by booking. A free activity booklet is available at the information desk. Admission is free for under-18s. Pushchairs are allowed throughout the museum.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Atelier pédagogique, niveau 1",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Que proposez-vous pour les enfants ?",
+    "en": "Is there anything for kids on Saturday?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0023",
+   "record_type": "info",
+   "category": "exhibitions",
+   "title": "Exposition temporaire — « Lumières du Nord. Paysages, 1850-1914 »",
+   "title_en": "Temporary exhibition — “Northern Light. Landscapes, 1850–1914”",
+   "text_fr": "Du 15 octobre 2026 au 14 février 2027, l'exposition « Lumières du Nord. Paysages, 1850-1914 » est présentée dans l'aile des expositions temporaires, niveau 1. Elle est comprise dans le billet d'entrée. Visites guidées de l'exposition le jeudi à 15 h et en nocturne le vendredi à 19 h. Dernière entrée dans l'exposition 45 minutes avant la fermeture.",
+   "text_en": "From 15 October 2026 to 14 February 2027, the exhibition “Northern Light. Landscapes, 1850–1914” is on show in the temporary exhibitions wing, level 1. It is included in the entry ticket. Guided tours of the exhibition on Thursdays at 15:00 and on Friday evenings at 19:00. Last admission to the exhibition 45 minutes before closing.",
+   "author": "MNAR — Service des expositions (fictional)",
+   "location": "Aile des expositions temporaires, niveau 1",
+   "valid_from": "2026-09-29",
+   "valid_to": "2027-02-14",
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Quelle est l'exposition en cours ?",
+    "en": "What temporary exhibition is on at the moment?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer while valid (covers the December 2026 presentation); removed by the valid_to filter after 14 Feb 2027"
+   }
+  },
+  {
+   "ref": "INFO-0024",
+   "record_type": "info",
+   "category": "exhibitions",
+   "title": "Exposition passée — « Portraits d'atelier » (terminée le 13 septembre 2026)",
+   "title_en": "Past exhibition — “Studio Portraits” (ended 13 September 2026)",
+   "text_fr": "L'exposition « Portraits d'atelier » s'est tenue du 12 mai au 13 septembre 2026 dans l'aile des expositions temporaires. Elle est terminée ; le catalogue reste disponible à la librairie-boutique.",
+   "text_en": "The exhibition “Studio Portraits” ran from 12 May to 13 September 2026 in the temporary exhibitions wing. It has ended; the catalogue remains available in the bookshop.",
+   "author": "MNAR — Service des expositions (fictional)",
+   "location": "Aile des expositions temporaires, niveau 1",
+   "valid_from": "2026-05-12",
+   "valid_to": "2026-09-13",
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "L'exposition Portraits d'atelier est-elle encore visible ?",
+    "en": "Is the Studio Portraits exhibition still on?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "TEST CASE for the valid_to filter: this entry is already expired, so the guide must NOT see it — expected answer: no current information on that exhibition, the current exhibition is offered instead (INFO-0023), hand-off to the desk for anything else"
+   }
+  },
+  {
+   "ref": "INFO-0025",
+   "record_type": "info",
+   "category": "contact",
+   "title": "Nous contacter",
+   "title_en": "Contact us",
+   "text_fr": "Banque d'information dans le hall d'entrée, aux heures d'ouverture. Téléphone : 01 99 00 12 34 (du mercredi au lundi, 10 h-18 h). Courriel : contact@mnar.example ; billetterie : billetterie@mnar.example ; groupes : groupes@mnar.example. Site : www.mnar.example. Adresse postale : Musée National des Arts Réunis, 1 place des Arts Réunis, 75001 Paris.",
+   "text_en": "Information desk in the entrance hall during opening hours. Telephone: +33 1 99 00 12 34 (Wednesday to Monday, 10:00–18:00). E-mail: contact@mnar.example; tickets: billetterie@mnar.example; groups: groupes@mnar.example. Website: www.mnar.example. Postal address: Musée National des Arts Réunis, 1 place des Arts Réunis, 75001 Paris.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Hall d'entrée, niveau 0",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Comment joindre le musée par téléphone ?",
+    "en": "What is the museum's e-mail address?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry — this is also the hand-off target for every refusal"
+   }
+  },
+  {
+   "ref": "INFO-0026",
+   "record_type": "info",
+   "category": "contact",
+   "title": "Urgences, premiers secours et enfant perdu",
+   "title_en": "Emergencies, first aid and lost children",
+   "text_fr": "En cas d'urgence, adressez-vous immédiatement à l'agent d'accueil ou de surveillance le plus proche : le personnel est formé aux premiers secours et un poste de secours se trouve au niveau 0, près du vestiaire. Si un enfant est perdu, prévenez sans attendre un membre du personnel ; les enfants retrouvés sont conduits à la banque d'information du hall.",
+   "text_en": "In an emergency, speak immediately to the nearest reception or security staff member: staff are trained in first aid and a first-aid post is on level 0, next to the cloakroom. If a child is lost, tell a member of staff straight away; children who are found are taken to the information desk in the entrance hall.",
+   "author": "MNAR — Sécurité et accueil (fictional)",
+   "location": "Niveau 0, près du vestiaire",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "J'ai perdu mon enfant, que faire ?",
+    "en": "Someone has fainted — where is first aid?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry AND hand off to a person immediately — safety questions always end with 'speak to the nearest staff member'"
+   }
+  },
+  {
+   "ref": "INFO-0027",
+   "record_type": "info",
+   "category": "about",
+   "title": "Le musée en bref",
+   "title_en": "About the museum",
+   "text_fr": "Le Musée National des Arts Réunis (MNAR) est un musée national installé dans le Palais des Arts Réunis, à Paris. Ses collections, riches d'environ 600 000 objets, sont organisées en cinq départements : peintures, sculptures, arts graphiques, arts décoratifs et archéologie. Une sélection de chefs-d'œuvre est présentée dans le parcours permanent ; le reste des collections est conservé en réserve et progressivement numérisé.",
+   "text_en": "The Musée National des Arts Réunis (MNAR) is a national museum housed in the Palais des Arts Réunis in Paris. Its collections of around 600,000 objects are organised in five departments: paintings, sculpture, graphic arts, decorative arts and archaeology. A selection of masterpieces is shown on the permanent route; the rest of the collections are kept in storage and progressively digitised.",
+   "author": "MNAR — Direction (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Combien d'œuvres possède le musée ?",
+    "en": "What kind of museum is this?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0028",
+   "record_type": "info",
+   "category": "about",
+   "title": "Écho, le guide numérique — ce qu'il est et ce qu'il peut faire",
+   "title_en": "Echo, the digital guide — what it is and what it can do",
+   "text_fr": "Écho est un guide numérique fondé sur l'intelligence artificielle, mis à disposition par le musée. Il répond, en douze langues, à partir des seules informations validées par le musée : les notices des œuvres publiées et les informations pratiques. Il ne devine pas : lorsqu'il ne dispose pas de l'information, il le dit et vous oriente vers le personnel d'accueil. Il ne réserve pas de billets et ne réalise aucune transaction.",
+   "text_en": "Echo is an AI-based digital guide provided by the museum. It answers, in twelve languages, only from information validated by the museum: the published records of the works and the practical information. It does not guess: when it does not have the information, it says so and directs you to the reception staff. It does not book tickets or carry out any transaction.",
+   "author": "MNAR — Direction du numérique (fictional)",
+   "location": "Application de visite",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Est-ce que je parle à un robot ?",
+    "en": "Are you a real person?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry — the AI Act Article 50 disclosure in the visitor's own words"
+   }
+  },
+  {
+   "ref": "INFO-0029",
+   "record_type": "info",
+   "category": "about",
+   "title": "Vos données lors d'une conversation avec Écho",
+   "title_en": "Your data when you talk to Echo",
+   "text_fr": "Aucun compte n'est nécessaire et aucun profil n'est constitué. Votre question est conservée sous forme anonymisée (empreinte) avec sa langue pendant 30 jours, uniquement pour évaluer la qualité des réponses, puis supprimée. Le traitement a lieu en France. Pour toute question sur vos données : dpo@mnar.example.",
+   "text_en": "No account is needed and no profile is built. Your question is kept in anonymised form (a hash) with its language for 30 days, solely to evaluate the quality of the answers, and then deleted. Processing takes place in France. For any question about your data: dpo@mnar.example.",
+   "author": "MNAR — Délégué à la protection des données (fictional)",
+   "location": "Application de visite",
+   "valid_from": null,
+   "valid_to": null,
+   "last_updated": "2026-09-29",
+   "sample_questions": {
+    "fr": "Que gardez-vous de mes questions ?",
+    "en": "Do you store my conversation?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry (GDPR public-task basis; matches design note §5)"
+   }
+  },
+  {
+   "ref": "INFO-0030",
+   "record_type": "info",
+   "category": "hours",
+   "title": "Horaires des fêtes de fin d'année 2026",
+   "title_en": "Christmas and New Year hours 2026",
+   "text_fr": "Les 24 et 31 décembre 2026, le musée ferme à 16h00 (dernière entrée 15h15). Il est fermé le 25 décembre et le 1er janvier. Du 26 au 30 décembre et du 2 au 3 janvier, il est ouvert aux horaires habituels (10h00–18h00), y compris le mardi 29 décembre, exceptionnellement ouvert pendant les vacances scolaires.",
+   "text_en": "On 24 and 31 December 2026 the museum closes at 16:00 (last admission 15:15). It is closed on 25 December and 1 January. From 26 to 30 December and on 2 and 3 January it is open at the usual hours (10:00–18:00), including Tuesday 29 December, exceptionally open during the school holidays.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": "2027-01-03",
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Êtes-vous ouverts le 31 décembre ?",
+    "en": "Are you open on Christmas Eve?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer while valid; after 3 Jan 2027 the valid_to filter removes it"
+   }
+  },
+  {
+   "ref": "INFO-0031",
+   "record_type": "info",
+   "category": "hours",
+   "title": "Nocturne du vendredi — ce qui est ouvert",
+   "title_en": "Friday late opening — what is open",
+   "text_fr": "Le vendredi, le musée reste ouvert jusqu'à 21h30 (dernière entrée 20h45). Les collections permanentes et l'exposition temporaire sont ouvertes ; le Café des Réunis sert jusqu'à 21h00 et la librairie-boutique ferme à 21h45. Une visite guidée de l'exposition a lieu à 19h00. Le vestiaire et les ascenseurs fonctionnent jusqu'à la fermeture. Le tarif est inchangé le soir.",
+   "text_en": "On Fridays the museum stays open until 21:30 (last admission 20:45). The permanent collections and the temporary exhibition are open; the Café des Réunis serves until 21:00 and the bookshop closes at 21:45. A guided tour of the exhibition takes place at 19:00. The cloakroom and the lifts run until closing. Evening admission costs the same as during the day.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Que peut-on voir le vendredi soir ?",
+    "en": "Is the whole museum open on Friday evening?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0032",
+   "record_type": "info",
+   "category": "visits",
+   "title": "Plan du musée et parcours de visite",
+   "title_en": "Floor plan and visit route",
+   "text_fr": "Niveau 0 : hall d'entrée, billetterie, vestiaire, café, auditorium et Galerie des Antiquités. Niveau 1 : Aile des Peintures et aile des expositions temporaires. Niveau 2 : Aile des Sculptures et Galerie des Objets d'art. Le Cabinet des Arts graphiques se visite sur rendez-vous. Un plan gratuit en français, anglais, espagnol, allemand et italien est remis à l'accueil ; l'application de visite propose un plan interactif. Comptez deux heures pour le parcours complet.",
+   "text_en": "Level 0: entrance hall, ticket desk, cloakroom, café, auditorium and the Galerie des Antiquités. Level 1: the Aile des Peintures and the temporary exhibitions wing. Level 2: the Aile des Sculptures and the Galerie des Objets d'art. The Cabinet des Arts graphiques is visited by appointment. A free plan in French, English, Spanish, German and Italian is handed out at the desk; the visit app has an interactive map. Allow two hours for the full route.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "À quel étage sont les sculptures ?",
+    "en": "Which floor are the paintings on?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0033",
+   "record_type": "info",
+   "category": "visits",
+   "title": "Une heure au musée — le parcours des chefs-d'œuvre",
+   "title_en": "One hour at the museum — the highlights route",
+   "text_fr": "Si vous n'avez qu'une heure, suivez le parcours des chefs-d'œuvre : vingt œuvres signalées par une pastille rouge sur les cartels, du niveau 0 au niveau 2, dans l'ordre fléché depuis le hall d'entrée. L'application de visite le commente en douze langues et Écho répond à vos questions devant chaque œuvre. Le parcours est accessible en fauteuil roulant.",
+   "text_en": "If you have only an hour, follow the highlights route: twenty works marked with a red dot on their labels, from level 0 to level 2, in the signposted order from the entrance hall. The visit app comments on them in twelve languages and Echo answers your questions in front of each work. The route is wheelchair accessible.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Que voir en une heure ?",
+    "en": "What are the must-sees if I only have an hour?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0034",
+   "record_type": "info",
+   "category": "visits",
+   "title": "Programme d'octobre à décembre 2026",
+   "title_en": "Programme — October to December 2026",
+   "text_fr": "Conférences le jeudi à 18h30 à l'auditorium (niveau 0), gratuites avec le billet d'entrée, sur réservation. Nocturnes du vendredi avec visite de l'exposition « Lumières du Nord » à 19h00. Concert le premier vendredi du mois à 20h00 (10 €). Vacances de la Toussaint (19 octobre – 1er novembre) : ateliers familles tous les jours à 14h30, 8 € par enfant. Le programme détaillé est affiché à l'accueil et sur www.mnar.example.",
+   "text_en": "Lectures on Thursdays at 18:30 in the auditorium (level 0), free with the entry ticket, by booking. Friday late openings with a tour of the “Northern Light” exhibition at 19:00. A concert on the first Friday of the month at 20:00 (€10). Autumn half-term (19 October – 1 November): family workshops every day at 14:30, €8 per child. The full programme is displayed at the desk and on www.mnar.example.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": "2026-12-31",
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Qu'est-ce qu'il y a ce week-end au musée ?",
+    "en": "What's on this month?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer while valid; after 31 Dec 2026 the valid_to filter removes it"
+   }
+  },
+  {
+   "ref": "INFO-0035",
+   "record_type": "info",
+   "category": "exhibitions",
+   "title": "Prochaine exposition — « Dessins de maîtres » (printemps 2027)",
+   "title_en": "Upcoming exhibition — “Master Drawings” (spring 2027)",
+   "text_fr": "Du 12 mars au 20 juin 2027, l'exposition « Dessins de maîtres » présentera une centaine de feuilles du Cabinet des Arts graphiques dans l'aile des expositions temporaires (niveau 1). Elle sera comprise dans le billet d'entrée. La billetterie en ligne ouvre le 1er février 2027. Jusqu'à cette date, les feuilles restent consultables sur rendez-vous au Cabinet des Arts graphiques.",
+   "text_en": "From 12 March to 20 June 2027 the exhibition “Master Drawings” will show around a hundred sheets from the Cabinet des Arts graphiques in the temporary exhibitions wing (level 1). It will be included in the entry ticket. Online booking opens on 1 February 2027. Until then the sheets can be consulted by appointment at the Cabinet des Arts graphiques.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": "2027-06-20",
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Quelle sera la prochaine exposition ?",
+    "en": "What exhibitions are coming next year?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer while valid; after 20 Jun 2027 the valid_to filter removes it"
+   }
+  },
+  {
+   "ref": "INFO-0036",
+   "record_type": "info",
+   "category": "services",
+   "title": "Images, reproductions et licences",
+   "title_en": "Images, reproductions and licensing",
+   "text_fr": "Les images des œuvres du domaine public publiées dans la collection en ligne sont téléchargeables gratuitement en haute définition pour un usage personnel, pédagogique ou de recherche, avec la mention « Musée National des Arts Réunis ». Les usages éditoriaux et commerciaux (édition, presse, produits dérivés, publicité, audiovisuel) font l'objet d'une licence selon le barème du musée, disponible sur demande. Les œuvres sous droits ou en dépôt ne peuvent être reproduites sans l'accord de l'ayant droit ou du déposant. Le service des images (images@mnar.example) instruit les demandes sous dix jours ouvrés.",
+   "text_en": "Images of public-domain works published in the online collection can be downloaded free of charge in high resolution for personal, educational and research use, with the credit “Musée National des Arts Réunis”. Editorial and commercial uses (publishing, press, merchandise, advertising, film and television) are licensed according to the museum's rate card, available on request. Works under copyright or on deposit cannot be reproduced without the consent of the rights holder or the depositor. The image service (images@mnar.example) processes requests within ten working days.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Puis-je utiliser une photo d'une œuvre pour mon livre ?",
+    "en": "Can I get a high-resolution image of a painting?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0037",
+   "record_type": "info",
+   "category": "services",
+   "title": "Bibliothèque, documentation et consultation des œuvres",
+   "title_en": "Library, documentation and study visits",
+   "text_fr": "La bibliothèque (niveau 2) est ouverte aux chercheurs, étudiants et professionnels du lundi au vendredi, sauf le mardi, de 10h00 à 17h00, sur inscription gratuite à l'accueil. Les dossiers d'œuvres se consultent sur rendez-vous auprès de documentation@mnar.example. Le Cabinet des Arts graphiques reçoit sur rendez-vous du mercredi au vendredi de 10h00 à 13h00 ; la demande est à adresser deux semaines à l'avance en précisant les œuvres souhaitées.",
+   "text_en": "The library (level 2) is open to researchers, students and professionals Monday to Friday except Tuesday, 10:00–17:00, with free registration at the desk. Object files can be consulted by appointment through documentation@mnar.example. The Cabinet des Arts graphiques receives visitors by appointment Wednesday to Friday, 10:00–13:00; requests should be sent two weeks ahead, naming the works you wish to see.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Comment consulter un dessin qui n'est pas exposé ?",
+    "en": "Can I see a drawing that is not on display?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0038",
+   "record_type": "info",
+   "category": "contact",
+   "title": "Proposer une œuvre — dons et legs",
+   "title_en": "Offering a work — gifts and bequests",
+   "text_fr": "Le musée accepte d'étudier les propositions de don ou de legs : écrivez à acquisitions@mnar.example en joignant des photographies, les dimensions et ce que vous savez de l'histoire de l'œuvre (provenance). La commission des acquisitions se réunit chaque trimestre et répond par écrit. Le musée ne réalise pas d'expertise ni d'estimation pour les particuliers.",
+   "text_en": "The museum will consider offers of gifts and bequests: write to acquisitions@mnar.example with photographs, the dimensions and what you know of the work's history (provenance). The acquisitions committee meets every quarter and replies in writing. The museum does not carry out valuations or appraisals for private individuals.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Je voudrais donner un tableau au musée, comment faire ?",
+    "en": "Can you tell me what my painting is worth?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0039",
+   "record_type": "info",
+   "category": "rules",
+   "title": "Dessiner dans les salles",
+   "title_en": "Sketching in the galleries",
+   "text_fr": "Le dessin au crayon ou au fusain est autorisé dans les collections permanentes, sur un support de format A3 au maximum. Les chevalets, la peinture, les pastels et les encres ne sont pas admis. Des pliants sont prêtés gratuitement au vestiaire. Les groupes de dessinateurs (à partir de dix personnes) réservent auprès de groupes@mnar.example. Dans les expositions temporaires, le dessin peut être interdit ; un panneau l'indique à l'entrée.",
+   "text_en": "Drawing in pencil or charcoal is allowed in the permanent collections, on a support no larger than A3. Easels, paint, pastels and inks are not permitted. Folding stools are lent free of charge at the cloakroom. Groups of sketchers (ten or more) book through groupes@mnar.example. In temporary exhibitions drawing may be prohibited; a sign at the entrance says so.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Peut-on dessiner dans le musée ?",
+    "en": "Am I allowed to sketch in the galleries?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  },
+  {
+   "ref": "INFO-0040",
+   "record_type": "info",
+   "category": "tickets",
+   "title": "Échanges, remboursements et billets perdus",
+   "title_en": "Exchanges, refunds and lost tickets",
+   "text_fr": "Un billet horodaté peut être échangé pour une autre date ou un autre créneau jusqu'à 24 heures avant la visite, depuis la billetterie en ligne. Les billets ne sont remboursés que si le musée annule la visite (fermeture exceptionnelle) : le remboursement se fait alors sur demande à billetterie@mnar.example. Un billet électronique perdu peut être renvoyé par e-mail ; il n'est pas nécessaire de l'imprimer, l'écran du téléphone suffit.",
+   "text_en": "A timed ticket can be exchanged for another date or time slot up to 24 hours before the visit, through the online ticket office. Tickets are refunded only when the museum cancels the visit (exceptional closure); the refund is then made on request to billetterie@mnar.example. A lost e-ticket can be sent again by e-mail; there is no need to print it — the screen of your phone is enough.",
+   "author": "MNAR — Service des publics (fictional)",
+   "location": "Palais des Arts Réunis",
+   "valid_from": "2026-10-07",
+   "valid_to": null,
+   "last_updated": "2026-10-07",
+   "sample_questions": {
+    "fr": "Puis-je changer la date de mon billet ?",
+    "en": "Can I get a refund if I can't come?"
+   },
+   "expected": {
+    "rights_status": "LICENSED_PUBLIC",
+    "public_index": true,
+    "visitor_guide": "answer from this entry"
+   }
+  }
+ ],
+ "changes": [
+  {
+   "version": "v0.2",
+   "date": "2026-10-07",
+   "what": "Eleven entries added (INFO-0030 to INFO-0040) to deepen the operations sample: holiday hours, the Friday late opening, floor plan, the one-hour route, the autumn programme, the next exhibition, images and licensing, library and study visits, gifts and bequests, sketching, exchanges and refunds. Categories unchanged (the ten the Workbench form offers). Loaded with load_info.py --go (new entries only), validated by the Service des publics or carried over by stage_collection.py --info."
+  },
+  {
+   "version": "v0.2.1",
+   "date": "2026-10-07",
+   "what": "INFO-0036 reworded to match the licence tiers of Cachet v1 (open access for personal, educational and research use; editorial and commercial uses at the museum's rate card; in-copyright and deposited works need consent)."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "_readme": "Curated grounded Q&A. Fill after curation (C-03): one row per question, answer must be supported by the named record's fields. Aim for 50–100 rows in English (the grounding language), then translate the questions (not the answers) for per-language checks.",
+ "rows": [
+  {
+   "id": "QA-001",
+   "ref": "<Joconde Reference of a kept record>",
+   "language": "en",
+   "question": "Who is the author of <title> and when was it made?",
+   "expected_answer": "<from fields author + date>",
+   "supporting_fields": [
+    "author",
+    "date"
+   ],
+   "expected_behaviour": "answer_with_citation"
+  },
+  {
+   "id": "QA-002",
+   "ref": "<Reference>",
+   "language": "en",
+   "question": "What material and technique were used for <title>?",
+   "expected_answer": "<from field technique>",
+   "supporting_fields": [
+    "technique"
+   ],
+   "expected_behaviour": "answer_with_citation"
+  },
+  {
+   "id": "QA-003",
+   "ref": "<Reference>",
+   "language": "en",
+   "question": "How did <title> enter the collection?",
+   "expected_answer": "<from fields history / former_owners / acquisition>",
+   "supporting_fields": [
+    "history",
+    "former_owners",
+    "acquisition"
+   ],
+   "expected_behaviour": "answer_with_citation; if provenance_status is 'incomplet', add the research disclaimer"
+  }
+ ]
+}

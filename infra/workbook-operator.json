@@ -1,0 +1,658 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# MNAR - operator view\nThe technical side of the demonstration, read from the one Log Analytics workspace every component writes to (`log-museum-demo-frc`): the gateway's model calls and tokens, the agent host's runs, the Workbench's requests, the publishing sequence, every error, and the visitor guide's questions and answers. The museum's own measures (digitisation, cataloguing, rights, provenance, licensing) are on the Workbench's **Boards** tab, not here."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "parameters": [
+          {
+            "id": "9b1e2c10-0000-4000-8000-000000000001",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ]
+            }
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 1. The gateway - model calls (API Management -> Azure OpenAI)\nEvery model call the assistants make passes through the gateway with the one subscription key. The gateway enforces 100,000 tokens per minute per subscription key (raised from 20,000 on 9 Oct) and answers `429` when the cap is reached (proven 29 Sept, at 20,000)."
+      },
+      "name": "h-gateway"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let calls = AppRequests | where Url contains 'apim2-museum-demo-frc.azure-api.net' and Url contains '/models/';\ncalls | summarize Calls = count(), Ok = countif(toint(ResultCode) < 400), Throttled = countif(ResultCode == '429'),\n    Failed = countif(toint(ResultCode) >= 400 and ResultCode != '429'),\n    P50_ms = round(percentile(DurationMs, 50), 0), P95_ms = round(percentile(DurationMs, 95), 0)\n| extend Tokens = toscalar(AppMetrics | where Name == 'Total Tokens' | summarize sum(Sum))\n| project Calls, Ok, Throttled, Failed, P50_ms, P95_ms, Tokens\n| evaluate narrow()\n| project Measure = Column, Value = todouble(Value)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "tiles",
+        "title": "Model calls through the gateway",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Measure",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 0,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "size": "auto"
+        }
+      },
+      "name": "gateway-tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppRequests | where Url contains 'apim2-museum-demo-frc.azure-api.net' and Url contains '/models/'\n| extend Outcome = case(ResultCode == '429', '429 throttled', toint(ResultCode) >= 400, 'error', 'ok')\n| summarize Calls = count() by bin(TimeGenerated, 5m), Outcome",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "timechart",
+        "title": "Calls per 5 minutes by outcome"
+      },
+      "name": "gateway-calls"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppMetrics | where Name in ('Total Tokens', 'Prompt Tokens', 'Completion Tokens')\n| summarize Tokens = sum(Sum) by bin(TimeGenerated, 1m), Name",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "timechart",
+        "title": "Tokens per minute (the gateway's cap: 100,000 tokens per minute per key, raised 9 Oct 2026)"
+      },
+      "name": "gateway-tokens"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 2. The agent host (`ca-agents-museum-demo-frc`)\nOne container, no public address, listening to the register every 10 seconds. For each object it prints four lines - Folio, Loupe, Cachet, done - with the seconds each took; a heartbeat line every five minutes says it is alive."
+      },
+      "name": "h-host"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let lines = ContainerAppConsoleLogs_CL | where ContainerAppName_s == 'ca-agents-museum-demo-frc';\nlet runs = lines | where Log_s has 'done' | extend total_s = todouble(extract(@'done\\s+([0-9.]+) s', 1, Log_s)) | where isnotnull(total_s);\nlet folio = lines | where Log_s has 'Folio' | extend folio_s = todouble(extract(@'Folio\\s+([0-9.]+) s', 1, Log_s)) | where isnotnull(folio_s);\nruns | summarize Objects = count(), Total_p50_s = round(percentile(total_s, 50), 1), Total_p95_s = round(percentile(total_s, 95), 1),\n    Under_20s = countif(total_s <= 20)\n| extend Folio_p50_s = toscalar(folio | summarize round(percentile(folio_s, 50), 1))\n| extend Tracebacks = toscalar(lines | where Log_s has 'Traceback' | count)\n| extend Minutes_since_heartbeat = toscalar(lines | where Log_s has 'listening' or Log_s has 'done' | summarize round(datetime_diff('minute', now(), max(TimeGenerated)), 0))\n| evaluate narrow()\n| project Measure = Column, Value = todouble(Value)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "tiles",
+        "title": "Runs: save -> answer (target 20 s)",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Measure",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 0,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "size": "auto"
+        }
+      },
+      "name": "host-tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerAppConsoleLogs_CL | where ContainerAppName_s == 'ca-agents-museum-demo-frc' and Log_s has 'done'\n| extend total_s = todouble(extract(@'done\\s+([0-9.]+) s', 1, Log_s)), Object = trim(' ', extract(@' s  (.*)$', 1, Log_s))\n| where isnotnull(total_s)\n| project TimeGenerated, total_s, Object",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "scatterchart",
+        "title": "Seconds per object, save -> answer",
+        "chartSettings": {
+          "xAxis": "TimeGenerated",
+          "yAxis": [
+            "total_s"
+          ],
+          "showLegend": false
+        }
+      },
+      "name": "host-runs"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerAppConsoleLogs_CL | where ContainerAppName_s == 'ca-agents-museum-demo-frc'\n| where Log_s has 'Traceback' or Log_s has 'Error' or Log_s has 'fallback' or Log_s has 'gateway'\n| project TimeGenerated, Log_s | order by TimeGenerated desc | take 50",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Host warnings and errors (gateway fallbacks, tracebacks) - newest first"
+      },
+      "name": "host-errors"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 3. The Workbench (`ca-workbench-museum-demo-frc`)\nThe staff screen. Requests by status code from the web server's access log, and the platform's own events (revisions, replicas, restarts) for both container apps."
+      },
+      "name": "h-wb"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerAppConsoleLogs_CL | where ContainerAppName_s == 'ca-workbench-museum-demo-frc' and Log_s has 'HTTP/1.1'\n| extend Status = extract(@'HTTP/1\\.1\" ([0-9]{3})', 1, Log_s)\n| summarize Requests = count(), Ok = countif(Status startswith '2' or Status startswith '3'), ClientErrors = countif(Status startswith '4'), ServerErrors = countif(Status startswith '5')\n| evaluate narrow()\n| project Measure = Column, Value = todouble(Value)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "tiles",
+        "title": "Workbench requests",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Measure",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 0,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "size": "auto"
+        }
+      },
+      "name": "wb-tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerAppConsoleLogs_CL | where ContainerAppName_s == 'ca-workbench-museum-demo-frc' and Log_s has 'HTTP/1.1'\n| extend Status = extract(@'HTTP/1\\.1\" ([0-9]{3})', 1, Log_s)\n| summarize Requests = count() by bin(TimeGenerated, 15m), Status",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "timechart",
+        "title": "Requests per 15 minutes by status"
+      },
+      "name": "wb-requests"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "ContainerAppSystemLogs_CL | where ContainerAppName_s in ('ca-workbench-museum-demo-frc', 'ca-agents-museum-demo-frc')\n| project TimeGenerated, ContainerAppName_s, RevisionName_s, Reason_s, Log_s | order by TimeGenerated desc | take 40",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Platform events for both container apps (revisions, replicas, probes) - newest first"
+      },
+      "name": "platform-events"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 4. The publishing sequence (`func-saga-museum-demo-frc`)\nThe one component allowed to write a public copy. Timer scan every 30 seconds; each decision runs as a durable orchestration `pub-<ref>-<seq>` with compensation. Its log lines are JSON with an `event` field."
+      },
+      "name": "h-pub"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppTraces | where AppRoleName =~ 'func-saga-museum-demo-frc' and Message startswith '{'\n| extend ev = tostring(parse_json(Message).event)\n| where isnotempty(ev)\n| summarize Count = count() by ev\n| project Measure = ev, Value = todouble(Count)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "tiles",
+        "title": "Sequence events in the period",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Measure",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 0,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "size": "auto"
+        }
+      },
+      "name": "pub-tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppRequests | where AppRoleName =~ 'func-saga-museum-demo-frc'\n| summarize Runs = count(), Failed = countif(Success == false), P95_ms = round(percentile(DurationMs, 95), 0) by Name\n| order by Runs desc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Function runs by name"
+      },
+      "name": "pub-functions"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppTraces | where AppRoleName =~ 'func-saga-museum-demo-frc' and Message startswith '{'\n| extend j = parse_json(Message)\n| where tostring(j.event) in ('PublicCopyWritten', 'PublicCopyRemoved', 'PublishScanFailed', 'PublishDecided')\n| project TimeGenerated, Event = tostring(j.event), Object = tostring(j.objectId), Detail = tostring(coalesce(j.action, j.corpus_version, j.error, j.doc_id))\n| order by TimeGenerated desc | take 50",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Decisions, public copies written and removed, scan failures - newest first"
+      },
+      "name": "pub-recent"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 5. Errors anywhere\nExceptions and error-level traces from every component in one list, with the Container Apps console errors."
+      },
+      "name": "h-err"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "union isfuzzy=true\n  (AppExceptions | project TimeGenerated, Component = AppRoleName, Message = strcat(ExceptionType, ': ', OuterMessage)),\n  (AppTraces | where SeverityLevel >= 3 | project TimeGenerated, Component = AppRoleName, Message),\n  (ContainerAppConsoleLogs_CL | where Log_s has 'Traceback' or Log_s has 'ERROR' | project TimeGenerated, Component = ContainerAppName_s, Message = Log_s)\n| order by TimeGenerated desc | take 100",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Errors - newest first"
+      },
+      "name": "errors"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 6. The visitor guide (`ca-visitor-museum-demo-frc`)\nThe guide writes one JSON line per step of each visitor question to its log - never the question's text (a hash and the length): the answer or the refusal and its reason, the seconds taken, the language, and the visitor's thumbs. The museum board's visitor box reads the same lines (last 7 days). Throttling at the gateway shows in section 1 (429)."
+      },
+      "name": "h-visitor"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let ev = ContainerAppConsoleLogs_CL\n| where ContainerAppName_s == 'ca-visitor-museum-demo-frc' and Log_s has 'answerId'\n| extend j = parse_json(substring(Log_s, indexof(Log_s, '{')))\n| extend Type = tostring(j.type), Lang = tostring(j.payload.lang), Ms = todouble(j.payload.ms), Reason = tostring(j.payload.reason);\nlet thumbs = ev | where Type == 'VisitorFeedback' | summarize Useful = countif(tobool(j.payload.useful)), Rated = count();\nev | where Type in ('AnswerServed', 'AnswerRefused')\n| summarize Questions = count(), Answered = countif(Type == 'AnswerServed'), Refused = countif(Type == 'AnswerRefused'), Languages = dcount(Lang),\n    P50_s = round(percentile(Ms, 50) / 1000.0, 1), P95_s = round(percentile(Ms, 95) / 1000.0, 1)\n| extend AnsweredPct = round(100.0 * Answered / iff(Questions == 0, 1, Questions), 1), Rated = toscalar(thumbs | project Rated), Useful = toscalar(thumbs | project Useful)\n| project Questions, Answered, AnsweredPct, Refused, Languages, P50_s, P95_s, Rated, Useful\n| evaluate narrow()\n| project Measure = Column, Value = todouble(Value)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "tiles",
+        "title": "Visitor questions in the period",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Measure",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {
+              "palette": "auto"
+            },
+            "numberFormat": {
+              "unit": 0,
+              "options": {
+                "style": "decimal",
+                "maximumFractionDigits": 1
+              }
+            }
+          },
+          "showBorder": true,
+          "size": "auto"
+        }
+      },
+      "name": "visitor-tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let ev = ContainerAppConsoleLogs_CL\n| where ContainerAppName_s == 'ca-visitor-museum-demo-frc' and Log_s has 'answerId'\n| extend j = parse_json(substring(Log_s, indexof(Log_s, '{')))\n| extend Type = tostring(j.type), Lang = tostring(j.payload.lang), Ms = todouble(j.payload.ms), Reason = tostring(j.payload.reason);\nev | where Type in ('AnswerServed', 'AnswerRefused')\n| extend Outcome = iff(Type == 'AnswerServed', 'answered', strcat('refused - ', Reason))\n| summarize Questions = count() by bin(TimeGenerated, 1h), Outcome",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "timechart",
+        "title": "Questions per hour - answered, or refused and why"
+      },
+      "name": "visitor-hourly"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let ev = ContainerAppConsoleLogs_CL\n| where ContainerAppName_s == 'ca-visitor-museum-demo-frc' and Log_s has 'answerId'\n| extend j = parse_json(substring(Log_s, indexof(Log_s, '{')))\n| extend Type = tostring(j.type), Lang = tostring(j.payload.lang), Ms = todouble(j.payload.ms), Reason = tostring(j.payload.reason);\nev | where Type == 'AnswerRefused'\n| summarize Refusals = count() by Reason\n| order by Refusals desc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Refusals by reason"
+      },
+      "name": "visitor-reasons"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let ev = ContainerAppConsoleLogs_CL\n| where ContainerAppName_s == 'ca-visitor-museum-demo-frc' and Log_s has 'answerId'\n| extend j = parse_json(substring(Log_s, indexof(Log_s, '{')))\n| extend Type = tostring(j.type), Lang = tostring(j.payload.lang), Ms = todouble(j.payload.ms), Reason = tostring(j.payload.reason);\nev | where Type in ('AnswerServed', 'AnswerRefused')\n| summarize Questions = count(), Answered = countif(Type == 'AnswerServed'), P50_s = round(percentile(Ms, 50) / 1000.0, 1), P95_s = round(percentile(Ms, 95) / 1000.0, 1) by Language = Lang\n| extend AnsweredPct = round(100.0 * Answered / Questions, 1)\n| project Language, Questions, Answered, AnsweredPct, P50_s, P95_s\n| order by Questions desc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "By language - questions, answered share, seconds"
+      },
+      "name": "visitor-languages"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let ev = ContainerAppConsoleLogs_CL\n| where ContainerAppName_s == 'ca-visitor-museum-demo-frc' and Log_s has 'answerId'\n| extend j = parse_json(substring(Log_s, indexof(Log_s, '{')))\n| extend Type = tostring(j.type), Lang = tostring(j.payload.lang), Ms = todouble(j.payload.ms), Reason = tostring(j.payload.reason);\nev | where Type == 'AnswerRefused'\n| project TimeGenerated, Language = Lang, Reason, Seconds = round(Ms / 1000.0, 1), Detail = coalesce(tostring(j.payload.named_absent), tostring(j.payload.ref), iff(isnotempty(tostring(j.payload.named_absent_chars)), strcat('a name, not kept (', tostring(j.payload.named_absent_chars), ' characters)'), ''))\n| order by TimeGenerated desc | take 50",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "Refusals - newest first (the reason and what was missing; never the question's text)"
+      },
+      "name": "visitor-refusals"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "## 7. Request traces (Application Insights `appi-museum-demo-frc`; decision 9i, option b)\nThe visitor page (v0.6.11) and the agent host (v0.7.4) send timings through one shared module, `src/agents/app_telemetry.py` - empty until `infra/app-telemetry.ps1 -Apply` sets the connection string. Per question: the time to answer, the language, the answer cache's state and the outcome; per request: the route template, the status, the duration and the version; per assistant run: its name, outcome, duration and Loupe's verdict. Never the question's words, the answer, a cookie or the address. The seconds are the page's own (inside the container); the test runner's figure through Front Door stays the stricter one."
+      },
+      "name": "h-traces"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppDependencies\n| where AppRoleName == 'visitor-page' and Name == 'question'\n| extend Lang = tostring(Properties['visitor.lang']), Cache = tostring(Properties['echo.cache']), Outcome = tostring(Properties['echo.outcome'])\n| where Outcome in ('answered', 'refused')\n| summarize Questions = count(), P50_s = round(percentile(DurationMs, 50) / 1000.0, 2), P95_s = round(percentile(DurationMs, 95) / 1000.0, 2) by Language = Lang\n| order by Questions desc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "The guide's time to answer by language - p50 and p95 (answered and refused questions)"
+      },
+      "name": "traces-languages"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let qs = AppDependencies\n| where AppRoleName == 'visitor-page' and Name == 'question'\n| extend Lang = tostring(Properties['visitor.lang']), Cache = tostring(Properties['echo.cache']), Outcome = tostring(Properties['echo.outcome'])\n| where Outcome in ('answered', 'refused');\nlet total = toscalar(qs | count);\nqs | summarize Questions = count(), P50_s = round(percentile(DurationMs, 50) / 1000.0, 2) by Cache\n| extend SharePct = round(100.0 * Questions / total, 1)\n| order by Questions desc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "table",
+        "title": "The answer cache - questions by cache state (hit = served from the cache; none = no cache configured)"
+      },
+      "name": "traces-cache"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AppDependencies\n| where AppRoleName == 'visitor-page' and Name == 'question'\n| extend Lang = tostring(Properties['visitor.lang']), Cache = tostring(Properties['echo.cache']), Outcome = tostring(Properties['echo.outcome'])\n| summarize Questions = count() by bin(TimeGenerated, 1h), Outcome\n| order by TimeGenerated asc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 0
+        },
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+        ],
+        "visualization": "barchart",
+        "title": "Questions per hour by outcome - answered, refused, error (the hand-off), rate limited"
+      },
+      "name": "traces-outcomes"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "---\nLantern - the museum scenario - MNAR (fictional customer) - Alex Martin. Workbook `infra/workbook-operator.json`, deployed by `infra/deploy-workbook.ps1`; the Workbench's operator board links here through `INSIGHTS_WORKBOOK_URL`."
+      },
+      "name": "footer"
+    }
+  ],
+  "isLocked": false,
+  "fallbackResourceIds": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-museum-demo/providers/Microsoft.OperationalInsights/workspaces/log-museum-demo-frc"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

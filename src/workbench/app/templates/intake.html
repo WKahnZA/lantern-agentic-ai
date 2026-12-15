@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}{{ t('intake.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> {{ t('intake.title') }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('intake.eyebrow') }}</p><h1>{{ t('intake.title') }}</h1><p class="lead">{{ t('intake.lead') }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+{% if dup %}<section class="notice" id="intake-dup"><b>✕</b> {{ t('intake.dup', inv=dup.inventory) }} <a href="/objects/{{ dup.ref }}">{{ dup.title }}{% if dup.title != dup.ref %} ({{ dup.ref }}){% endif %}</a>. {{ t('intake.dup.rule') }}
+  {% if dup.can_correct %}{{ t('intake.dup.change') }} <a href="/objects/{{ dup.ref }}/correct">{{ t('act.correct') }}</a>.{% else %}{{ t('intake.dup.change.curator') }}{% endif %}{% if dup.photo %} {{ t('intake.dup.photo') }}{% endif %}</section>{% endif %}
+<form class="intake" method="post" action="/objects/new" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="intake-grid">
+    <section class="card">
+      <h2>{{ t('intake.label') }}</h2>
+      <dl class="edit-fields">
+        <dt><label for="inventory">{{ L('field', 'inventory') }} <span class="req">*</span></label></dt><dd><input id="inventory" name="inventory" type="text" required value="{{ values.inventory or '' }}" placeholder="MNAR 2026.12.1"></dd>
+        <dt><label for="title">{{ L('field', 'title') }} <span class="req">*</span></label></dt><dd><input id="title" name="title" type="text" required value="{{ values.title or '' }}"></dd>
+        <dt><label for="author">{{ L('field', 'author') }}</label></dt><dd><input id="author" name="author" type="text" value="{{ values.author or '' }}" placeholder="{{ t('object.anon') }}"></dd>
+        <dt><label for="date">{{ L('field', 'date') }}</label></dt><dd><input id="date" name="date" type="text" value="{{ values.date or '' }}" placeholder="vers 1890"></dd>
+        <dt><label for="domain">{{ L('field', 'domain') }}</label></dt><dd><input id="domain" name="domain" type="text" value="{{ values.domain or '' }}" placeholder="peinture · estampe · photographie · sculpture"></dd>
+        <dt><label for="denomination">{{ L('field', 'denomination') }}</label></dt><dd><input id="denomination" name="denomination" type="text" value="{{ values.denomination or '' }}"></dd>
+        <dt><label for="technique">{{ L('field', 'technique') }}</label></dt><dd><input id="technique" name="technique" type="text" value="{{ values.technique or '' }}"></dd>
+        <dt><label for="dimensions">{{ L('field', 'dimensions') }}</label></dt><dd><input id="dimensions" name="dimensions" type="text" value="{{ values.dimensions or '' }}" placeholder="H. 46 ; L. 38 cm"></dd>
+        <dt><label for="description">{{ L('field', 'description') }}</label></dt><dd><textarea id="description" name="description" rows="4">{{ values.description or '' }}</textarea></dd>
+        <dt><label for="location">{{ L('field', 'location') }}</label></dt><dd><input id="location" name="location" type="text" value="{{ values.location or '' }}"></dd>
+      </dl>
+    </section>
+    <div class="intake-side">
+      <section class="card">
+        <h2>{{ t('intake.archive') }}</h2>
+        <p class="muted small">{{ t('intake.archive.help') }}</p>
+        <dl class="edit-fields one">
+          <dt><label for="history">{{ L('field', 'history') }}</label></dt><dd><textarea id="history" name="history" rows="4">{{ values.history or '' }}</textarea></dd>
+          <dt><label for="former_owners">{{ L('field', 'former_owners') }}</label></dt><dd><input id="former_owners" name="former_owners" type="text" value="{{ values.former_owners or '' }}"></dd>
+          <dt><label for="archive_note">{{ t('intake.archive') }}</label></dt><dd><textarea id="archive_note" name="archive_note" rows="4">{{ values.archive_note or '' }}</textarea></dd>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>{{ t('intake.photo') }}</h2>
+        <p class="muted small">{{ t('intake.photo.help') }}</p>
+        <dl class="edit-fields one">
+          <dt><label for="photo">{{ t('intake.photo') }}</label></dt><dd><input id="photo" name="photo" type="file" accept="image/jpeg,image/png"></dd>
+          <dt><label for="photo_credit">{{ t('intake.photo.credit') }}</label></dt><dd><input id="photo_credit" name="photo_credit" type="text" value="{{ values.photo_credit or '' }}" placeholder="MNAR / atelier photographique"></dd>
+          <dt><label for="photo_licence">{{ t('intake.photo.licence') }}</label></dt><dd><input id="photo_licence" name="photo_licence" type="text" value="{{ values.photo_licence or '' }}" placeholder="CC0 · Licence Ouverte 2.0 · droits réservés"></dd>
+          <dt><label for="photo_rights_holder">{{ t('intake.photo.holder') }}</label></dt><dd><select id="photo_rights_holder" name="photo_rights_holder">{% for h in photo_holders or ('unknown',) %}<option value="{{ h }}"{% if h == (values.photo_rights_holder or 'unknown') %} selected{% endif %}>{{ t('intake.photo.holder.' ~ h) }}</option>{% endfor %}</select>
+            <span class="muted small">{{ t('intake.photo.policy.' ~ (photo_policy or 'case-by-case')) }}</span></dd>
+        </dl>
+        <p class="small"><label><input type="checkbox" name="synthetic" value="1"{% if values.get('synthetic', '1') %} checked{% endif %}> {{ t('intake.synthetic') }}</label></p>
+      </section>
+    </div>
+  </div>
+  <p class="actions intake-actions">
+    <button class="btn approve primary">✓ {{ t('intake.submit') }}</button>
+    <a class="btn ghost" href="/objects">{{ t('act.cancel') }}</a>
+    <span class="muted small soon">{{ t('intake.writes') }}</span>
+  </p>
+</form>
+{% endblock %}

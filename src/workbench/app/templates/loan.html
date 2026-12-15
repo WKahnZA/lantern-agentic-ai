@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}{{ t('loan.form.title') }} · {{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}">{{ title }}</a> <span class="sep">/</span> {{ t('loan.form.title') }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('lane.loan.eyebrow') }}</p><h1>{{ t('loan.form.title') }} — {{ title }}</h1><p class="lead">{{ t('loan.form.lead') }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+<form class="intake" method="post" action="/objects/{{ rec.objectId }}/loan/new">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="intake-grid">
+    <section class="card">
+      <h2>{{ t('loan.form.title') }}</h2>
+      <dl class="edit-fields">
+        <dt><label for="borrower">{{ t('loan.f.borrower') }} <span class="req">*</span></label></dt><dd><input id="borrower" name="borrower" type="text" required value="{{ values.borrower or '' }}"></dd>
+        <dt><label for="venue">{{ t('loan.f.venue') }}</label></dt><dd><input id="venue" name="venue" type="text" value="{{ values.venue or '' }}"></dd>
+        <dt><label for="city">{{ t('loan.f.city') }}</label></dt><dd><input id="city" name="city" type="text" value="{{ values.city or '' }}"></dd>
+        <dt><label for="country">{{ t('loan.f.country') }} <span class="req">*</span></label></dt><dd><input id="country" name="country" type="text" required value="{{ values.country or '' }}" placeholder="{{ 'Pays-Bas' if lang == 'fr' else 'Netherlands' }}"></dd>
+        <dt><label for="loan_from">{{ t('loan.f.from') }}</label></dt><dd><input id="loan_from" name="loan_from" type="text" inputmode="numeric" value="{{ values.loan_from or '' }}" placeholder="2026-11-02"></dd>
+        <dt><label for="until">{{ t('loan.f.until') }}</label></dt><dd><input id="until" name="until" type="text" inputmode="numeric" value="{{ values.until or '' }}" placeholder="2027-02-14"></dd>
+        <dt><label for="exhibition">{{ t('loan.f.exhibition') }}</label></dt><dd><input id="exhibition" name="exhibition" type="text" value="{{ values.exhibition or '' }}"></dd>
+        <dt><label for="purpose">{{ t('loan.f.purpose') }}</label></dt><dd><textarea id="purpose" name="purpose" rows="3">{{ values.purpose or '' }}</textarea></dd>
+      </dl>
+    </section>
+    <div class="intake-side">
+      <section class="card">
+        <h2>{{ t('loan.feas') }}</h2>
+        <p><span class="pill pf pf-{{ feas.flag|lower }}">{{ t('plan.flag.' ~ feas.flag) }}</span> <span class="muted small">({{ 'EU' }})</span></p>
+        <ul class="small reasons">{% for x in feas.reasons %}<li class="sev-{{ x.severity }}">{{ x.en if lang == 'en' else x.fr }}</li>{% endfor %}</ul>
+        <p class="muted small">{{ t('lane.loan.who') }}</p>
+      </section>
+    </div>
+  </div>
+  <p class="actions intake-actions">
+    <button class="btn approve primary">✓ {{ t('loan.submit') }}</button>
+    <a class="btn ghost" href="/objects/{{ rec.objectId }}">{{ t('act.cancel') }}</a>
+    <span class="muted small soon">{{ t('loan.writes') }}</span>
+  </p>
+</form>
+{% endblock %}

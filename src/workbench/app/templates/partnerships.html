@@ -1,0 +1,90 @@
+{% extends "base.html" %}{% block title %}{{ t('partner.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.40 (19 Oct 2026, unit 42): a partnership groups agreed loans (an exhibition, or several loans to one partner) and records its income,
+   from the signed agreement. The board's tile and the licensing report count its income once, at its latest version. #}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ t('board.sec.partnerships') }}</p>
+    <h1>{{ t('partner.title') }}</h1>
+    <p class="lead">{{ t('partner.lead') }}</p>
+  </div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+{% if ok %}<section class="notice ok"><b>✓</b> {{ ok }}</section>{% endif %}
+<section class="card">
+  {% if rows %}
+  <table class="tbl ptn-list">
+    <thead><tr><th>{{ t('partner.name') }}</th><th>{{ t('loan.terms.partner') }}</th><th>{{ t('loan.terms.from') }} → {{ t('loan.terms.to') }}</th><th>{{ t('partner.income') }}</th><th>{{ t('partner.loans') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for p in rows %}
+      <tr id="{{ p.partnership_id }}">
+        <td><b>{{ p.name }}</b><br><span class="muted small">{{ p.partnership_id }} · {{ t('partner.version', n=p.version) }} · {{ p.ts|ts(lang) }} · {{ p.actor|actor(lang) }}</span></td>
+        <td>{{ p.partner }}</td>
+        <td class="nowrap">{{ p.period_from }} → {{ p.period_to }}</td>
+        <td class="nowrap">{{ p.income_text }}{% if p.per_year %}<br><span class="muted small">{{ t('partner.per_year', amount=p.per_year) }}</span>{% endif %}</td>
+        <td><ul class="small">{% for x in p.loans %}<li><a href="/objects/{{ x.ref }}#lane-loan">{{ x.title }}</a></li>{% endfor %}</ul></td>
+        <td class="small">{% if p.agreement_url %}<a href="{{ p.agreement_url }}" target="_blank" rel="noopener">{{ t('loan.terms.agreement') }} ↗</a>{% endif %}{% set av = p.agreement %}{# v5.41.3: the signed PDF #}
+          {% if av %}{% set f = av.files[0] %}<br>{% if can_loan_doc %}<a href="/partnerships/{{ p.partnership_id }}/agreement">{{ t('agreement.file', size=f.size_text, who=f.uploaded_by.display or f.uploaded_by.id, when=f.when_text) }}</a>{% else %}{{ t('agreement.file', size=f.size_text, who=f.uploaded_by.display or f.uploaded_by.id, when=f.when_text) }}{% endif %} <span class="muted">· {{ t('agreement.version', n=f.version) }} · <span title="{{ t('agreement.sha', sha=f.sha256) }}">SHA-256 {{ f.sha256[:12] }}…</span></span>{% if av.state in ('changed', 'missing') %} <span class="tag warn">{{ t('agreement.state.' ~ av.state) }}</span>{% endif %}
+          {% if av.files|length > 1 %}<details class="fold small"><summary>{{ t('agreement.earlier', n=av.files|length - 1) }}</summary><ul class="small">{% for g in av.files[1:] %}<li>{% if can_loan_doc %}<a href="/partnerships/{{ p.partnership_id }}/agreement?v={{ g.version }}">{{ t('agreement.version', n=g.version) }}</a>{% else %}{{ t('agreement.version', n=g.version) }}{% endif %} · {{ g.size_text }} · {{ g.uploaded_by.display or g.uploaded_by.id }} · {{ g.when_text }}</li>{% endfor %}</ul></details>{% endif %}{% endif %}
+          {% if can_loan %}<br><a href="/partnerships?id={{ p.partnership_id }}#ptn-form">{{ t('partner.edit') }}</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">{{ t('partner.none') }}</p>{% endif %}
+</section>
+<section class="card" id="ptn-form">
+  <h2>{{ t('partner.editing', id=edit.partnership_id) if edit else t('partner.new') }}</h2>
+  {% if not can_loan %}<p class="muted small">{{ t('act.notyours', role=L('role', 'HeadOfCollections')) }}</p>
+  {% elif not agreed %}<p class="muted small">{{ t('partner.loans.none') }}</p>
+  {% else %}
+  {# v5.41.5 (21 Oct 2026, unit 24b part E): styled like the loan request form - each label above its field, the two dates side by side,
+     the agreement's link and its PDF together (as on the loan's terms form), the agreed loans a checklist. Same fields, words and route. #}
+  <form method="post" action="/partnerships" class="ptn-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="partnership_id" value="{{ edit.partnership_id if edit else '' }}">
+    <dl class="edit-fields one">
+      <dt><label for="ptn-name">{{ t('partner.name') }} <span class="req">*</span></label></dt>
+      <dd><input id="ptn-name" name="name" type="text" required value="{{ values.name or '' }}"></dd>
+      <dt><label for="ptn-partner">{{ t('loan.terms.partner') }} <span class="req">*</span></label></dt>
+      <dd><input id="ptn-partner" name="partner" type="text" required value="{{ values.partner or '' }}"></dd>
+    </dl>
+    <div class="ptn-pair">
+      <dl class="edit-fields one">
+        <dt><label for="ptn-from">{{ t('loan.terms.from') }} <span class="req">*</span></label></dt>
+        <dd><input id="ptn-from" type="date" name="period_from" required value="{{ values.period_from or '' }}"></dd>
+      </dl>
+      <dl class="edit-fields one">
+        <dt><label for="ptn-to">{{ t('loan.terms.to') }} <span class="req">*</span></label></dt>
+        <dd><input id="ptn-to" type="date" name="period_to" required value="{{ values.period_to or '' }}"></dd>
+      </dl>
+    </div>
+    <dl class="edit-fields one">
+      <dt><label for="ptn-income">{{ t('partner.income') }} <span class="req">*</span></label></dt>
+      <dd><input id="ptn-income" name="income_eur" type="text" inputmode="decimal" required value="{{ values.income_eur or '' }}">
+        <p class="muted small">{{ t('partner.income.note') }}</p></dd>
+    </dl>
+    <div class="ptn-agreement">
+      <div class="ptn-pair">
+        <dl class="edit-fields one">
+          <dt><label for="ptn-link">{{ t('loan.terms.link') }}</label></dt>
+          <dd><input id="ptn-link" type="url" name="agreement_url" placeholder="https://" value="{{ values.agreement_url or '' }}"></dd>
+        </dl>
+        <dl class="edit-fields one">
+          <dt><label for="ptn-file">{{ t('agreement.upload') }}</label></dt>
+          <dd><input id="ptn-file" type="file" name="agreement_file" accept="application/pdf,.pdf"></dd>
+        </dl>
+      </div>
+      {% if edit and edit.agreement_file %}<p class="muted small">{{ t('agreement.current', n=edit.agreement_file.version) }}</p>{% endif %}
+      <p class="muted small">{{ t('agreement.hint') }}</p>
+    </div>
+    <fieldset class="ptn-loans"><legend>{{ t('partner.loans') }}</legend>
+      {% for x in agreed %}
+      <label class="ptn-check small"><input type="checkbox" name="loan" value="{{ x.key }}"{% if x.key in picked %} checked{% endif %}{% if x.partnership_id and (not edit or x.partnership_id != edit.partnership_id) %} disabled{% endif %}>
+        <span>{{ x.title }} · {{ x.borrower or '—' }}{% if x.loan_from or x.until %} · {{ x.loan_from or '…' }} → {{ x.until or '…' }}{% endif %}{% if x.dossier_id %} · {{ x.dossier_id }}{% endif %}{% if x.partnership_id and (not edit or x.partnership_id != edit.partnership_id) %} <span class="muted">({{ t('partner.in', id=x.partnership_id) }})</span>{% endif %}</span></label>
+      {% endfor %}
+    </fieldset>
+    <p class="actions intake-actions"><button class="btn approve primary">{{ t('partner.save') }}</button> <span class="muted small soon">{{ t('act.signed') }}</span></p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

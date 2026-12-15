@@ -1,0 +1,17 @@
+{
+  "_readme": "Unit 69 (26 Oct 2026, visitor page v0.7.0): the guide's voice - for each of the twelve languages of the page, the locale Azure Speech recognises the visitor's question in, and the ONE neural voice that reads the guide's answer aloud. Standard neural voices (not HD), available in every Speech region. A deployment overrides any entry with the app setting VOICE_TABLE (JSON, the same shape; infra/bicep: the visitorVoices parameter); a value it does not give stays as written here. The voice is an AI voice and the page says so.",
+  "languages": {
+    "fr": { "locale": "fr-FR", "voice": "fr-FR-DeniseNeural" },
+    "en": { "locale": "en-GB", "voice": "en-GB-SoniaNeural" },
+    "es": { "locale": "es-ES", "voice": "es-ES-ElviraNeural" },
+    "de": { "locale": "de-DE", "voice": "de-DE-KatjaNeural" },
+    "it": { "locale": "it-IT", "voice": "it-IT-ElsaNeural" },
+    "pt": { "locale": "pt-PT", "voice": "pt-PT-RaquelNeural" },
+    "nl": { "locale": "nl-NL", "voice": "nl-NL-FennaNeural" },
+    "zh": { "locale": "zh-CN", "voice": "zh-CN-XiaoxiaoNeural" },
+    "ja": { "locale": "ja-JP", "voice": "ja-JP-NanamiNeural" },
+    "ko": { "locale": "ko-KR", "voice": "ko-KR-SunHiNeural" },
+    "ar": { "locale": "ar-SA", "voice": "ar-SA-ZariyahNeural" },
+    "ru": { "locale": "ru-RU", "voice": "ru-RU-SvetlanaNeural" }
+  }
+}

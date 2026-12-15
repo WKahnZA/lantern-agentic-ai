@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}{{ t('hand.title', t=title) }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.35 (16 Oct 2026) - catalogue by hand an object with no proposal: what arrived with it beside the fields of the M1 bar;
+   v5.35.1 - Bar v2: Folio's eleven fields under the record's names (main.HAND_FIELDS), the rule under each #}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}">{{ record.inventory or rec.objectId }}</a> <span class="sep">/</span> {{ t('hand.open') }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('lane.cat') }} · {{ t('hand.eyebrow') }}</p><h1>{{ t('hand.title', t=title) }}</h1><p class="lead">{{ t('hand.lead') }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+<section class="cartel {% if record.has_image %}with-photo{% endif %}">
+  {% if record.has_image %}<figure class="photo"><a href="/images/{{ rec.objectId }}/original" target="_blank" rel="noopener"><img src="/images/{{ rec.objectId }}/original" alt="{{ t('image.alt') }} — {{ title }}" decoding="async"></a><figcaption>{{ t('hand.photo') }}</figcaption></figure>{% endif %}
+  <div class="cartel-text">
+    <p class="eyebrow">{{ t('hand.arrives') }}</p>
+    <dl class="record">
+      <dt>{{ L('field', 'inventory') }}</dt><dd>{{ record.inventory or rec.objectId }}</dd>
+      {% if record.dimensions %}<dt>{{ L('field', 'dimensions') }}</dt><dd>{{ record.dimensions|sep }}</dd>{% endif %}
+    </dl>
+    {% include "register_entry.html" %}
+  </div>
+</section>
+<section class="card edit-card">
+  <form method="post" action="/objects/{{ rec.objectId }}/catalogue">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <dl class="edit-fields">
+      {% for f in fields %}{% set lbl = L('pfield', f) if f == 'keywords' else L('field', f) %}
+      <dt><label for="f_{{ f }}">{{ lbl }}</label></dt>
+      <dd>
+        {% if f == 'description' %}<textarea id="f_{{ f }}" name="f_{{ f }}" rows="5">{{ values.get('f_' ~ f, '') }}</textarea>
+        {% else %}<input id="f_{{ f }}" name="f_{{ f }}" type="text" value="{{ values.get('f_' ~ f, '') }}">{% endif %}
+        <p class="muted small why">{{ t('hand.bar.' ~ f) }}</p>
+        <input class="gap-note" name="g_{{ f }}" type="text" value="{{ values.get('g_' ~ f, '') }}" placeholder="{{ t('hand.gap') }}" aria-label="{{ t('hand.gap') }} — {{ lbl }}">
+      </dd>
+      {% endfor %}
+    </dl>
+    <p class="actions">
+      <button class="btn approve" name="action" value="validate">✓ {{ t('act.validate') }}</button>
+      <a class="btn ghost" href="/objects/{{ rec.objectId }}#lane-cat">{{ t('act.cancel') }}</a>
+      <span class="muted small soon">{{ t('hand.signed') }}</span>
+    </p>
+  </form>
+</section>
+{% endblock %}

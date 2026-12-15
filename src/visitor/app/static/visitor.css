@@ -1,0 +1,343 @@
+/* MNAR visitor guide v0.4 (8 Oct 2026) — a front door: the hero carries the question; Explore the collection, Plan your visit, Keep exploring. One page, works without script (the script only shows progress).
+   Palette shared with the Workbench: deep ink, warm paper, gold rule. Mobile first: a phone in a gallery is the normal case.
+   v0.6.5 (13 Oct 2026) contrast for a projector and for every visitor: every text 7:1 or more on its background in the three looks
+   (paper light, paper dark, night); borders of the box, chips, buttons and tiles and every focus ring 3:1 or more. Gold stays the
+   accent: a fill only under ink dark enough for 7:1; --accent is the gold that reads as text on this look's own paper; --edge the
+   border of a control; --line stays for quiet separators only.
+   v0.6.7 (14 Oct 2026; a colleague's findings on the live page): the lit hero fills the width in every look - the picture covers the
+   hero (object-fit: cover) from the tablet up and stands at its own proportions on a phone, the paper looks get the hero's styles too
+   (they had none: raw images and a bare label); the words keep one left edge with the cards through padding computed from the hero's
+   own width (no 100vw, so no scrollbar overflow); targets 44 px; three footer columns; the in-place answer (visitor.js): the "Based on"
+   line, the waiting card, the focus ring of the answer.
+   v0.6.8 (14 Oct 2026; a second colleague's findings): the words over the hero's picture stand on a translucent panel, its ink at 88 %
+   and its text colours chosen so that every word reads 7:1 or more even over a pure white picture, in the three looks; the page right
+   to left for Arabic; one source entry per record; answers as paragraphs and lists; the unofficial translation under a work's title;
+   the thanks in place of "Was this useful?".
+   v0.6.9 (14 Oct 2026; Alex on the live v0.6.8): the hero's panel fills the column - one left and one right edge with every block, in
+   every look and right to left (it had its own 40rem cap); the waiting line moves inside the bar, so no sideways scrollbar while the
+   guide works.
+   v0.6.10 (16 Oct 2026; decision 9g): one quiet line under the question box (.q-hint) - the page's muted text colour, a size under the
+   box's, close under it; it takes the page's direction. */
+:root{--ink:#14213d;--ink-2:#1f2d4f;--paper:#f6f3ec;--card:#ffffff;--text:#1d1d1b;--muted:#504d46;--line:#e4dfd3;--gold:#d6ad2c;--gold-2:#ddbb50;--ok:#265a34;
+      --accent:#5c4a12;--edge:#7e8594;--warn-bg:#fff6e0;--warn-line:#e6cf8f;--shadow:0 10px 30px rgba(20,33,61,.10);--radius:14px;--ink-rgb:20,33,61}
+@media (prefers-color-scheme:dark){:root{--ink:#0e1629;--ink-2:#182440;--paper:#15161a;--card:#1e2027;--text:#f0ede6;--muted:#c5c1ba;--line:#2e313a;--warn-bg:#3a3010;--warn-line:#7a6420;--shadow:0 10px 30px rgba(0,0,0,.45);
+      --ok:#7fc492;--accent:#e0c05d;--edge:#7a7367;--ink-rgb:14,22,41}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:5rem;background:var(--paper)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--text);font:17px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{flex:1}
+.wrap{width:100%;max-width:46rem;margin:0 auto;padding:0 1.1rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+.skip{position:absolute;left:1rem;top:1rem;z-index:9;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{width:auto;height:auto;overflow:visible;clip-path:none;display:inline-flex;align-items:center;min-height:44px;background:#fff;color:var(--ink);padding:.5rem .8rem;border-radius:6px;outline:3px solid var(--gold)}
+a{color:var(--ink)}@media (prefers-color-scheme:dark){a{color:var(--accent)}}
+/* the museum's bar */
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;min-height:64px;display:flex;align-items:center;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.brand{display:inline-flex;align-items:center;gap:.7rem;color:#fff;text-decoration:none;min-height:44px}
+.brand img{height:44px;width:auto;display:block}
+.brand-name{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.25;max-width:12rem;opacity:.95}
+@media (min-width:560px){.brand img{height:49px}.brand-name{font-size:.8rem;max-width:none}}
+/* one language menu: the page's language for English and French, the answers' language for all twelve */
+.lang-menu{position:relative}
+.lang-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .85rem;border:1px solid rgba(255,255,255,.4);border-radius:999px;font-size:.9rem;color:#fff;white-space:nowrap}
+.lang-menu summary::-webkit-details-marker{display:none}.lang-menu summary:hover,.lang-menu[open] summary{border-color:#fff;background:rgba(255,255,255,.08)}
+.lang-menu summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lang-list{position:absolute;right:0;top:calc(100% + .5rem);margin:0;padding:.4rem;list-style:none;min-width:14rem;max-height:70vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.lang-list a{display:block;padding:.6rem .9rem;min-height:44px;border-radius:8px;text-decoration:none;color:var(--text)}
+.lang-list a:hover,.lang-list a:focus-visible{background:var(--paper)}.lang-list a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}@media (prefers-color-scheme:dark){.lang-list a:hover{background:#2a2d36}}
+.lang-list a[aria-current]{font-weight:600}.lang-list a[aria-current]::before{content:"✓ ";color:var(--accent)}
+.lang-list li:first-child{border-bottom:1px solid var(--line);margin-bottom:.3rem;padding-bottom:.3rem}
+/* the hero - the museum's own colours; the question card lifts into it */
+/* 8 Oct 2026 (seen live): the first shorthand was invalid - a colour in a non-final layer - so the browser dropped the whole
+   declaration: white title and lead over the paper, and the gold rule hanging in mid-air. Colour and image are set apart now,
+   and the rule is gone: the lifted question card is the transition. */
+.hero{background-color:var(--ink);color:#fff;padding:2.6rem 0 4.6rem;position:relative;overflow:hidden}   /* plain ink - the gold glow read as a stain */
+.hero .wrap{position:relative}
+.eyebrow{margin:0 0 .6rem;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(2.1rem,6.5vw,3.3rem)/1.1 Georgia,"Times New Roman",serif;margin:0 0 .6rem;letter-spacing:-.01em;color:#fff}
+.hero .lead{color:rgba(255,255,255,.82);font-size:1.08rem;max-width:36rem;margin:0}
+.hero-hours{margin:1.1rem 0 0;color:rgba(255,255,255,.88);font-size:.95rem}
+.hero-hours .lbl{display:inline;color:var(--gold);margin-right:.6rem}.hero-cartel .lbl{color:var(--gold)}
+main.lifted{margin-top:-3.1rem;position:relative;z-index:2}
+.has-answer .answer-card{margin-top:1.4rem}#answer{scroll-margin-top:5rem}
+.lead{margin:0;max-width:34rem;color:var(--muted);font-size:1.05rem}
+.lang-hint{margin:.9rem 0 0;color:var(--muted);font-size:.88rem}
+/* section headings, chips rows */
+.sec-h{font:400 1.35rem/1.25 Georgia,"Times New Roman",serif;margin:1.8rem 0 .5rem;color:var(--ink)}
+@media (prefers-color-scheme:dark){.sec-h{color:var(--text)}}
+.sec-lead{margin:0 0 .9rem;color:var(--muted);font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.keep{margin:0 0 .6rem}.keep .sec-h{margin-top:.2rem}
+/* the explore tiles - typographic cards in the museum's palette; an image joins when the public copy carries a free one */
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.9rem}
+.tile form{margin:0;height:100%}
+.tile-btn{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--edge);border-radius:var(--radius);padding:0;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(20,33,61,.06);transition:box-shadow .15s ease,border-color .15s ease}
+.tile-btn:hover{box-shadow:var(--shadow);border-color:var(--accent)}
+.tile-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile-art{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:5/3;background:linear-gradient(160deg,var(--ink-2),var(--ink));color:var(--gold);width:100%;overflow:hidden}
+.tile-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile-initial{font:400 2.6rem/1 Georgia,"Times New Roman",serif;opacity:.9}
+.tile-text{display:flex;flex-direction:column;gap:.15rem;padding:.8rem .9rem .9rem}
+.tile-title{font:400 1.05rem/1.3 Georgia,"Times New Roman",serif;color:var(--ink)}
+@media (prefers-color-scheme:dark){.tile-title{color:var(--text)}}
+.tile-sub{font-size:.86rem;color:var(--muted)}
+.tile-room{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:.15rem}
+.tile-cta{margin-top:.5rem;font-size:.86rem;font-weight:600;color:var(--ink)}
+@media (prefers-color-scheme:dark){.tile-cta{color:var(--accent)}}
+.explore{margin-bottom:.5rem}
+/* v0.5 - the work's picture beside its answer; a quiet band for Plan your visit */
+figure.work{margin:0 0 1rem;display:flex;gap:1rem;align-items:flex-start}
+figure.work img{width:min(40%,220px);height:auto;aspect-ratio:5/3;object-fit:cover;border-radius:10px;background:var(--stone,#e9e4d8);box-shadow:0 4px 14px rgba(20,33,61,.12)}
+figure.work figcaption{font:italic 400 .92rem/1.4 Georgia,"Times New Roman",serif;color:var(--muted);padding-top:.2rem}
+@media (max-width:560px){figure.work{flex-direction:column}figure.work img{width:100%;max-height:220px}}
+[dir=rtl] figure.work{flex-direction:row-reverse}
+.band{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.2rem 1.2rem;margin-top:1.4rem}
+.band .sec-h{margin-top:0}
+/* the question */
+.ask-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.1rem .9rem;margin:0 0 1.2rem}
+@media (min-width:560px){.ask-card{padding:1.4rem 1.5rem 1.1rem}}
+.ask-h{font:600 1rem/1.3 inherit;margin:0 0 .8rem;color:var(--muted);letter-spacing:.02em}
+.notice{background:var(--warn-bg);border:1px solid var(--warn-line);padding:.6rem .9rem;border-radius:10px;margin:0 0 .9rem;font-size:.95rem}
+.looking{margin:0 0 .8rem;font-style:italic;color:var(--muted)}.looking a{font-style:normal;font-size:.9rem;margin-left:.3rem}
+.field{display:flex;flex-direction:column;gap:.6rem}
+@media (min-width:560px){.field{flex-direction:row;align-items:stretch}}
+.field input{flex:1;font:inherit;font-size:1.05rem;padding:.9rem 1rem;border:2px solid var(--edge);border-radius:12px;background:transparent;color:var(--text);min-height:56px;width:100%}
+.field input::placeholder{color:var(--muted)}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(201,162,39,.22)}
+.field button{font:inherit;font-weight:600;padding:0 1.5rem;min-height:56px;border:0;border-radius:12px;background:var(--gold);color:var(--ink);cursor:pointer;white-space:nowrap}
+.field button:hover{background:var(--gold-2)}.field button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.field button.busy,.field button:disabled{cursor:progress}   /* v0.6.5: no dimming - "Looking it up…" is read while the guide works */
+.langline{margin:.8rem 0 0;color:var(--muted);font-size:.92rem}
+.q-hint{margin:.5rem 0 0;color:var(--muted);font-size:.88rem}   /* v0.6.10 (decision 9g): the one short hint under the question box */
+.examples{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.9rem 0 .2rem;font-size:.9rem;color:var(--muted)}
+.ex-k{margin-right:.2rem}.chipf{display:inline;margin:0}
+/* the chips stand off the paper: white, an ink border, ink text; gold on hover */
+.chip{font:inherit;font-size:.92rem;font-weight:500;color:var(--ink);background:var(--card);border:1.5px solid var(--edge);border-radius:999px;padding:.5rem 1rem;min-height:44px;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(20,33,61,.06)}
+.chip:hover{border-color:var(--accent);background:#fff9e8}.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-color-scheme:dark){.chip{color:var(--text)}.chip:hover{background:#2a2d36}}
+/* the answer */
+.answer-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.2rem 1.1rem;margin:0 0 1.2rem;border-left:6px solid var(--gold)}
+@media (min-width:560px){.answer-card{padding:1.5rem 1.6rem}}
+.answer-card.refused{border-left-color:var(--warn-line);background:var(--warn-bg)}
+.lbl{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.asked{margin:0 0 1rem;color:var(--muted)}
+.answer{margin:0 0 1.1rem;font:400 1.35rem/1.42 Georgia,"Times New Roman",serif}
+.meta{border-top:1px solid var(--line);padding-top:.8rem;margin-bottom:.6rem}
+.source{margin:.3rem 0 .6rem;font-size:.95rem}
+.ai{margin:.6rem 0 0;font-size:.88rem;color:var(--muted)}
+.useful{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem;font-size:.95rem;color:var(--muted)}
+.useful button{font:inherit;min-width:4.2rem;min-height:44px;border:1px solid var(--edge);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}.useful button:hover{border-color:var(--accent)}
+.thanks{margin-top:.8rem;color:var(--ok);font-weight:600}
+[dir=rtl] .lbl{text-align:right}[dir=rtl].answer-card{border-left:0;border-right:6px solid var(--gold)}
+/* progress: a thin gold line under the bar while the guide works. v0.6.9: the line spans the bar and its gold segment (30 %) is a background
+   that moves inside it - the old one slid to 150 % of the bar's width and a sideways scrollbar flashed; no overflow:hidden on the bar,
+   the language menu opens below it */
+.waiting .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(var(--gold),var(--gold)) -43% 0/30% 100% no-repeat;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{background-position:-43% 0}100%{background-position:143% 0}}
+[dir=rtl] .waiting .bar::after{animation-direction:reverse}   /* (v0.6.9): right to left in Arabic, as the page reads */
+@media (prefers-reduced-motion:reduce){.waiting .bar::after{animation:none;background-size:100% 100%}}
+/* footer */
+footer{margin-top:2rem;padding:1.8rem 0 2.2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.cols{display:grid;grid-template-columns:1fr;gap:1.1rem}@media (min-width:720px){.cols{grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1.6rem}}
+.k{margin:0 0 .3rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}footer p{margin:.2rem 0}
+.foot-logo{height:40px;width:auto;vertical-align:middle;margin-right:.6rem;opacity:.9}
+.demo{margin-top:1.4rem;font-size:.8rem}
+
+/* ===== v0.6 (9 Oct 2026) - "museum at night": the look Alex chose from six mockups. One class on <body> (theme-night, the
+   default; VISITOR_THEME=paper restores the cream page). Near-black charcoal, one spotlit work from the public copy in the hero,
+   light warm-white type, a film grain, soft vignette; cards translucent on black; chips dark with faint light borders; the gold
+   stays as the one accent. Nothing here invents content - the hero is the first explore tile whose photograph the page holds. */
+.theme-night{--ink:#0b0c0f;--ink-2:#15171c;--paper:#0e0f12;--card:rgba(255,255,255,.055);--text:#f3efe6;--muted:#b9b3a7;--line:rgba(255,255,255,.14);
+  --gold:#d9b451;--gold-2:#e6c766;--ok:#7fc492;--accent:#d9b451;--edge:rgba(255,255,255,.42);--warn-bg:#2a2410;--warn-line:#7a6420;--shadow:0 18px 50px rgba(0,0,0,.55);--radius:16px;--ink-rgb:11,12,15;
+  background:var(--paper);color:var(--text)}
+.theme-night html,.theme-night body{background:var(--paper)}
+.theme-night a{color:var(--gold-2)}
+.theme-night .bar{background:rgba(11,12,15,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.theme-night .lang-list{background:#15171c;border:1px solid var(--line);box-shadow:var(--shadow)}
+.theme-night .lang-list a{color:var(--text)}.theme-night .lang-list a:hover,.theme-night .lang-list a:focus-visible{background:rgba(255,255,255,.08)}
+/* the hero: the work, lit; text over its lower edge */
+.theme-night .hero{background-color:#0b0c0f;color:#fff;padding:2.2rem 0 4.6rem;min-height:0}
+.theme-night .hero-art::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 28%,rgba(0,0,0,0) 0%,rgba(0,0,0,.15) 40%,rgba(11,12,15,.82) 78%,#0b0c0f 100%)}   /* the spotlight falling off into the dark */
+.theme-night .hero .wrap{position:relative;z-index:1;padding-top:1.6rem}
+.theme-night .eyebrow{color:var(--gold)}
+.theme-night .hero h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.theme-night .hero .lead{color:rgba(255,255,255,.82)}
+.theme-night .hero-hours{color:rgba(255,255,255,.86)}
+/* the film grain and vignette - one layer over the whole page, inert to clicks */
+.theme-night::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.11;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
+.theme-night body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 20%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+.theme-night main,.theme-night footer,.theme-night .bar,.theme-night .hero{position:relative;z-index:2}
+.theme-night .bar{z-index:5}
+/* cards, fields, chips, tiles on black */
+.theme-night .ask-card,.theme-night .band,.theme-night .answer-card{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.theme-night .answer-card{border-left:4px solid var(--gold)}
+.theme-night .answer-card.refused{background:var(--warn-bg);border-left-color:var(--warn-line)}
+.theme-night .sec-h,.theme-night .ask-h{color:#fff}
+.theme-night .sec-lead,.theme-night .lang-hint,.theme-night .ai,.theme-night .useful,.theme-night .meta .source{color:var(--muted)}
+.theme-night .meta{border-top-color:var(--line)}
+.theme-night .field input{background:rgba(0,0,0,.35);border-color:var(--edge);color:var(--text)}
+.theme-night .field input::placeholder{color:var(--muted)}
+.theme-night .field input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,180,81,.22)}
+.theme-night .field button{background:var(--gold);color:#0b0c0f}.theme-night .field button:hover{background:var(--gold-2)}
+.theme-night .chip{color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--edge)}
+.theme-night .chip:hover{background:rgba(255,255,255,.10);border-color:var(--gold)}
+.theme-night .useful button{background:rgba(255,255,255,.04);border-color:var(--edge);color:var(--text)}
+.theme-night .tile-btn{background:var(--card);border:1px solid var(--edge);color:var(--text)}
+.theme-night .tile-btn:hover{border-color:var(--gold);box-shadow:var(--shadow)}
+.theme-night .tile-art{background:linear-gradient(160deg,#1b1d24,#0e0f12)}
+.theme-night .tile-art img{filter:saturate(.95) brightness(.94)}
+.theme-night .tile-initial{color:rgba(255,255,255,.35)}
+.theme-night .tile-title{color:#fff}.theme-night .tile-sub{color:var(--muted)}.theme-night .tile-room{color:var(--gold)}.theme-night .tile-cta{color:var(--gold-2)}
+.theme-night footer{border-top-color:var(--line);color:var(--muted)}
+.theme-night footer .k{color:var(--gold)}
+.theme-night .foot-logo{filter:invert(1) brightness(1.4);opacity:.8}
+.theme-night .notice{background:var(--warn-bg);border-color:var(--warn-line);color:var(--text)}
+.theme-night figure.work img{box-shadow:0 12px 36px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){.theme-night::after{display:none}}
+
+/* ===== v0.6.7 (14 Oct 2026) - the lit hero in every look, filling the width. The colleague's screenshot (night, about 1,100 px): a pale
+   strip at the left and a dark band at the right - the picture stood at its own size in the middle of a wider hero. Now from 768 px the
+   picture COVERS the hero (cropped, never letterboxed); on a phone it runs the full width at its own proportions above the words (cropped
+   only past 60 % of the screen's height). The band behind the words is the text block's own background: full width through padding worked
+   out from the hero's own width - no 100vw, so nothing overflows beside a classic scrollbar - and the words keep the cards' left edge.
+   The paper looks had no hero styles at all (raw images, a bare label): the hero and its label are styled for every look now. */
+.hero.hero-lit{padding:0;min-height:min(78vh,38rem);display:flex;flex-direction:column;justify-content:flex-end}
+.hero-art{position:absolute;inset:0;overflow:hidden}
+.hero-art img.hero-backdrop{position:absolute;left:-8%;top:-8%;width:116%;height:116%;object-fit:cover;object-position:center 35%;display:block;filter:blur(28px) saturate(.85) brightness(.48)}
+.hero-art img.hero-picture{position:absolute;left:-3%;top:-3%;width:106%;height:106%;max-width:none;max-height:none;object-fit:cover;object-position:center 40%;display:block;filter:saturate(.95) contrast(1.03)}   /* 3 % past each edge: a scan's own paper margin never draws a pale strip */
+.hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--ink-rgb),.6) 0,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.6) 100%),radial-gradient(ellipse 80% 95% at 50% 30%,rgba(var(--ink-rgb),0) 55%,rgba(var(--ink-rgb),.5) 100%),linear-gradient(180deg,rgba(var(--ink-rgb),.10) 0%,rgba(var(--ink-rgb),0) 30%,rgba(var(--ink-rgb),.55) 62%,rgb(var(--ink-rgb)) 100%)}   /* the spotlight: the edges fall into the dark */
+.hero.hero-lit .wrap{position:relative;z-index:1;max-width:none;margin:calc(min(28vh,12rem) - 3rem) 0 0;padding:3rem max(1.1rem,calc((100% - 46rem) / 2 + 1.1rem)) 4.4rem;
+  background:linear-gradient(180deg,rgba(var(--ink-rgb),0) 0,rgb(var(--ink-rgb)) 3rem)}   /* the words stand on the hero's own ink: the picture fades out just above the eyebrow (v0.6.5 left 12 % of it under the words; the paper looks' gold needs it solid for 7:1) */
+@media (max-width:767px){.hero.hero-full{min-height:0;justify-content:flex-start}.hero.hero-full .hero-art{position:relative;inset:auto;flex:none}
+  .hero.hero-full .hero-art img.hero-picture{position:relative;inset:auto;width:100%;height:auto;max-height:60vh}.hero.hero-full .wrap{margin-top:-3rem}}
+/* the work's label in the hero (was night-only) */
+.hero-cartel{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lbl lbl" "title btn" "sub btn";gap:.1rem .9rem;align-items:center;margin:1.3rem 0 0;padding:.8rem 1rem;max-width:36rem;
+  background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.16);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* v0.6.3: when the museum's copy of the photograph is small, the sharp picture lives on the label at its own size (a gallery label with
+   its reproduction) and the hero keeps only the blurred wash of its colours - nothing is ever scaled up */
+.hero-cartel.with-pic{grid-template-columns:auto 1fr auto;grid-template-areas:"pic lbl lbl" "pic title btn" "pic sub btn";column-gap:1rem}
+.cartel-pic{grid-area:pic;width:auto;height:auto;max-width:9rem;max-height:7.5rem;object-fit:contain;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.55);background:#000}
+.hero-cartel .lbl{grid-area:lbl;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.hero-title{grid-area:title;font:400 1.15rem/1.3 Georgia,"Times New Roman",serif;color:#fff}
+.hero-sub{grid-area:sub;font-size:.86rem;color:rgba(255,255,255,.72)}
+.hero-ask{grid-area:btn;font:inherit;font-size:.9rem;font-weight:600;color:#0b0c0f;background:var(--gold);border:0;border-radius:999px;padding:.6rem 1rem;min-height:44px;cursor:pointer;white-space:nowrap}
+.hero-ask:hover{background:var(--gold-2)}.hero-ask:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:520px){.hero-cartel{grid-template-columns:1fr;grid-template-areas:"lbl" "title" "sub" "btn"}.hero-cartel.with-pic{grid-template-columns:1fr;grid-template-areas:"pic" "lbl" "title" "sub" "btn"}.cartel-pic{max-width:7rem;max-height:6rem;margin-bottom:.4rem}.hero-ask{justify-self:start;margin-top:.5rem}}
+/* the answer in place (visitor.js): ONE discreet line naming the records under the answer (its [n] marks are gone), the card that waits
+   while the guide answers again after a change of language, and a ring when the keyboard's focus is moved to a notice or the thanks */
+.based-on{margin:-.5rem 0 1.1rem;font-size:.92rem;line-height:1.45;color:var(--muted)}
+.answer-wait{margin:1.4rem 0 1.2rem;padding:1.2rem 1.1rem;border-radius:var(--radius);background:var(--card);border-left:6px solid var(--gold);color:var(--muted);box-shadow:var(--shadow)}
+.theme-night .answer-wait{border:1px solid var(--line);border-left:4px solid var(--gold)}
+#answer:focus,.notice:focus,.thanks:focus{outline:none}   /* the answer card is a reading target, not a control: no ring (screen readers are told by the live region) */
+.notice:focus-visible,.thanks:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+
+/* ===== v0.6.8 (14 Oct 2026) - a second colleague: "Text in the header portion of the landing page is a little difficult to read ... one
+   option may be to place the text on a partially transparent block". The words over the picture sit on ONE translucent panel: the look's
+   own ink at --panel-a (0.88 - Alex's "88 % behind the words") with a soft blur, and only colours that read 7:1 or more against that
+   panel laid over a pure WHITE picture (the worst case) and over a black one: white headings, --on-panel text, --panel-gold accents (the
+   button keeps its opaque gold). The render test computes these pairs for the three looks. More of the picture shows: the band that hid
+   it is gone - the panel stands in the lower part of the hero, at the cards' left edge. v0.6.9: and at their right edge - no cap of its
+   own (it was 40rem, about 61 px short of the question box at desktop width; in Arabic the gap was on the left); the lead keeps 36rem. */
+:root{--panel-a:.88;--on-panel:#e7e2d8;--panel-gold:#f2d488}
+.hero.hero-lit .wrap{background:none;padding-top:min(24vh,10rem)}
+@media (max-width:767px){.hero.hero-lit .wrap{padding-top:1.5rem}.hero.hero-lit.hero-full .wrap{padding-top:0}}
+.hero-panel{position:relative;padding:1.3rem 1.5rem 1.4rem;border-radius:16px;background:rgba(var(--ink-rgb),var(--panel-a));border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@media (max-width:520px){.hero-panel{padding:1.05rem 1.05rem 1.15rem}}
+.hero:not(.hero-lit) .hero-panel{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero-panel h1,.theme-night .hero-panel h1,.hero-panel .hero-title{color:#fff}
+.hero-panel .eyebrow,.theme-night .hero-panel .eyebrow,.hero-panel .lbl,.hero-panel .hero-cartel .lbl{color:var(--panel-gold)}
+.hero-panel .lead,.theme-night .hero-panel .lead,.hero-panel .hero-hours,.theme-night .hero-panel .hero-hours,.hero-panel .hero-sub,.hero-panel .title-tr{color:var(--on-panel)}
+.hero-panel .hero-cartel{max-width:none;margin-top:1rem}
+/* the cartel gains a row for the unofficial translation under the title */
+.hero-cartel{grid-template-areas:"lbl lbl" "title btn" "tr btn" "sub btn"}
+.hero-cartel.with-pic{grid-template-areas:"pic lbl lbl" "pic title btn" "pic tr btn" "pic sub btn"}
+.hero-cartel .title-tr{grid-area:tr}
+@media (max-width:520px){.hero-cartel{grid-template-areas:"lbl" "title" "tr" "sub" "btn"}.hero-cartel.with-pic{grid-template-areas:"pic" "lbl" "title" "tr" "sub" "btn"}}
+/* a work's title keeps the catalogue's words; the unofficial translation (AI) under it, in the visitor's language */
+.title-tr{display:block;font-size:.84rem;line-height:1.35;color:var(--muted);margin-top:.15rem}
+.title-tr .tr-lbl{font-weight:600}.title-tr .tr-text{font-style:italic}
+.tile-text .title-tr{margin:.1rem 0 .1rem}
+figure.work figcaption .fig-title,figure.work figcaption .fig-author,figure.work figcaption .fig-date{display:block}figure.work figcaption .fig-date{font-style:normal;font-size:.86rem}
+figure.work figcaption .title-tr{font:400 .84rem/1.35 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:.25rem 0}
+.tr-ai{font-size:.85em}
+/* answers as paragraphs and lists - a ticket answer reads like a price list */
+div.answer{font-size:1.2rem;line-height:1.5}
+div.answer p{margin:0 0 .7rem}
+div.answer ul,div.answer ol{margin:.1rem 0 .8rem;padding-inline-start:1.4rem}
+div.answer li{margin:.2rem 0}
+div.answer li::marker{color:var(--accent)}
+.answer strong{font-weight:700}
+.tile-id{font-size:.82rem;color:var(--muted)}
+.tile-room .k-room,.source .k-room{white-space:nowrap}
+/* one source entry per record */
+.sources{list-style:none;margin:0;padding:0}
+.src{padding:.1rem 0 .4rem}
+.src+.src{border-top:1px solid var(--line);padding-top:.7rem}
+.src-title{margin:.1rem 0 .35rem;font:400 1.02rem/1.35 Georgia,"Times New Roman",serif;color:var(--text)}
+.src-id,.src-date{font:400 .88rem/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--muted)}
+.theme-night .src-title{color:var(--text)}
+/* "Was this useful?" answered: the thanks in place of the buttons */
+.thanks-note{font-weight:400;color:var(--text)}
+.answer-card.thanked{border-left-color:var(--ok)}
+/* right to left (Arabic): the page mirrors; a French title or an English credit inside keeps its own direction (dir/bdi in the markup) */
+[dir=rtl] .skip{left:auto;right:1rem}
+[dir=rtl] .lang-list{right:auto;left:0}
+[dir=rtl] .tile-btn,[dir=rtl] .chip{text-align:right}
+[dir=rtl] .looking a{margin-left:0;margin-right:.3rem}
+[dir=rtl] .hero-hours .lbl{margin-right:0;margin-left:.6rem}
+[dir=rtl] .foot-logo{margin-right:0;margin-left:.6rem}
+.theme-night .answer-card[dir=rtl]{border-left:1px solid var(--line);border-right:4px solid var(--gold)}
+[dir=rtl] .tile-title,[dir=rtl] .hero-title,[dir=rtl] .src-title span[dir=ltr]{text-align:right}
+/* letter-spacing breaks Arabic's joined letters; the CJK labels need none */
+:lang(ar).lbl,:lang(ar) .lbl,:lang(ar).eyebrow,:lang(ar) .eyebrow,:lang(ar) .tile-room,:lang(ar) .k,:lang(ar) .hero-cartel .lbl,
+:lang(zh) .lbl,:lang(ja) .lbl,:lang(ko) .lbl,:lang(zh) .eyebrow,:lang(ja) .eyebrow,:lang(ko) .eyebrow,:lang(zh) .k,:lang(ja) .k,:lang(ko) .k{letter-spacing:0}
+
+/* v0.7.0 (26 Oct 2026, unit 69): the guide's voice - the Listen button (an AI voice). v0.7.2 (unit 73): the microphone moves into the
+   question box (below); the language menu beside it and v0.7.1's "Ask again" are gone */
+form.voice .ico{width:1.25rem;height:1.25rem;flex:none}
+form.voice .listen:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+@keyframes mnar-rec{50%{opacity:.35}}
+form.voice{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin:.9rem 0 .25rem}
+form.voice .listen{display:inline-flex;align-items:center;gap:.45rem;font:inherit;min-height:44px;padding:0 1rem;border:1px solid var(--edge);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}
+form.voice .listen.playing{border-color:var(--gold)}
+.voice-ai{font-size:.85rem;color:var(--muted)}
+.voice-none{flex-basis:100%;margin:.15rem 0 0;font-size:.95rem;color:var(--muted)}
+.theme-night form.voice .listen{background:rgba(255,255,255,.04)}
+/* v0.7.2 (26 Oct 2026, unit 73; Alex 18:19: "the ask button seems intrusive"): ONE control inside the question box, at its end - the
+   send arrow, and with the voice on the microphone while the box is empty (visitor.js swaps them as the visitor types: the messaging-app
+   pattern). The gold of the Ask button and its focus ring are kept (.field button). While the guide works the arrow opens into the
+   "Looking it up…" pill; while it listens the box says so, a gold line under the words follows the voice's level (--lv, set by
+   visitor.js) and a ring around the microphone with it. The words heard, under the answer, are a quiet button: a tap puts them in the box.
+   v0.7.3 (unit 75, item 3b; Alex 20:41: "if i want to type there's no way to press "enter" there's just the mic button?"): BOTH, always -
+   the send arrow at the end (gold; faded while the box is empty: its placeholder shows, or visitor.js marks it aria-disabled) and, with
+   the voice on, the microphone just before it (a plain icon; gold with a stop square while it listens). Nothing moves when it listens */
+.field{position:relative;flex-direction:row;align-items:center;gap:0}
+.field input{padding-inline-end:4.1rem}
+.field.has-voice input{padding-inline-end:7.2rem;text-overflow:ellipsis}
+.field .send,.field .mic{position:absolute;inset-inline-end:.45rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;gap:.45rem;width:44px;height:44px;min-height:44px;padding:0;border-radius:22px}
+.field .mic{inset-inline-end:calc(.45rem + 44px + .35rem);background:transparent;color:var(--text)}
+.field .mic:hover{background:rgba(201,162,39,.16)}
+.theme-night .field .mic{background:transparent;color:var(--text)}
+.field .send[hidden],.field .mic[hidden]{display:none}
+.field input:placeholder-shown ~ .send:not(.busy),.field .send[aria-disabled=true]:not(.busy){opacity:.45;cursor:default}
+.field .mic .stop{display:none}
+.field .ico{width:1.3rem;height:1.3rem;flex:none}
+[dir=rtl] .field .send .ico{transform:scaleX(-1)}
+.field .b-l{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.field .send.busy{width:auto;max-width:calc(100% - .9rem);padding:0 1rem}
+.field .send.busy .b-l{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:hidden;text-overflow:ellipsis}
+.field .send.busy .ico{display:none}
+.field .mic.rec{box-shadow:0 0 0 calc(3px + var(--lv, 0) * 12px) rgba(201,162,39,.35)}
+.field .mic.rec,.theme-night .field .mic.rec{background:var(--gold);color:var(--ink)}
+.field .mic.rec .ico{display:none;animation:mnar-rec 1.2s ease-in-out infinite}
+.field .mic.rec .stop{display:block}
+.field .lvl{position:absolute;inset-inline-start:1rem;inset-inline-end:7.2rem;bottom:9px;height:3px;border-radius:2px;background:var(--gold);transform:scaleX(var(--lv, 0));transform-origin:left center;opacity:0;pointer-events:none}
+[dir=rtl] .field .lvl{transform-origin:right center}
+.field.listening .lvl{opacity:1}
+.field.listening input::placeholder{color:var(--text)}
+@media (prefers-reduced-motion:reduce){.field .mic.rec .ico{animation:none}}
+.asked-edit{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:.2em}
+.asked-edit .ico{width:.95em;height:.95em;margin-inline-start:.35em;vertical-align:-.1em}
+.asked-edit:focus-visible{outline:3px solid var(--text);outline-offset:2px;border-radius:4px}
+.voice-privacy{margin-top:.4rem}

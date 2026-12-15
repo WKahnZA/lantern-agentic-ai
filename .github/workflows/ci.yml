@@ -1,0 +1,111 @@
+# ci.yml.
+#   lint     ruff (syntax errors and undefined names), then the code-quality scan (G-24): fails on a file that does not parse or a secret
+#   tests    every offline suite, plain and with the dev box's settings, network blocked (0 attempts allowed)
+#   bicep    the production templates compile and pass the linter (bicepconfig.json) - with the CI compile stub for role ids
+#   whatif   ONLY by hand (workflow_dispatch, input whatif = true) and ONLY when the OIDC identity is configured; it plans the
+#            production templates against a subscription and changes nothing. No deployment job exists.
+# the actions on Node 24 (checkout v7, setup-python v7, azure/login v3 - Node 20 is removed from the runners);
+# the runners pinned to ubuntu-24.04; the what-if region from the repository variable
+#   AZURE_LOCATION (France Central by default - the templates deploy in any region).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      whatif:
+        description: "Plan the production templates (az deployment sub what-if) - needs the OIDC variables"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.6.9
+      - name: ruff - syntax errors and undefined names
+        run: ruff check --select E9,F63,F7,F82 --target-version py312 .
+      - name: code-quality scan - fails on a file that does not parse or a secret-like literal (report only for the rest)
+        run: python .github/scripts/code_quality_scan.py
+
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: the suites' own needs (no Azure SDK - the suites stub every service)
+        run: pip install "jinja2==3.1.*" "openpyxl==3.1.*" requests pyyaml
+      - name: every offline suite, plain and with the dev box's settings, network blocked
+        run: python .github/scripts/run_offline_suites.py
+
+  bicep:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: role ids for a compile-only build (resolve-roles.ps1 writes the real ones before a what-if)
+        run: python infra/bicep/compile_stub.py
+      - name: Bicep CLI
+        run: az bicep install
+      - name: build (the linter runs as part of the build; its errors fail it)
+        run: az bicep build --file infra/bicep/main.bicep --stdout > /dev/null
+      - name: build the parameter file
+        run: az bicep build-params --file infra/bicep/prod.bicepparam --stdout > /dev/null
+        env:
+          MUSEUM_OWNER: ci
+          MUSEUM_COSTCENTRE: ci
+          MUSEUM_WORKBENCH_CLIENT_ID: 00000000-0000-0000-0000-000000000000
+          MUSEUM_OPS_EMAIL: ci@invalid.example
+          MUSEUM_MONTHLY_BUDGET: "4000"
+          MUSEUM_BUDGET_START: "2026-11-01"
+          MODEL_VERSION_GPT54: ci
+          MODEL_VERSION_GPT54MINI: ci
+          MODEL_VERSION_EMBED3L: ci
+
+  whatif:
+    if: github.event_name == 'workflow_dispatch' && inputs.whatif && vars.AZURE_CLIENT_ID != ''
+    needs: [lint, tests, bicep]
+    runs-on: ubuntu-24.04
+    environment: prod-whatif
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MUSEUM_OWNER: ${{ vars.MUSEUM_OWNER }}
+      MUSEUM_COSTCENTRE: ${{ vars.MUSEUM_COSTCENTRE }}
+      MUSEUM_WORKBENCH_CLIENT_ID: ${{ vars.MUSEUM_WORKBENCH_CLIENT_ID }}
+      MUSEUM_OPS_EMAIL: ${{ vars.MUSEUM_OPS_EMAIL }}
+      MUSEUM_MONTHLY_BUDGET: ${{ vars.MUSEUM_MONTHLY_BUDGET }}
+      MUSEUM_BUDGET_START: ${{ vars.MUSEUM_BUDGET_START }}
+      MODEL_VERSION_GPT54: ${{ vars.MODEL_VERSION_GPT54 }}
+      MODEL_VERSION_GPT54MINI: ${{ vars.MODEL_VERSION_GPT54MINI }}
+      MODEL_VERSION_EMBED3L: ${{ vars.MODEL_VERSION_EMBED3L }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: sign in with OIDC (federated identity - no secret exists)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: resolve role and policy ids by name (stops on an unknown name)
+        shell: pwsh
+        run: ./infra/bicep/resolve-roles.ps1
+      - name: what-if (changes nothing)
+        run: |
+          python infra/bicep/compile_stub.py --check
+          az bicep install
+          # The planner identity holds Reader plus deployments/* only (STEPS, unit 25): ProviderNoRbac checks read rights on each resource
+          # instead of full deployment rights (Azure CLI 2.76 or later; the hosted runner's CLI is newer).
+          az deployment sub what-if --location ${{ vars.AZURE_LOCATION || 'francecentral' }} --name "whatif-museum-prod-${{ github.run_id }}" \
+            --template-file infra/bicep/main.bicep --parameters infra/bicep/prod.bicepparam --validation-level ProviderNoRbac

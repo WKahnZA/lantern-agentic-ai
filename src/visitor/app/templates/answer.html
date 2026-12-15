@@ -1,0 +1,39 @@
+{# v0.7.6 (unit 81): the answer card carries the AI Act's machine-readable mark when the guide produced it (core.AI_MARK).
+   v0.6.7: the answer card - included by page.html and by fragment.html (the in-place answer), one markup for both.
+   v0.6.8: the answer as paragraphs and lists (core.answer_html: escaped, then paragraphs, lists and bold only); ONE source entry per
+   record (its title, its inventory number when titles repeat, where it is in the answer's language, the catalogue's credit verbatim,
+   the public record in a new tab, the image line); the picture's caption keeps the catalogue's title with its unofficial translation.
+   Follow-up: a work's date (caption, source entry) and an information entry's line in the page's language (core.date_text, info_line) -#}
+<section id="answer" class="answer-card {{ result.outcome }}" tabindex="-1" aria-labelledby="answer-h" lang="{{ answered_in }}" dir="{{ 'rtl' if rtl else 'ltr' }}" data-reason="{{ result.reason or '' }}" data-ref="{{ ref or '' }}" data-shield="{{ result.shield or '' }}"{% if asked_by_voice %} data-asked="voice"{% endif %}{% if ai_mark %} itemscope itemtype="{{ ai_mark.itemtype }}"{% endif %}>
+    <h2 id="answer-h" class="visually-hidden" lang="{{ ui }}">{{ t('answer_h') }}</h2>
+    {% if ai_mark %}<meta itemprop="digitalSourceType" content="{{ ai_mark.schema }}">{# v0.7.6: the AI Act's machine-readable mark (Article 50(2)) - the IPTC digital source type "trained algorithmic media" as schema.org microdata; invisible (a meta element, no outside link: the page stays same-origin), nothing a visitor sees changes; the guide's answers only #}{% endif %}
+    {% if asked_by_voice and voice_heard %}{% set vh = t('voice_asked', lang='@@').split('@@') %}<p class="asked asked-voice">{# v0.7.2 (unit 73): the words heard, quietly, with the language detected; a tap puts them in the box to correct and send ("Ask again" gone) #}<span class="lbl" lang="{{ ui }}">{{ vh[0] }}<bdi lang="{{ voice_heard.lang }}">{{ voice_heard.name }}</bdi>{{ vh[1] if vh|length > 1 else '' }}</span><button type="button" class="asked-q asked-edit" dir="auto" data-lang="{{ voice_heard.lang }}" aria-describedby="asked-edit-h">{{ question }}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><span id="asked-edit-h" class="visually-hidden" lang="{{ ui }}">{{ t('voice_edit') }}</span></p>{% else %}<p class="asked"><span class="lbl" lang="{{ ui }}">{{ t('you_asked') }}</span><span class="asked-q" dir="auto">{{ question }}</span></p>{% endif %}
+    {% if picture %}<figure class="work"><img src="/images/{{ picture.ref }}/thumb" alt="{{ picture.title or '' }}" width="480" height="288" loading="eager" decoding="async"><figcaption><span class="fig-title" lang="fr" dir="ltr">{{ picture.title }}</span>{% if ui != 'fr' and (picture.title_tr or picture.tr_pending) %}<span class="title-tr" lang="{{ ui }}" data-tr-ref="{{ picture.ref }}"{% if not picture.title_tr %} hidden{% endif %}><span class="tr-lbl">{{ t('unofficial') }}</span> <span class="tr-text">{{ picture.title_tr or '' }}</span></span>{% endif %}{% if picture.author %}<span class="fig-author" lang="fr" dir="ltr">{{ picture.author }}</span>{% endif %}{% if picture.date %}<span class="fig-date" lang="{{ picture.date_lang or ui }}">{{ picture.date }}</span>{% endif %}</figcaption></figure>{% endif %}
+    {{ answer_html }}
+    {% if voice_answer %}<form class="voice" method="post" action="/voice/speak" lang="{{ ui }}" data-parts="{{ voice_answer.parts }}">{# v0.7.0 (unit 69): the answer read aloud by an AI voice - its words and their ticket, never other text; without script the button opens the audio #}
+      <input type="hidden" name="text" value="{{ voice_answer.text }}"><input type="hidden" name="lang" value="{{ voice_answer.lang }}"><input type="hidden" name="exp" value="{{ voice_answer.exp }}"><input type="hidden" name="sig" value="{{ voice_answer.sig }}"><input type="hidden" name="answer_id" value="{{ voice_answer.answer_id }}">{# v0.7.1: no "first" - the AI disclosure is not read #}
+      <button type="submit" class="listen" aria-pressed="false" data-listen="{{ t('voice_listen') }}" data-stop="{{ t('voice_stop') }}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9zm11.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zm-2-7.66v2.06a6 6 0 0 1 0 11.2v2.06a8 8 0 0 0 0-15.32z"/></svg><span>{{ t('voice_listen') }}</span></button>
+      <span class="voice-ai">{{ t('voice_ai') }}</span>
+      <p class="voice-none" role="status" hidden>{{ t('voice_none') }}</p>
+    </form>{% endif %}
+    {% if result.outcome == 'answered' and sources %}
+    <div class="meta">
+      <ul class="sources">
+      {% for s in sources %}<li class="src">
+        {% if s.title %}<p class="src-title"><span lang="fr" dir="ltr">{{ s.title }}</span>{% if s.date %} <span class="src-date" lang="{{ s.date_lang or ui }}">· <bdi>{{ s.date }}</bdi></span>{% endif %}{% if s.inventory %} <span class="src-id" lang="{{ ui }}">· {{ t('inventory') }} <bdi lang="fr">{{ s.inventory }}</bdi></span>{% endif %}</p>{% endif %}
+        {% if s.where %}<p class="source"><span class="lbl" lang="{{ ui }}">{{ t('where') }}</span>{% for p in s.where %}{% if not loop.first %} · {% endif %}<bdi lang="{{ p.lang }}" class="k-{{ p.kind }}">{{ p.text }}</bdi>{% endfor %}</p>{% endif %}
+        <p class="source"><span class="lbl" lang="{{ ui }}">{{ t('source') }}</span><span lang="{{ s.line_lang }}">{{ s.line }}</span>{% if s.url %} · <a href="{{ s.url }}" target="_blank" rel="noopener" lang="{{ ui }}">{{ t('public_page') }}<span class="visually-hidden"> {{ t('new_tab') }}</span></a>{% endif %}</p>
+        {% if s.image_line %}<p class="source image-free"><span class="lbl" lang="{{ ui }}">{{ t('image') }}</span>{{ s.image_line }}</p>{% endif %}
+      </li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <p class="ai" role="note">{{ result.disclosure }}</p>
+    {% if result.outcome == 'answered' and not feedback_done %}
+    <form class="useful" method="post" action="/useful" data-thanks="{{ t('thanks') }}" data-thanks-note="{{ t('thanks_note') }}">
+      <input type="hidden" name="answer_id" value="{{ result.answer_id }}"><input type="hidden" name="lang" value="{{ answered_in }}">{% if work_ref %}<input type="hidden" name="ref" value="{{ work_ref }}">{% endif %}
+      <span lang="{{ ui }}">{{ t('useful') }}</span>
+      <button name="useful" value="yes" lang="{{ ui }}">{{ t('yes') }}</button><button name="useful" value="no" lang="{{ ui }}">{{ t('no') }}</button>
+    </form>
+    {% elif feedback_done %}<p class="thanks" lang="{{ ui }}" role="status">{{ t('thanks') }} <span class="thanks-note">{{ t('thanks_note') }}</span></p>{% endif %}
+</section>

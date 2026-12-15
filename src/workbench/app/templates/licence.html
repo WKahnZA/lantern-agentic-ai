@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}{{ t('lic.form.title') }} · {{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
+<p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}">{{ title }}</a> <span class="sep">/</span> {{ t('lic.form.title') }}</p>
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('lane.lic.eyebrow') }}</p><h1>{{ t('lic.form.title') }} — {{ title }}</h1><p class="lead">{{ t('lic.form.lead') }}</p></div>
+</section>
+{% if error %}<section class="notice"><b>✕</b> {{ error }}</section>{% endif %}
+<form class="intake" method="post" action="/objects/{{ rec.objectId }}/licence/new">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="intake-grid">
+    <section class="card">
+      <h2>{{ t('lic.form.title') }}</h2>
+      <dl class="edit-fields">
+        <dt><label for="requester">{{ t('lic.f.requester') }} <span class="req">*</span></label></dt><dd><input id="requester" name="requester" type="text" required value="{{ values.requester or '' }}"></dd>
+        <dt><label for="organisation">{{ t('lic.f.organisation') }}</label></dt><dd><input id="organisation" name="organisation" type="text" value="{{ values.organisation or '' }}"></dd>
+        <dt><label for="use">{{ t('lic.f.use') }} <span class="req">*</span></label></dt>
+        <dd><select id="use" name="use" required>{% for u in uses %}<option value="{{ u }}" {% if values.use == u %}selected{% endif %}>{{ L('licuse', u) }}</option>{% endfor %}</select></dd>
+        <dt><label for="format">{{ t('lic.f.format') }} <span class="req">*</span></label></dt>
+        <dd><select id="format" name="format" required>{% for f in formats %}<option value="{{ f }}" {% if values.format == f %}selected{% endif %}>{{ L('licformat', f) }}</option>{% endfor %}</select></dd>
+        <dt><label for="territory">{{ t('lic.f.territory') }} <span class="req">*</span></label></dt>
+        <dd><select id="territory" name="territory" required>{% for tr in territories %}<option value="{{ tr }}" {% if values.territory == tr %}selected{% endif %}>{{ L('licterritory', tr) }}</option>{% endfor %}</select></dd>
+        <dt><label for="duration_months">{{ t('lic.f.duration') }}</label></dt><dd><input id="duration_months" name="duration_months" type="number" min="1" max="120" value="{{ values.duration_months or 36 }}"></dd>
+        <dt><label for="purpose">{{ t('lic.f.purpose') }}</label></dt><dd><textarea id="purpose" name="purpose" rows="3">{{ values.purpose or '' }}</textarea></dd>
+      </dl>
+    </section>
+    <div class="intake-side">
+      <section class="card">
+        <h2>{{ t('lane.lic') }}</h2>
+        <p class="muted small">{{ t('lic.licensable') if rec.licensable else t('lic.notlicensable') }}</p>
+        <p class="muted small">{{ t('lane.lic.who') }}</p>
+      </section>
+    </div>
+  </div>
+  <p class="actions intake-actions">
+    <button class="btn approve primary">✓ {{ t('lic.submit') }}</button>
+    <a class="btn ghost" href="/objects/{{ rec.objectId }}">{{ t('act.cancel') }}</a>
+    <span class="muted small soon">{{ t('lic.writes') }}</span>
+  </p>
+</form>
+{% endblock %}

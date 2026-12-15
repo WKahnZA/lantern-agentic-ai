@@ -1,0 +1,39 @@
+{
+  "about": "Region tables of the production templates (unit 34, 19 Oct 2026). One source of truth, read by main.bicep (loadJsonContent), whatif-prod.ps1 and infra/tests. Every row names the Learn pages it rests on (sources, below: title, last-updated date, date read). Unit 77 (27 Oct 2026): speech (Azure Speech serves the region) and fastTranscription (its fast transcription, the language detected among the guide's twelve), from the Speech regions table (speech); where speech is false the voice is off, where only fastTranscription is false the voice uses the real-time recognition alone, in the page language.",
+  "rule": "partner = the region's Azure pair when the pair is open to every customer, has availability zones and sits in the same residency area; otherwise the nearest region of this table that is open, has zones and sits in the same area (distance between the regions' cities); if no such region exists, the open pair without zones. Exception: France Central keeps Sweden Central (ADR-007, decision 9j), although West Europe is nearer. A region whose only candidates are outside its area has no partner here: pass drLocation.",
+  "sources": {
+    "pairs": { "title": "Azure region pairs and nonpaired regions", "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-paired", "updated": "2026-06-25", "read": "2026-10-19" },
+    "list": { "title": "List of Azure regions", "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-list", "updated": "2026-10-12", "read": "2026-10-19" },
+    "restricted": { "title": "Support matrix for Azure VM disaster recovery between Azure regions", "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-support-matrix", "updated": "not shown", "read": "2026-10-19" },
+    "naming": { "title": "Define your naming convention - Cloud Adoption Framework", "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming", "updated": "2026-06-25", "read": "2026-10-19" },
+    "dataZones": { "title": "Deployment types for Microsoft Foundry Models", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types", "updated": "2026-08-12", "read": "2026-10-19" },
+    "probes": { "title": "Application Insights availability tests - Azure Monitor", "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/availability", "updated": "2026-09-28", "read": "2026-10-19" },
+    "speech": { "title": "Supported regions for Azure Speech - Foundry Tools", "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/regions", "updated": "2026-10-26", "read": "2026-10-27" }
+  },
+  "areas": {
+    "EU": "European Union member states: the EU Data Boundary, and the models' Data Zone EU (dataZones).",
+    "UK": "United Kingdom.",
+    "US": "United States: the models' Data Zone US (dataZones)."
+  },
+  "codes": "CAF puts the region in every name and asks for abbreviations (naming); it publishes no region abbreviations, so the codes are this repository's own, kept since (frc, sdc).",
+  "regions": {
+    "francecentral": { "code": "frc", "name": "France Central", "area": "EU", "zones": true, "pair": "francesouth", "pairOpen": false, "partner": "swedencentral", "why": "Pair France South is restricted (restricted). Sweden Central: ADR-007, decision 9j; West Europe is nearer (430 km).", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "restricted", "speech"] },
+    "swedencentral": { "code": "sdc", "name": "Sweden Central", "area": "EU", "zones": true, "pair": "swedensouth", "pairOpen": false, "partner": "polandcentral", "why": "Pair Sweden South is not in the public regions list (list). Nearest open EU region with zones: Poland Central (970 km).", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "speech"] },
+    "westeurope": { "code": "weu", "name": "West Europe", "area": "EU", "zones": true, "pair": "northeurope", "pairOpen": true, "partner": "northeurope", "why": "The pair: open, zones, EU.", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "speech"] },
+    "northeurope": { "code": "neu", "name": "North Europe", "area": "EU", "zones": true, "pair": "westeurope", "pairOpen": true, "partner": "westeurope", "why": "The pair: open, zones, EU.", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "speech"] },
+    "germanywestcentral": { "code": "gwc", "name": "Germany West Central", "area": "EU", "zones": true, "pair": "germanynorth", "pairOpen": false, "partner": "westeurope", "why": "Pair Germany North is restricted (restricted). Nearest open EU region with zones: West Europe (360 km).", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "restricted", "speech"] },
+    "italynorth": { "code": "itn", "name": "Italy North", "area": "EU", "zones": true, "pair": "", "pairOpen": false, "partner": "germanywestcentral", "why": "Nonpaired (pairs). Nearest open EU region with zones: Germany West Central (520 km).", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "speech"] },
+    "spaincentral": { "code": "spc", "name": "Spain Central", "area": "EU", "zones": true, "pair": "", "pairOpen": false, "partner": "francecentral", "why": "Nonpaired (pairs). Nearest open EU region with zones: France Central (1,050 km).", "speech": false, "fastTranscription": false, "speechWhy": "Listed as not supported for standalone speech processing (speech): the voice is off.", "sources": ["pairs", "list", "speech"] },
+    "polandcentral": { "code": "plc", "name": "Poland Central", "area": "EU", "zones": true, "pair": "", "pairOpen": false, "partner": "germanywestcentral", "why": "Nonpaired (pairs). Nearest open EU region with zones: Germany West Central (890 km).", "speech": false, "fastTranscription": false, "speechWhy": "Not in the Speech region tables (speech): the voice is off.", "sources": ["pairs", "list", "speech"] },
+    "uksouth": { "code": "uks", "name": "UK South", "area": "UK", "zones": true, "pair": "ukwest", "pairOpen": true, "partner": "ukwest", "why": "Pair UK West is open but has no zones, and no other UK region has them: the pair, zone redundancy off there.", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "speech"] },
+    "ukwest": { "code": "ukw", "name": "UK West", "area": "UK", "zones": false, "pair": "uksouth", "pairOpen": true, "partner": "uksouth", "why": "The pair: open, zones, UK.", "speech": true, "fastTranscription": false, "speechWhy": "Real-time transcription only, no fast transcription (speech): the real-time recognition alone, in the page language.", "sources": ["pairs", "list", "speech"] },
+    "eastus2": { "code": "eus2", "name": "East US 2", "area": "US", "zones": true, "pair": "centralus", "pairOpen": true, "partner": "centralus", "why": "The pair: open, zones, US.", "speech": true, "fastTranscription": true, "sources": ["pairs", "list", "speech"] },
+    "centralus": { "code": "cus", "name": "Central US", "area": "US", "zones": true, "pair": "eastus2", "pairOpen": true, "partner": "eastus2", "why": "The pair: open, zones, US.", "speech": true, "fastTranscription": false, "speechWhy": "Real-time transcription only, no fast transcription (speech): the real-time recognition alone, in the page language.", "sources": ["pairs", "list", "speech"] }
+  },
+  "probes": {
+    "EU": ["emea-fr-pra-edge", "emea-nl-ams-azr", "emea-gb-db3-azr"],
+    "UK": ["emea-ru-msa-edge", "emea-se-sto-edge", "emea-gb-db3-azr"],
+    "US": ["us-va-ash-azr", "us-fl-mia-edge", "us-ca-sjc-azr"]
+  },
+  "probeSources": ["probes"]
+}

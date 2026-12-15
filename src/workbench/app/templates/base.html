@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ theme }}" data-working="{{ t('ui.working') }}">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<title>{% block title %}{{ t('app.title') }}{% endblock %}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="{{ 'dark' if theme == 'dark' else 'light' }}">
+{% if auto_refresh %}<noscript><meta http-equiv="refresh" content="12"></noscript>{% endif %}{# v5.33: without script only - with it, the object page asks every 3 s #}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B2A49'/%3E%3Crect x='6' y='22' width='20' height='2' fill='%23C9A227'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/workbench.css?v={{ asset_v }}">
+<style>/* v5.31: busy = gold ring + spinner, no fade (a faded label fell to 3.4-4:1) */.btn.is-busy,button.is-busy{cursor:progress;box-shadow:0 0 0 2px var(--gold)}.btn.is-busy::after,button.is-busy::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.45em;vertical-align:-.1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:wb-spin .8s linear infinite}@keyframes wb-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.btn.is-busy::after,button.is-busy::after{animation:none}}</style>
+<script src="/static/photo-fallback.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/"><span class="mark">MNAR</span><span class="brand-text"><span class="brand-name">{{ t('welcome.eyebrow') }}</span><span class="brand-sub">{{ t('app.sub') }}</span></span></a>
+  <nav class="bar-right">
+    {% if user %}
+      <span class="who"><span class="avatar">{{ initials(user.name) }}</span>
+        <span class="who-text"><span class="who-name">{{ user.name }}</span>
+        <span class="who-role">{% if user.roles %}{% for r in user.roles %}{{ L('role', r) }}{% if not loop.last %} · {% endif %}{% endfor %}{% else %}{{ t('user.norole') }}{% endif %}</span></span>
+        {% if user.mode == 'simulated' %}<span class="sim" title="{{ t('sim.help') }}">{{ t('sim.badge') }}</span>{% endif %}
+      </span>
+      <a class="navlink" href="/logout">{{ t('nav.logout') }}</a>
+    {% endif %}
+    <span class="prefs">
+      <span class="lang" aria-label="Langue / Language"><a href="/lang/fr?next={{ here|urlencode }}" class="{% if lang == 'fr' %}on{% endif %}" lang="fr" hreflang="fr">FR</a><span class="sep">|</span><a href="/lang/en?next={{ here|urlencode }}" class="{% if lang == 'en' %}on{% endif %}" lang="en" hreflang="en">EN</a></span>
+      {% if theme == 'dark' %}<a class="theme" href="/theme/light?next={{ here|urlencode }}" title="{{ t('theme.day') }}">☀ <span>{{ t('theme.day') }}</span></a>{% else %}<a class="theme" href="/theme/dark?next={{ here|urlencode }}" title="{{ t('theme.night') }}">☾ <span>{{ t('theme.night') }}</span></a>{% endif %}
+    </span>
+  </nav>
+</header>
+{% if user %}
+<nav class="tabs" aria-label="Sections">
+  <a href="/objects" class="{% if active_tab == 'queue' %}on{% endif %}">{{ t('nav.queue') }}</a>
+  <a href="{{ (nav_counts.href if nav_counts and nav_counts.href else '/objects?lane=any') }}" class="{% if active_tab == 'proposals' %}on{% endif %}">{{ t('nav.proposals') }}{% if nav_counts and nav_counts.proposals %} <span class="tab-count" title="{{ nav_counts.proposals }} {{ t('nav.intray.help') }}">{{ nav_counts.proposals }}</span>{% endif %}</a>
+  <a href="/events" class="{% if active_tab == 'register' %}on{% endif %}">{{ t('nav.register') }}</a>
+  {% if user and (user.roles or [])|select('in', ['Curator', 'HeadOfCollections', 'Admin'])|list %}<a href="/plan" class="{% if active_tab == 'plan' %}on{% endif %}">{{ t('nav.plan') }}</a>{% endif %}
+  <span class="tabs-gap" aria-hidden="true"></span>{# v5.40.1 (20 Oct 2026, Alex): Sources and Dashboards sit at the right, away from the museum's own sections #}
+  {% if user and (user.roles or [])|select('in', ['Curator', 'HeadOfCollections', 'Admin'])|list %}<a href="/sources" class="{% if active_tab == 'sources' %}on{% endif %}">{{ t('nav.sources') }}</a>{% endif %}{# v5.37 #}
+  <a href="/boards" class="{% if active_tab == 'boards' %}on{% endif %}">{{ t('nav.boards') }}</a>
+</nav>
+{% endif %}
+<main>{% block body %}{% endblock %}</main>
+<footer><p>{{ t('footer.line1') }}</p><p class="src">{{ t('footer.source') }}</p></footer>
+<script>
+/* v5.25 (12 Oct 2026; Alex: "pressing buttons has to show they're working or a user will easily press 20 times"): every form that
+   posts shows that it is working and cannot be sent twice. The pressed button keeps its name/value (it is disabled a moment later). */
+document.addEventListener('submit', function (e) {
+  var f = e.target;
+  if (!f || String(f.method || '').toLowerCase() !== 'post') return;
+  if (f.dataset.sent === '1') { e.preventDefault(); return; }
+  f.dataset.sent = '1';
+  var label = document.documentElement.getAttribute('data-working') || 'Working…';
+  var btns = Array.prototype.slice.call(f.querySelectorAll('button'));
+  if (f.id) btns = btns.concat(Array.prototype.slice.call(document.querySelectorAll('button[form="' + f.id + '"]')));
+  var pressed = e.submitter || btns[0];
+  btns.forEach(function (b) {
+    b.setAttribute('aria-busy', 'true'); b.classList.add('is-busy');
+    if (b === pressed) { b.textContent = label; }
+    setTimeout(function () { b.disabled = true; }, 0);
+  });
+}, true);
+window.addEventListener('pageshow', function (e) { if (e.persisted) { location.reload(); } });
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+[
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "AnswerServed",
+  "Lang": "fr",
+  "Reason": "",
+  "Kinds": "[\"object\"]",
+  "Cache": "miss",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "fr",
+  "N": "10"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "AnswerServed",
+  "Lang": "en",
+  "Reason": "",
+  "Kinds": "[\"object\"]",
+  "Cache": "miss",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "en",
+  "N": "8"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "AnswerRefused",
+  "Lang": "de",
+  "Reason": "off_corpus",
+  "Kinds": "",
+  "Cache": "miss",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "",
+  "N": "1"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "AnswerServed",
+  "Lang": "es",
+  "Reason": "",
+  "Kinds": "[\"object\"]",
+  "Cache": "miss",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "en",
+  "N": "1"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "AnswerServed",
+  "Lang": "fr",
+  "Reason": "",
+  "Kinds": "[\"object\"]",
+  "Cache": "miss",
+  "Version": "echo-v0.1.21-2026-10-14",
+  "Disclosure": "not-logged",
+  "N": "5"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "AnswerServed",
+  "Lang": "sv",
+  "Reason": "",
+  "Kinds": "[\"object\"]",
+  "Cache": "miss",
+  "Version": "echo-v0.1.21-2026-10-14",
+  "Disclosure": "not-logged",
+  "N": "1"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "VisitorQuery",
+  "Lang": "fr",
+  "Reason": "",
+  "Kinds": "",
+  "Cache": "",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "not-logged",
+  "N": "10"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "VisitorQuery",
+  "Lang": "en",
+  "Reason": "",
+  "Kinds": "",
+  "Cache": "",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "not-logged",
+  "N": "8"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "VisitorQuery",
+  "Lang": "de",
+  "Reason": "",
+  "Kinds": "",
+  "Cache": "",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "not-logged",
+  "N": "1"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "VisitorQuery",
+  "Lang": "es",
+  "Reason": "",
+  "Kinds": "",
+  "Cache": "",
+  "Version": "echo-v0.1.23-2026-10-28",
+  "Disclosure": "not-logged",
+  "N": "1"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "VisitorQuery",
+  "Lang": "fr",
+  "Reason": "",
+  "Kinds": "",
+  "Cache": "",
+  "Version": "echo-v0.1.21-2026-10-14",
+  "Disclosure": "not-logged",
+  "N": "5"
+ },
+ {
+  "TableName": "PrimaryResult",
+  "EventName": "VisitorQuery",
+  "Lang": "sv",
+  "Reason": "",
+  "Kinds": "",
+  "Cache": "",
+  "Version": "echo-v0.1.21-2026-10-14",
+  "Disclosure": "not-logged",
+  "N": "1"
+ }
+]

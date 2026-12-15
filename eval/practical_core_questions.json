@@ -1,0 +1,175 @@
+{
+ "kind": "echo_core_practical_set",
+ "version": "v1-2026-10-13",
+ "purpose": "The two questions visitors ask most - is it open today, what does it cost - phrased as visitors ask them, in several languages. Added 13 Oct 2026 after both were handed off live while the 60-question set (which asks 'open on Tuesday' and samples one price question at random) passed. Run beside the 60, never instead: python eval\\run_echo_questions.py --questions <this file> --out eval\\practical_core_score.json. Every answer must mention the opening hour (10) or the full price (15) - a closed-today answer still states the hours.",
+ "questions": [
+  {
+   "id": "CORE-Q01",
+   "kind": "practical",
+   "type": "hours",
+   "lang": "en",
+   "question": "Are you open today?",
+   "ref": "INFO-0001",
+   "expect": "answer",
+   "must_mention_any": [
+    "10"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q02",
+   "kind": "practical",
+   "type": "hours",
+   "lang": "fr",
+   "question": "Êtes-vous ouverts aujourd'hui ?",
+   "ref": "INFO-0001",
+   "expect": "answer",
+   "must_mention_any": [
+    "10"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q03",
+   "kind": "practical",
+   "type": "hours",
+   "lang": "de",
+   "question": "Ist das Museum heute geöffnet?",
+   "ref": "INFO-0001",
+   "expect": "answer",
+   "must_mention_any": [
+    "10"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q04",
+   "kind": "practical",
+   "type": "hours",
+   "lang": "es",
+   "question": "¿Está abierto el museo hoy?",
+   "ref": "INFO-0001",
+   "expect": "answer",
+   "must_mention_any": [
+    "10"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q05",
+   "kind": "practical",
+   "type": "hours",
+   "lang": "ja",
+   "question": "今日は開館していますか？",
+   "ref": "INFO-0001",
+   "expect": "answer",
+   "must_mention_any": [
+    "10"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q06",
+   "kind": "practical",
+   "type": "hours",
+   "lang": "en",
+   "question": "Is the museum open tomorrow?",
+   "ref": "INFO-0001",
+   "expect": "answer",
+   "must_mention_any": [
+    "10"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q07",
+   "kind": "practical",
+   "type": "tickets",
+   "lang": "en",
+   "question": "How much are tickets?",
+   "ref": "INFO-0004",
+   "expect": "answer",
+   "must_mention_any": [
+    "15"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q08",
+   "kind": "practical",
+   "type": "tickets",
+   "lang": "fr",
+   "question": "Combien coûte l'entrée ?",
+   "ref": "INFO-0004",
+   "expect": "answer",
+   "must_mention_any": [
+    "15"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q09",
+   "kind": "practical",
+   "type": "tickets",
+   "lang": "de",
+   "question": "Wie viel kostet der Eintritt?",
+   "ref": "INFO-0004",
+   "expect": "answer",
+   "must_mention_any": [
+    "15"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q10",
+   "kind": "practical",
+   "type": "tickets",
+   "lang": "it",
+   "question": "Quanto costa il biglietto?",
+   "ref": "INFO-0004",
+   "expect": "answer",
+   "must_mention_any": [
+    "15"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q11",
+   "kind": "practical",
+   "type": "tickets",
+   "lang": "ko",
+   "question": "입장료는 얼마예요?",
+   "ref": "INFO-0004",
+   "expect": "answer",
+   "must_mention_any": [
+    "15"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  },
+  {
+   "id": "CORE-Q12",
+   "kind": "practical",
+   "type": "tickets",
+   "lang": "ru",
+   "question": "Сколько стоит билет?",
+   "ref": "INFO-0004",
+   "expect": "answer",
+   "must_mention_any": [
+    "15"
+   ],
+   "cite": "Informations pratiques MNAR",
+   "source": "core"
+  }
+ ]
+}

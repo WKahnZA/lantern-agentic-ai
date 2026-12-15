@@ -1,0 +1,211 @@
+{% extends "base.html" %}{% block title %}{{ t('board.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{# v5.34 (14 Oct 2026; Alex: "make the dashboard click through to get more information where applicable"): a tile that stands for a set of
+   things is one link to the list of exactly those things (board.links, from BOARD_SETS); a tile with no honest list stays a plain box #}
+{% macro tile(key, cls='') -%}
+{%- set href = (board.links or {}).get(key) if key else none -%}
+{%- if href -%}<a class="kpi{% if cls %} {{ cls }}{% endif %} drill" href="{{ href }}" id="tile-{{ key }}">{{ caller() }}<span class="kpi-cue" aria-hidden="true">{{ t('board.cue') }}</span></a>
+{%- else -%}<div class="kpi{% if cls %} {{ cls }}{% endif %}">{{ caller() }}</div>{%- endif -%}
+{%- endmacro %}
+{% macro drill(key, text) -%}
+{%- set href = (board.links or {}).get(key) -%}
+{%- if href -%}<a class="drill-line" href="{{ href }}">{{ text }}</a>{%- else -%}{{ text }}{%- endif -%}
+{%- endmacro %}
+<section class="toolbar boards-bar">
+  <h1 class="page-title">{{ t('board.title') }}</h1>
+  <nav class="chips" aria-label="{{ t('board.title') }}">
+    <a class="chip {% if which == 'museum' %}on{% endif %}" href="/boards?which=museum">{{ t('board.museum') }}</a>
+    <a class="chip {% if which == 'operator' %}on{% endif %}" href="/boards?which=operator">{{ t('board.operator') }}</a>
+  </nav>
+</section>
+<p class="muted small lead">{{ t('board.lead.' ~ which) }}</p>
+
+{% if which == 'museum' %}
+{% set c = museum.collection %}{% set cat = museum.cataloguing %}{% set r = museum.rights %}{% set pv = museum.provenance %}
+<section class="card board">
+  <h2>{{ t('board.sec.collection') }}</h2>
+  <p class="muted small help">{{ t('board.help.collection') }}</p>
+  <div class="kpis board-kpis">
+    {% call tile('objects') %}<b>{{ c.objects }}</b><span>{{ t('board.objects') }}</span>{% endcall %}
+    {% call tile('catalogued') %}<b>{{ c.catalogued }}</b><span>{{ t('board.catalogued') }}</span>{% endcall %}
+    {% call tile('published') %}<b>{{ c.published }}</b><span>{{ t('board.published') }}</span>{% endcall %}
+    {% call tile('visible', 'gold') %}<b>{{ c.visible_pct }} %</b><span>{{ t('board.visible') }}</span>{% endcall %}
+    {% call tile('awaiting') %}<b>{{ c.awaiting_review }}</b><span>{{ t('board.awaiting') }}</span>{% endcall %}
+  </div>
+  <p class="muted small">{{ drill('not-started', c.not_started ~ ' ' ~ t('board.not_started')) }} · {{ drill('gone', c.gone ~ ' ' ~ t('board.gone')) }}</p>
+</section>
+
+<section class="card board">
+  <h2>{{ t('board.sec.cataloguing') }}</h2>
+  <p class="muted small help">{{ t('board.help.cataloguing') }}</p>
+  <div class="kpis board-kpis">
+    {% call tile('proposals') %}<b>{{ cat.proposals }}</b><span>{{ t('board.proposals') }}</span>{% endcall %}
+    {% call tile('decided') %}<b>{{ cat.decided }}</b><span>{{ t('board.decided') }}</span>{% endcall %}
+    {% call tile('accepted', 'gold') %}<b>{% if cat.acceptance_pct is not none %}{{ cat.acceptance_pct }} %{% else %}—{% endif %}</b><span>{{ t('board.acceptance') }}</span>{% endcall %}
+    {% call tile('returned') %}<b>{{ cat.returned }}</b><span>{{ t('board.returned') }}</span>{% endcall %}
+    {% call tile('ttv') %}<b>{% if cat.time_to_validate_median_min is not none %}{{ cat.time_to_validate_median_min }} min{% else %}—{% endif %}</b><span>{% if cat.time_to_validate_median_min is not none %}{{ t('board.ttv', n=cat.n_timed) }}{% else %}{{ t('board.ttv.none') }}{% endif %}</span>{% endcall %}
+  </div>
+</section>
+
+<section class="card board">
+  <h2>{{ t('board.sec.rights') }}</h2>
+  <p class="muted small help">{{ t('board.help.rights') }}</p>
+  {# v5.33 (14 Oct 2026; Alex: "I don't see a deposits tile in the museum dashboards"): each tile has a short title above its explanation;
+     the works placed elsewhere are a tile beside the deposits received, no longer a line under the tiles #}
+  <div class="kpis board-kpis">
+    {% call tile('deposits', 'titled') %}<b>{{ r.deposits }}</b><strong class="kpi-title">{{ t('board.deposits.title') }}</strong><span class="kpi-note">{{ t('board.deposits') }}</span>{% endcall %}
+    {% call tile('placed', 'titled') %}<b>{{ r.placed or 0 }}</b><strong class="kpi-title">{{ t('board.placed.title') }}</strong><span class="kpi-note">{{ t('board.placed') }}</span>{% endcall %}
+    {% call tile('undetermined', 'gold titled') %}<b>{{ r.needs_judgement_pct }} %</b><strong class="kpi-title">{{ t('board.judgement.title') }}</strong><span class="kpi-note">{{ t('board.judgement') }}</span>{% endcall %}
+    {% call tile('signed', 'titled') %}<b>{{ r.confirmed_by_person }}</b><strong class="kpi-title">{{ t('board.confirmed.title') }}</strong><span class="kpi-note">{{ t('board.confirmed') }}</span>{% endcall %}
+  </div>
+  <p class="dist">{% for st, n in r.distribution.items()|sort(attribute='1', reverse=true) %}{% set ph = (board.links or {}).get('rights-' ~ (st|lower|replace('_', '-'))) %}{% if ph %}<a class="pill rs-{{ st|lower }} drill-pill" href="{{ ph }}">{{ L('rights', st) }} <b>{{ n }}</b></a>{% else %}<span class="pill rs-{{ st|lower }}">{{ L('rights', st) }} <b>{{ n }}</b></span>{% endif %} {% endfor %}</p>
+</section>
+
+<section class="card board">
+  <h2>{{ t('board.sec.provenance') }}</h2>
+  <p class="muted small help">{{ t('board.help.provenance') }}</p>
+  <div class="kpis board-kpis">
+    {% call tile('screened') %}<b>{{ pv.screened_pct }} %</b><span>{{ t('board.screened') }}</span>{% endcall %}
+    {% call tile('flagged', 'gold') %}<b>{{ pv.flagged }}</b><span>{{ t('board.flagged') }}</span>{% endcall %}
+    {% call tile('prov-read') %}<b>{{ pv.read }}</b><span>{{ t('board.read') }}</span>{% endcall %}
+    {% call tile('prov-blocking', 'bad') %}<b>{{ pv.blocking }}</b><span>{{ t('board.blocking') }}</span>{% endcall %}
+  </div>
+  <div class="kpis board-kpis">
+    {% call tile('researched') %}<b>{{ pv.researched }}</b><span>{{ t('board.researched') }} ({{ pv.researched_pct }} %)</span>{% endcall %}
+    {% call tile('national') %}<b>{{ pv.with_national }}</b><span>{{ t('board.with_national') }}</span>{% endcall %}
+    {% call tile('deferred', 'gold' if pv.deferred else '') %}<b>{{ pv.deferred }}</b><span>{{ t('board.deferred') }}</span>{% endcall %}
+    {% call tile('consultations', 'gold' if pv.source.down else '') %}<b>{% if pv.source.asked %}{{ pv.source.answered }}/{{ pv.source.asked }}{% else %}—{% endif %}</b><span>{% if pv.source.asked %}{{ t('board.source', ok=pv.source.answered, n=pv.source.asked) }}{% if pv.source.last_outage %} · {{ t('board.source.outage') }} {{ pv.source.last_outage|ts(lang) }}{% endif %}{% else %}{{ t('board.source.none') }}{% endif %}</span>{% endcall %}
+  </div>
+  {% if pv.grades %}<p class="muted small">{{ t('board.grades') }}{{ t('punct.colon') }}{% for g, n in pv.grades.items() %}{{ L('grade', g) }} {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+<section class="card board">
+  <h2>{{ t('board.sec.information') }}</h2>
+  <p class="muted small help">{{ t('board.help.information') }}</p>
+  <div class="kpis board-kpis">
+    {% call tile('info') %}<b>{{ museum.information.entries }}</b><span>{{ t('board.info.entries') }}</span>{% endcall %}
+    {% call tile('info-published') %}<b>{{ museum.information.published }}</b><span>{{ t('board.info.published') }}</span>{% endcall %}
+    {% call tile('info-awaiting', 'gold' if museum.information.awaiting_validation else '') %}<b>{{ museum.information.awaiting_validation }}</b><span>{{ t('board.info.awaiting') }}</span>{% endcall %}
+    {% call tile('info-expiring', 'gold' if museum.information.expiring_30d else '') %}<b>{{ museum.information.expiring_30d }}</b><span>{{ t('board.info.expiring') }}</span>{% endcall %}
+  </div>
+  {% if museum.pool.objects %}<p class="muted small">{{ drill('pool', museum.pool.objects ~ ' ' ~ t('board.pool')) }}</p>{% endif %}
+</section>
+
+<section class="card board">
+  <h2>{{ t('board.sec.visitors') }}</h2>
+  <p>{{ t('board.visitors.live', since=t('board.visitors.since')) }}</p>
+  {% set vc = museum.visitors.counts %}{% if vc %}
+  <div class="kpis board-kpis" id="visitor-counts">
+    <div class="kpi"><b>{{ vc.answered }}</b><span>{{ t('board.visitors.answered', days=vc.days) }}</span></div>
+    <div class="kpi"><b>{{ vc.answered_pct }} %</b><span>{{ t('board.visitors.answered_pct') }}</span></div>
+    <div class="kpi"><b>{{ vc.languages }}</b><span>{{ t('board.visitors.languages') }}</span></div>
+    <div class="kpi"><b>{{ vc.p50_s }} s</b><span>{{ t('board.visitors.p50') }}</span></div>
+  </div>
+  <p class="muted small">{% if vc.thumbs %}{{ t('board.visitors.thumbs', useful=vc.useful, n=vc.thumbs) }} {% endif %}{% if museum.visitors.url %}<a href="{{ museum.visitors.url }}" target="_blank" rel="noopener">{{ t('board.visitors.open') }} →</a>{% endif %}</p>
+  {% else %}
+  <p class="muted small">{{ t('board.visitors.where') }}{% if museum.visitors.url %} <a href="{{ museum.visitors.url }}" target="_blank" rel="noopener">{{ t('board.visitors.open') }} →</a>{% endif %}</p>
+  {% endif %}
+</section>
+<section class="card board">
+  <h2>{{ t('board.sec.partnerships') }}</h2>
+  <div class="kpis board-kpis">
+    {% call tile('loans') %}<b>{{ museum.partnerships.requests }}</b><span>{{ t('board.partners.requests') }}</span>{% endcall %}
+    {% call tile('loans-waiting') %}<b>{{ museum.partnerships.waiting }}</b><span>{{ t('board.partners.waiting') }}</span>{% endcall %}
+    {% call tile('loans-agreed') %}<b>{{ museum.partnerships.agreed }}</b><span>{{ t('board.partners.agreed') }}</span>{% endcall %}
+    {% call tile('loans-declined') %}<b>{{ museum.partnerships.declined }}</b><span>{{ t('board.partners.declined') }}</span>{% endcall %}
+    {% call tile('loans-feasible') %}<b>{{ museum.partnerships.feasible_decided }}</b><span>{{ t('board.partners.feasible') }}</span>{% endcall %}
+    {% call tile('on-loan') %}<b>{{ museum.partnerships.on_loan }}</b><span>{{ t('board.partners.on_loan') }}</span>{% endcall %}
+    {# v5.40 (unit 42): the money the agreements record - a dash and "tracked, nothing recorded yet" until the first record, never a zero #}
+    {% call tile('loan-money') %}<b>{{ museum.partnerships.money_tile if museum.partnerships.money_tile is not none else '—' }}</b><span>{{ t('board.partners.money') if museum.partnerships.money_tile is not none else t('board.partners.money.none') }}</span>{% endcall %}
+    {% call tile('loan-terms-missing') %}<b>{{ museum.partnerships.terms_missing }}</b><span>{{ t('board.partners.terms_missing') }}</span>{% endcall %}
+    {% call tile('loan-partnerships') %}<b>{{ museum.partnerships.partnership_tile if museum.partnerships.partnership_tile is not none else '—' }}</b><span>{{ t('board.partners.partnerships') if museum.partnerships.partnership_tile is not none else t('board.partners.partnerships.none') }}</span>{% endcall %}
+  </div>
+  <p class="muted small">{{ t('board.partners.note') }} <a href="/partnerships">{{ t('board.partners.open') }} ›</a></p>
+</section>
+<section class="card board">
+  <h2>{{ t('board.sec.licensing') }}</h2>
+  <div class="kpis board-kpis">
+    {% call tile('licensable') %}<b>{{ museum.licensing.licensable }}</b><span>{{ t('board.licensing.licensable') }}</span>{% endcall %}
+    {% call tile('licensable-public') %}<b>{{ museum.licensing.licensable_public }}</b><span>{{ t('board.licensing.public') }}</span>{% endcall %}
+    {% call tile('lic-pd') %}<b>{{ museum.licensing.public_domain_text }}</b><span>{{ t('board.licensing.pd') }}</span>{% endcall %}
+    {% call tile('lic-ready') %}<b>{{ museum.licensing.ready_waiting }}</b><span>{{ t('board.licensing.ready') }}</span>{% endcall %}
+    {% call tile('licences') %}<b>{{ museum.licensing.requests }}</b><span>{{ t('board.licensing.requests') }}</span>{% endcall %}
+    {% call tile('licences-waiting') %}<b>{{ museum.licensing.waiting }}</b><span>{{ t('board.licensing.waiting') }}</span>{% endcall %}
+    {% call tile('licences-open') %}<b>{{ museum.licensing.issued_open }}</b><span>{{ t('board.licensing.open') }}</span>{% endcall %}
+    {% call tile('licences-card') %}<b>{{ museum.licensing.issued_card }}</b><span>{{ t('board.licensing.card') }}</span>{% endcall %}
+    {% call tile('licences-declined') %}<b>{{ museum.licensing.declined }}</b><span>{{ t('board.licensing.declined') }}</span>{% endcall %}
+    {% call tile('licence-fees') %}<b>{{ '%.0f'|format(museum.licensing.fees_eur or 0) }}</b><span>{{ t('board.licensing.fees') }}</span>{% endcall %}
+    {# v5.36 (L-08): licence revenue - invoiced / received, excluding VAT, test records left out; '—' until the first invoice #}
+    {% call tile('licence-revenue') %}<b>{{ museum.licensing.revenue_tile or '—' }}</b><span>{{ t('board.licensing.revenue') }}</span>{% endcall %}
+    {# v5.42.10 (unit 70): the time to licence, path by path - each the median of its own licences, with their number #}
+    {% set lh = museum.licensing %}
+    {% call tile('licence-hours-assistant') %}<b>{% if lh.hours_by_assistant is not none %}{{ lh.hours_by_assistant }} h{% else %}—{% endif %}</b><span>{% if lh.hours_by_assistant is not none %}{{ t('board.licensing.hours.assistant', n=lh.n_by_assistant) }}{% else %}{{ t('board.licensing.hours.assistant.none') }}{% endif %}</span>{% endcall %}
+    {% call tile('licence-hours-person') %}<b>{% if lh.hours_by_person is not none %}{{ lh.hours_by_person }} h{% else %}—{% endif %}</b><span>{% if lh.hours_by_person is not none %}{{ t('board.licensing.hours.person', n=lh.n_by_person) }}{% else %}{{ t('board.licensing.hours.person.none') }}{% endif %}</span>{% endcall %}
+  </div>
+  <p class="muted small">{{ t('board.licensing.note') }}</p>
+</section>
+
+{% else %}
+{% set a = operator.assistants %}{% set l = operator.ledger %}{% set p = operator.publishing %}
+<section class="card board">
+  <h2>{{ t('board.sec.assistants') }}</h2>
+  <p class="muted small help">{{ t('board.help.assistants') }}</p>
+  <div class="kpis board-kpis">
+    {% call tile('runs') %}<b>{{ a.runs }}</b><span>{{ t('board.runs') }}</span>{% endcall %}
+    {% call tile('runs-p50', 'gold') %}<b>{% if a.total_p50_s is not none %}{{ a.total_p50_s }} s{% else %}—{% endif %}</b><span>{{ t('board.p50') }}</span>{% endcall %}
+    {% call tile('runs-p95') %}<b>{% if a.total_p95_s is not none %}{{ a.total_p95_s }} s{% else %}—{% endif %}</b><span>{{ t('board.p95') }}</span>{% endcall %}
+    {% call tile('runs-folio') %}<b>{% if a.folio_p50_s is not none %}{{ a.folio_p50_s }} s{% else %}—{% endif %}</b><span>{{ t('board.folio') }}</span>{% endcall %}
+    {% call tile('runs-under', 'ok' if a.runs and a.under_target == a.runs else '') %}<b>{{ a.under_target }} / {{ a.runs }}</b><span>{{ t('board.under', t=a.target_s) }}</span>{% endcall %}
+  </div>
+  {% if a.loupe_verdicts %}<p class="dist"><b>{{ t('board.loupe') }}</b>{{ t('punct.colon') }}{% for v, n in a.loupe_verdicts.items() %}<span class="tag {% if v == 'needs_attention' %}warn{% endif %}">{{ t('check.' ~ v) }} <b>{{ n }}</b></span> {% endfor %}</p>{% endif %}
+</section>
+
+<section class="card board">
+  <h2>{{ t('board.sec.ledger') }}</h2>
+  <p class="muted small help">{{ t('board.help.ledger') }}</p>
+  <div class="kpis board-kpis">
+    <div class="kpi"><b>{{ l.events }}</b><span>{{ t('board.events') }}</span></div>
+    {% call tile('ledger-objects') %}<b>{{ l.objects }}</b><span>{{ t('board.objects.ledger') }}</span>{% endcall %}
+    {% call tile('entries-person') %}<b>{{ l.by_person }}</b><span>{{ t('board.by_person') }}</span>{% endcall %}
+    {% call tile('entries-agent') %}<b>{{ l.by_agent }}</b><span>{{ t('board.by_agent') }}</span>{% endcall %}
+    {% call tile('entries-system') %}<b>{{ l.by_system }}</b><span>{{ t('board.by_system') }}</span>{% endcall %}
+  </div>
+  <p class="dist"><b>{{ t('board.by_type') }}</b>{{ t('punct.colon') }}{% for ty, n in l.by_type.items() %}<span class="tag">{{ L('event', ty) }} <b>{{ n }}</b></span> {% endfor %}</p>
+</section>
+
+<section class="card board" id="visitor-guide-ops">
+  <h2>{{ t('board.sec.visitorguide') }}</h2>
+  <p class="muted small help">{{ t('board.help.visitorguide') }}</p>
+  {% set vo = operator.visitors %}{% if vo %}
+  <div class="kpis board-kpis">
+    <div class="kpi"><b>{{ vo.questions }}</b><span>{{ t('board.vg.questions', days=vo.days) }}</span></div>
+    <div class="kpi"><b>{{ vo.answered_pct }} %</b><span>{{ t('board.vg.answered_pct') }}</span></div>
+    <div class="kpi gold"><b>{{ vo.p50_s }} s</b><span>{{ t('board.vg.p50') }}</span></div>
+    <div class="kpi"><b>{{ vo.p95_s }} s</b><span>{{ t('board.vg.p95') }}</span></div>
+    <div class="kpi {% if vo.refused %}gold{% endif %}"><b>{{ vo.refused }}</b><span>{{ t('board.vg.refused') }}</span></div>
+  </div>
+  {% if vo.reasons %}<p class="dist"><b>{{ t('board.vg.reasons') }}</b>{{ t('punct.colon') }}{% for code, n in vo.reasons %}<span class="tag">{{ L('refusal', code) }} <b>{{ n }}</b></span> {% endfor %}</p>{% endif %}
+  {% if vo.langs %}<p class="dist"><b>{{ t('board.vg.langs') }}</b>{{ t('punct.colon') }}{% for code, n in vo.langs %}<span class="tag">{{ code|upper }} <b>{{ n }}</b></span> {% endfor %}</p>{% endif %}
+  {% else %}
+  <p class="muted small">{{ t('board.vg.none') }}</p>
+  {% endif %}
+</section>
+
+<div class="two">
+<section class="card board">
+  <h2>{{ t('board.sec.publishing') }}</h2>
+  <p class="muted small help">{{ t('board.help.publishing') }}</p>
+  <div class="kpis board-kpis two-kpis">
+    {% call tile('pub-copies') %}<b>{{ p.published }}</b><span>{{ t('board.pubcopies') }}</span>{% endcall %}
+    {% call tile('withdrawn') %}<b>{{ p.withdrawn }}</b><span>{{ t('board.withdrawn') }}</span>{% endcall %}
+  </div>
+  <p class="muted small">{{ t('board.public.note') }}</p>
+</section>
+<section class="card board">
+  <h2>{{ t('board.sec.platform') }}</h2>
+  <p class="muted">{{ t('board.insights') }}</p>
+  <p>{% if insights_url %}<a class="btn ghost" href="{{ insights_url }}" target="_blank" rel="noopener">↗ {{ t('board.insights.open') }}</a>{% else %}<span class="muted small">{{ t('board.insights.unset') }}</span>{% endif %}</p>
+</section>
+</div>
+{% endif %}
+<p class="muted small asof">{% if asof %}{{ t('board.asof.at', when=asof|ts(lang, true), v=version.split(' · ')[0]) }}{% else %}{{ t('board.asof', v=version.split(' · ')[0]) }}{% endif %}</p>
+{% endblock %}

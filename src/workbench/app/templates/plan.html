@@ -1,0 +1,150 @@
+{% extends "base.html" %}{% block title %}{{ t('nav.plan') }} · {{ t('app.title') }}{% endblock %}{% block body %}
+{% if flash_error %}<section class="notice"><b>{{ t('done.error') }}</b> {{ flash_error }}</section>{% elif flash_ok %}<section class="notice ok"><b>✓</b> {{ flash_ok }}</section>{% endif %}
+<section class="page-head">
+  <div><p class="eyebrow">{{ t('plan.eyebrow') }}</p><h1>{{ t('plan.title') }}</h1><p class="lead">{{ t('plan.lead') }}</p></div>
+</section>
+<form class="intake plan-form" method="get" action="/plan">
+  <div class="intake-grid">
+    <section class="card">
+      <dl class="edit-fields">
+        <dt><label for="theme">{{ t('plan.f.theme') }}</label></dt><dd><input id="theme" name="theme" type="text" value="{{ theme }}" placeholder="paysages hollandais, Berchem, vaches et bergers" autofocus></dd>
+        <dt><label for="destination">{{ t('plan.f.destination') }}</label></dt><dd><input id="destination" name="destination" type="text" value="{{ destination }}" placeholder="EU"></dd>
+        <dt><label for="domain">{{ t('plan.f.domain') }}</label></dt><dd><input id="domain" name="domain" type="text" value="{{ domain }}" placeholder="peinture · arts graphiques · sculpture"></dd>
+        <dt><label for="year_from">{{ t('plan.f.years') }}</label></dt><dd><input id="year_from" name="year_from" type="text" inputmode="numeric" size="6" value="{{ year_from }}" placeholder="1600"> – <input id="year_to" name="year_to" type="text" inputmode="numeric" size="6" value="{{ year_to }}" placeholder="1700"></dd>
+        <dt><label for="k">{{ t('plan.f.k') }}</label></dt><dd><input id="k" name="k" type="number" min="1" max="50" value="{{ k }}"></dd>
+      </dl>
+      <p class="actions intake-actions"><button class="btn approve primary">{{ t('plan.submit') }}</button>
+        {% if rows %}<a class="btn ghost" href="/plan.csv?theme={{ theme|urlencode }}&destination={{ destination|urlencode }}&k={{ k }}&domain={{ domain|urlencode }}&year_from={{ year_from }}&year_to={{ year_to }}{% if works %}&works={{ works|urlencode }}{% endif %}">{{ t('plan.csv') }}</a>{% endif %}</p>
+    </section>
+    <div class="intake-side"><section class="card"><h2>{{ t('plan.feas') }}</h2><p class="muted small">{{ t('plan.note') }}</p><p class="muted small">{{ maquette_version }}</p></section></div>
+  </div>
+</form>
+{% if theme_period %}<p class="small">{{ t('plan.period.theme', a=theme_period[0], b=theme_period[1]) }}</p>{% endif %}
+{# v5.42.0 (21 Oct 2026, unit 53): Maquette's groups by meaning - only while MAQUETTE_MODEL is on; the rules keep the works, the feasibility is theirs #}
+{% if meaning and meaning.status == 'ok' %}
+<section class="card meaning" id="meaning">
+  <h2>{{ t('plan.meaning.title') }}</h2>
+  <p class="lead small">{{ t('plan.meaning.lead', n=meaning.candidates) }}</p>
+  {% for g in meaning.groups %}
+  <div class="meaning-group">
+    <h3>{{ g.title }}</h3>
+    {% if g.reason %}<p class="small">{{ g.reason }}</p>{% else %}<p class="small muted">{{ t('plan.meaning.noreason') }}</p>{% endif %}
+    {% if g.fields %}<p class="small muted">{{ t('plan.meaning.fields') }}{{ t('punct.colon') }}{% for f in g.fields %}{{ L('field', f) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    <ul class="small meaning-works">{% for r in g.rows %}<li><a href="/objects/{{ r.ref }}">{{ r.title }}</a>{% if r.author %} · {{ r.author }}{% endif %}{% if r.date %} · {{ r.date }}{% endif %} <span class="pill pf pf-{{ r.feasibility.flag|lower }}">{{ t('plan.flag.' ~ r.feasibility.flag) }}</span></li>{% endfor %}</ul>
+    <p class="actions"><a class="btn ghost small" href="/plan?theme={{ theme|urlencode }}&destination={{ destination|urlencode }}&k={{ k }}&domain={{ domain|urlencode }}&year_from={{ year_from }}&year_to={{ year_to }}&works={{ g.works|join(',')|urlencode }}#dossier">{{ t('plan.meaning.use') }} →</a></p>
+  </div>
+  {% endfor %}
+  <p class="muted small">{{ t('plan.meaning.from.index') if meaning.candidates_from == 'research index vectors' else t('plan.meaning.from.embeddings') }} · <span class="runtime">{{ meaning.runtime }}</span> · {{ '%.1f'|format(meaning.seconds or 0) }} s{% set nd = (meaning.dropped or {}).values()|sum %}{% if nd %} · {{ t('plan.meaning.dropped', n=nd) }}{% endif %}</p>
+</section>
+{% elif meaning %}<section class="notice small meaning-fallback"><b>!</b> {{ t('plan.meaning.fallback', why=t('why.' ~ (meaning.kind or 'error'))) }}</section>
+{% endif %}
+{% if works and rows %}<section class="notice small group-inuse"><b>✓</b> {{ t('plan.group.inuse', n=rows|length) }} <a href="/plan?theme={{ theme|urlencode }}&destination={{ destination|urlencode }}&k={{ k }}&domain={{ domain|urlencode }}&year_from={{ year_from }}&year_to={{ year_to }}">{{ t('plan.group.back') }}</a></section>{% endif %}
+{% if (theme or year_from or year_to or domain) and not rows and not (meaning and meaning.status == 'ok') %}<section class="notice"><b>—</b> {{ t('plan.empty') }}</section>{% endif %}
+{% if rows %}
+<section class="card">
+  <p class="lead small">{{ t('plan.summary', total=summary.total, go=summary.GO, cond=summary.CONDITIONAL, no=summary.NO, share=summary.feasible_share) }}</p>
+  <div class="table-wrap"><table class="grid plan">
+    <colgroup><col style="width:4%"><col style="width:26%"><col style="width:15%"><col style="width:9%"><col style="width:20%"><col style="width:26%"></colgroup>
+    <thead><tr><th class="num">#</th><th>{{ L('field', 'title') }}</th><th>{{ L('field', 'author') }}</th><th>{{ L('field', 'date') }}</th><th>{{ t('plan.why') }}</th><th>{{ t('plan.feas') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="pf-{{ r.feasibility.flag|lower }}">
+        <td class="muted small num">{{ loop.index }}</td>
+        <td><a href="/objects/{{ r.ref }}">{{ r.title }}</a><br><span class="muted small">{{ r.ref }} · {{ L('status', r.status) if r.status else '' }}</span></td>
+        <td>{{ r.author or '—' }}</td><td>{{ r.date or '—' }}</td>
+        <td class="small">{% for k2, v in r.why %}<span class="tag">{{ L('field', k2) if k2 in ('author', 'school', 'technique', 'domain', 'period', 'date') else k2 }}{{ t('punct.colon') }}{{ v }}</span> {% endfor %}</td>
+        <td><span class="pill pf pf-{{ r.feasibility.flag|lower }}">{{ t('plan.flag.' ~ r.feasibility.flag) }}</span>
+          <ul class="small reasons">{% for x in r.feasibility.reasons %}<li class="sev-{{ x.severity }}">{{ x.en if lang == 'en' else x.fr }}</li>{% endfor %}</ul></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+{# v5.23 - what happens next: the dossier (paperwork + costs at the museum's tariff; the curator types the agreed values) #}
+<section class="card dossier" id="dossier">
+  <h2>{{ t('plan.next.title') }}</h2>
+  <p class="lead small">{{ t('plan.next.lead') }}</p>
+  <form method="get" action="/plan#dossier" class="dossier-form">
+    <input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="destination" value="{{ destination }}"><input type="hidden" name="k" value="{{ k }}">
+    <input type="hidden" name="domain" value="{{ domain }}"><input type="hidden" name="year_from" value="{{ year_from }}"><input type="hidden" name="year_to" value="{{ year_to }}">{% if works %}<input type="hidden" name="works" value="{{ works }}">{% endif %}
+    <div class="table-wrap"><table class="grid plan dossier-grid">
+      <colgroup><col style="width:22%"><col style="width:9%"><col style="width:27%"><col style="width:7%"><col style="width:8%"><col style="width:8%"><col style="width:9%"><col style="width:10%"></colgroup>
+      <thead><tr><th>{{ t('plan.next.work') }}</th><th>{{ t('plan.next.cat') }}</th><th>{{ t('plan.next.paper') }}</th><th class="num">{{ t('plan.next.fee') }}</th><th class="num">{{ t('plan.next.pack') }}</th><th class="num">{{ t('plan.next.ship') }}</th><th class="num">{{ t('plan.next.value') }}</th><th class="num">{{ t('plan.next.premium') }} / {{ t('plan.next.total') }}</th></tr></thead>
+      <tbody>
+      {% for d in dossier.rows %}
+        <tr class="{% if not d.travels %}notravel{% endif %}">
+          <td><a href="/objects/{{ d.ref }}">{{ d.title }}</a><br><span class="muted small">{{ d.author or '' }}{% if d.date %} · {{ d.date }}{% endif %}</span>
+            {% if d.travels and can_loan_request %}<br><a class="small" href="/objects/{{ d.ref }}/loan/new?country={{ destination|urlencode }}&amp;exhibition={{ theme|urlencode }}">{{ t('plan.next.register') }} →</a>{% endif %}</td>
+          <td class="small">{{ t('plan.cat.' ~ d.category) }}{% if not d.travels %}<br><span class="pill pf pf-no">{{ t('plan.next.notravel') }}</span>{% endif %}</td>
+          <td class="small"><ul class="paper">{% for x in d.paperwork %}<li>{{ x.en if lang == 'en' else x.fr }}</li>{% endfor %}</ul></td>
+          <td class="num small">{{ '%.0f'|format(d.fee) }} €</td>
+          <td class="num small">{{ '%.0f'|format(d.packing + d.condition) }} €</td>
+          <td class="num small">{{ '%.0f'|format(d.transport + d.courier) }} €</td>
+          <td class="num small">{% if d.travels %}<input class="val" type="text" inputmode="decimal" name="v_{{ d.ref }}" value="{{ '%.0f'|format(d.value) if d.value is not none else '' }}" placeholder="—" aria-label="{{ t('plan.next.value') }} — {{ d.title }}">{% else %}—{% endif %}</td>
+          <td class="num small">{% if d.premium is not none %}{{ '%.0f'|format(d.premium) }} €{% else %}—{% endif %}<br><b>{{ '%.0f'|format(d.total) }} €</b></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr class="totals"><td colspan="3">{{ t('plan.next.totals') }} — {{ dossier.travelling }} / {{ rows|length }}</td>
+        <td class="num">{{ '%.0f'|format(dossier.totals.fee) }} €</td><td class="num">{{ '%.0f'|format(dossier.totals.packing + dossier.totals.condition) }} €</td><td class="num">{{ '%.0f'|format(dossier.totals.transport + dossier.totals.courier) }} €</td>
+        <td class="num">{{ '%.0f'|format(dossier.totals.value) }} €</td><td class="num">{{ '%.0f'|format(dossier.totals.premium) }} €<br><b>{{ '%.0f'|format(dossier.totals.total) }} €</b></td></tr></tfoot>
+    </table></div>
+    {% if dossier.missing_values %}<p class="notice small"><b>!</b> {{ t('plan.next.missing', n=dossier.missing_values) }}</p>{% endif %}
+    <p class="actions intake-actions"><button class="btn approve primary">{{ t('plan.next.recalc') }}</button>
+      <a class="btn ghost" href="/plan.csv?theme={{ theme|urlencode }}&destination={{ destination|urlencode }}&k={{ k }}&domain={{ domain|urlencode }}&year_from={{ year_from }}&year_to={{ year_to }}{% if works %}&works={{ works|urlencode }}{% endif %}{% for d in dossier.rows if d.value is not none %}&v_{{ d.ref }}={{ '%.0f'|format(d.value) }}{% endfor %}">{{ t('plan.next.csv') }}</a></p>
+    <p class="muted small">{{ t('plan.next.rate', rate=dossier.insurance_rate_pct, n=dossier.travelling, zone=t('plan.zone.' ~ dossier.zone)) }} {{ t('plan.next.tariff', version=dossier.tariff_version) }}</p>
+  </form>
+  {# v5.25 (12 Oct 2026; Alex: "when registering the loan request it should contain the pieces identified in the previous step as well as costs total"): ONE request for the selection, the dossier carried with it #}
+  {% if can_loan_request and dossier.travelling %}
+  <form method="post" action="/plan/loan" class="dossier-request" id="dossier-request">
+    <h3>{{ t('plan.req.title') }}</h3>
+    <p class="small">{{ t('plan.req.lead') }}</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="theme" value="{{ theme }}"><input type="hidden" name="destination" value="{{ destination }}"><input type="hidden" name="k" value="{{ k }}">
+    <input type="hidden" name="domain" value="{{ domain }}"><input type="hidden" name="year_from" value="{{ year_from }}"><input type="hidden" name="year_to" value="{{ year_to }}">{% if works %}<input type="hidden" name="works" value="{{ works }}">{% endif %}
+    {% for d in dossier.rows if d.value is not none %}<input type="hidden" name="v_{{ d.ref }}" value="{{ '%.0f'|format(d.value) }}">{% endfor %}
+    <div class="req-fields">
+      <label>{{ t('coll.loan.borrower') }} <input name="borrower" required></label>
+      <label>{{ t('coll.loan.venue') }} <input name="venue"></label>
+      <label>{{ t('coll.loan.city') }} <input name="city"></label>
+      <label>{{ t('coll.loan.country') }} <input name="country" value="{{ destination }}"></label>
+      <label>{{ t('coll.loan.from') }} <input name="loan_from" type="date"></label>
+      <label>{{ t('coll.loan.until') }} <input name="until" type="date"></label>
+      <label>{{ t('plan.req.exhibition') }} <input name="exhibition" value="{{ theme }}"></label>
+    </div>
+    {% if dossier.missing_values %}<p class="notice small"><b>!</b> {{ t('plan.req.missing', n=dossier.missing_values) }}</p>{% endif %}
+    <p class="actions"><button class="btn approve primary" type="submit">{{ t('plan.req.button', n=dossier.travelling, total='%.0f'|format(dossier.totals.total)) }}</button></p>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{# v5.23 - the loans half of the tab #}
+<section class="card loans-today" id="loans">
+  <h2>{{ t('plan.loans.title') }}</h2>
+  <p class="lead small">{{ t('plan.loans.lead') }} <a href="/partnerships">{{ t('board.partners.open') }} ›</a></p>{# v5.40 #}
+  <div class="three">
+    <div>
+      <h3>{{ t('plan.loans.waiting') }} <span class="count">{{ loans.waiting|length }}</span></h3>
+      {% if loans.waiting %}<ul class="loan-list">{% for q in loans.waiting %}
+        <li><a href="/objects/{{ q.ref }}#lane-loan">{{ q.title }}</a><br><span class="small muted">{{ q.borrower }}{% if q.city %} · {{ q.city }}{% endif %}{% if q.country %} · {{ q.country }}{% endif %}{% if q.loan_from %} · {{ t('plan.loans.from') }} {{ q.loan_from }}{% endif %}{% if q.until %} {{ t('plan.loans.until') }} {{ q.until }}{% endif %}</span>
+          <br><span class="pill pf pf-{{ q.feasibility.flag|lower }}">{{ t('plan.flag.' ~ q.feasibility.flag) }}</span> <a class="small" href="/objects/{{ q.ref }}#lane-loan">{{ t('plan.loans.decide') }} →</a>{% if q.dossier_id %}<br><span class="small muted">{{ t('plan.loans.dossier', id=q.dossier_id, n=q.dossier_n, total='%.0f'|format(q.dossier_total or 0)) }}</span>{% endif %}</li>
+      {% endfor %}</ul>{% else %}<p class="muted small">{{ t('plan.loans.none') }}</p>{% endif %}
+    </div>
+    <div>
+      <h3>{{ t('plan.loans.agreed') }} <span class="count">{{ loans.agreed|length }}</span></h3>
+      {% if loans.agreed %}<ul class="loan-list">{% for q in loans.agreed %}
+        <li><a href="/objects/{{ q.ref }}#lane-loan">{{ q.title }}</a><br><span class="small muted">{{ q.borrower }}{% if q.city %} · {{ q.city }}{% endif %}{% if q.loan_from %} · {{ t('plan.loans.from') }} {{ q.loan_from }}{% endif %}{% if q.until %} {{ t('plan.loans.until') }} {{ q.until }}{% endif %}</span></li>
+      {% endfor %}</ul>{% else %}<p class="muted small">{{ t('plan.loans.none') }}</p>{% endif %}
+    </div>
+    <div>
+      <h3>{{ t('plan.loans.out') }} <span class="count">{{ loans.on_loan|length }}</span></h3>
+      {% if loans.on_loan %}<ul class="loan-list">{% for q in loans.on_loan %}
+        <li><a href="/objects/{{ q.ref }}">{{ q.title }}</a><br><span class="small muted">{{ q.venue or q.borrower }}{% if q.city %} · {{ q.city }}{% endif %}{% if q.country %} · {{ q.country }}{% endif %}{% if q.until %} · {{ t('plan.loans.until') }} {{ q.until }}{% endif %}</span></li>
+      {% endfor %}</ul>{% else %}<p class="muted small">{{ t('plan.loans.none') }}</p>{% endif %}
+      {% if loans.declined %}<p class="muted small">{{ loans.declined }} {{ t('plan.loans.declined') }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

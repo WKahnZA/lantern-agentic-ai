@@ -1,0 +1,5 @@
+{# v0.6.7: what POST /ask returns to visitor.js (request header X-Visitor-Fragment: answer) - the two slots and the question card, the same
+   includes as the page; no hero, no head, no cookie. An empty answer slot (the rate limit) leaves the answer on screen as it is. -#}
+<div id="answer-slot">{% if result %}{% include "answer.html" %}{% endif %}</div>
+<div id="keep-slot">{% if result %}{% include "keep.html" %}{% endif %}</div>
+{% include "ask.html" %}
