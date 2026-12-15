@@ -1,7 +1,7 @@
 # The agent host (src/agents) - runs the assistants on objects that asked for them. Built in Azure by infra/deploy-host.ps1;
 # the image carries src/agents (incl. trace_sources.py, the external-source layer, and trace_core.py, the provenance assistant - forgotten: the host crashed after Cachet) and data/load_events.py (the shared store client). No keys baked in: identity and the gateway
 # key arrive as environment settings on the container app.
-FROM python:3.12-slim
+FROM python:3.15-slim
 WORKDIR /app
 COPY src/agents/requirements-host.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
