@@ -15,7 +15,7 @@
 --pre
 agent-framework==1.20.0
 azure-ai-projects==2.6.1
-azure-identity==1.19.*
+azure-identity==1.27.*
 azure-cosmos==4.9.*
 azure-search-documents>=11.4,<13
 azure-storage-blob==12.*
