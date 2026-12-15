@@ -47,7 +47,7 @@ jobs:
           python-version: "3.12"
       - name: the suites' own needs, at exact versions (no Azure SDK - the suites stub every service)
         run: pip install -r .github/requirements-ci.txt
-      - name: every offline suite, plain and with the dev box's settings, network blocked
+      - name: every offline suite, plain and with the sample settings, network blocked
         run: python .github/scripts/run_offline_suites.py
 
   bicep:
