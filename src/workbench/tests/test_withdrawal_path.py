@@ -1,8 +1,8 @@
-"""test_withdrawal_path.py - unit 26 (E-11, 16 Oct 2026): when rights are withdrawn, the work leaves the public index, the record is
-marked and the rights officer is told. One scenario end to end, offline, with the code as written:
+"""test_withdrawal_path.py: when rights are withdrawn, the work leaves the public index, the record is marked and the rights officer is
+told. One scenario end to end, offline, with the code as written:
   1. the publishing sequence (src/functions: publishing.decide and function_app's orchestration, its activities run for real against
      a stand-in event store and a stand-in PUBLIC index): RightsRevoked -> withdraw -> the copy is deleted -> Unpublished -> notify;
-  2. the Workbench (main.py v5.39, the read model and the route): the record reads WITHDRAWN with its reason, and the work sits in the
+  2. the Workbench (main.py, the read model and the route): the record reads WITHDRAWN with its reason, and the work sits in the
      rights officer's in-tray until the officer notes it (WithdrawalAcknowledged); a later withdrawal asks again;
   3. the object page in both languages: the notice, the form for the rights officer only, then who noted it.
 Run from the repository root:  python src/workbench/tests/test_withdrawal_path.py      (needs jinja2; no Azure package, no network)

@@ -1,7 +1,7 @@
 r"""rights_exposure_check.py - Lantern (sample museum: MNAR) - is anything public that a rights decision holds back?
 
-READ-ONLY. Runs on the dev box (the event store is private), like public_index_check.py, and reuses its helpers. Written on the
-night of 12-13 Oct 2026 after the rights decision record (ADR-011) found three places where the code and the rules can disagree;
+READ-ONLY. Runs on a workstation (the event store is private), like public_index_check.py, and reuses its helpers. Written on the
+night of after the rights decision record (ADR-011) found three places where the code and the rules can disagree;
 this script answers, from the live ledger, whether any public work is affected today. It changes nothing.
 
     python data\rights_exposure_check.py              # every document in the PUBLIC index, three questions each
@@ -14,7 +14,7 @@ The three questions, per public document:
                    photograph and does not read MEDIA_BLOCKED (ADR-011, open item 2). Expected: 0. Any hit is a real exposure.
   B  CONFIRMED   - public on a public-domain decision made by the assistant alone, with no rights decision by a person on the
                    object. The rules ask a person to confirm public-domain decisions (CONFIRM_FIRST_PD); publishing does not
-                   check it (ADR-011, open item 1). This is a count for Alex's decision, not an exposure by itself.
+                   check it (ADR-011, open item 1). This is a count for decision, not an exposure by itself.
   C  WITHDRAWN   - public although the object carries a Withdrawn event (ADR-004 / the withdrawal-rule note: no code writes
                    Withdrawn yet, so expected 0).
 

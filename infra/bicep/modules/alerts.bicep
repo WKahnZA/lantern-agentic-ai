@@ -30,9 +30,9 @@ param archiveLagSeconds int = 900
 param eventStoreDeleteAlert bool = true
 @description('Probe locations of the availability tests (main.bicep: from regions.json for the region\'s residency area). At least two: the alert fires when two fail.')
 param testLocations array
-@description('Unit 77: the voice is on (main.bicep: voiceUsed) - its alert is added.')
+@description('The voice is on (main.bicep: voiceUsed) - its alert is added.')
 param voiceAlert bool = false
-@description('Unit 77: the visitor container app, whose log lines carry the voice steps (the page writes one line of types per step).')
+@description('The visitor container app, whose log lines carry the voice steps (the page writes one line of types per step).')
 param visitorAppName string = ''
 @description('Unit 77 [architect]: the voice alert fires when its failures and fallbacks pass this percentage of the questions asked by voice in an hour. Measured on 27 Oct 2026 at 13:24: 1 in 24; with the earlier defaults at 13:16: 4 in 24.')
 @minValue(1)

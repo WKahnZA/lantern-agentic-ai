@@ -1,6 +1,6 @@
-r"""run_echo_questions.py - asks the LIVE visitor page the evaluation set and scores the answers (E-10; measures M4 · M5 · M14).
+r"""run_echo_questions.py - asks the LIVE visitor page the evaluation set and scores the answers (measures M4 · M5 · M14).
 
-    python eval\run_echo_questions.py                       (dev box or laptop: the page is public)
+    python eval\run_echo_questions.py                       (workstation or laptop: the page is public)
     python eval\run_echo_questions.py --limit 12 --dry-run    (print the questions, ask nothing)
     python eval\run_echo_questions.py --questions data\eval\echo_questions.json --out eval\echo_score.json
 
@@ -28,7 +28,8 @@ try:                                                       # the questions are i
 except Exception:
     pass
 VERSION = "echo-eval-runner-v1.6-2026-10-23"   # each answer's Prompt Shields verdict read from the card (data-shield, page attack, clear, unavailable or off; empty or when the guide did not ask) into the results file, and a SHIELD line - a shield that did not answer shows in the run
-# v1.5 line kept: VERSION = "echo-eval-runner-v1.5-2026-10-14"   # v1.5 (14 Oct 2026, run 6): the page v0.6.8 writes a multi-part answer as <div class="answer"> (paragraphs and lists) - v1.4 read only <p class="answer"> and scored those answers as empty (11 false misses in run 6); the source entries' title lines (<p class="src-title">) are read too; every question carries X-Echo-Cache: bypass, so the guide is measured, not the answer cache (backlog A8) - v1.4 (12 Oct night): every page is checked for the AI disclosure in the language the guide answered in - the count (tracker L-12) is a line under the table · v1.3 (12 Oct night): every refusal line shows the guide's own reason from the card (not_grounded, not_in_records, off_corpus ...) - the fourth run's two false refusals could not be read without the results file · v1.2 (9 Oct, after the second live run): an expected value that is a whole catalogue field ("1996 2 3 ; 2106 (Numéro d'inv. ...)") counts when ANY of its numbers appears - the guide answering "1996 2 3" was right and scored a miss five times; number matching ignores spacing; --rescore re-reads a results file under the current rule without asking the page
+# Earlier version lines, kept because some tests check this history.
+# v1.5 line kept: VERSION = "echo-eval-runner-v1.5-2026-10-14"
 # v1.1   # v1.1 (dry run against the stub, 8 Oct): a guide-down hand-off is read from the card's data-reason and counted as an error, never a refusal; errors leave the measures' denominators; no middle dot in console prints
 
 PAGE = os.environ.get("VISITOR_PAGE", "https://ca-visitor-museum-demo-frc.yourenv-00000000.francecentral.azurecontainerapps.io")
@@ -80,8 +81,8 @@ def _text(fragment: str) -> str:
 
 
 def read_answer(body: str) -> tuple[str, list[str]]:
-    """v1.5 (14 Oct 2026): the answer's text and its source lines, from the page as it is served. Page v0.6.8 writes a one-part answer
-    as <p class="answer"> (as before) and a multi-part one as <div class="answer"> holding paragraphs and lists (core.answer_html);
+    """the answer's text and its source lines, from the page as it is served. Page writes a one-part answer as <p class="answer"> (as before)
+    and a multi-part one as <div class="answer"> holding paragraphs and lists (core.answer_html);
     each source entry has a title line (<p class="src-title">: the catalogue's title, its date, its inventory number when titles
     repeat) and its Where / Source / Image lines (<p class="source ...">)."""
     am = re.search(r'<div class="answer">(.*?)</div>', body, re.S) or re.search(r'<p class="answer">(.*?)</p>', body, re.S)

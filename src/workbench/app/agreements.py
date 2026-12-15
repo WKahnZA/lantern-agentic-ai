@@ -1,5 +1,5 @@
 """agreements.py - Lantern (the museum scenario, MNAR) - the signed agreement of a loan's terms or of a partnership: the PDF
-uploaded, its link, or both (Workbench v5.41.3, unit 48; Alex, 20 Oct 2026, 17:40: "Upload, or link").
+uploaded, its link, or both.
 
 Pure rules, no FastAPI and no Azure SDK at import, so they are tested offline (tests/test_loan_agreement.py). main.py reads the
 form and calls these; storage is reached through a small adapter (AzureBlobs over the documents container in the app, a fake in

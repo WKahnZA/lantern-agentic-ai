@@ -41,28 +41,29 @@ except ImportError:                                                # an image wi
 
 HOST_ID = "agent-host"
 HOST_VERSION = "host-v0.8.8-2026-10-22"     # the image carries Trace - a deposit and a restitution say which side the holder is on (received_on_deposit or deposited, returned or received_back), from the quote's own words; the prompt. The host's lines are unchanged; TRACE_MODEL stays off until re-measure.
-# v0.8.7 line kept: HOST_VERSION = "host-v0.8.7-2026-10-22"     # v0.8.7 (22 Oct 2026, unit 24d - F-01 after 24c: the guide's model calls went without the trace header; the same for the host's model clients built the same way): the image carries app telemetry v1.2.2 and Trace's model step with the run's span handed to its model call (read on the worker's thread, set inside the coroutine that calls the model) and the header hook on its model client's own HTTP client - per request where it has none - so Trace's calls through the gateway join the run's trace once TRACE_MODEL is on (F-14). Nothing else changes; TRACE_MODEL stays off.
-# v0.8.6 line kept: HOST_VERSION = "host-v0.8.6-2026-10-22"     # v0.8.6 (22 Oct 2026, unit 52d - after 46b's v0.8.5): the image carries Trace v1.2.1 - rule 1 keeps a holder written with a leading article as the quote writes it (« le musée du Louvre » against « au musée du Louvre »: 8 of the 9 holder drops of 52c's re-measure), counted in the reading (holder_article_dropped); the prompt v1.2.1. Nothing else changes; TRACE_MODEL stays off until Alex's re-measure.
-# v0.8.5 line kept: HOST_VERSION = "host-v0.8.5-2026-10-22"     # v0.8.5 (22 Oct 2026, unit 46b - Alex 14:04, on whether a curator's own "ask the assistants" goes ahead of the queued bulk proposals: "it probably should"): the listener serves people first. Each poll orders the waiting objects in two lanes, people's own requests (every AssistantsRequested not marked via "bulk-queue") then the bulk queue's, each oldest request first (no longer by reference); before each bulk object a light look reads only the requests written since (the store's _ts) and serves any person's request first, so a curator waits at most for the object in progress. The waiting line names the lanes when the bulk queue has objects (pending=N stays first: the alert reads it). The demonstration, which has no bulk queue, runs exactly as before.
-# v0.8.4 line kept: HOST_VERSION = "host-v0.8.4-2026-10-22"     # v0.8.4 (22 Oct 2026, unit 52c - Trace v1.2; the judge of 22 Oct: 4 of the 26 links Trace kept had the wrong role, all in the MNR chains - "a seller given as the buyer, a deposit given as an ownership"): every link's role comes from a closed list and is checked against its quote's own words after the model (trace_model.check_link_role) - the quote's role, or none: « role not stated in the quote »; a ROLES line follows Trace's reading line (links checked, roles corrected, roles not stated). TRACE_MODEL stays off until Alex's re-measure.
-# v0.8.3 line kept: HOST_VERSION = "host-v0.8.3-2026-10-21"     # v0.8.3 (21 Oct 2026, unit 57 - the production design, Alex 18:55: "C: production only"; the demo's behaviour is unchanged, every new setting unset there): Trace's Foundry agent route is back behind TRACE_AGENT_NAME (trace_agent.py v1.1: the agent first, then the gateway, then direct - unset, 52b's routes exactly; the image carries trace_agent.py again); with AGENT_DELETE_CONVERSATIONS on, Folio's and Trace's agent runs delete their conversation when the run ends; APIM_MODELS_URL, when set, is the gateway's models URL taken whole (the staff project's AI Gateway) for every model call the host makes - Loupe's judge, Trace and Folio on the gateway route.
-# v0.8.2 line kept: HOST_VERSION = "host-v0.8.2-2026-10-21"     # v0.8.2 (21 Oct 2026; units 53b and 52b both took v0.8.2 and were merged as one): 48-16:51: the judge's lines read 9.62 s, 31.72 s and 62.08 s because its marks waited for Trace): the judge's marks are written as soon as the judge answers - the host waits for the judge (within its 45 s) right after Cachet and before Trace, then writes; Trace runs after. The judge's own time (its model call, model_s) is recorded apart from the time until its marks were written (seconds); the Judge line shows both. · and Trace begins with the origin (or an explicit first gap, "origin not documented") and also writes the chain in the standard written form, French and English; through the gateway only - no Foundry agent for Trace (Alex 13:23); Trace's worker thread keeps the run's request trace (F-14: one Trace run, one trace).
-# v0.8.1 line kept: HOST_VERSION = "host-v0.8.1-2026-10-21"     # v0.8.1 (21 Oct 2026, unit 53 - Alex 11:54: "ok lets do it then it's a proper solution"; 13:23: Cachet's part dropped, every model call through the gateway): Loupe asks the F-15 judge about each field of a proposal after it is written - one switch, LOUPE_JUDGE, default off; 45 s; a judge "no" adds a flag, never removes one; an inscription read on the photograph is "cannot tell" (the judge cannot see it). Through the gateway's staff key, direct by identity as the fallback (model_route.py). Unit 52 takes v0.8.0.
-# v0.8.0 line kept: HOST_VERSION = "host-v0.8.0-2026-10-21"     # v0.8.0 (21 Oct 2026, unit 52 - Trace v1.0): with TRACE_MODEL on, Trace reads the provenance texts with a model (trace_core.research -> trace_model.py: links with their quotes, names to confirm, leads followed, where to look next; the code keeps only what a text holds; the rules decide; 90 s an object, else the rules' result as it is), through the Foundry agent when TRACE_AGENT_NAME is set, else the gateway; TRACE_MODEL off = v0.7.6 exactly. Deploy only on Alex's word.
-# v0.7.6 line kept: HOST_VERSION = "host-v0.7.6-2026-10-16"     # v0.7.6 (16 Oct 2026 night, unit 24 - second builder): v0.7.5 (unit 14) + the request traces (U9, held as v0.7.4) re-merged - per assistant run its name, outcome, duration and Loupe's verdict, through src/agents/app_telemetry.py; off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set. Deploy only on Alex's word.
-# v0.7.5 line kept: HOST_VERSION = "host-v0.7.5-2026-10-16"     # v0.7.5 (unit 14; v0.7.4 is the held request traces, U9): Trace also consults the research sources added on the Workbench's Sources page - the host hands trace_sources the event store's `sources` container (SOURCES_CONTAINER, default "sources"); a register that cannot be read leaves the built-ins (Joconde) as before
-# v0.7.4 line kept (the held U9 build): HOST_VERSION = "host-v0.7.4-2026-10-16"     # v0.7.4: request traces (decision 9i, option b; src/agents/app_telemetry.py) - per assistant run its name, outcome (ok, error, skipped), duration and Loupe's verdict, nothing else; OFF unless APPLICATIONINSIGHTS_CONNECTION_STRING is set (infra/app-telemetry.ps1), and the start-up line ends with the telemetry state · v0.7.3: Folio's route in the host's own lines - the start-up line asks folio_agent (FOLIO_AGENT_NAME, the 2.x agent by name, or the older FOLIO_AGENT_ID; it read only FOLIO_AGENT_ID and said 'direct call' while the agent ran), and each proposal's Folio line ends with the runtime its event carries (the live check reads it in the log - register-agents.ps1 -Runtime) · v0.7.2: AssistantsRequested {for: cachet} re-runs the rights rule alone (the depositor's consent recorded - E-23; Cachet v0.4 reads it from the record) · v0.7.1: Folio v0.6.0 - the registered Foundry agent when FOLIO_AGENT_ID is set (option B); the proposal event carries `runtime`; the start-up line says the route · v0.7.0: Cachet v1 licences - LicenceRequested answered by rule each tick (LicenceAssessed; open access issued), open licences revoked after a revocation · v0.6.3: a pending=N line per tick while something waits, pending=0 in the heartbeat (alerts.ps1 reads them) · v0.1.1: listener survives a store error, heartbeat, start-up line · v0.2: Folio v0.3 tools + a person's feedback; Loupe reads dates with folio_tools; Cachet re-decides unless a person has · v0.3: the photograph (Folio v0.4, off until FOLIO_READ_IMAGES=1); Loupe carries Folio's image flags as needs_attention · v0.3.1: any refusal of the picture message -> text only · v0.3.2: Folio v0.4.2, the picture message in the build's unified types (Message + Content) · v0.4: Folio v0.5 (every field from a source, the national catalogue, gap rows); Loupe passes declared gaps · v0.5: Trace after Cachet (OFF until TRACE_ENABLED=1) with the deferral schedule · v0.5.2: Folio v0.5.2 · v0.6: an AssistantsRequested {for: trace} (the curator's *Try the research again*) runs Trace alone; Trace searches the title alone · v0.6.1: Trace failing never takes the pass down (6 Oct: trace_core.py missing from the image) · v0.6.2: the request's national_ref (a person's 'Use this record') reaches Folio
-# v0.7.3 line kept: HOST_VERSION = "host-v0.7.3-2026-10-13"     # v0.7.3: Folio's route in the host's own lines - the start-up line asks folio_agent (FOLIO_AGENT_NAME, the 2.x agent by name, or the older FOLIO_AGENT_ID; it read only FOLIO_AGENT_ID and said 'direct call' while the agent ran), and each proposal's Folio line ends with the runtime its event carries (the live check reads it in the log - register-agents.ps1 -Runtime) · v0.7.2: AssistantsRequested {for: cachet} re-runs the rights rule alone (the depositor's consent recorded - E-23; Cachet v0.4 reads it from the record) · v0.7.1: Folio v0.6.0 - the registered Foundry agent when FOLIO_AGENT_ID is set (option B); the proposal event carries `runtime`; the start-up line says the route · v0.7.0: Cachet v1 licences - LicenceRequested answered by rule each tick (LicenceAssessed; open access issued), open licences revoked after a revocation · v0.6.3: a pending=N line per tick while something waits, pending=0 in the heartbeat (alerts.ps1 reads them) · v0.1.1: listener survives a store error, heartbeat, start-up line · v0.2: Folio v0.3 tools + a person's feedback; Loupe reads dates with folio_tools; Cachet re-decides unless a person has · v0.3: the photograph (Folio v0.4, off until FOLIO_READ_IMAGES=1); Loupe carries Folio's image flags as needs_attention · v0.3.1: any refusal of the picture message -> text only · v0.3.2: Folio v0.4.2, the picture message in the build's unified types (Message + Content) · v0.4: Folio v0.5 (every field from a source, the national catalogue, gap rows); Loupe passes declared gaps · v0.5: Trace after Cachet (OFF until TRACE_ENABLED=1) with the deferral schedule · v0.5.2: Folio v0.5.2 · v0.6: an AssistantsRequested {for: trace} (the curator's *Try the research again*) runs Trace alone; Trace searches the title alone · v0.6.1: Trace failing never takes the pass down (6 Oct: trace_core.py missing from the image) · v0.6.2: the request's national_ref (a person's 'Use this record') reaches Folio
+# Earlier version lines, kept because some tests check this history.
+# v0.8.7 line kept: HOST_VERSION = "host-v0.8.7-2026-10-22"
+# v0.8.6 line kept: HOST_VERSION = "host-v0.8.6-2026-10-22"
+# v0.8.5 line kept: HOST_VERSION = "host-v0.8.5-2026-10-22"
+# v0.8.4 line kept: HOST_VERSION = "host-v0.8.4-2026-10-22"
+# v0.8.3 line kept: HOST_VERSION = "host-v0.8.3-2026-10-21"
+# v0.8.2 line kept: HOST_VERSION = "host-v0.8.2-2026-10-21"
+# v0.8.1 line kept: HOST_VERSION = "host-v0.8.1-2026-10-21"
+# v0.8.0 line kept: HOST_VERSION = "host-v0.8.0-2026-10-21"
+# v0.7.6 line kept: HOST_VERSION = "host-v0.7.6-2026-10-16"
+# v0.7.5 line kept: HOST_VERSION = "host-v0.7.5-2026-10-16"
+# v0.7.4 line kept: HOST_VERSION = "host-v0.7.4-2026-10-16"
+# v0.7.3 line kept: HOST_VERSION = "host-v0.7.3-2026-10-13"
 AGENT_MAY_WRITE = ("MetadataProposed", "ProposalChecked", "RightsDetermined", "AssistantsCompleted",
                    "ProvenanceAssessed", "ProvenanceDeferred",     # Trace's two events (never ProvenanceReviewed - a person's)
-                   "LicenceAssessed", "LicenceIssued", "LicenceRevoked")   # v0.7: Cachet v1 - assesses every request, ISSUES open access only, revokes open licences after a revocation
+                   "LicenceAssessed", "LicenceIssued", "LicenceRevoked")   # Cachet - assesses every request, ISSUES open access only, revokes open licences after a revocation
 SOURCES_CONTAINER = os.environ.get("SOURCES_CONTAINER", "sources")   # the sources added on the Workbench's Sources page
 _sources_client = None
 
 
 def source_events() -> list[dict]:
-    """v0.7.5 (unit 14): the research sources' events (SourceTested/Added/Trusted/Disabled), from the event store's own `sources`
-    container - same account, same identity and role as the ledger (MNAR Ledger Append-Only, account scope: read and query)."""
+    """the research sources' events (SourceTested/Added/Trusted/Disabled), from the event store's own `sources` container - same
+    account, same identity and role as the ledger (MNAR Ledger Append-Only, account scope: read and query)."""
     global _sources_client
     from load_events import credential, ENDPOINT, DATABASE
     if _sources_client is None:
@@ -182,14 +183,14 @@ def _lanes(container) -> tuple[list[dict], set, int | None]:
 
 
 def waiting_requests(container) -> list[dict]:
-    """v0.8.5 (unit 46b): the waiting objects in the order the host serves them - people's own requests first, then the bulk
-    queue's (payload.via "bulk-queue"), each oldest request first. One dict each: ref, seq, when (epoch seconds), bulk."""
+    """the waiting objects in the order the host serves them - people's own requests first, then the bulk queue's (payload.via
+    "bulk-queue"), each oldest request first. One dict each: ref, seq, when (epoch seconds), bulk."""
     return _lanes(container)[0]
 
 
 def pending(container) -> list[str]:
     """Objects whose latest AssistantsRequested is newer than their latest MetadataProposed (or AssistantsCompleted).
-    v0.8.5 (unit 46b): in the order the host serves them (waiting_requests), no longer by reference."""
+    in the order the host serves them (waiting_requests), no longer by reference."""
     return [w["ref"] for w in waiting_requests(container)]
 
 
@@ -227,11 +228,11 @@ def newest_people(container, since: int, seen: set) -> tuple[list[dict], int]:
 
 
 def serve_waiting(container, run=None, say=None, clock=time.time) -> dict:
-    """One listen tick's objects, people first (Alex, 22 Oct 14:04). People's own requests, oldest first; then the bulk
-    queue's, oldest first - and before each bulk object a light look (newest_people) for any person's request written since,
-    each confirmed still open on its own object and served first. A curator asking again for a bulk object that still waits
-    moves it to the first lane. A store that does not answer is logged and never stops the listener: the poll then gives
-    nothing, a failed look is skipped, a failed object is logged and the next one runs. Counts what it served."""
+    """One listen tick's objects, people first. People's own requests, oldest first; then the bulk queue's, oldest first - and
+    before each bulk object a light look (newest_people) for any person's request written since, each confirmed still open
+    on its own object and served first. A curator asking again for a bulk object that still waits moves it to the first
+    lane. A store that does not answer is logged and never stops the listener: the poll then gives nothing, a failed look is
+    skipped, a failed object is logged and the next one runs. Counts what it served."""
     run = run or process
     say = say or (lambda s: print(f"{datetime.datetime.now().strftime('%H:%M:%S')}  {s}", flush=True))
     res = {"people": 0, "bulk": 0, "ahead": 0, "failed": 0, "looks": 0}
@@ -371,8 +372,8 @@ def process_revocation(container, ref: str, quiet: bool = False) -> list[dict]:
 
 
 def pending_trace(container, now: str | None = None) -> list[str]:
-    """v0.5 - objects whose latest ProvenanceDeferred is newer than their latest ProvenanceAssessed, not final, and whose
-    retry_after has passed (design note §2b: the schedule needs no timer service - the listener's poll picks them up)."""
+    """objects whose latest ProvenanceDeferred is newer than their latest ProvenanceAssessed, not final, and whose retry_after
+    has passed."""
     if not TRACE_ENABLED:
         return []
     now = now or now_iso()
@@ -399,7 +400,7 @@ def pending_trace(container, now: str | None = None) -> list[str]:
 # The host's version line is left to the merge with and 53, which edit this file too: this block is the whole change here.
 def _trace(name: str, outcome: str, seconds: float, verdict: str | None = None, ids=None) -> None:
     """Hands one run to app_telemetry (its name, outcome, duration and Loupe's verdict - never a reference, a title or a message);
-    nothing at all while telemetry is off. Unit 24b: `ids` - the run's span as begun in _run."""
+    nothing at all while telemetry is off. `ids` - the run's span as begun in _run."""
     if telemetry is not None:
         telemetry.assistant(name, outcome, seconds, verdict, ids=ids)
 
@@ -510,9 +511,9 @@ def run_cachet(container, ref: str, events: list[dict]) -> dict | None:
 
 
 def run_trace(container, ref: str, events: list[dict], folio_event: dict | None = None) -> dict | None:
-    """v0.5 - Trace after Cachet, when switched on. Writes ProvenanceAssessed (always, even when the external source failed - the
-    chain from the museum's own text is delivered, marked 'unverified externally') and, when the external source was unavailable,
-    a ProvenanceDeferred that schedules the retry (1 h, 24 h, 24 h; the fourth attempt is final -> the curator's button)."""
+    """Trace after Cachet, when switched on. Writes ProvenanceAssessed (always, even when the external source failed - the chain from
+    the museum's own text is delivered, marked 'unverified externally'), when the external source was unavailable, a
+    ProvenanceDeferred that schedules the retry (1 h, 24 h, 24 h; the fourth attempt is final -> the curator's button)."""
     if not TRACE_ENABLED:
         return None
     import trace_core as trace
@@ -579,8 +580,8 @@ def process_research(container, ref: str, events: list[dict], quiet: bool = Fals
 
 
 def process_rights(container, ref: str, events: list[dict], quiet: bool = False) -> dict:
-    """v0.7.2 - the rights officer recorded a depositor's consent (AssistantsRequested {for: cachet}): the rights rule alone, no new
-    proposal. Cachet v0.4 reads the consent from the record (load_events.current_record) and decides by the copyright rules."""
+    """the rights officer recorded a depositor's consent (AssistantsRequested {for: cachet}): the rights rule alone, no new proposal.
+    Cachet reads the consent from the record (load_events.current_record) and decides by the copyright rules."""
     t0 = time.time(); timings = {}
     t = time.time(); rd = _run("Cachet", run_cachet, container, ref, events); timings["cachet_s"] = round(time.time() - t, 2)
     if not quiet:
@@ -609,7 +610,7 @@ def _steps_pool():
 
 
 def loupe_judge_on() -> bool:
-    """LOUPE_JUDGE (read at each pass, so the switch is one setting, reversible): Loupe asks the F-15 judge about each field."""
+    """LOUPE_JUDGE (read at each pass, so the switch is one setting, reversible): Loupe asks the judge about each field."""
     return os.environ.get("LOUPE_JUDGE", "").strip().lower() in ON_WORDS
 
 
@@ -623,8 +624,8 @@ def judge_pending() -> dict:
 
 
 def _judge_call(fields: list[dict], evidence: dict, deployment: str, clock: dict | None = None) -> dict:
-    """Runs in the judge's thread: the model call only - no store, no events list (the main thread writes). v0.8.2 (53b): `clock` gets
-    the call's own start and end, so the judge's own time is recorded apart from the time until its marks were written."""
+    """Runs in the judge's thread: the model call only - no store, no events list (the main thread writes). (53b): `clock` gets the call's
+    own start and end, so the judge's own time is recorded apart from the time until its marks were written."""
     import judge_core as jc, model_route
     if clock is not None:
         clock["start"] = time.monotonic()
@@ -637,9 +638,9 @@ def _judge_call(fields: list[dict], evidence: dict, deployment: str, clock: dict
 
 
 def judge_start(events: list[dict], ref: str, prop: dict) -> dict:
-    """Builds what the judge reads (in this thread, from a snapshot of the events) and starts the judge in the background, while Cachet
-    runs (v0.8.2: judge_finish waits for it right after Cachet, before Trace). The notice
-    is the one Folio read (the corrected record when a curator corrected it); the lookups and sources are the proposal's own."""
+    """Builds what the judge reads (in this thread, from a snapshot of the events) and starts the judge in the background, while Cachet runs
+    (judge_finish waits for it right after Cachet, before Trace). The notice is the one Folio read (the corrected record when a curator
+    corrected it); the lookups and sources are the proposal's own."""
     t0 = time.monotonic()
     try:
         import judge_core as jc, folio_core as folio
@@ -670,8 +671,8 @@ def _loupe_verdict(flags: list[dict]) -> str:
 def judge_finish(container, ref: str, events: list[dict], chk: dict, judge: dict) -> dict:
     """Waits for the judge within what is left of its budget, then writes Loupe's check again: the rules' flags plus one flag per
     judge "no", the judge's mark beside each field - or, when it did not count, the rules' check unchanged with the reason.
-    v0.8.2 (53b): called right after Cachet, before Trace; records the judge's own time (model_s, its model call) apart from the
-    time until the marks were written (seconds)."""
+    (53b): called right after Cachet, before Trace; records the judge's own time (model_s, its model call) apart from the time
+    until the marks were written (seconds)."""
     import concurrent.futures, judge_core as jc
     from model_route import ModelStepError
     res, why, kind = None, None, None
@@ -716,7 +717,7 @@ def judge_finish(container, ref: str, events: list[dict], chk: dict, judge: dict
 
 def process(container, ref: str, quiet: bool = False) -> dict:
     """One object, all three assistants, then AssistantsCompleted with the timings - the numbers for measurement plan M7.
-    v0.6: a request marked {for: trace} runs Trace alone (process_research)."""
+    a request marked {for: trace} runs Trace alone (process_research)."""
     t0 = time.time(); events = events_for(container, ref)
     if not any(e["type"] == "MetadataImported" for e in events):
         raise RuntimeError(f"{ref}: no record yet")
@@ -771,9 +772,9 @@ def _trace_sources_line(tr) -> str:
 
 
 def provenance_reading() -> str:
-    """v0.8.0: ' (rules)' while TRACE_MODEL is off; ' (read by the model via the gateway)' when it is on (' (read by the model direct by
-    identity)' where no gateway is set - the dev box); nothing while Trace itself is off. 52b: no Foundry agent route (Alex, 21 Oct
-    13:23). Each reading also prints its own line, 'Trace   reading <ref>  runtime ...', which the live check reads. v0.8.3 (unit 57):
+    """' (rules)' while TRACE_MODEL is off; ' (read by the model via the gateway)' when it is on (' (read by the model direct by identity)'
+    where no gateway is set - a workstation); nothing while Trace itself is off. 52b: no Foundry agent route (
+    13:23). Each reading also prints its own line, 'Trace   reading <ref>  runtime...', which the live check reads.
     with TRACE_AGENT_NAME set (production), ' (read by foundry-agent:<name>, then the model)'."""
     if not TRACE_ENABLED:
         return ""
@@ -788,7 +789,7 @@ def provenance_reading() -> str:
 
 
 def cataloguing_route() -> str:
-    """v0.7.3: the start-up line's words for Folio's route, as folio_agent decides it (one source of truth)."""
+    """the start-up line's words for Folio's route, as folio_agent decides it (one source of truth)."""
     import folio_agent
     return f"hosted in the Foundry project ({folio_agent.AGENT_ID})" if folio_agent.hosted() else "direct call"
 
@@ -841,7 +842,7 @@ def main():
                             traceback.print_exc()
                 except Exception:
                     traceback.print_exc()
-                try:                                      # v0.7: licence requests answered by rule; open licences revoked after a revocation
+                try:                                      # licence requests answered by rule; open licences revoked after a revocation
                     for ref, req in pending_licences(container):
                         print(f"{datetime.datetime.now().strftime('%H:%M:%S')}  {ref}: licence request", flush=True)
                         try:

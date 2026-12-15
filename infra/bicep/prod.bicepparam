@@ -7,7 +7,7 @@ param env = 'prod'
 // one line here, param location = '<region>' (README, "Deploy in another region").
 param vnetAddressPrefix = '10.70.0.0/22'
 
-// Each extra Cosmos DB region bills the provisioned throughput and the storage again, about double for one read copy (Learn, "Optimize multi-region cost in Azure Cosmos DB", 27 Apr 2026).
+// Each extra Cosmos DB region bills the provisioned throughput and the storage again, about double for one read copy.
 param cosmosReadCopy = false
 
 // Sizes, today's values. Cosmos DB autoscale maximum (RU/s, steps of 1,000) and backup window (30 or 7 days);
@@ -80,7 +80,7 @@ param search = {
   partitions: 1
 }
 
-// Unit 24b (21 Oct 2026): the caps together within gpt-5.4's 200,000 (docs/runbook.md, "The gateway's caps"). Part J, as measured
+// the caps together within gpt-5.4's 200,000 (docs/runbook.md, "The gateway's caps"). Part J, as measured
 // on 21 Oct (decisions log 16:02, 16:07): at 100,000 the visitor guide missed M16 (10 at once p95 12.89 s; 20 at once p95 30.06 s,
 // 32 errors of 60); at 150,000 (staff 50,000, no direct allowance) it met it (20 at once p50 3.85 s, p95 7.51 s, 0 errors).
 // Folio is counted once, in the staff share: at most 4 records a minute x at most 12,181 tokens = 48,724, and one record at a
@@ -113,7 +113,7 @@ param deleteLocks = true
 // Patch on 'events' or 'sources' raises an alert to the on-call group.
 param eventStoreDeleteAlert = true
 
-// Unit 46 (20 Oct 2026): bulk intake (docs/bulk-intake.md). X = 50,000 objects a run: 20,000 is the PoC's batch only; the whole collection
+// bulk intake (docs/bulk-intake.md). X = 50,000 objects a run: 20,000 is the PoC's batch only; the whole collection
 // (600,000 objects) takes 12 runs. The rule: X = the measured objects a second x the run's window, cut to a round number - at an assumed
 // 2 objects a second with photographs, 50,000 take 6 h 56 min, inside the 8-hour window. The acceptance check measures the real pace;
 // change X here when it is known. Proposals: $50 a day at the measured $0.0335 a record = 1,492 records a day; 20 waiting at most.

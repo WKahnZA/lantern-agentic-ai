@@ -74,19 +74,19 @@ def main():
     check("deposited public-domain work + open photograph + educational use -> OPEN_ACCESS, issued by the assistant (a deposit changes nothing here)",
           DEP["rights_status"] == "PUBLIC_DOMAIN" and bool(DEP["basis"].get("deposit")) and a.tier == "OPEN_ACCESS" and a.issued_by_rule, (DEP["rights_status"], a.tier))
     old_dep = {"rights_status": "BLOCKED_DEPOT", "rule": "R1", "metadata_licence_code": "TEXT_BLOCKED", "media_licence_code": "MEDIA_BLOCKED"}
-    check("an old decision (BLOCKED_DEPOT, before 13 Oct) still goes to the owner, whatever the use",
+    check("an old decision still goes to the owner, whatever the use",
           {L.assess(req(use=u), old_dep, True, CARD).tier for u in ("education", "editorial", "commercial")} == {"NEEDS_DEPOSITOR"})
-    check("a donor's loan ban (musée Condé, rule v0.5.1) changes no licence: no deposit on the decision, the rate card and open access as for any public-domain work",
+    check("a donor's loan ban (musée Condé, rule) changes no licence: no deposit on the decision, the rate card and open access as for any public-domain work",
           CONDE["exhibition_code"] == "EXHIBIT_PROHIBITED" and "deposit" not in CONDE["basis"] and bool(CONDE["basis"].get("loan_prohibited"))
           and L.assess(req(use="commercial", format="print", territory="world", duration_months=60), CONDE, True, CARD).tier == "RATE_CARD"
           and L.assess(req(use="education", format="high_resolution"), CONDE, True, CARD).tier == "OPEN_ACCESS",
           (CONDE["exhibition_code"], CONDE["basis"], L.assess(req(use="commercial"), CONDE, True, CARD).tier))
-    check("the museum's own work placed elsewhere (rule v0.5.2) licenses as any of its works: no deposit on the decision, the rate card and open access",
+    check("the museum's own work placed elsewhere licenses as any of its works: no deposit on the decision, the rate card and open access",
           PLACED["basis"].get("placed_at") == "chambre de commerce, Toulouse" and "deposit" not in PLACED["basis"] and PLACED["exhibition_code"] == "EXHIBIT_FREE"
           and L.assess(req(use="commercial", format="print", territory="world", duration_months=60), PLACED, True, CARD).tier == "RATE_CARD"
           and L.assess(req(use="education", format="high_resolution"), PLACED, True, CARD).tier == "OPEN_ACCESS",
           (PLACED["basis"], PLACED["exhibition_code"], L.assess(req(use="commercial"), PLACED, True, CARD).tier))
-    check("the State's work deposited at the museum (rule v0.5.2: the Lieu de dépôt is the museum itself) -> an editorial request goes to the owner",
+    check("the State's work deposited at the museum (rule the Lieu de dépôt is the museum itself) -> an editorial request goes to the owner",
           HERE["basis"].get("deposit") == "Dépôt de l'Etat" and L.assess(req(), HERE, True, CARD).tier == "NEEDS_DEPOSITOR"
           and L.assess(req(use="education", format="high_resolution"), HERE, True, CARD).tier == "OPEN_ACCESS",
           (HERE["basis"], L.assess(req(), HERE, True, CARD).tier))
@@ -157,20 +157,20 @@ def main():
             else: os.environ["MUSEUM_PHOTO_POLICY"] = old
     own = pd_with(museum, "studio-owned"); case = pd_with(museum, "case-by-case")
     edu, com = {"use": "education", "format": "web"}, {"use": "commercial", "format": "print", "territory": "france", "duration_months": 12}
-    check("v0.3 the four holders and the default policy are named; an unknown setting is case by case",
+    check("the four holders and the default policy are named; an unknown setting is case by case",
           L.PHOTO_HOLDERS == ("museum", "open_licence", "third_party", "unknown") and L.photo_policy({"MUSEUM_PHOTO_POLICY": "x"}) == "case-by-case"
           and L.photo_policy({"MUSEUM_PHOTO_POLICY": "studio-owned"}) == "studio-owned")
-    check("v0.3 a museum-owned photograph of a public-domain work under studio-owned: free for education (the assistant issues it), a rate-card draft for commercial use",
+    check("a museum-owned photograph of a public-domain work under studio-owned: free for education (the assistant issues it), a rate-card draft for commercial use",
           L.assess(edu, own, False).tier == "OPEN_ACCESS" and L.assess(edu, own, False).issued_by_rule and L.assess(com, own, False).tier == "RATE_CARD"
           and L.assess(com, own, False).needs_human)
-    check("v0.3 ...licensed as an image service: the terms say so (Directive (EU) 2019/790, art. 14), in French and English",
+    check(".licensed as an image service: the terms say so (Directive (EU) 2019/790, art. 14), in French and English",
           all("2019/790, art. 14" in t for t in (L.assess(com, own, False).terms, L.assess(com, own, False).terms_en))
           and "service d'image" in L.assess(com, own, False).terms and "image service" in L.assess(com, own, False).terms_en)
-    check("v0.3 under case-by-case the museum's photograph is not licensable until a person clears it",
+    check("under case-by-case the museum's photograph is not licensable until a person clears it",
           L.assess(com, case, False).tier == "NOT_LICENSABLE" and L.assess(edu, case, False).tier == "NOT_LICENSABLE")
-    check("v0.3 restrictions kept: in copyright referred, a deposit's paid licence the owner's, an identifiable person's consent first - whatever the photograph",
+    check("restrictions kept: in copyright referred, a deposit's paid licence the owner's, an identifiable person's consent first - whatever the photograph",
           L.assess(com, INC, False).tier == "REFERRED" and L.assess(com, DEP, True).tier == "NEEDS_DEPOSITOR" and L.assess(com, PERSON, True).tier == "NEEDS_CONSENT")
-    check("v0.3 an open licence's photograph keeps its wording (no image-service sentence); the basis names the holder",
+    check("an open licence's photograph keeps its wording (no image-service sentence); the basis names the holder",
           "2019/790" not in L.assess(com, PD, True).terms and L.assess(com, own, False).basis["photo_rights_holder"] == "museum" and L.RULE_VERSION.startswith("licensing-policy-v0.3"))
 
     n_ok = sum(1 for _, ok in checks if ok)

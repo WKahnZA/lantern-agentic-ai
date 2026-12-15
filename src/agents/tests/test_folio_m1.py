@@ -1,6 +1,5 @@
-"""Offline tests for Folio in the M1 test (16 Oct 2026; design note m1-no-record-test-2026-10-15.md): the hold-back (folio_tools.py v0.1.1,
-FOLIO_WITHHOLD) and the archive entry read as the notice (folio_core.notice_from - inputs b). The national catalogue, the research index,
-the authority list and identity are stubbed: no network, no Azure, nothing read from the machine.
+"""Offline tests for Folio in the M1 test: the hold-back and the archive entry read as the notice (folio_core.notice_from - inputs b). The
+national catalogue, the research index, the authority list and identity are stubbed: no network, no Azure, nothing read from the machine.
 Run: python src/agents/tests/test_folio_m1.py
 """
 import contextlib, importlib, io, os, sys, types
@@ -123,7 +122,7 @@ check("archive entry: its designation, author, date and materials fill the notic
 plain = {"inventory": "RF 1", "title": "Lion", "author": "BARYE Antoine-Louis (1795-1875)", "date": "1835", "description": "Un lion.", "has_image": True, "keywords": "x"}
 check("a record without an archive entry gets the notice it always had (FIELDS_IN only)",
       fv.notice_from(plain, "R1") == {"inventory": "RF 1", "title": "Lion", "author": "BARYE Antoine-Louis (1795-1875)", "date": "1835", "description": "Un lion.", "has_image": True, "ref": "R1"})
-check('rule 11 on the photograph still never gives the author, the date or the title; the prompt version is v0.9.0',
+check('rule 11 on the photograph still never gives the author, the date or the title; the prompt version is',
       fv.PROMPT_VERSION == "folio-v0.9.0-2026-10-20" and "jamais pour" in fv.INSTRUCTIONS and "l'auteur, la date ou le titre, qu'une photographie ne peut pas prouver" in fv.INSTRUCTIONS)
 calls = []
 fv.tools.lookup_authority = lambda name, *a, **k: calls.append(("authority", name)) or {"query": name, "matches": [], "note": "x"}

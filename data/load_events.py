@@ -23,8 +23,8 @@ Environment (defaults match docs/environment.md):
     COSMOS_ENDPOINT   https://cosmos-museum-demo-frc.documents.azure.com:443/
     COSMOS_DATABASE   museum
     COSMOS_CONTAINER  events
-Authentication: DefaultAzureCredential — az login on the dev box, or the VM's managed identity
-(which must hold the Cosmos DB Built-in Data Contributor role, see the work-session guide).
+Authentication: DefaultAzureCredential — az login on a workstation, or the VM's managed identity (which must hold the Cosmos DB Built-in Data
+Contributor role, see the work-session guide).
 """
 import argparse, csv, json, os, re, datetime
 
@@ -50,7 +50,7 @@ def now_iso():
 
 
 def read_sheet(path):
-    """Curation sheet (v2): keep (Y/N), proposed_scope, screen_flags per ref."""
+    """Curation sheet: keep (Y/N), proposed_scope, screen_flags per ref."""
     # utf-8-sig: Excel and other tools save CSV with a byte-order mark; without this the first header reads as "\ufeffref"
     with open(path, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -180,16 +180,16 @@ def build_events(sheet, records, fixtures):
 
 
 def credential():
-    """One credential for every script. process_timeout: on a fresh dev-box session the Azure CLI can take more than
-    the default 10 s to answer its first token request, which makes DefaultAzureCredential report
-    'Failed to invoke the Azure CLI' even though `az account show` works. 90 s removes that false failure."""
+    """One credential for every script. process_timeout: on a fresh workstation session the Azure CLI can take more than
+    the default 10 s to answer its first token request, which makes DefaultAzureCredential report 'Failed to invoke
+    the Azure CLI' even though `az account show` works. 90 s removes that false failure."""
     from azure.identity import DefaultAzureCredential
     return DefaultAzureCredential(process_timeout=90)
 
 
 def current_record(events):
-    """The record as it stands NOW (2 Oct, E-03): the record_after of the latest RecordValidated — a validation or a correction —
-    else the imported record. The assistants read this, so a corrected record gets a fresh proposal when a person asks again.
+    """The record as it stands NOW: the record_after of the latest RecordValidated — a validation or a correction — else the imported
+    record. The assistants read this, so a corrected record gets a fresh proposal when a person asks again.
     Returns (record, imported_event)."""
     evs = sorted(events, key=lambda e: int(e.get("seq") or 0))
     imported = next((e for e in evs if e.get("type") == "MetadataImported"), None)

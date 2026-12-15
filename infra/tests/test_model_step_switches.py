@@ -1,9 +1,9 @@
-"""test_model_step_switches.py - unit 53 (21 Oct 2026). The production templates carry each model step as a switch, off by default.
+"""test_model_step_switches.py. The production templates carry each model step as a switch, off by default.
 Offline, no Azure, no Bicep CLI. What it pins:
   - main.bicep declares `modelSteps` - loupeJudge and maquetteModel, both off - and prod.bicepparam sets them off;
   - the agent host gets LOUPE_JUDGE from it; the Workbench gets MAQUETTE_MODEL, and the gateway's staff key (a Key Vault reference), the
     gateway and the research index's address ONLY while maquetteModel is on (every model call through the gateway: no Foundry agent,
-  - no new resource is declared for unit 53; the README says so.
+  - no new resource is declared for; the README says so.
 Run from the repository root:  python infra/tests/test_model_step_switches.py
 """
 import os, sys

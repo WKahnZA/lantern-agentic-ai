@@ -1,13 +1,13 @@
-"""Offline tests for the request traces - src/agents/app_telemetry.py (decision 9i, option b; 16 Oct 2026). No Azure, no network.
+"""Offline tests for the request traces - src/agents/app_telemetry.py. No Azure, no network.
 Run: python src/agents/tests/test_app_telemetry.py
 
 Part 1 (every machine, standard library only): the switch (off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set), the list of
 what may leave, the cleaning, the last check before the exporter, and what the page and the host WOULD hand to OpenTelemetry
 (capture() - the module's own output before the library) - with the real visitor questions of eval/ pushed into every field.
-Part 2 (only where the package is installed - the dev box after `pip install azure-monitor-opentelemetry==1.8.11`): the same
+Part 2 (only where the package is installed - a workstation after `pip install azure-monitor-opentelemetry==1.8.11`): the same
 records through the REAL OpenTelemetry SDK and the module's last check into the SDK's own in-memory exporter; the real Azure
-Monitor exporter built (never sent to); the process-wide provider untouched. Where the package is missing, part 2 prints
-"NOT RUN HERE" with its count - it is never imitated.
+Monitor exporter built (never sent to); the process-wide provider untouched. Where the package is missing, part 2 prints "NOT RUN
+HERE" with its count - it is never imitated.
 """
 import importlib.util, json, os, re, sys, threading
 
@@ -46,7 +46,7 @@ FAKE_CS = "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndp
 # ----------------------------------------------------------------------------- 1 the switch
 check("import: the module brings no OpenTelemetry or Azure package with it (standard library only)",
       not [m for m in _new_modules if m.split(".")[0] in ("opentelemetry", "azure")])
-check("the package named for the dev box is the record's: azure-monitor-opentelemetry==1.8.11", T.PACKAGE == "azure-monitor-opentelemetry==1.8.11")
+check("the package named for a workstation is the record's: azure-monitor-opentelemetry==1.8.11", T.PACKAGE == "azure-monitor-opentelemetry==1.8.11")
 check("off by default: no connection string -> enabled() is False", T.enabled() is False)
 os.environ["APPLICATIONINSIGHTS_CONNECTION_STRING"] = "   "
 check("a blank connection string is no connection string (still off)", T.enabled() is False)
@@ -79,7 +79,7 @@ check("the connection string set but the package missing -> 'off (package missin
       and T.request("GET", "/", 200, 0.01) is False)
 check("start() turns the exporter's own usage reports (statsbeat) off before anything is built",
       os.environ.get("APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL") == "true")
-check("v1.0.1 start() turns the exporter's resource metric off too, before anything is built (it read the process-wide provider, which this module leaves alone, and logged an AttributeError traceback at every export - 33 in the visitor page's log on 20 Oct)",
+check("start turns the exporter's resource metric off too, before anything is built (it read the process-wide provider, which this module leaves alone, and logged an AttributeError traceback at every export - 33 in the visitor page's log)",
       os.environ.get("APPLICATIONINSIGHTS_OPENTELEMETRY_RESOURCE_METRIC_DISABLED") == "true" and T.VERSION.startswith(("app-telemetry-v1.0.1", "app-telemetry-v1.1", "app-telemetry-v1.2")))   # [48: rewritten on purpose] keeps 's switch
 fresh()
 
@@ -304,7 +304,7 @@ T._hook["hosts"] = T._gateway_hosts()                            # the hosts ins
 _st1 = T.attach_trace_header(_model)
 _st2 = T.attach_trace_header(_model)
 _hk1, _hk2 = _h1.event_hooks["request"], _h2.event_hooks["request"]
-check("v1.2.2 attach_trace_header(): off (telemetry off, or the header hook off) the client is not touched; on, each httpx-like client "
+check("attach_trace_header: off (telemetry off, or the header hook off) the client is not touched; on, each httpx-like client"
       "inside the model client (through attributes, slots, a mapping, a list) gets ONE request event hook - async for an async send, "
       "plain for a plain one; a property is never read; a cycle ends; its state names the classes",
       _st_off == "off (telemetry off)" and _pre_off == ("off (telemetry off)", {}) and _st_nohook == "off (the header hook is off)"
@@ -320,7 +320,7 @@ with T.within(_a):
 asyncio.run(_hk1[0](_r_out))
 T.watch(None)
 _hk2[0](_R(GW24))                                                 # not watched: nothing recorded
-check("v1.2.2 the event hook: the header while a span is current, to the gateway's hosts only (any case), never over one already there; "
+check("the event hook: the header while a span is current, to the gateway's hosts only (any case), never over one already there;"
       "watch() records each decision - the route, the client's class, a span current, the outcome, the thread and the task - and "
       "nothing else (no header, no address, no body); watch(None) stops it",
       _r_in.headers == {"traceparent": T.traceparent(_a)} and _r_other.headers == {} and _r_out.headers == {}
@@ -343,7 +343,7 @@ T._hook["hosts"] = ()
 _sh_hookoff = T.span_headers(f"https://{GW24}/models", _b)
 fresh()
 _sh_off = T.span_headers(f"https://{GW24}/models", _b)
-check("v1.2.2 span_headers(): the header for a call to the gateway's hosts (any case) made inside the span given, else the current one - "
+check("span_headers: the header for a call to the gateway's hosts (any case) made inside the span given, else the current one"
       "{} with no span, for another host or no address, with the header hook off, or with telemetry off; prepare_model_call() gives "
       "the hook's state and the header per request together",
       _sh_cur == _sh_ids == {"traceparent": _tp_b} and _sh_none == _sh_other == _sh_nourl == _sh_hookoff == _sh_off == {}

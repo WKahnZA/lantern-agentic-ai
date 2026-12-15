@@ -1,6 +1,6 @@
-"""test_intake_duplicates.py - unit 61 (Workbench v5.42.7, 23 Oct 2026): New object refuses an inventory number already in the collection.
-Alex, 23 Oct 10:10: "what happens if a duplicate object is uploaded either manually or via the bulk upload?" The import already refused
-one (app/bulk_intake.py: `already_in`, `duplicate_in_file`); "New object" (POST /objects/new) registered it again, silently, as a separate
+"""test_intake_duplicates.py: New object refuses an inventory number already in the collection.
+"what happens if a duplicate object is uploaded either manually or via the bulk upload?" The import already refused one
+(app/bulk_intake.py: `already_in`, `duplicate_in_file`); "New object" (POST /objects/new) registered it again, silently, as a separate
 record with -2 added to its id. Offline, with the code as written (main.py's read model, intake_submit and intake_form, the import's map
 bulk_registered and its comparison inv_key; intake.html's notice and fields):
   1. the same number is refused, and so is the same number in another letter case or with repeated spaces; nothing is written, no
@@ -108,8 +108,8 @@ exec(route, rns)
 submit, intake_form = rns["intake_submit"], rns["intake_form"]
 AZ = ("azure", "azure.storage", "azure.storage.blob")
 def post(user, lang="fr", **fields):
-    """Drives the async route without an event loop (what it awaits never suspends): no asyncio, so no socketpair - the Windows rule
-    cannot bite. The photograph's content settings come from a stand-in module, never from an Azure package on the dev box."""
+    """Drives the async route without an event loop (what it awaits never suspends): no asyncio, so no socketpair - the Windows rule cannot
+    bite. The photograph's content settings come from a stand-in module, never from an Azure package on a workstation."""
     form = {"csrf": "tok", "title": "Objet de test", "synthetic": "1"}
     form.update(fields)
     req = Req(user, form, lang)

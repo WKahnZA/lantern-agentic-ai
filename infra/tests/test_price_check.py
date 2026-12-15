@@ -1,22 +1,21 @@
-"""test_price_check.py - unit 30 (19 Oct 2026), unit 30b (19 Oct 2026): infra/price-check.ps1, the cost model v2 price check, offline.
-A recorded price-list response, kept in this test (the Retail Prices API's own schema, EUR = USD x 0.88), is fed to the script's
-rules and totals. Its names are Azure's own, taken from the first live run (19 Oct, 14:13) and from the price list's pages: AI Search
-"Standard S1 Unit" listed as non-primary in France Central, APIM "Standard v2 Unit" beside "Standard v2 Secondary Unit", Front Door's
-base fee per zone with Europe as "Zone 6", Container Apps and Flex Consumption with a EUR 0 row at the paid tier, Cosmos DB "Cont 30D
-Bckp" beside "Cont 7D Bkup", Private Link under "Global", Defender plans by SKU ("Storage Storage Account", "Key Vault Node", Trial
-rows), gpt-5.4 as "5.4 mini Inp Dz" / "5.4 opt Dz", text-embedding-3-large "-glbl" and "-grader" beside the Data Zone meter, Content
-Safety's commitment tiers. Where the run showed no name (Cosmos DB autoscale, the alert rules, the standard test, Content Safety's
-pay-as-you-go meters) the recording uses the likeliest name and says so; the live run with -Save settles them.
+"""A recorded price-list response, kept in this test (the Retail Prices API's own schema, EUR = USD x 0.88), is fed to the script's rules
+and totals. Its names are Azure's own, taken from the first live run and from the price list's pages: AI Search "Standard S1 Unit"
+listed as non-primary in France Central, APIM beside, Front Door's base fee per zone with Europe as "Zone 6", Container Apps and Flex
+Consumption with a EUR 0 row at the paid tier, Cosmos DB "Cont 30D Bckp" beside "Cont 7D Bkup", Private Link under "Global", Defender
+plans by SKU ("Storage Storage Account", "Key Vault Node", Trial rows), gpt-5.4 as "5.4 mini Inp Dz" / "5.4 opt Dz",
+text-embedding-3-large "-glbl" and "-grader" beside the Data Zone meter, Content Safety's commitment tiers. Where the run showed no
+name (Cosmos DB autoscale, the alert rules, the standard test, Content Safety's pay-as-you-go meters) the recording uses the likeliest
+name and says so; the live run with -Save settles them.
 One rule each:
   - a tighter description leaves exactly one meter (each decoy above is in the recording and never taken);
   - every tier is used; a EUR 0 row is never the price; the free grant is applied once (from the list's tiers, or the plan's);
   - several meters at one price are one price; otherwise the preferences decide (Zone 6, the preferred meter, the primary listing);
   - a part that finds nothing searches wider (Global, every region, the product name), and every miss lists up to five nearest;
-  - -Save writes what was read, gzipped, in the shape -Recorded reads (the dev box runs the round trip);
+  - Save writes what was read, gzipped, in the shape -Recorded reads (a workstation runs the round trip);
   - missing, ambiguous and implausible parts fall back to E (a second recording, REC_EDGE, holds those cases);
   - the EUR formatting (InvariantCulture); nothing calls the network; no two PowerShell names differ only by case.
-Unit 34 (merged): a Cosmos DB read copy switched on in prod.bicepparam counts the Cosmos DB line twice (section 12).
-Where PowerShell exists (the dev box), the script itself runs on both recordings and must give the reference's figures to the cent.
+(merged): a Cosmos DB read copy switched on in prod.bicepparam counts the Cosmos DB line twice (section 12).
+Where PowerShell exists, the script itself runs on both recordings and must give the reference's figures to the cent.
 Elsewhere that half is skipped and said so.
     python infra/tests/test_price_check.py
 """

@@ -1,18 +1,18 @@
-"""test_voice_check.py - unit 69 (26 Oct 2026): the voice check (eval/run_voice_check.py), offline. The page is played by a stand-in that
-answers the three routes the check calls as the real page does: the answer card is the real template (src/visitor/app/templates, with
-voice.py's ticket), the recording is checked by the page's own voice.check_audio. No network, no Speech, no model.
-Unit 71 (26 Oct 2026, the check's v1.1): the first sound (the page reads the first sentence first: part=first, cut by the page's own
-voice.split_first), the pace drawn from the page's limits (a stand-in that enforces them, on a virtual clock) and a 429 waited out and
-retried once. The run check (4) and the version check are rewritten on purpose: the line gains the first sentence and the first sound.
-Unit 73 (the check's v1.2): the recording goes back with no language hint; the stand-in page detects the language of the answer it
-last read (as Speech would), or falls back to its own for a language it is told not to detect; "heard as <locale>" on each line and
-"detected n of 12" beside 26 Oct's recognition time. The run check (4) and the version check are rewritten on purpose again.
-Unit 75 (the check's v1.3): fresh by default - every question goes with X-Echo-Cache: bypass and every clip with X-Voice-Cache: bypass
-(the stand-in page records the headers; --use-cache sends neither); a recognition the page fell back on (its X-Voice-Stt: short_<why>) is named
-on its line and counted, never as detected. The run check (4) (one more summary line) and the version check are rewritten on purpose.
-Unit 76 (the check's v1.4): the stand-in page says when it asked the detection twice and which request answered (X-Voice-Asked,
-X-Voice-Detect); the line names it, the summary counts asked twice, answered by the second and fell back; --rounds runs the languages
-N times with one summary. The run check (4) (one more summary line) and the version check are rewritten on purpose.
+"""test_voice_check.py: the voice check (eval/run_voice_check.py), offline. The page is played by a stand-in that answers the three routes the
+check calls as the real page does: the answer card is the real template (src/visitor/app/templates, with voice.py's ticket), the recording is
+checked by the page's own voice.check_audio. No network, no Speech, no model.
+The first sound (the page reads the first sentence first: part=first, cut by the page's own voice.split_first), the pace drawn from the page's
+limits (a stand-in that enforces them, on a virtual clock) and a 429 waited out and retried once. The run check (4) and the version check are
+rewritten on purpose: the line gains the first sentence and the first sound.
+The recording goes back with no language hint; the stand-in page detects the language of the answer it last read (as Speech would), or falls
+back to its own for a language it is told not to detect; "heard as <locale>" on each line and "detected n of 12" beside 's recognition time.
+The run check (4) and the version check are rewritten on purpose again.
+Fresh by default - every question goes with X-Echo-Cache: bypass and every clip with X-Voice-Cache: bypass (the stand-in page records the
+headers; --use-cache sends neither); a recognition the page fell back on (its X-Voice-Stt: short_<why>) is named on its line and counted, never
+as detected. The run check (4) (one more summary line) and the version check are rewritten on purpose.
+The stand-in page says when it asked the detection twice and which request answered (X-Voice-Asked, X-Voice-Detect); the line names it, the
+summary counts asked twice, answered by the second and fell back; --rounds runs the languages N times with one summary. The run check (4) (one
+more summary line) and the version check are rewritten on purpose.
 """
 import base64, io, json, math, os, re, struct, sys, tempfile, urllib.error, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); EVAL = os.path.dirname(HERE); REPO = os.path.dirname(EVAL)
@@ -52,7 +52,7 @@ class Page:
         self.undetected, self.spoken, self.hints = set(undetected), "", []   # the language of the last answer read, the hints sent
         self.clock, self.limits, self.hits, self.parts, self.refused, self.lead_in = clock, limits or {}, {}, [], [], True
     def _limited(self, path):
-        """v1.1: the page's own limit, as main._allowed keeps it (a minute, a visit), on the test's clock; the Retry-After as the page sends it."""
+        """the page's own limit, as main._allowed keeps it (a minute, a visit), on the test's clock; the Retry-After as the page sends it."""
         if path not in self.limits:
             return None
         now = self.clock(); hist = [x for x in self.hits.get(path, []) if now - x < 60]; self.hits[path] = hist
@@ -120,7 +120,7 @@ class Page:
 class H(dict):
     def items(self): return list(dict.items(self))
 class Clock:
-    """v1.1: the test's clock - the check's pace and the page's limits run on it; sleeping moves it on (no real waiting)."""
+    """the test's clock - the check's pace and the page's limits run on it; sleeping moves it on (no real waiting)."""
     def __init__(self): self.t, self.slept = 0.0, []
     def __call__(self): return self.t
     def sleep(self, s): self.slept.append(round(s, 2)); self.t += max(0.0, s)
@@ -171,7 +171,7 @@ check("after the run the page's /health says whether Speech took the 0.4 s silen
       _lines[4] == "the page's /health: voice on, the silent lead-in on - Speech took the 0.4 s silence"
       and "the silent lead-in OFF - Speech refused the silence element; answers are read without it" in _out4b.getvalue()
       and [u.split("page.test")[1] for u in _p.urls].count("/health") == 1)
-check("the first sound (v1.1): a two-sentence answer's first sentence is asked for first (part=first, cut as the page cuts it) and timed; "
+check("the first sound: a two-sentence answer's first sentence is asked for first (part=first, cut as the page cuts it) and timed;"
       "then the whole answer, MP3 and WAV; a one-sentence answer is read whole (part=all), its first sound the whole speech; the first "
       "sound after the question is the recognition, the answer and the first sentence; the old disclosure field is never sent",
       _p.parts == [("fr", "first", "mp3"), ("fr", "all", "mp3"), ("fr", "all", "wav"), ("zh", "all", "mp3"), ("zh", "all", "wav")]
@@ -185,7 +185,7 @@ _R_PAGE = R.PAGE; R.PAGE = ""
 _code3 = R.main(["--langs", "en"], opener=Page(), out_print=lambda s: None); R.PAGE = _R_PAGE
 check("the page's voice off: the check stops at once and says so (exit 2); no page address set: it does not start (exit 2)",
       _code2 == 2 and "NOT STARTED: the answer has no voice form" in _out2.getvalue() and _code3 == 2)
-check('the questions: one per language, the twelve of the page (v1.4, the v1.3, v1.2, v1.1 and v1.0 lines kept)',
+check('the questions: one per language, the twelve of the page (the, and lines kept)',
       set(R.QUESTIONS) == set(R.LANGS) == set(voice.LANGS) and R.VERSION.startswith("voice-check-v1.4-")
       and "# voice-check" in open(R.__file__, encoding="utf-8").read()
       and "# voice-check" in open(R.__file__, encoding="utf-8").read()
@@ -231,7 +231,7 @@ check("a language still refused after its one retry: its line says so (no WAV, H
 _ck = Clock(); _p9 = Page(seconds=4.0, clock=_ck); _out9 = io.StringIO()
 _code9 = R.main(["--out", _tmp], opener=_p9, out_print=lambda s: _out9.write(s + "\n"), sleep=_ck.sleep, clock=_ck)
 _d9 = json.load(open(_tmp, encoding="utf-8"))
-check("v1.2: every recording goes back with no language hint (lang empty) - the page detects it; each of the twelve lines says the locale "
+check("every recording goes back with no language hint (lang empty) - the page detects it; each of the twelve lines says the locale"
       "heard, and the summary 'detected 12 of 12', with the recognition's median beside 26 Oct's 2.31 s (the language given); every figure in the file",
       _code9 == 0 and _p9.hints == [""] * 12 and all(f"| heard as {voice.TABLE[L]['locale']} |" in _out9.getvalue() for L in voice.LANGS)
       and "language (v1.2): detected 12 of 12 with no hint; recognition, median " in _out9.getvalue() and _d9["summary"]["detected"] == 12
@@ -251,7 +251,7 @@ _asks11 = [h for p, h in _p11.sent if p == "/ask"]; _speaks11 = [h for p, h in _
 _p12 = Page(seconds=4.0); _out12 = io.StringIO()
 _code12 = R.main(["--langs", "fr,en", "--pause", "0", "--use-cache", "--out", _tmp], opener=_p12, out_print=lambda s: _out12.write(s + "\n"))
 _d12 = json.load(open(_tmp, encoding="utf-8"))
-check("v1.3: fresh by default - every question goes past the answer cache (X-Echo-Cache: bypass, as the question runner sends) and every "
+check("fresh by default - every question goes past the answer cache (X-Echo-Cache: bypass, as the question runner sends) and every"
       "clip past the voice cache (X-Voice-Cache: bypass); --use-cache sends neither and says so; the file says which",
       _code11 == 0 and len(_asks11) == 2 and all(h.get("x-echo-cache") == "bypass" for h in _asks11) and len(_speaks11) == 5
       and all(h.get("x-voice-cache") == "bypass" for h in _speaks11) and "fresh (v1.3): questions past the answer cache, speech past the voice cache" in _out11.getvalue()
@@ -260,7 +260,7 @@ check("v1.3: fresh by default - every question goes past the answer cache (X-Ech
 _ck = Clock(); _p13 = Page(seconds=4.0, clock=_ck, fallback={"pt": "timeout", "ko": "http_503"}); _out13 = io.StringIO()
 _code13 = R.main(["--langs", "fr,pt,ko", "--out", _tmp], opener=_p13, out_print=lambda s: _out13.write(s + "\n"), sleep=_ck.sleep, clock=_ck)
 _l13 = _out13.getvalue().splitlines(); _d13 = json.load(open(_tmp, encoding="utf-8"))
-check("v1.3: a recognition the page fell back on is named on its line - 'fell back after a timeout, heard in fr', 'fell back after HTTP "
+check("a recognition the page fell back on is named on its line - 'fell back after a timeout, heard in fr', 'fell back after HTTP"
       "503, heard in fr' - never counted as detected; the summary counts the fallbacks (2 of 3, 1 after a timeout) and the run exits 1",
       _code13 == 1 and "| heard as fr-FR |" in _l13[0] and "| fell back after a timeout, heard in fr |" in _l13[1] and "| fell back after HTTP 503, heard in fr |" in _l13[2]
       and "detected 1 of 3 with no hint" in _out13.getvalue() and "fell back 2 of 3 (1 after a timeout)" in _out13.getvalue()
@@ -271,7 +271,7 @@ check("v1.3: a recognition the page fell back on is named on its line - 'fell ba
 _ck = Clock(); _p14 = Page(seconds=4.0, clock=_ck, fallback={"pt": "timeout"}, twice={"fr": "second", "pt": "neither", "ko": "first"}); _out14 = io.StringIO()
 _code14 = R.main(["--langs", "fr,pt,ko,en", "--out", _tmp], opener=_p14, out_print=lambda s: _out14.write(s + "\n"), sleep=_ck.sleep, clock=_ck)
 _l14 = _out14.getvalue().splitlines(); _d14 = json.load(open(_tmp, encoding="utf-8"))
-check("v1.4: a line says when the page asked the detection twice and which request answered - 'heard as fr-FR (asked twice: the second "
+check("a line says when the page asked the detection twice and which request answered - 'heard as fr-FR (asked twice: the second"
       "answered)', a fallback's '(asked twice: neither answered)' - and nothing when it was asked once; a summary line counts asked twice, "
       "answered by the second and fell back (3, 1 and 1 of 4); every figure in the file",
       _code14 == 1 and "| heard as fr-FR (asked twice: the second answered) |" in _l14[0]
@@ -283,7 +283,7 @@ check("v1.4: a line says when the page asked the detection twice and which reque
 _ck = Clock(); _p15 = Page(seconds=4.0, twice={"zh": "second"}); _out15 = io.StringIO()
 _code15 = R.main(["--langs", "fr,zh", "--rounds", "2", "--pause", "7", "--out", _tmp], opener=_p15, out_print=lambda s: _out15.write(s + "\n"), sleep=_ck.sleep, clock=_ck)
 _l15 = _out15.getvalue().splitlines(); _d15 = json.load(open(_tmp, encoding="utf-8"))
-check("v1.4: --rounds 2 runs the languages twice - each line says its round - with one summary across both rounds (the earlier summary "
+check("rounds 2 runs the languages twice - each line says its round - with one summary across both rounds (the earlier summary"
       "lines kept, their counts over all four questions), paced between every question, rounds and every question's round in the file",
       _code15 == 0 and len(_l15) == 11 and [x.split(" ")[:3] for x in _l15[:4]] == [["round", "1:", "fr"], ["round", "1:", "zh"], ["round", "2:", "fr"], ["round", "2:", "zh"]]
       and _l15[4].startswith("all 4: 4 spoke and were recognised; ") and "detected 4 of 4 with no hint" in _out15.getvalue()

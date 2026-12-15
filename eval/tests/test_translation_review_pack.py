@@ -1,4 +1,4 @@
-"""test_translation_review_pack.py - unit 26 (E-38, 16 Oct 2026): the native-review pack is complete and readable in under an hour.
+"""test_translation_review_pack.py: the native-review pack is complete and readable in under an hour.
 Offline; reads the code, writes one workbook to a temporary folder.  python eval/tests/test_translation_review_pack.py
 """
 import os, sys, tempfile

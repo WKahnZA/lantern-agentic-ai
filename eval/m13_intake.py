@@ -1,5 +1,5 @@
-r"""m13_intake.py - the objects for M13: provenance research, timed as a person's review of Trace's chain (16 Oct 2026, v1.0; design
-note docs/design-notes/m13-lean-session-2026-10-16.md, option B, as decided on 15 Oct at 23:39 - assisted only).
+r"""m13_intake.py - the objects for M13: provenance research, timed as a person's review of Trace's chain (design
+assisted only).
 
 What is timed: only the person's review of Trace's chain, which is assembled before the object's page is opened.
 Trace's own seconds are shown beside it; there is no by-hand half. The comparison is the museum's stated figure, at least 2 h an object
@@ -390,7 +390,7 @@ def registration_events(o: dict, set_name: str, photo: dict | None, ts=now_iso) 
 
 
 def photo_from_catalogue(o: dict) -> bytes:
-    """The work's photograph, from the national catalogue's notice (mirror_images.py's own routes) - dev box only (internet)."""
+    """The work's photograph, from the national catalogue's notice (mirror_images.py's own routes) - workstation only (internet)."""
     import requests
     import mirror_images as mi
     session = requests.Session(); session.headers["User-Agent"] = mi.UA

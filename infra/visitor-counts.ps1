@@ -1,5 +1,5 @@
 ﻿<#
-visitor-counts.ps1 - v1.0 (12 Oct 2026) - the museum board's visitor box reads the guide's own numbers.
+visitor-counts.ps1 - v1.0 - the museum board's visitor box reads the guide's own numbers.
 
 Run on the LAPTOP, in the REPO folder:
   .\infra\visitor-counts.ps1           read-only: what is in place and what is missing (changes nothing)

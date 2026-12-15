@@ -73,9 +73,9 @@ LICENCE_REQUESTS = [   # requester · organisation · use · format · territory
 
 
 def norm_depositor(raw: str) -> str:
-    """The Workbench's depositor_key (main.py v5.24): the deposit clause of a compound status, lower-case, accents folded,
-    'dépôt de/du/de la/des' and years removed, spaces squeezed. v1.1.1 (13 Oct 2026): the clause is the one the rule's test finds
-    (cachet_core.states_deposit, v0.5.1) - « interdiction de prêt et de dépôt » (musée Condé) names no depositor."""
+    """The Workbench's depositor_key: the deposit clause of a compound status, lower-case, accents folded, 'dépôt de/du/de la/des' and
+    years removed, spaces squeezed. the clause is the one the rule's test finds - « interdiction de prêt et de dépôt » (musée
+    Condé) names no depositor."""
     parts = [x.strip() for x in str(raw or "").split(";") if x.strip()]
     raw = next((x for x in parts if cachet.states_deposit(x)), raw or "")
     t = unicodedata.normalize("NFKD", raw or "").encode("ascii", "ignore").decode("ascii").lower()
@@ -313,9 +313,9 @@ CLAIM_NOTE_EN = ("A rights claim received by letter disputes the author's date o
 
 
 def plan_revocation(by_obj: dict, protected: set[str]) -> str | None:
-    """v1.1 (13 Oct 2026, rule v0.5): one published public-domain work the rule decided - not a person's decision, not a deposit,
-    not synthetic, not in the pool or the evaluation set, still public (no Unpublished after its Published) - preferably one with
-    no licence request, so the withdrawal tells one story. Never twice (a seeded claim, or v1's seeded consent withdrawal, ends it)."""
+    """one published public-domain work the rule decided - not a person's decision, not a deposit, not synthetic, not in the pool or the
+    evaluation set, still public (no Unpublished after its Published) - preferably one with no licence request, so the withdrawal tells
+    one story. Never twice."""
     for evs in by_obj.values():
         for e in evs:
             p = e.get("payload") or {}
@@ -342,8 +342,8 @@ def plan_revocation(by_obj: dict, protected: set[str]) -> str | None:
 
 
 def apply_revocation(w: Writer, by_obj: dict, ref: str) -> dict:
-    """The rights officer's decision on the claim, as the Workbench's Decide again writes it (v5.29): UNDETERMINED with a reason,
-    the codes from cachet_core.licences() - text and photograph blocked, the undetermined statement, the travel permission."""
+    """The rights officer's decision on the claim, as the Workbench's Decide again writes it: UNDETERMINED with a reason, the codes from
+    cachet_core.licences - text and photograph blocked, the undetermined statement, the travel permission."""
     evs = by_obj[ref]; prev = (latest(evs, "RightsDetermined") or {}).get("payload") or {}
     m = meta_of(evs)
     basis = {"decided_by_person": True, "previous_rule": prev.get("rule"), "rights_claim": True}

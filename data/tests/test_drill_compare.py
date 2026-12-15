@@ -1,4 +1,4 @@
-"""test_drill_compare.py - unit 24 (16 Oct 2026): the restore drill's comparison, offline (no store, no network)."""
+"""test_drill_compare.py: the restore drill's comparison, offline (no store, no network)."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import drill_compare as D

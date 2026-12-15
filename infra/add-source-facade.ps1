@@ -101,7 +101,7 @@ PutJson "$base/namedValues/trace-allowed-sites-url" @{ properties = @{ displayNa
 PutJson "$base/apis/sources-fetch" @{ properties = @{ displayName = "Sources - generic fetch (added sources)"; path = "sources/fetch"; protocols = @("https");
                                                        serviceUrl = "https://example.invalid"; subscriptionRequired = $true;
                                                        subscriptionKeyParameterNames = @{ header = "api-key"; query = "subscription-key" };
-                                                       description = "One generic fetch for the research sources added on the Workbench's Sources page (unit 14). Only the sites on the allowed-sites list (data, served by the Workbench) are fetched; one request a second per site." } }
+                                                       description = "One generic fetch for the research sources added on the Workbench's Sources page. Only the sites on the allowed-sites list (data, served by the Workbench) are fetched; one request a second per site." } }
 PutJson "$base/apis/sources-fetch/operations/fetch" @{ properties = @{ displayName = "Fetch"; method = "GET"; urlTemplate = "/";
                                                                        description = "GET ?source=<id>&url=<https address> - the address, if its site is on the allowed-sites list" } }
 $policyFetch = @"

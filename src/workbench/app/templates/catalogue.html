@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}{{ t('hand.title', t=title) }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.35 (16 Oct 2026) - catalogue by hand an object with no proposal: what arrived with it beside the fields of the M1 bar;
+{# v5.35 - catalogue by hand an object with no proposal: what arrived with it beside the fields of the M1 bar;
    v5.35.1 - Bar v2: Folio's eleven fields under the record's names (main.HAND_FIELDS), the rule under each #}
 <p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}">{{ record.inventory or rec.objectId }}</a> <span class="sep">/</span> {{ t('hand.open') }}</p>
 <section class="page-head">

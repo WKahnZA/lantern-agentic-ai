@@ -1,4 +1,4 @@
-"""project_research.py - Lantern (sample museum: MNAR) - tracker D-04
+"""project_research.py - Lantern (sample museum: MNAR)
 
 The PROJECTION from the event store (Cosmos DB, write side) into the RESEARCH search index (read side), with
 embeddings - the CQRS read model kept in step with the log (ADR-003). Version 1 is a script with two modes:
@@ -15,7 +15,7 @@ project_object() from this file unchanged - the logic lives here once.
 Only the RESEARCH index is written here. The PUBLIC index is written by the publish saga alone (M3) - never by this
 script - which is what keeps "museum-public 0 documents" true until the museum decides.
 
-Runs on the dev box (Cosmos DB is private). Needs:  pip install openai azure-search-documents azure-cosmos azure-identity
+Runs on a workstation (Cosmos DB is private). Needs: pip install openai azure-search-documents azure-cosmos azure-identity
 Roles: Search Index Data Contributor on srch-museum-researcher-frc; Cognitive Services OpenAI User on the Foundry resource.
 Settings (environment variables, defaults in brackets):
     AZURE_OPENAI_ENDPOINT               [https://aif-museum-demo.openai.azure.com/]  <- verify in the Foundry portal
@@ -159,7 +159,7 @@ def run_all(container, dry_run):
 
 def run_watch(container, interval=20, dry_run=False):
     """Poll the log for anything written after start (server timestamp _ts) and project those objects.
-    v1 polls; the M2 Azure Function uses the Cosmos DB change-feed trigger and calls project_object() unchanged."""
+    polls; the M2 Azure Function uses the Cosmos DB change-feed trigger and calls project_object unchanged."""
     since = int(time.time()) - 5
     print(f"watching {container.id} every {interval}s - write an event (e.g. run folio_core.py) and its object is re-projected into {RESEARCH_INDEX} within a minute. Ctrl+C to stop.")
     while True:

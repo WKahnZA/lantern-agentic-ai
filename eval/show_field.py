@@ -1,4 +1,4 @@
-"""show_field.py - one field of a golden-set score file, each proposal beside the curator's value (16 Oct 2026).
+"""show_field.py - one field of a golden-set score file, each proposal beside the curator's value.
 
 Usage, in eval:   python show_field.py golden_set_score-v0.8.0.json inscription
                   python show_field.py golden_set_score-v0.8.0.json description --all

@@ -29,18 +29,17 @@ The answer is read in two clips, its first sentence (split_first) and the rest, 
 with a short silence (LEAD_MS, Speech's leading silence), so the phone's switch from recording to playback never clips the first word.
 The AI disclosure is no longer read: it is written on every answer and the controls say the voice is an AI voice.
 
-v1.2 (26 Oct 2026, unit 73, visitor page v0.7.2; Alex 18:19: "can the ask by voice have a language detection instead of asking me
-to pick a language?"): the language is detected, not chosen. Recognition moves from the short-audio REST call (one locale) to Speech's
-fast transcription API (POST /speechtotext/transcriptions:transcribe, api-version FAST_API_VERSION) on the same resource, with the
-twelve locales of voices.json as its candidate locales: Speech identifies one main locale per recording (Learn, "Use the fast
-transcription API": "Language identification on"). The detected language sets the question's language - the guide answers in it and
-the answer is read in its voice; the page's language is the tie-break and the fallback (no locale named, or a language outside the
-twelve). The request asks for nothing else: no diarization, no channels, no audio URL, no storage or logging option - Microsoft's
-privacy page for Speech to text lists fast transcription among the features where Microsoft neither retains nor stores the data, and
-Speech processes it in the resource's region. Not speaker identification: no voice is compared or kept. An HTTP failure of fast
-transcription falls back to 71's short-audio recognition in the page's language, so the visitor still gets words (the event says
-stt "short" and the failure's type). The token: the plain bearer form first (fast transcription's documented keyless form on the
-resource's own address), the aad# form once on a 401 - the form that worked is kept, as for the other calls. The role is unchanged:
+the language is detected, not chosen. Recognition moves from the short-audio REST call (one locale) to Speech's fast transcription API (POST
+/speechtotext/transcriptions:transcribe, api-version FAST_API_VERSION) on the same resource, with the twelve locales of voices.json as its
+candidate locales: Speech identifies one main locale per recording (Learn, "Use the fast transcription API": "Language identification on").
+The detected language sets the question's language - the guide answers in it and the answer is read in its voice; the page's language is the
+tie-break and the fallback (no locale named, or a language outside the twelve). The request asks for nothing else: no diarization, no
+channels, no audio URL, no storage or logging option - Microsoft's privacy page for Speech to text lists fast transcription among the
+features where Microsoft neither retains nor stores the data, and Speech processes it in the resource's region. Not speaker identification:
+no voice is compared or kept. An HTTP failure of fast transcription falls back to 71's short-audio recognition in the page's language, so the
+visitor still gets words (the event says stt "short" and the failure's type). The token: the plain bearer form first (fast transcription's
+documented keyless form on the resource's own address), the aad# form once on a 401 - the form that worked is kept, as for the other calls.
+The role is unchanged:
 Cognitive Services Speech User grants SpeechServices/*/transcriptions/action, the fast transcription call's data action.
 
 v1.3 (26 Oct 2026, unit 75, visitor page v0.7.3; Alex's dev box, 20:26: 3 of 15 fast transcriptions, all between 20:23 and 20:25,
@@ -80,26 +79,26 @@ off; v1.4's code stays and a setting turns it on. The worst case stays max(FAST_
 the real-time recognition alone, in the page's language, nothing detected; the event says stt "short_off" and /health's recognition
 line says so.
 
-v1.6: every clip the guide reads aloud is marked
-as AI-generated in its own metadata, so the mark travels with the file (mark_audio): an MP3 begins with an ID3v2.4 tag whose TXXX
-frame "DigitalSourceType" holds the IPTC digital source type http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia
-and whose COMM frame says so in plain words; a WAV (the voice check's) gains a LIST/INFO chunk before its data chunk, ICMT holding the
-same term and ISFT the voice service. The clip is marked once, when Speech returns it, so a clip from the cache carries the same mark;
+every clip the guide reads aloud is marked as AI-generated in its own metadata, so the mark travels with the file (mark_audio): an MP3 begins
+with an ID3v2.4 tag whose TXXX frame "DigitalSourceType" holds the IPTC digital source type
+http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia and whose COMM frame says so in plain words; a WAV (the voice check's)
+gains a LIST/INFO chunk before its data chunk, ICMT holding the same term and ISFT the voice service. The clip is marked once, when Speech
+returns it, so a clip from the cache carries the same mark;
 the sound is unchanged. A layout the code does not recognise is returned unmarked rather than broken (the tests cover both formats).
 
 Settings: VOICE (on|off), SPEECH_ENDPOINT (the resource's own address, https://<name>.cognitiveservices.azure.com - required where the
 resource sits behind a private endpoint, as in the production templates) or SPEECH_REGION (the regional Speech endpoints), SPEECH_RESOURCE_ID
-(the resource's ARM id, for the Entra token's "aad#<id>#<token>" form), VOICE_TABLE (JSON overrides of voices.json), AZURE_CLIENT_ID
-(the identity, as for the guide); VOICE_FAST_TIMEOUT_S, VOICE_FAST_WINDOW_S and VOICE_FAST_HEDGE_S (v1.4: the detection's limit, its
-window and when it is asked again - v1.5: 8, 8 and 0 s by default, the second request off; v1.4: 6, 3.1 and 1.5 s);
-VOICE_FAST_TRANSCRIPTION (v1.5: on, the default, or off - the real-time recognition alone, in the page's language).
+(the resource's ARM id, for the Entra token's "aad#<id>#<token>" form), VOICE_TABLE (JSON overrides of voices.json), AZURE_CLIENT_ID (the
+identity, as for the guide); VOICE_FAST_TIMEOUT_S, VOICE_FAST_WINDOW_S and VOICE_FAST_HEDGE_S;
+VOICE_FAST_TRANSCRIPTION (on, the default, or off - the real-time recognition alone, in the page's language).
 """
 import base64, hashlib, hmac, json, os, queue, re, struct, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import OrderedDict
 from xml.sax.saxutils import escape as _xml
 
 VERSION = "voice-v1.6-2026-10-27"      # every clip read aloud carries the AI Act's machine-readable mark in its own metadata - MP3 an ID3v2.4 tag (TXXX DigitalSourceType: the IPTC term "trainedAlgorithmicMedia"; COMM a plain note), WAV a LIST/INFO chunk before its data (ICMT the same term); the sound itself unchanged
-# v1.5 line kept: VERSION = "voice-v1.5-2026-10-27"      # v1.5 (unit 77): the defaults as live since 27 Oct 13:20 - the detection 8 s, the window 8 s, the second request off; VOICE_FAST_TRANSCRIPTION
+# Earlier version lines, kept because some tests check this history.
+# v1.5 line kept: VERSION = "voice-v1.5-2026-10-27"
 # v1.4 line kept: VERSION = "voice-v1.4-2026-10-27"
 # v1.3 line kept: VERSION = "voice-v1.3-2026-10-26"
 # v1.2 line kept: VERSION = "voice-v1.2-2026-10-26"
@@ -238,8 +237,7 @@ def spoken_text(answer: str | None, lang: str = "en") -> str:
 
 
 def usable(text: str | None) -> bool:
-    """v1.1: recognised words worth sending as a question - at least two letters or digits in any script ("?", "***" or a lone letter
-    are not)."""
+    """recognised words worth sending as a question - at least two letters or digits in any script ("?", "***" or a lone letter are not)."""
     return sum(1 for c in str(text or "") if c.isalnum()) >= 2
 
 
@@ -248,12 +246,12 @@ _ENDS = re.compile(r"(?:[.!?…؟]+[\"'»”’)\]]*\s+)|(?:[。！？]+[」』�
 
 
 def split_first(text: str | None, lang: str = "en") -> tuple[str, str]:
-    """v1.1: (the first sentence, the rest) of the words read aloud, so the first sound comes as soon as the first sentence is ready.
+    """(the first sentence, the rest) of the words read aloud, so the first sound comes as soon as the first sentence is ready.
     A sentence ends at . ! ? … ؟ followed by a space and a word that does not begin in lower case, or at 。！？ (Chinese, Japanese).
     Not an end: a short first part (under 20 characters; 6 in Chinese and Japanese); before the full stop, a word with a full stop
     inside ("a.m.", "J.-C."), a capitalised word of one to three letters ("Dr.", "St.", "M.") or a known short form ("ca.", "z.",
     "env."); and a tail under 12 characters (it stays with the first). "18 h." ends a French sentence. No end found: ("whole text", "").
-    An answer that is not split is read in one clip, as in v1.0."""
+    An answer that is not split is read in one clip, as before."""
     t = " ".join(str(text or "").split())
     cjk = lang in ("zh", "ja")
     for m in _ENDS.finditer(t):
@@ -308,9 +306,9 @@ def ticket_ok(text: str | None, lang: str | None, exp: str | None, sig: str | No
 
 
 def answer_context(result: dict | None, on: bool | None = None, now: float | None = None) -> dict | None:
-    """The answer card's voice form (templates/answer.html): the words read aloud and their ticket - None when voice is off or the
-    answer has no words. A refusal is read too. v1.1: "parts" - 2 when the words have a first sentence and a rest (read in two clips),
-    else 1. The AI disclosure is never among the words: it is written on the card."""
+    """The answer card's voice form (templates/answer.html): the words read aloud and their ticket - None when voice is off or the answer has
+    no words. A refusal is read too. "parts" - 2 when the words have a first sentence and a rest (read in two clips), else 1. The AI
+    disclosure is never among the words: it is written on the card."""
     if not (is_on() if on is None else on) or not result:
         return None
     lang = result.get("lang") if result.get("lang") in LANGS else "en"
@@ -322,8 +320,8 @@ def answer_context(result: dict | None, on: bool | None = None, now: float | Non
 
 
 def page_context(ui: str, lang: str | None, browser: str | None, t, on: bool | None = None) -> dict | None:
-    """The question box's microphone (templates/ask.html): every message visitor.js shows, in the page's language. v1.2: no language
-    menu - Speech detects the language; visitor.js sends the page's language as the fallback."""
+    """The question box's microphone (templates/ask.html): every message visitor.js shows, in the page's language. no language menu -
+    Speech detects the language; visitor.js sends the page's language as the fallback."""
     if not (is_on() if on is None else on):
         return None
     msgs = {k: t(k) for k in ("voice_listening", "voice_working", "voice_too_long", "voice_no_speech", "voice_blocked",
@@ -339,8 +337,8 @@ class VoiceError(Exception):
 
 
 def _bounded(fn, seconds: float):
-    """v1.3: fn() on a thread of its own, waited for `seconds` of wall-clock time at most - a Speech call that has not answered by then
-    is left to end on its own socket timeout, and the step is a timeout. What fn raises comes back raised; nothing of the audio is kept."""
+    """fn on a thread of its own, waited for `seconds` of wall-clock time at most - a Speech call that has not answered by then is left to end on
+    its own socket timeout, and the step is a timeout. What fn raises comes back raised; nothing of the audio is kept."""
     box = {}
     def run():
         try:
@@ -385,7 +383,7 @@ class Speech:
         return f"https://{self.region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?{q}"
 
     def fast_url(self) -> str:
-        """v1.2: fast transcription - the resource's own address (a custom subdomain: the Entra token's place), else the region's."""
+        """fast transcription - the resource's own address (a custom subdomain: the Entra token's place), else the region's."""
         q = urllib.parse.urlencode({"api-version": FAST_API_VERSION})
         if self.endpoint:
             return f"{self.endpoint}/speechtotext/transcriptions:transcribe?{q}"
@@ -421,7 +419,7 @@ class Speech:
             raise VoiceError(type(ex).__name__)
 
     def _post(self, url: str, body: bytes, headers: dict, timeout: float, attr: str = "auth", bounded: bool = False) -> bytes:
-        """v1.2: `attr` names the call's own token form (auth: short audio and text to speech; auth_fast: fast transcription). v1.3:
+        """`attr` names the call's own token form (auth: short audio and text to speech; auth_fast: fast transcription).
         `bounded` (recognition - the visitor is waiting): the whole call, both token forms and the identity's token included, ends within
         `timeout` seconds of wall-clock time; text to speech keeps its socket timeout per try, as before."""
         if not self.configured():
@@ -457,8 +455,8 @@ class Speech:
 
     @staticmethod
     def fast_body(wav: bytes, locales: list, boundary: str) -> bytes:
-        """v1.2: the multipart request - the recording, and a definition that names the candidate locales and nothing else (no
-        diarization, no channels, no audio URL, no storage or logging option)."""
+        """the multipart request - the recording, and a definition that names the candidate locales and nothing else (no diarization, no
+        channels, no audio URL, no storage or logging option)."""
         definition = json.dumps({"locales": list(locales)}, separators=(",", ":")).encode("utf-8")
         b = boundary.encode("ascii")
         return (b"--" + b + b'\r\nContent-Disposition: form-data; name="audio"; filename="question.wav"\r\nContent-Type: audio/wav\r\n\r\n' + wav
@@ -466,8 +464,8 @@ class Speech:
                 + b"\r\n--" + b + b"--\r\n")
 
     def transcribe(self, wav: bytes, locales: list, limit: float | None = None) -> dict:
-        """v1.2: fast transcription with language identification - {"text": the words, "phrases": [(locale, milliseconds, text)]}.
-        v1.4: `limit` - the seconds left to it (a second request ends by the first's limit); FAST_TIMEOUT_S when None."""
+        """fast transcription with language identification - {"text": the words, "phrases": [(locale, milliseconds, text)]}.
+        `limit` - the seconds left to it (a second request ends by the first's limit); FAST_TIMEOUT_S when None."""
         boundary = "mnar" + os.urandom(12).hex()
         data = self._post(self.fast_url(), self.fast_body(wav, locales, boundary),
                           {"Content-Type": f"multipart/form-data; boundary={boundary}", "Accept": "application/json"},
@@ -490,7 +488,7 @@ class Speech:
 
     @staticmethod
     def ssml(text: str, locale: str, voice: str, lead_ms: int = 0) -> str:
-        """The request: the words escaped; v1.1: with lead_ms, Speech's own leading silence ("Leading-exact") before the first word."""
+        """The request: the words escaped; with lead_ms, Speech's own leading silence ("Leading-exact") before the first word."""
         lead = f"<mstts:silence type='Leading-exact' value='{int(lead_ms)}ms'/>" if lead_ms else ""
         return (f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='https://www.w3.org/2001/mstts' xml:lang='{_xml(locale)}'>"
                 f"<voice name='{_xml(voice)}'>{lead}{_xml(text)}</voice></speak>")
@@ -566,8 +564,8 @@ CACHE = AudioCache()
 
 # ----------------------------------------------------------------------------- the two voice steps, as the routes call them
 def browser_first(accept_language: str | None) -> str | None:
-    """v1.3: the visitor's most likely language from the browser - the first of the Accept-Language header's languages, in the order of
-    their weights (q; a language at q=0 is refused, not wanted), that is one of the twelve; None when none is."""
+    """the visitor's most likely language from the browser - the first of the Accept-Language header's languages, in the order of their
+    weights (q; a language at q=0 is refused, not wanted), that is one of the twelve; None when none is."""
     items = []
     for i, part in enumerate((accept_language or "").split(",")):
         bits = [x.strip() for x in part.split(";")]
@@ -585,16 +583,16 @@ def browser_first(accept_language: str | None) -> str | None:
 
 
 def candidates(table: dict | None = None) -> list:
-    """v1.2: the candidate locales sent to fast transcription - the twelve of voices.json (one locale per language), in the page's order."""
+    """the candidate locales sent to fast transcription - the twelve of voices.json (one locale per language), in the page's order."""
     tab = table or TABLE
     return [tab[c]["locale"] for c in LANGS]
 
 
 def detect(phrases: list, page_lang: str) -> tuple[str, str]:
-    """v1.2: the question's language from fast transcription's phrases - (language, locale), or ("", "") when Speech named no locale
-    of the twelve languages. Each phrase counts for its length (milliseconds; its characters when Speech gives no length); a locale
-    counts for its language (en-US for English: Speech may name another locale of the same language); the page's language breaks a tie,
-    else the earliest phrase's language does."""
+    """the question's language from fast transcription's phrases - (language, locale), or ("", "") when Speech named no locale of the twelve
+    languages. Each phrase counts for its length (milliseconds; its characters when Speech gives no length); a locale counts for its
+    language (en-US for English: Speech may name another locale of the same language); the page's language breaks a tie, else the
+    earliest phrase's language does."""
     score, first, order = {}, {}, []
     for locale, ms, text in phrases:
         base = (locale or "").replace("_", "-").split("-")[0].lower()
@@ -612,8 +610,8 @@ def detect(phrases: list, page_lang: str) -> tuple[str, str]:
 
 
 def _heard(r: tuple | None, fast: bool) -> str:
-    """v1.3: what one recognition brought - "words", "none" (nothing heard: an empty or unusable transcript, NoMatch), "error", or ""
-    while it has not answered."""
+    """what one recognition brought - "words", "none" (nothing heard: an empty or unusable transcript, NoMatch), "error", or "" while it has
+    not answered."""
     if r is None:
         return ""
     if r[0] != "ok":
@@ -627,7 +625,7 @@ def _heard(r: tuple | None, fast: bool) -> str:
 
 
 def _what(r: tuple | None, fast: bool) -> str:
-    """v1.3: one recognition's outcome as the event names it - its error's kind, or what it heard."""
+    """one recognition's outcome as the event names it - its error's kind, or what it heard."""
     if r is None:
         return "timeout"
     if r[0] != "ok":
@@ -650,15 +648,15 @@ def recognise(field: str, lang: str, speech: Speech, table: dict | None = None, 
     were sent - 0, 1 or 2 -, whether it was asked twice, which request answered - first, second or neither - and the second's seconds
     from its sending), "kind", "seconds" (the step's time), "audio_s" (the recording's length)}. `lang` is the page's language;
     `browser` the visitor's most likely language from the browser (browser_first).
-    v1.3: both recognitions start together - fast transcription with the twelve candidates (the language detected, FAST_TIMEOUT_S at
-    most) and 71's real-time recognition in the likely language (the browser's, else the page's; STT_TIMEOUT_S at most). Fast
-    transcription's words are used when they come first, or within `window` (FAST_WINDOW_S) of the real-time words; otherwise the
-    real-time words go on. Neither with words: "nothing heard" if either heard nothing, else an error (its kind: fast transcription's).
-    v1.4: fast transcription not answered within `hedge` (FAST_HEDGE_S): the same recording goes to it once more, with the same
-    candidates, its limit what is left of the first's; the first of the two to answer is the detection and the other is ignored (it
-    ends on its own); an error from one waits for the other; never a third request. Nothing of the audio is kept.
-    v1.5: `fast` False (FAST_ON, VOICE_FAST_TRANSCRIPTION=off: a region without fast transcription) - the real-time recognition alone,
-    in the page's language; nothing detected; stt "short_off" when it brings words."""
+    both recognitions start together - fast transcription with the twelve candidates (the language detected, FAST_TIMEOUT_S at most)
+    and 71's real-time recognition in the likely language (the browser's, else the page's; STT_TIMEOUT_S at most). Fast transcription's
+    words are used when they come first, or within `window` (FAST_WINDOW_S) of the real-time words; otherwise the real-time words go
+    on. Neither with words: "nothing heard" if either heard nothing, else an error (its kind: fast transcription's).
+    fast transcription not answered within `hedge` (FAST_HEDGE_S): the same recording goes to it once more, with the same candidates,
+    its limit what is left of the first's; the first of the two to answer is the detection and the other is ignored (it ends on its
+    own); an error from one waits for the other; never a third request. Nothing of the audio is kept.
+    `fast` False (FAST_ON, VOICE_FAST_TRANSCRIPTION=off: a region without fast transcription) - the real-time recognition alone, in the
+    page's language; nothing detected; stt "short_off" when it brings words."""
     t0 = time.perf_counter()
     tab = table or TABLE
     page = lang if lang in LANGS else "en"
@@ -720,8 +718,8 @@ def recognise(field: str, lang: str, speech: Speech, table: dict | None = None, 
     end = {"fast": fast_end + GRACE_S, "fast2": fast_end + GRACE_S, "short": start + STT_TIMEOUT_S + GRACE_S}
     got, secs_of, order, short_at, sent2 = {"fast": None, "fast2": None, "short": None}, {}, [], None, None
     def detection():
-        """v1.4: (result, by) - the first detection request to answer with a transcript; once none is left to wait for, the last
-        one's error (by "neither"); (None, "") while one is still to come."""
+        """(result, by) - the first detection request to answer with a transcript; once none is left to wait for, the last one's error (by
+        "neither"); (None, "") while one is still to come."""
         for n in order:
             if n != "short" and got[n][0] == "ok":
                 return got[n], ("first" if n == "fast" else "second")
@@ -784,13 +782,13 @@ def recognise(field: str, lang: str, speech: Speech, table: dict | None = None, 
     return done("error", det[1], secs)
 
 def _syncsafe(n: int) -> bytes:
-    """v1.6: an ID3v2.4 size - 28 bits, 7 to a byte."""
+    """an ID3v2.4 size - 28 bits, 7 to a byte."""
     return bytes([(n >> 21) & 0x7F, (n >> 14) & 0x7F, (n >> 7) & 0x7F, n & 0x7F])
 
 
 def ai_id3() -> bytes:
-    """v1.6: the ID3v2.4 tag that marks a clip as AI-generated - TXXX "DigitalSourceType" (UTF-8) holding the IPTC term, and a COMM
-    frame (English) saying it in plain words."""
+    """the ID3v2.4 tag that marks a clip as AI-generated - TXXX "DigitalSourceType" (UTF-8) holding the IPTC term, and a COMM frame
+    (English) saying it in plain words."""
     frame = lambda fid, body: fid + _syncsafe(len(body)) + b"\x00\x00" + body
     frames = (frame(b"TXXX", b"\x03DigitalSourceType\x00" + AI_SOURCE_TYPE.encode("utf-8"))
               + frame(b"COMM", b"\x03eng\x00" + AI_AUDIO_NOTE.encode("utf-8")))
@@ -798,7 +796,7 @@ def ai_id3() -> bytes:
 
 
 def ai_riff_info() -> bytes:
-    """v1.6: the LIST/INFO chunk that marks a WAV as AI-generated - ICMT (the IPTC term and the note) and ISFT (the voice service);
+    """the LIST/INFO chunk that marks a WAV as AI-generated - ICMT (the IPTC term and the note) and ISFT (the voice service);
     each text NUL-ended and padded to an even length, as RIFF asks."""
     def sub(cid, text):
         body = text.encode("utf-8") + b"\x00"
@@ -808,9 +806,9 @@ def ai_riff_info() -> bytes:
 
 
 def mark_audio(audio: bytes, fmt: str) -> bytes:
-    """v1.6: a clip marked as AI-generated in its own metadata (the AI Act's Article 50(2)); the sound unchanged. MP3: the ID3 tag
-    first. WAV: the LIST/INFO chunk just before the data chunk (so a reader that looks for "data" still finds the samples), the RIFF
-    size brought up to date. A WAV whose chunks cannot be walked comes back unmarked, never broken."""
+    """a clip marked as AI-generated in its own metadata (the AI Act's Article 50(2)); the sound unchanged. MP3: the ID3 tag first. WAV:
+    the LIST/INFO chunk just before the data chunk (so a reader that looks for "data" still finds the samples), the RIFF size
+    brought up to date. A WAV whose chunks cannot be walked comes back unmarked, never broken."""
     if not audio:
         return audio
     if fmt == "mp3":
@@ -829,7 +827,7 @@ def mark_audio(audio: bytes, fmt: str) -> bytes:
 def speak(text: str, lang: str, speech: Speech, fmt: str = "mp3", part: str = "all", table: dict | None = None,
           cache: AudioCache | None = None, fresh: bool = False) -> dict:
     """An answer's words (already checked against their ticket) to audio: {"outcome": ok | none | error, "audio", "mime", "kind",
-    "seconds", "chars" (characters read - the cost model's measure), "cached"}. v1.1: `part` - the whole answer ("all"), its first
+    "seconds", "chars" (characters read - the cost model's measure), "cached"}. `part` - the whole answer ("all"), its first
     sentence ("first") or the rest ("rest": outcome none when the answer is one sentence); "all" and "first" begin with LEAD_MS of
     silence. The words only: the AI disclosure is never read (it is written on the answer)."""
     t0 = time.perf_counter()
@@ -867,8 +865,8 @@ def event(kind: str, ref: str, payload: dict, actor: dict | None, version: str, 
 
 
 def log_line(event: dict) -> str:
-    """v1.5 (unit 77): a voice step's event as one line for the page's log, when the events go to the event store (production): its type
-    and the types of its outcome only - no id, no answer, no time, never audio or words. The production alert reads these lines
+    """a voice step's event as one line for the page's log, when the events go to the event store (production): its type and the types of its
+    outcome only - no id, no answer, no time, never audio or words. The production alert reads these lines
     (infra/bicep/modules/alerts.bicep: the voice's failures and fallbacks); in the demo the log holds the event itself."""
     p = event.get("payload") or {}
     keep = ("lang", "outcome", "kind", "stt", "lang_from", "asked_twice", "fast_by")

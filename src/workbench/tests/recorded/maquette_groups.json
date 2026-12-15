@@ -1,5 +1,5 @@
 {
- "_note": "Recorded answers for the offline checks of Maquette v0.4.0 (unit 53, 21 Oct 2026): the theme's embedding, the research index's nearest works and the model's groups, written in each service's own JSON shape - stand-ins, not a live run (STEPS.md measures three themes live).",
+ "_note": "Recorded answers for the offline checks of Maquette v0.4.0: the theme's embedding, the research index's nearest works and the model's groups, written in each service's own JSON shape - stand-ins, not a live run (STEPS.md measures three themes live).",
  "theme": "paysages hollandais avec du bétail",
  "theme_vector": [
   1.0,

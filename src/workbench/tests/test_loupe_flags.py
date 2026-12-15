@@ -1,7 +1,7 @@
-"""test_loupe_flags.py - unit 26 (E-12, 16 Oct 2026): the critic step with confidence flags. Proves, offline and with the code as written,
-that Loupe's flags reach the review screen: the agent host's run_loupe (src/agents/host.py) reads a faulty proposal against its record and
-writes ProposalChecked with its flags; the Workbench's read model (main.py fold) files the check under the proposal it answers; the object
-page's proposal block (object.html) shows Loupe's verdict and every flag, in French and in English.
+"""test_loupe_flags.py: the critic step with confidence flags. Proves, offline and with the code as written, that Loupe's flags reach the
+review screen: the agent host's run_loupe (src/agents/host.py) reads a faulty proposal against its record and writes ProposalChecked with
+its flags; the Workbench's read model (main.py fold) files the check under the proposal it answers; the object page's proposal block
+(object.html) shows Loupe's verdict and every flag, in French and in English.
 Run from the repository root:  python src/workbench/tests/test_loupe_flags.py      (needs jinja2; no Azure package, no network)
 """
 import datetime, json, os, re, sys, types

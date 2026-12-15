@@ -6,15 +6,14 @@ purpose boundary, ADR-003):
     RESEARCH  index "museum-research" on srch-museum-researcher-frc   (all kept records + fixtures; staff only)
     PUBLIC    index "museum-public"   on srch-museum-public-frc       (written ONLY by the publishing sequence - validated, rights-cleared records; empty until the first publication)
 
-and, with --load-research, pushes the kept records and fixtures into the RESEARCH index
-(without vectors for now — the projection function adds embeddings at D-04; vector fields may be null).
+with --load-research, pushes the kept records and fixtures into the RESEARCH index (without vectors for now — the projection function adds embeddings at; vector fields may be null).
 
-The Search services have public endpoints, so this runs from the LAPTOP or the dev box.
+The Search services have public endpoints, so this runs from the LAPTOP or a workstation.
 
     pip install azure-search-documents azure-identity
     az login --use-device-code --tenant 00000000-0000-0000-0000-000000000000
 
-    python create_indexes.py                       # create/update both index definitions   (adding a field, e.g. image_open on 8 Oct 2026, is this same run - no rebuild)
+    python create_indexes.py                       # create/update both index definitions   (adding a field, e.g. image_open, is this same run - no rebuild)
     python create_indexes.py --load-research --sheet curation_sheet_prescreened_v2.csv --records joconde_candidates_500.json --fixtures fixtures_template.json
     python create_indexes.py --counts              # document count per index (PUBLIC must be 0)
 
@@ -149,7 +148,7 @@ def record_to_doc(rec, scope, synthetic, corpus_version="m1-2026-09"):
 
 
 def _valid_to(v):
-    """An ISO date ('2026-11-12') or nothing -> the index's DateTimeOffset or None (null = no expiry)."""
+    """An ISO date or nothing -> the index's DateTimeOffset or None (null = no expiry)."""
     if not v: return None
     v = str(v).strip()
     return v if "T" in v else f"{v}T23:59:59Z"
@@ -162,7 +161,7 @@ def _fold(text):
 
 
 def _states_deposit(clause):
-    """cachet_core.states_deposit (v0.5.1, 13 Oct 2026; unchanged in v0.5.2): the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
+    """cachet_core.states_deposit: the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
     a clause that states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)
@@ -226,11 +225,11 @@ def _names_depositor(clause):
 
 
 def _deposit_mention(rec):
-    """13 Oct 2026: a deposited work's public record names the deposit, as a museum's does (Code du patrimoine L. 451-9 ff.: the
-    deposit contract fixes « les mentions à faire figurer dans la documentation »). Rule v0.5.2: a deposit RECEIVED only - the clause
-    of the legal status that states it, in the record's own words; a bare 'dépôt' gives way to a clause that names the deposit
-    (fixture SYN-0004), then to the owner the legal status names (« Dépôt de l'Etat », notice 00000083429). None when the work is not
-    a deposit received. Identical to src/functions/public_doc.deposit_mention."""
+    """A deposited work's public record names the deposit, as a museum's does (Code du patrimoine L. 451-9 ff. the deposit contract fixes «
+    les mentions à faire figurer dans la documentation »). Rule a deposit RECEIVED only - the clause of the legal status that states
+    it, in the record's own words; a bare 'dépôt' gives way to a clause that names the deposit (fixture SYN-0004), then to the owner
+    the legal status names (« Dépôt de l'Etat », notice 00000083429). None when the work is not a deposit received. Identical to
+    src/functions/public_doc.deposit_mention."""
     if not _received(rec):
         return None
     legal, dep = _field(rec, "legal_status"), _field(rec, "deposit")
@@ -241,8 +240,8 @@ def _deposit_mention(rec):
 
 
 def _placed_mention(rec):
-    """Rule v0.5.2: the museum's own work deposited elsewhere says where it is - « Déposé à / Placed at : chambre de commerce,
-    Toulouse »; it is the public location, never a gallery room. Identical to src/functions/public_doc.placed_mention."""
+    """Rule the museum's own work deposited elsewhere says where it is - « Déposé à / Placed at : chambre de commerce, Toulouse »; it
+    is the public location, never a gallery room. Identical to src/functions/public_doc.placed_mention."""
     place = _place(rec)
     if not place or _names_one_of(place, _holding(rec)):
         return None
@@ -284,8 +283,8 @@ PUBLIC_TRIM_FILTER = "scope eq 'PUBLIC' and (" + " or ".join(f"rights_status eq 
 
 
 def visitor_filter(today=None):
-    """The guide's full filter (5 Oct 2026): the trim above AND practical information only while valid - expiry is a filter,
-    never left to the model (ADR-012 amendment 3). The same expression lives in src/agents/echo_core.py."""
+    """The guide's full filter: the trim above AND practical information only while valid - expiry is a filter, never left to the
+    model (ADR-012 amendment 3). The same expression lives in src/agents/echo_core.py."""
     import datetime as _dt
     today = today or _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     return f"({PUBLIC_TRIM_FILTER}) and (valid_to eq null or valid_to ge {today})"

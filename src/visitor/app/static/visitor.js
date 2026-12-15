@@ -1,4 +1,4 @@
-/* MNAR visitor guide - visitor.js v0.6.8 (14 Oct 2026). Progressive enhancement: the page works without this file (its forms post).
+/* MNAR visitor guide - visitor.js v0.6.8. Progressive enhancement: the page works without this file (its forms post).
    With it:
    1. the progress state while the guide works (the gold line under the bar, "Looking it up…" on the Ask button);
    2. a question goes by fetch to the SAME POST /ask (origin lock, rate limit and shield unchanged) with X-Visitor-Fragment: answer;
@@ -258,21 +258,17 @@
   fillTranslations(0);
 })();
 
-/* v0.7.3 (26 Oct 2026, unit 75): both ways to ask, always (v0.7.2, unit 73: the voice in the question box, the language detected;
-   v0.7.1, unit 71: one tap; v0.7.0, unit 69: the guide's voice). Where the browser can record and play (iPhone and Android included):
-   6. BOTH controls inside the question box, always (Alex, 20:41: "if i want to type there's no way to press "enter" there's just the
-      mic button?"): the send arrow at its end - faded and inactive while the box is empty (aria-disabled; a tap then puts the cursor
-      in the box), active as soon as there is text - and the microphone just before it. Enter, and a phone keyboard's Send key, send a
-      typed question (the form's own submit button: nothing here stops it). While listening the microphone is a stop button (a tap
-      ends it early) and nothing else moves. A tap on the microphone and the visitor speaks: the box says "Listening..." and shows the voice's level as it comes, and the state is
-      said aloud (aria-live). Listening ends by itself about a second after they stop talking (a level check on each slice of the
-      recording against the room's own level, learnt as it goes), at 15 seconds at most, or at a second tap; nothing heard within
-      about 5 seconds ends it with "I didn't catch that - tap to try again" in the box. The microphone is released (every track
-      stopped, the recording's audio closed) the moment listening ends. The recording (16 kHz mono WAV, from half a second before the
-      speech) goes to POST /voice/text with the page's language as the fallback only: Speech detects the language among the twelve,
-      and usable words are SENT AT ONCE in that language, by the same POST /ask as a typed question (via=voice). The answer shows the
-      words quietly with the language heard; a tap on them puts them in the box to correct and send. The box is empty again, so the
-      next question is one tap. Nothing usable is never sent;
+/* v0.7.3: both ways to ask, always (v0.7.2, the voice in the question box, the language detected;
+   one tap; the guide's voice). Where the browser can record and play (iPhone and Android included):
+   6. BOTH controls inside the question box, always: the send arrow at its end - faded and inactive while the box is empty (aria-disabled; a tap then puts the cursor in the box),
+      active as soon as there is text - and the microphone just before it. Enter, and a phone keyboard's Send key, send a typed question (the form's own submit button: nothing
+      here stops it). While listening the microphone is a stop button (a tap ends it early) and nothing else moves. A tap on the microphone and the visitor speaks: the box says
+      "Listening..." and shows the voice's level as it comes, and the state is said aloud (aria-live). Listening ends by itself about a second after they stop talking (a level
+      check on each slice of the recording against the room's own level, learnt as it goes), at 15 seconds at most, or at a second tap; nothing heard within about 5 seconds ends
+      it with "I didn't catch that - tap to try again" in the box. The microphone is released (every track stopped, the recording's audio closed) the moment listening ends. The
+      recording (16 kHz mono WAV, from half a second before the speech) goes to POST /voice/text with the page's language as the fallback only: Speech detects the language among
+      the twelve, and usable words are SENT AT ONCE in that language, by the same POST /ask as a typed question (via=voice). The answer shows the words quietly with the language
+      heard; a tap on them puts them in the box to correct and send. The box is empty again, so the next question is one tap. Nothing usable is never sent;
    7. the answer to a voice question is read aloud as it arrives, through the same player as Listen: one audio element, unlocked by the
       visitor's tap, so it plays without a second tap, and only once the microphone has been released. Each clip is fully loaded before
       it plays, and the first begins with a short silence (the server's lead-in), so the phone's switch from recording to playback

@@ -1,11 +1,11 @@
-"""code_quality_scan.py - unit 25 (G-24, 16 Oct 2026). A READ-ONLY code-quality scan of the repository: it changes nothing.
+"""code_quality_scan.py. A READ-ONLY code-quality scan of the repository: it changes nothing.
     python .github/scripts/code_quality_scan.py [--root .] [--json]
 Python (by its syntax tree): files that do not parse, unused imports, bare `except:`, errors swallowed silently (`except ...: pass`),
 the same function defined twice in one scope, mutable default arguments, f-strings with nothing to fill, very long functions and modules.
 Every text file: secret-like literals (account keys, SAS signatures, private keys, long api-key values). PowerShell: scripts that do not
-stop on the first error. The report (docs/code-quality-report-2026-10-16.md) quotes this scan; infra/tests/test_code_quality.py guards
-the fixes made and the two repository-wide rules (everything parses; no secret in the code).
-    """
+stop on the first error. The report quotes this scan; infra/tests/test_code_quality.py guards the fixes made and the two repository-wide
+rules (everything parses; no secret in the code).
+"""
 import argparse, ast, json, os, re, sys
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", ".pytest_cache"}

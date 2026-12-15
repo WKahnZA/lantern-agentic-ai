@@ -1,4 +1,4 @@
-r"""telemetry_names.py - what the two telemetry checks need to know, read from the repository - never made up (unit 51, 20 Oct 2026).
+r"""telemetry_names.py - what the two telemetry checks need to know, read from the repository - never made up.
 
 Used by eval\trace_check.py and eval\unit_costs.py; no Azure call here, nothing written.
   names_from_environment()  the subscription, the resource group, the log workspace and Application Insights, the gateway, the Foundry
@@ -7,7 +7,7 @@ Used by eval\trace_check.py and eval\unit_costs.py; no Azure call here, nothing 
   roles()                   the role names the two apps give Application Insights - read from the code that starts their telemetry
   prices()                  USD per 1M tokens: the cost estimate's model table (docs\model-prices.md section 1, the table the cost
                             model and the golden-set run use), embeddings included
-  eur_rate()                the cost model's rate, EUR 1 = USD x (docs\cost-model.md, the F-08 reading)
+  eur_rate                the cost model's rate, EUR 1 = USD x (docs\cost-model.md, the reading)
   deployments()             the model deployments Folio and the guide name by default (src\agents\folio_core.py, echo_core.py)
 """
 from __future__ import annotations

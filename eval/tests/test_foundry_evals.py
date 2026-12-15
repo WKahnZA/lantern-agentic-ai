@@ -1,4 +1,4 @@
-"""test_foundry_evals.py - unit 63 (23 Oct 2026): evaluations visible in Foundry - eval/foundry_evals.py v1.0 and
+"""test_foundry_evals.py - evaluations visible in Foundry - eval/foundry_evals.py v1.0 and
 eval/evaluate_answers.py v0.3 (--foundry). Offline and hermetic: the Foundry SDK is a stand-in, no network, no Azure, no key.
 Run: python eval/tests/test_foundry_evals.py
 

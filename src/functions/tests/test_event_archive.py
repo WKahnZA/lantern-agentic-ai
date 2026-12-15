@@ -1,4 +1,4 @@
-"""Offline tests for the event archive (unit 43, 20 Oct 2026): src/functions/event_archive.py and its registration in function_app.py.
+"""Offline tests for the event archive: src/functions/event_archive.py and its registration in function_app.py.
 No Azure, no Functions runtime, no network: the store, the query and the blob reads are fakes; azure.functions and
 azure.durable_functions are stand-ins that record what function_app.py registers.
 Run: python src/functions/tests/test_event_archive.py

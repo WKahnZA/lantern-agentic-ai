@@ -1,5 +1,5 @@
 <#
-register-agents.ps1 - v4 (21 October 2026, unit 57). Puts an assistant's REGISTERED Foundry agent on its app, and registers it.
+register-agents.ps1 - v4. Puts an assistant's REGISTERED Foundry agent on its app, and registers it.
 v2 (13 October 2026, night) put the cataloguing assistant's agent on the agent host (ADR-005 amendment, option B): Folio's proposals
 run through the agent "Folio" in the proj-museum-demo project - Responses API + agent_reference BY NAME (folio_agent.py v0.3+); the four
 tools still run inside the host - and fall back to the direct call whenever that route fails (one log line each time; never a dead demo).
@@ -30,7 +30,7 @@ which this framework build no longer offers. 2.x agents are named and versioned:
 (folio_agent.py: FOLIO_AGENT_NAME, FOUNDRY_PROJECT_ENDPOINT), needs no json, and takes a leftover FOLIO_AGENT_ID off
 (the proposal's runtime then reads foundry-agent:Folio).
 
-v3 (21 Oct 2026, unit 52): -Assistant Trace did the same for Trace's agent; 52b took it out (Alex 13:23: "Through the gateway").
+v3: -Assistant Trace did the same for Trace's agent; 52b took it out (Alex 13:23: "Through the gateway").
 
 v4 (21 Oct 2026, unit 57 - the production design, Alex 18:55: "C: production only"). Each agent - Folio, Trace, Maquette - is
 registered in the STAFF project; the demo is unchanged (nothing here runs unless asked, and the demo's apps carry no Trace or Maquette
@@ -188,7 +188,7 @@ if ($Status) {
     $rev = az containerapp show -n $app -g $rg --query "properties.latestRevisionName" -o tsv
     Write-Host ("  {0,-25} {1}" -f "image", $img)
     Write-Host ("  {0,-25} {1}" -f "latest revision", $rev)
-    if ($switchVar) {                                                # v4 (unit 57): Trace and Maquette - the agent behind a model step
+    if ($switchVar) {                                                # v4: Trace and Maquette - the agent behind a model step
         $agentSet = Get-Setting $rows $nameVar
         $stepOn = @("1", "true", "yes", "on") -contains (Get-Setting $rows $switchVar).ToLower()
         if ($agentSet) { Write-Host "route: the registered agent '$agentSet' first, then the model through the gateway" }
@@ -231,7 +231,7 @@ if ($Runtime) {
         Write-Host "the latest reading took the '$traceRt' route, not the agent" -ForegroundColor Yellow
         exit 1
     }
-    if ($Assistant -eq "Maquette") {                                 # v4 (unit 57): the Workbench's planner page shows the runtime
+    if ($Assistant -eq "Maquette") {                                 # v4: the Workbench's planner page shows the runtime
         Write-Host "Maquette's runtime is on the planner page: groups by meaning end with 'foundry-agent:$agent' when the agent answered,"
         Write-Host "'model:<deployment>' when the gateway did. Open the planner, type a theme, read the line under the groups."
         exit 0
@@ -254,7 +254,7 @@ if ($Runtime) {
 }
 
 if ($Remove) {
-    if ($switchVar) {                                                # v4 (unit 57): the agent's name only - the endpoint stays
+    if ($switchVar) {                                                # v4: the agent's name only - the endpoint stays
         $appRows = Get-HostEnv
         $present = @($appRows | Where-Object { $_.name -eq $nameVar } | ForEach-Object { $_.name })
         if ($present.Count -eq 0) { Write-Host "nothing to remove - $agent already calls its model through the gateway"; exit 0 }
@@ -281,7 +281,7 @@ if ($null -eq $ok) { Write-Host "  the role could not be checked - going on (a m
 
 Write-Host "== 2. the agent on $app (a new revision, same image) =="
 $rows = Get-HostEnv
-if ($switchVar) {                                                    # v4 (unit 57): Trace (the host) or Maquette (the Workbench)
+if ($switchVar) {                                                    # v4: Trace (the host) or Maquette (the Workbench)
     az containerapp update -n $app -g $rg --set-env-vars "$nameVar=$agent" "FOUNDRY_PROJECT_ENDPOINT=$project" --output none
     if ($LASTEXITCODE -ne 0) { Fail "  the update failed - paste the error above; nothing else changed" }
     Show-Settings (Get-HostEnv)

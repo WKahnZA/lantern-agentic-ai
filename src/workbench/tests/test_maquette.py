@@ -76,7 +76,7 @@ def main():
     placed_pd = {"rights_status": "PUBLIC_DOMAIN", "exhibition_code": "EXHIBIT_FREE", "metadata_licence_code": "TEXT_PUBLISHABLE",
                  "basis": {"author_death_year": 1870, "placed_at": "chambre de commerce, Toulouse"}}
     fp = M.feasibility(rec("A1", "Paysage", domain="peinture", technique="huile sur toile", rights=placed_pd), "eu", TODAY)
-    check("a work placed elsewhere (basis.placed_at, rule v0.5.2) -> CONDITIONAL: recalled first, the museum's own decision - not NO, not the owner's agreement",
+    check("a work placed elsewhere -> CONDITIONAL: recalled first, the museum's own decision - not NO, not the owner's agreement",
           fp["flag"] == "CONDITIONAL" and [r["code"] for r in fp["reasons"]] == ["placed_elsewhere", "condition_unknown"] and fp["reasons"][0]["severity"] == "conditional"
           and fp["reasons"][0]["en"] == "Placed elsewhere (chambre de commerce, Toulouse): to be recalled before the loan — the museum's own decision, no owner's agreement."
           and fp["reasons"][0]["fr"] == "Œuvre placée hors les murs (chambre de commerce, Toulouse) : à rappeler avant le prêt — décision du musée seul, sans accord d'un propriétaire.",
@@ -161,26 +161,26 @@ def main():
           mk3("S1", "Assiette à soupe", "manufacture de Sèvres;BARRE Jean Jacques", "1840", domain="céramique"),
           mk3("C1", "Statuette de gentilhomme du XVIIe siècle", "Anonyme", "", domain="sculpture", period="17e siècle")]
     ids = lambda rows: [r["ref"] for r in rows]
-    check("v0.3.0 a year in the theme is a period: 1600 -> 1575-1625; 1600-1650 (also with an en dash, or 'entre 1600 et 1650') -> that range; 1600s -> the century; 1620s -> the decade; no year -> none",
+    check("a year in the theme is a period: 1600 -> 1575-1625; 1600-1650 (also with an en dash, or 'entre 1600 et 1650') -> that range; 1600s -> the century; 1620s -> the decade; no year -> none",
           M.theme_period("1600") == (1575, 1625) and M.theme_period("1600-1650") == (1600, 1650) and M.theme_period("1600\u20131650") == (1600, 1650)
           and M.theme_period("entre 1600 et 1650") == (1600, 1650) and M.theme_period("1600s") == (1600, 1699) and M.theme_period("1620s") == (1620, 1629)
           and M.theme_period("paysage") is None, [M.theme_period(x) for x in ("1600", "1600-1650", "1600s", "1620s")])
-    check("v0.3.0 '1600' alone lists the works dated 1575-1625, in date order (it found nothing before)", ids(M.group("1600", v3, k=10)) == ["V2", "H1", "H2"], ids(M.group("1600", v3, k=10)))
-    check("v0.3.0 the year boxes win over a year in the theme", ids(M.group("1600", v3, k=10, period=(1640, 1660))) == ["V1"])
-    check("v0.3.0 a period alone, with no theme, lists the works in it in date order; a domain alone lists that domain; nothing asked lists nothing",
+    check("'1600' alone lists the works dated 1575-1625, in date order (it found nothing before)", ids(M.group("1600", v3, k=10)) == ["V2", "H1", "H2"], ids(M.group("1600", v3, k=10)))
+    check("the year boxes win over a year in the theme", ids(M.group("1600", v3, k=10, period=(1640, 1660))) == ["V1"])
+    check("a period alone, with no theme, lists the works in it in date order; a domain alone lists that domain; nothing asked lists nothing",
           ids(M.group("", v3, k=10, period=(1600, 1650))) == ["V2", "H1", "H2", "V1"] and set(ids(M.group("", v3, k=10, domain="sculpture"))) == {"H2", "H4", "B1", "B2", "C1"}
           and M.group("", v3, k=10) == [], ids(M.group("", v3, k=10, period=(1600, 1650))))
     g = M.group("landscape", v3, k=10)
-    check("v0.3.0 an English word reads in the catalogue's French, and the reason says so: 'landscape' finds the two 'paysage' works, 'paysage (landscape)'",
+    check("an English word reads in the catalogue's French, and the reason says so: 'landscape' finds the two 'paysage' works, 'paysage (landscape)'",
           set(ids(g)) == {"V1", "V4"} and all(any(k == "words" and "paysage (landscape)" in v for k, v in r["why"]) for r in g), [r["why"] for r in g])
-    check("v0.3.0 English phrases and nationalities: 'still life' finds 'nature morte'; 'Dutch landscapes' puts the Dutch print first (school Pays-Bas); '17th century' finds the work of the 17e siecle",
+    check("English phrases and nationalities: 'still life' finds 'nature morte'; 'Dutch landscapes' puts the Dutch print first (school Pays-Bas); '17th century' finds the work of the 17e siecle",
           ids(M.group("still life", v3, k=10)) == ["V3"] and ids(M.group("Dutch landscapes", v3, k=10))[:1] == ["V1"] and "C1" in ids(M.group("17th century", v3, k=10)))
-    check("v0.3.0 a first name alone is not an artist: 'Henri IV' finds Henri IV's portrait and bust, not the works of Henri Harpignies or Henri Chapu",
+    check("a first name alone is not an artist: 'Henri IV' finds Henri IV's portrait and bust, not the works of Henri Harpignies or Henri Chapu",
           set(ids(M.group("Henri IV", v3, k=10))) == {"H1", "H2"}, ids(M.group("Henri IV", v3, k=10)))
-    check("v0.3.0 'Louis' finds Louis-Philippe, not Antoine-Louis Barye's works; 'Antoine-Louis Barye' and 'Barye' still list Barye's works only",
+    check("'Louis' finds Louis-Philippe, not Antoine-Louis Barye's works; 'Antoine-Louis Barye' and 'Barye' still list Barye's works only",
           ids(M.group("Louis", v3, k=10)) == ["L1"] and set(ids(M.group("Antoine-Louis Barye", v3, k=10))) == {"B1", "B2"} and set(ids(M.group("Barye", v3, k=10))) == {"B1", "B2"})
-    check("v0.3.0 a manufactory is known by its place: 'Sèvres' lists the Sèvres plate", ids(M.group("Sèvres", v3, k=10)) == ["S1"], ids(M.group("Sèvres", v3, k=10)))
-    check("v0.3.0 a French theme reads as before: 'paysage' finds the two landscapes, the reason in the catalogue's own word", set(ids(M.group("paysage", v3, k=10))) == {"V1", "V4"}
+    check("a manufactory is known by its place: 'Sèvres' lists the Sèvres plate", ids(M.group("Sèvres", v3, k=10)) == ["S1"], ids(M.group("Sèvres", v3, k=10)))
+    check("a French theme reads as before: 'paysage' finds the two landscapes, the reason in the catalogue's own word", set(ids(M.group("paysage", v3, k=10))) == {"V1", "V4"}
           and all(any(k == "words" and v == "paysage" for k, v in r["why"]) for r in M.group("paysage", v3, k=10)))
     n_ok = sum(1 for _, ok in checks if ok)
     print(f"\n{n_ok}/{len(checks)} checks ok")

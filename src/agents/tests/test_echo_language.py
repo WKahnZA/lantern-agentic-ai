@@ -1,4 +1,4 @@
-"""Offline checks for the guide's answer language when a visitor types a French title as the label writes it (unit 85, 23 Nov 2026).
+"""Offline checks for the guide's answer language when a visitor types a French title as the label writes it.
 No Azure, no model: detect_language is pure. Run: python src/agents/tests/test_echo_language.py"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))

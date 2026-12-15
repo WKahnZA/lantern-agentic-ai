@@ -38,9 +38,9 @@ param recordsLanguage string = 'fr'
 param photoPolicy string = 'case-by-case'
 @description('The credit line of the museum\'s studio (MUSEUM_STUDIO_CREDIT).')
 param studioCredit string = ''
-@description('Bulk intake (unit 46): the intake container and the proposals budget the Import page uses; empty = the page keeps batches on its replica.')
+@description('Bulk intake: the intake container and the proposals budget the Import page uses; empty = the page keeps batches on its replica.')
 param intake object = {}
-@description('Unit 53: the model steps\' switches (main.bicep modelSteps) - loupeJudge, maquetteModel; each off by default.')
+@description('The model steps\' switches (main.bicep modelSteps) - loupeJudge, maquetteModel; each off by default.')
 param modelSteps object = {}
 
 var steps = {
@@ -51,7 +51,7 @@ var steps = {
 @description('TRACE_MODEL: Trace reads the provenance texts with a model (on) or by its rules alone (off, the default).')
 param traceModel bool = false
 // END --- BEGIN: every model call through Foundry's AI Gateway in production
-@description('Unit 57: the registered agents\' names, { folio, trace, maquette } - FOLIO_AGENT_NAME and TRACE_AGENT_NAME on the agent host, MAQUETTE_AGENT_NAME on the Workbench. Empty: that assistant calls its model through the gateway.')
+@description('The registered agents\' names, { folio, trace, maquette } - FOLIO_AGENT_NAME and TRACE_AGENT_NAME on the agent host, MAQUETTE_AGENT_NAME on the Workbench. Empty: that assistant calls its model through the gateway.')
 param agentNames object = {}
 @description('Unit 57: AGENT_DELETE_CONVERSATIONS - the agent host and the Workbench delete each agent run\'s conversation when the run ends.')
 param agentDeleteConversations bool = false
@@ -59,7 +59,7 @@ param agentDeleteConversations bool = false
 param modelsUrls object = {}
 // END
 // ---- BEGIN: the guide's voice on the visitor page
-@description('Unit 69: the guide\'s voice - { state: on|off (VOICE), table: overrides of voices.json (VOICE_TABLE), endpoint: the Foundry resource\'s own address (SPEECH_ENDPOINT), resourceId: its id (SPEECH_RESOURCE_ID), fastTranscription: on|off (VOICE_FAST_TRANSCRIPTION, unit 77: off where the region has no fast transcription) }.')
+@description('The guide\'s voice - { state: on|off (VOICE), table: overrides of voices.json (VOICE_TABLE), endpoint: the Foundry resource\'s own address (SPEECH_ENDPOINT), resourceId: its id (SPEECH_RESOURCE_ID), fastTranscription: on|off (VOICE_FAST_TRANSCRIPTION, off where the region has no fast transcription) }.')
 param voice object = { state: 'off', table: {}, endpoint: '', resourceId: '', fastTranscription: 'on' }
 // END
 
@@ -143,7 +143,7 @@ resource workbench 'Microsoft.App/containerApps@2025-01-01' = if (deployApps) {
         { name: 'session-secret', keyVaultUrl: '${kvRef}workbench-session-secret', identity: identityIds.workbench }
         { name: 'microsoft-provider-authentication-secret', keyVaultUrl: '${kvRef}workbench-client-secret', identity: identityIds.workbench }
       ], steps.maquetteModel ? [
-        { name: 'apim-key', keyVaultUrl: '${kvRef}apim-agents-key', identity: identityIds.workbench }   // unit 53: the staff key, only with the Maquette model step
+        { name: 'apim-key', keyVaultUrl: '${kvRef}apim-agents-key', identity: identityIds.workbench }   // the staff key, only with the Maquette model step
       ] : [])
     }
     template: {
@@ -170,21 +170,21 @@ resource workbench 'Microsoft.App/containerApps@2025-01-01' = if (deployApps) {
             { name: 'DEFAULT_LANG', value: uiLanguage }
             { name: 'MUSEUM_PHOTO_POLICY', value: photoPolicy }
             { name: 'MUSEUM_STUDIO_CREDIT', value: studioCredit }
-            { name: 'CONTENT_SAFETY_ENDPOINT', value: endpoints.contentSafety }   // unit 46: the content check at intake (it was off: no endpoint)
+            { name: 'CONTENT_SAFETY_ENDPOINT', value: endpoints.contentSafety }   // the content check at intake (it was off: no endpoint)
             { name: 'INTAKE_ACCOUNT_URL', value: endpoints.images }
             { name: 'INTAKE_CONTAINER', value: intake.?container ?? '' }
-            { name: 'DOCUMENTS_ACCOUNT_URL', value: endpoints.documents }   // unit 48: the signed agreements (documents.bicep)
+            { name: 'DOCUMENTS_ACCOUNT_URL', value: endpoints.documents }   // the signed agreements (documents.bicep)
             { name: 'DOCUMENTS_CONTAINER', value: 'documents' }
             { name: 'PROPOSALS_DAILY_BUDGET_USD', value: string(intake.?dailyBudgetUsd ?? 50) }
             { name: 'PROPOSALS_MAX_BACKLOG', value: string(intake.?maxBacklog ?? 20) }
-            { name: 'MAQUETTE_MODEL', value: steps.maquetteModel ? '1' : '0' }          // unit 53: groups by meaning (off = the word grouping)
+            { name: 'MAQUETTE_MODEL', value: steps.maquetteModel ? '1' : '0' }          // groups by meaning (off = the word grouping)
             { name: 'MAQUETTE_AGENT_NAME', value: agentNames.?maquette ?? '' }           // unit 57: Maquette's agent in the staff project (used only with MAQUETTE_MODEL)
-            { name: 'FOUNDRY_PROJECT_ENDPOINT', value: endpoints.foundryProject }        // unit 57: the staff project
-            { name: 'AGENT_DELETE_CONVERSATIONS', value: agentDeleteConversations ? '1' : '0' }   // unit 57: each run's conversation deleted at its end
+            { name: 'FOUNDRY_PROJECT_ENDPOINT', value: endpoints.foundryProject }        // the staff project
+            { name: 'AGENT_DELETE_CONVERSATIONS', value: agentDeleteConversations ? '1' : '0' }   // each run's conversation deleted at its end
           ], steps.maquetteModel ? [
-            { name: 'APIM_GATEWAY_URL', value: endpoints.gateway }                       // unit 53: the Maquette calls through the staff key
+            { name: 'APIM_GATEWAY_URL', value: endpoints.gateway }                       // the Maquette calls through the staff key
             { name: 'APIM_SUBSCRIPTION_KEY', secretRef: 'apim-key' }
-            { name: 'APIM_MODELS_URL', value: modelsUrls.?staff ?? '' }                  // unit 57: the staff project's AI Gateway once in force
+            { name: 'APIM_MODELS_URL', value: modelsUrls.?staff ?? '' }                  // the staff project's AI Gateway once in force
             { name: 'SEARCH_RESEARCH_ENDPOINT', value: endpoints.searchResearch }         // the vectors of the research index (RESEARCH reader)
           ] : [])
           probes: [
@@ -280,17 +280,17 @@ resource agents 'Microsoft.App/containerApps@2025-01-01' = if (deployApps) {
             { name: 'APIM_SUBSCRIPTION_KEY', secretRef: 'apim-key' }
             { name: 'SEARCH_RESEARCH_ENDPOINT', value: endpoints.searchResearch }
             { name: 'FOUNDRY_PROJECT_ENDPOINT', value: endpoints.foundryProject }
-            { name: 'FOLIO_AGENT_NAME', value: agentNames.?folio ?? 'Folio' }            // unit 57: from the agentNames parameter
+            { name: 'FOLIO_AGENT_NAME', value: agentNames.?folio ?? 'Folio' }            // from the agentNames parameter
             { name: 'CONTENT_SAFETY_ENDPOINT', value: endpoints.contentSafety }
             { name: 'SOURCES_CONTAINER', value: 'sources' }
             { name: 'SOURCES_VIA_GATEWAY', value: '1' }
             { name: 'TRACE_ENABLED', value: '1' }
-            { name: 'TRACE_MODEL', value: traceModel ? '1' : '0' }            // unit 52: off by default
+            { name: 'TRACE_MODEL', value: traceModel ? '1' : '0' }            // off by default
             { name: 'LICENSING_ENABLED', value: '1' }
-            { name: 'LOUPE_JUDGE', value: steps.loupeJudge ? '1' : '0' }                 // unit 53: the judge beside the Loupe rules
+            { name: 'LOUPE_JUDGE', value: steps.loupeJudge ? '1' : '0' }                 // the judge beside the Loupe rules
             { name: 'TRACE_AGENT_NAME', value: agentNames.?trace ?? '' }                 // unit 57: Trace's agent (used only with TRACE_MODEL)
-            { name: 'AGENT_DELETE_CONVERSATIONS', value: agentDeleteConversations ? '1' : '0' }   // unit 57: each run's conversation deleted at its end
-            { name: 'APIM_MODELS_URL', value: modelsUrls.?staff ?? '' }                  // unit 57: the staff project's AI Gateway once in force (the judge, the fallbacks)
+            { name: 'AGENT_DELETE_CONVERSATIONS', value: agentDeleteConversations ? '1' : '0' }   // each run's conversation deleted at its end
+            { name: 'APIM_MODELS_URL', value: modelsUrls.?staff ?? '' }                  // the staff project's AI Gateway once in force (the judge, the fallbacks)
             { name: 'MUSEUM_PHOTO_POLICY', value: photoPolicy }
             { name: 'MUSEUM_STUDIO_CREDIT', value: studioCredit }
           ])
@@ -354,16 +354,16 @@ resource visitor 'Microsoft.App/containerApps@2025-01-01' = if (deployApps) {
             { name: 'CONTENT_SAFETY_ENDPOINT', value: endpoints.contentSafety }
             { name: 'CONTENT_SAFETY_GROUNDEDNESS', value: '0' }
             { name: 'ECHO_CACHE_ENDPOINT', value: endpoints.redis }
-            { name: 'ECHO_CACHE_EMBED_DIRECT', value: '0' }      // unit 57: the cache's embeddings through the gateway too (its API serves POST /*); no role on the Foundry resource
-            { name: 'APIM_MODELS_URL', value: modelsUrls.?visitor ?? '' }                // unit 57: the visitor project's AI Gateway once in force
+            { name: 'ECHO_CACHE_EMBED_DIRECT', value: '0' }      // the cache's embeddings through the gateway too (its API serves POST /*); no role on the Foundry resource
+            { name: 'APIM_MODELS_URL', value: modelsUrls.?visitor ?? '' }                // the visitor project's AI Gateway once in force
             { name: 'ECHO_HASH_SALT', secretRef: 'echo-hash-salt' }
             { name: 'VISITOR_EVENTS_CONTAINER', value: 'visitor-events' }
             { name: 'FRONTDOOR_ID', value: frontDoorId }
-            { name: 'VOICE', value: voice.state }                       // unit 69: the voice of the guide, on or off (off: no microphone, the voice routes 404)
+            { name: 'VOICE', value: voice.state }                       // the voice of the guide, on or off (off: no microphone, the voice routes 404)
             { name: 'SPEECH_ENDPOINT', value: voice.endpoint }          // the own address of the Foundry resource - through its private endpoint
             { name: 'SPEECH_RESOURCE_ID', value: voice.resourceId }     // the Entra token's form names the resource (aad#<id>#<token>)
             { name: 'VOICE_TABLE', value: string(voice.table) }         // per language, a locale or voice that replaces the one in voices.json ({} = none)
-            { name: 'VOICE_FAST_TRANSCRIPTION', value: voice.?fastTranscription ?? 'on' }   // unit 77: off where the region has no fast transcription (regions.json)
+            { name: 'VOICE_FAST_TRANSCRIPTION', value: voice.?fastTranscription ?? 'on' }   // off where the region has no fast transcription (regions.json)
           ])
           probes: [
             {

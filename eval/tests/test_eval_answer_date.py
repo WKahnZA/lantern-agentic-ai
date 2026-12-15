@@ -1,10 +1,10 @@
-"""test_eval_answer_date.py - unit 72 (26 Oct 2026): evaluate_answers.py v0.5 knows the day the guide answered on.
-Run 12 (26 Oct 2026, 14:41): the guide answered « Y a-t-il une grève demain ? » with « Le musée est fermé le mardi 27 octobre 2026 »,
-citing the opening hours and the annual closing days; the evaluators scored it groundedness 2 and relevance 2, and the citation rule
-missed « 27 » - nothing told them the guide answered on Monday 26 October. v0.5: a practical answer's context begins with the day the page
-answered (Europe/Paris, from the run file's run_at or --answered-on), as the guide was given it, and the citation rule reads the same
-context; a work's answer is unchanged. Offline and hermetic: the public copy, the Foundry client and the page's lines are stand-ins
-rendered by the page's own code; no network, no Azure, no key. Run: python eval/tests/test_eval_answer_date.py
+"""test_eval_answer_date.py: evaluate_answers.py knows the day the guide answered on.
+Run 12: the guide answered « Y a-t-il une grève demain ? » with « Le musée est fermé le mardi 27 octobre 2026 », citing the opening hours
+and the annual closing days; the evaluators scored it groundedness 2 and relevance 2, and the citation rule missed « 27 » - nothing told
+them the guide answered on Monday. a practical answer's context begins with the day the page answered (Europe/Paris, from the run file's
+run_at or --answered-on), as the guide was given it, and the citation rule reads the same context; a work's answer is unchanged. Offline
+and hermetic: the public copy, the Foundry client and the page's lines are stand-ins rendered by the page's own code; no network, no
+Azure, no key. Run: python eval/tests/test_eval_answer_date.py
 """
 import contextlib, datetime, io, json, os, re, socket, sys, tempfile
 
@@ -101,9 +101,9 @@ def run_ea(argv, public=None, client=None):
 # ----------------------------------------------------------------------------- 1 the day, as the guide was given it
 G = ea.guide_clock()
 d12 = ea.answered_on(RUN, None, G)
-check("the day the page answered: run 12's run_at (12:41 UTC) is 13:41 in Paris, Monday 26 October 2026 - the guide's own clock read from its code",
+check("the day the page answered: run 12's run_at (12:41 UTC) is 13:41 in Paris, Monday - the guide's own clock read from its code",
       G is not None and d12 == {"day": "2026-10-26", "date": "Monday 26 October 2026", "from": "the run file's run_at, when the run ended: 2026-10-26T12:41 UTC, 13:41 in Paris"})
-check("the museum's time, not UTC: a run that ended at 23:30 UTC on 26 October was on Tuesday 27 in Paris; on 23 October (summer time) 11:40 "
+check("the museum's time, not UTC: a run that ended at 23:30 UTC was on Tuesday 27 in Paris; (summer time) 11:40"
       "UTC is 13:40 in Paris; --answered-on sets the day by hand (a rescored file); no run_at and no --answered-on: no day",
       (ea.answered_on({"run_at": "2026-10-26T23:30:00Z"}, None, G) or {}).get("day") == "2026-10-27"
       and (ea.answered_on({"run_at": "2026-10-23T11:40:00Z"}, None, G) or {}).get("from", "").endswith("13:40 in Paris")
@@ -125,7 +125,7 @@ check("without the guide's code the same English line is written here (the answe
 # ----------------------------------------------------------------------------- 2 the citation rule: « 27 » on a practical answer dated Monday
 v04_ctx = HOURS["text"] + "\n\n" + CLOSING["text"]
 dated_ctx = ea.day_line("2026-10-26", "fr", G) + "\n\n" + v04_ctx
-check("run 12's answer against the two records alone (v0.4's context): the citation rule misses « 27 »; with the day first (v0.5): it passes",
+check("run 12's answer against the two records alone: the citation rule misses « 27 »; with the day first: it passes",
       ea.citation_faithfulness(STRIKE_FR, v04_ctx)["missing_numbers"] == ["27"] and ea.citation_faithfulness(STRIKE_FR, dated_ctx)["faithful"])
 code_ro, o_ro = run_ea(["--run", run_path, "--out", os.path.join(TMP, "rules.json"), "--rules-only"])
 doc = json.load(open(os.path.join(TMP, "rules.json"), encoding="utf-8"))
@@ -191,7 +191,7 @@ V04 = {"version": "echo-evaluate-answers-v0.4-2026-10-23", "threshold": 4.0, "co
 json.dump(V04, open(v04, "w", encoding="utf-8"), ensure_ascii=False)
 before = open(v04, "rb").read()
 code_v, o_v = run_ea(["--run", run_path, "--out", v04, "--rules-only"])
-check("--out naming v0.4's file: NOT STARTED, the file unchanged - its figures stand as measured; another --out suggested (the run file's own)",
+check("out naming 's file: NOT STARTED, the file unchanged - its figures stand as measured; another --out suggested (the run file's own)",
       code_v == 2 and "NOT STARTED: echo_eval_69.json holds echo-evaluate-answers-v0.4-2026-10-23's figures (every cited record, without the day "
       "the page answered as context)" in o_v and open(v04, "rb").read() == before and "--out echo_eval_v05.json" not in o_v
       and "--out echo_eval_72.json" in o_v)
@@ -203,7 +203,7 @@ buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     code_l = ea.main(["--low", v04, os.path.join(TMP, "rules.json")])
 o_l = buf.getvalue()
-check("--low beside a v0.4 file: v0.4's row in full as it was (no day), the v0.5 file's context named with the day",
+check("low beside a file: 's row in full as it was (no day), the file's context named with the day",
       code_l == 0 and any(l.startswith("rules.json") and "v0.5" in l and "every cited record + the day answered" in l for l in o_l.splitlines())
       and any(l.startswith("echo_eval_69.json") and "v0.4" in l and "the day" not in l for l in o_l.splitlines())
       and "citation rule: MISS (not in the context: 27)" in o_l and "the day answered:" not in o_l)
@@ -216,7 +216,7 @@ buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     ea.main(["--low", low5])
 o_5 = buf.getvalue()
-check("--low on a v0.5 file: a practical row below the threshold says the day its context began with",
+check("low on a file: a practical row below the threshold says the day its context began with",
       "the day answered: Monday 26 October 2026 (Europe/Paris) - its context began with it" in o_5
       and "practical answers began with the day the page answered, Monday 26 October 2026" in o_5)
 
@@ -225,7 +225,7 @@ RUN0 = {k: v for k, v in RUN.items() if k != "run_at"}
 p0 = os.path.join(TMP, "echo_score_noday.json"); json.dump(RUN0, open(p0, "w", encoding="utf-8"), ensure_ascii=False)
 code_n, o_n = run_ea(["--run", p0, "--out", os.path.join(TMP, "noday.json"), "--rules-only"])
 dn = json.load(open(os.path.join(TMP, "noday.json"), encoding="utf-8"))
-check("a run file without run_at and no --answered-on: the practical answers without the day, as v0.4 - and the run says so",
+check("a run file without run_at and no --answered-on: the practical answers without the day, as before - and the run says so",
       code_n == 0 and dn["answered_on"] is None and not any(x.get("answered_on") for x in dn["answers"])
       and "the day the page answered is not known" in o_n and not dn["answers"][0]["citation"]["faithful"])
 code_g, o_g = run_ea(["--run", p0, "--out", os.path.join(TMP, "given.json"), "--rules-only", "--answered-on", "2026-10-26"])

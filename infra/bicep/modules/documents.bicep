@@ -133,7 +133,7 @@ resource lock 'Microsoft.Authorization/locks@2020-05-01' = if (deleteLock) {
   scope: account
   properties: {
     level: 'CanNotDelete'
-    notes: 'The signed loan and partnership agreements (unit 48). Remove this lock before deleting the account on purpose.'
+    notes: 'The signed loan and partnership agreements. Remove this lock before deleting the account on purpose.'
   }
 }
 

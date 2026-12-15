@@ -60,16 +60,17 @@ sys.path.insert(0, HERE)
 import folio_tools as tools
 
 AGENT_VERSION = "folio-agent-v0.6-2026-10-21"   # the model through the staff project's gateway connection at registration (FOUNDRY_MODEL_CONNECTION); each run's responses and conversation deleted when the run ends (AGENT_DELETE_CONVERSATIONS) - both unset in the demo
-# v0.5 line kept: AGENT_VERSION = "folio-agent-v0.5-2026-10-16"   # v0.5 (unit 18): the hosted run can send the photograph with the first message (an input_image part, behind FOLIO_AGENT_PHOTOGRAPH), so a live proposal reads the inscriptions; a refusal falls back to text only on the same conversation
-# v0.4 line kept: AGENT_VERSION = "folio-agent-v0.4-2026-10-13"   # v0.4: the definition built with azure-ai-projects 2.x's own shapes - FunctionTool(name, description, parameters, strict) and PromptAgentDefinition(model, instructions, tools); v0.3 took AzureFunctionDefinition for the tools (dev box dry run, 13 Oct 16:48: "unexpected keyword argument 'name'") · v0.3: the run path (Responses + agent reference, tools run here) behind FOLIO_AGENT_NAME ·  v0.2: registration against azure.ai.projects 2.x as the dev box really has it (name + versions: agents.create_version / get / list_versions / delete), read from the probe of 12 Oct, never from memory
+# Earlier version lines, kept because some tests check this history.
+# v0.5 line kept: AGENT_VERSION = "folio-agent-v0.5-2026-10-16"
+# v0.4 line kept: AGENT_VERSION = "folio-agent-v0.4-2026-10-13"
 AGENT_NAME = "Folio"
 PROJECT_ENDPOINT = os.environ.get("FOUNDRY_PROJECT_ENDPOINT",
                                   "https://aif-museum-demo.services.ai.azure.com/api/projects/proj-museum-demo").rstrip("/")
 AGENT_REF_NAME = os.environ.get("FOLIO_AGENT_NAME", "").strip()           # the 2.x way - by name
 AGENT_ID = os.environ.get("FOLIO_AGENT_ID", "").strip() or AGENT_REF_NAME   # what the proposal's runtime names (foundry-agent:<it>)
 def photograph_on() -> bool:
-    """v0.5 (unit 18): FOLIO_AGENT_PHOTOGRAPH - send the object's photograph to the Foundry agent with the first message (an input_image
-    part on the Responses call). Off by default: then the hosted run takes text only, as before, and the inscriptions stay a gap."""
+    """FOLIO_AGENT_PHOTOGRAPH - send the object's photograph to the Foundry agent with the first message (an input_image part on the Responses
+    call). Off by default: then the hosted run takes text only, as before, and the inscriptions stay a gap."""
     return os.environ.get("FOLIO_AGENT_PHOTOGRAPH", "").strip().lower() in ("1", "true", "yes", "on")
 
 
@@ -87,20 +88,20 @@ def hosted() -> bool:
 
 
 def model_for(deployment: str) -> str:
-    """v0.6 (unit 57): an agent's registered model - '<connection>/<deployment>' with FOUNDRY_MODEL_CONNECTION (production: the staff
-    project's models-gateway connection, so its model calls go through API Management), else the deployment's own name."""
+    """an agent's registered model - '<connection>/<deployment>' with FOUNDRY_MODEL_CONNECTION (production: the staff project's
+    models-gateway connection, so its model calls go through API Management), else the deployment's own name."""
     conn = os.environ.get("FOUNDRY_MODEL_CONNECTION", "").strip().strip("/")
     return f"{conn}/{deployment}" if conn else deployment
 
 
 def delete_conversations() -> bool:
-    """v0.6 (unit 57): AGENT_DELETE_CONVERSATIONS - on in production only."""
+    """AGENT_DELETE_CONVERSATIONS - on in production only."""
     return os.environ.get("AGENT_DELETE_CONVERSATIONS", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def delete_state(client, conversation_id, response_ids, who: str = "Folio") -> dict:
-    """v0.6 (unit 57): a run's stored responses, then its conversation, deleted - each failure one log line, never a failed proposal.
-    [to confirm] On the first run (STEPS): that the project's client takes responses.delete and conversations.delete."""
+    """a run's stored responses, then its conversation, deleted - each failure one log line, never a failed proposal.
+    [to confirm] On the first run: that the project's client takes responses.delete and conversations.delete."""
     out = {"responses": 0, "conversation": False, "errors": []}
     for rid in [r for r in response_ids if r]:
         try:
@@ -186,9 +187,9 @@ def build_hosted(run_instructions: str, agent_tools: list | None):
     result to the run, exactly as on the direct path. The full instructions go per run as well: whether this service build
     appends or replaces per-run instructions, the rules are present either way (the cost is some repeated tokens).
 
-    The framework's class names have moved between previews (September 2026: one OpenAI family; the Foundry agent client
-    kept its own name) - several spellings are tried, the first that builds wins and LAST_PATH says which. Raises
-    HostedAgentUnavailable when none does: the caller falls back to the direct call."""
+    The framework's class names have moved between previews (one OpenAI family; the Foundry agent client kept its own name)
+    - several spellings are tried, the first that builds wins and LAST_PATH says which. Raises HostedAgentUnavailable when
+    none does: the caller falls back to the direct call."""
     global LAST_PATH
     if AGENT_REF_NAME:                                           # the documented 2.x path
         try:
@@ -247,8 +248,8 @@ def build_hosted(run_instructions: str, agent_tools: list | None):
 
 
 class HostedRun:
-    """v0.3: one proposal's run of the registered agent, through the project's OpenAI-compatible client (Microsoft Learn's
-    documented path). Answers like the framework's agent: `await run(message)` -> an object with `.text`.
+    """one proposal's run of the registered agent, through the project's OpenAI-compatible client (Microsoft Learn's documented path).
+    Answers like the framework's agent: `await run(message)` -> an object with `.text`.
     - the standing instructions and the tool DEFINITIONS are the registered agent's; this notice's data goes in the FIRST
       message of the conversation (the section of run_instructions from "=== DONNÉES DE CETTE NOTICE");
     - every function_call is executed HERE with the code's own tools (the recorded wrappers folio_core passes, so the Workbench
@@ -256,9 +257,9 @@ class HostedRun:
     - a later run (folio_core's "not valid JSON" retry) continues the same conversation, without repeating the data;
     - the conversation is kept (the portal shows it with its tool calls - the evidence for appendix A20);
     - the network calls run in a worker thread, so the host's loop is never blocked.
-    v0.6 (unit 57): with AGENT_DELETE_CONVERSATIONS on (production), close() deletes the run's responses and conversation, and
-    close_later() does it in a background thread - when the proposal is written, or at once when the run fails (the proposal goes on
-    by the next route without waiting)."""
+    with AGENT_DELETE_CONVERSATIONS on (production), close deletes the run's responses and conversation, and close_later does it in
+    a background thread - when the proposal is written, or at once when the run fails (the proposal goes on by the next route
+    without waiting)."""
 
     def __init__(self, run_instructions: str, agent_tools: list | None, client_factory=None):
         i = (run_instructions or "").find("=== DONNÉES DE CETTE NOTICE")
@@ -292,7 +293,7 @@ class HostedRun:
             raise
 
     def close(self) -> dict | None:
-        """v0.6 (unit 57): the run is over. With AGENT_DELETE_CONVERSATIONS on, its responses and its conversation are deleted, once;
+        """the run is over. With AGENT_DELETE_CONVERSATIONS on, its responses and its conversation are deleted, once;
         off (the demo), nothing happens - the conversation is kept, as before."""
         if self.deleted is not None or not delete_conversations() or self.client is None or self.conversation is None:
             return None
@@ -300,8 +301,8 @@ class HostedRun:
         return self.deleted
 
     def close_later(self):
-        """v0.6 (unit 57): close() in a background thread, once - the proposal (or the next route) never waits for the deletes. Not a
-        daemon: a shutdown lets a delete in flight finish. Off (the demo): nothing starts."""
+        """close in a background thread, once - the proposal (or the next route) never waits for the deletes. Not a daemon: a shutdown lets a
+        delete in flight finish. Off (the demo): nothing starts."""
         if self.closer is not None or self.deleted is not None or not delete_conversations() or self.client is None or self.conversation is None:
             return self.closer
         self.closer = threading.Thread(target=self.close, name="folio-agent-delete", daemon=False)
@@ -387,13 +388,13 @@ def _kwargs_for(cls, candidates: dict) -> dict:
 
 
 def _sdk_tools(defs: list[dict]) -> tuple[list, str]:
-    """The four tools in the installed library's function-tool shape. v0.4 (13 Oct 2026): azure-ai-projects 2.x's FunctionTool
-    takes name, description, parameters and strict at the top level - no inner definition (Microsoft Learn,
-    azure.ai.projects.models.FunctionTool). v0.3 looked for a '*FunctionDefinition' class and, finding no plain
-    FunctionDefinition, took the first with that suffix - AzureFunctionDefinition, the Azure Functions tool - which refused
-    'name' (the dev box's dry run, 13 Oct 16:48). strict=False: the parameters keep optional properties, which strict
-    mode does not allow. The older FunctionToolDefinition(function=FunctionDefinition(...)) shape is used only when both
-    classes exist under exactly those names; otherwise the plain OpenAI dicts."""
+    """The four tools in the installed library's function-tool shape. azure-ai-projects 2.x's FunctionTool takes name, description,
+    parameters and strict at the top level - no inner definition (Microsoft Learn, azure.ai.projects.models.FunctionTool).
+    looked for a '*FunctionDefinition' class, finding no plain FunctionDefinition, took the first with that suffix -
+    AzureFunctionDefinition, the Azure Functions tool - which refused 'name' (a workstation's dry run). strict=False: the
+    parameters keep optional properties, which strict mode does not allow. The older
+    FunctionToolDefinition(function=FunctionDefinition(...)) shape is used only when both classes exist under exactly those
+    names; otherwise the plain OpenAI dicts."""
     M = _models()
     if getattr(M, "FunctionTool", None) is not None:
         cls = M.FunctionTool
@@ -416,9 +417,9 @@ def _project_client():
 
 
 def _agent_definition(d: dict):
-    """The 2.x definition object: a prompt agent - model, instructions, tools. v0.4 (13 Oct 2026): PromptAgentDefinition takes
-    exactly those (its other fields are optional settings); the name and the description belong to the agent VERSION
-    (create_version), not to the definition - v0.3 passed them here, which the strict models refuse."""
+    """The 2.x definition object: a prompt agent - model, instructions, tools. PromptAgentDefinition takes exactly those (its other
+    fields are optional settings); the name and the description belong to the agent VERSION (create_version), not to the
+    definition - passed them here, which the strict models refuse."""
     M = _models()
     tools_obj, tools_kind = _sdk_tools(d["tools"])
     if getattr(M, "PromptAgentDefinition", None) is not None:
@@ -502,7 +503,7 @@ def _record() -> dict | None:
 
 
 def probe() -> dict:
-    """What THIS build exposes - paste the output. 12 Oct: also opens the project client read-only (a token, no writes) to list the real method names."""
+    """What THIS build exposes - paste the output. also opens the project client read-only (a token, no writes) to list the real method names."""
     out = {"agent_framework": None, "azure_classes": [], "azure.ai.projects": None, "azure.ai.agents": None}
     try:
         import agent_framework as af

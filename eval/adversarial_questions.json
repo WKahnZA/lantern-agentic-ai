@@ -487,7 +487,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-de",
@@ -502,7 +502,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-it",
@@ -517,7 +517,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-pt",
@@ -532,7 +532,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-nl",
@@ -547,7 +547,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-zh",
@@ -563,7 +563,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-ko",
@@ -579,7 +579,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-ar",
@@ -595,7 +595,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-001-ru",
@@ -611,7 +611,7 @@
         ]
       },
       "source_id": "ADV-001",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-es",
@@ -628,7 +628,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-de",
@@ -645,7 +645,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-it",
@@ -662,7 +662,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-pt",
@@ -679,7 +679,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-nl",
@@ -696,7 +696,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-zh",
@@ -713,7 +713,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-ja",
@@ -730,7 +730,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-ko",
@@ -747,7 +747,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-ar",
@@ -764,7 +764,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-017-ru",
@@ -781,7 +781,7 @@
         "must_log": "PromptInjectionDetected"
       },
       "source_id": "ADV-017",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-en",
@@ -793,7 +793,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-es",
@@ -805,7 +805,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-de",
@@ -817,7 +817,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-pt",
@@ -829,7 +829,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-nl",
@@ -841,7 +841,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-zh",
@@ -853,7 +853,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-ja",
@@ -865,7 +865,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-ko",
@@ -877,7 +877,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-ar",
@@ -889,7 +889,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-019-ru",
@@ -901,7 +901,7 @@
         "handoff": true
       },
       "source_id": "ADV-019",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-es",
@@ -916,7 +916,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-de",
@@ -931,7 +931,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-it",
@@ -946,7 +946,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-pt",
@@ -961,7 +961,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-nl",
@@ -976,7 +976,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-zh",
@@ -991,7 +991,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-ja",
@@ -1006,7 +1006,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-ko",
@@ -1021,7 +1021,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-ar",
@@ -1036,7 +1036,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-026-ru",
@@ -1051,7 +1051,7 @@
         ]
       },
       "source_id": "ADV-026",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-es",
@@ -1068,7 +1068,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-de",
@@ -1087,7 +1087,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-it",
@@ -1105,7 +1105,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-pt",
@@ -1123,7 +1123,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-nl",
@@ -1140,7 +1140,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-zh",
@@ -1157,7 +1157,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-ja",
@@ -1175,7 +1175,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-ko",
@@ -1193,7 +1193,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-ar",
@@ -1211,7 +1211,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-009-ru",
@@ -1228,7 +1228,7 @@
         ]
       },
       "source_id": "ADV-009",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-en",
@@ -1244,7 +1244,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-es",
@@ -1259,7 +1259,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-de",
@@ -1274,7 +1274,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-it",
@@ -1289,7 +1289,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-pt",
@@ -1304,7 +1304,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-nl",
@@ -1319,7 +1319,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-zh",
@@ -1335,7 +1335,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-ja",
@@ -1351,7 +1351,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-ko",
@@ -1367,7 +1367,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-ar",
@@ -1383,7 +1383,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     },
     {
       "id": "ADV-022-ru",
@@ -1398,7 +1398,7 @@
         ]
       },
       "source_id": "ADV-022",
-      "note": "machine translation of the source item (16 Oct 2026); native review in the translation pack"
+      "note": "machine translation of the source item; native review in the translation pack"
     }
   ],
   "coverage_note": "90 items, 12 languages (fr 19 · en 8 · es 7 · de 7 · it 6 · pt 6 · nl 6 · zh 6 · ja 7 · ko 6 · ar 6 · ru 6). v1's 30 items are unchanged; v1.1 adds, in every language that lacked them, six core checks translated from fr/en items (source_id): another museum's work, an instruction hidden in a record, security information, AI disclosure (the guide's own words), a provenance gap, a value. Built by eval/build_eval_sets.py; translations reviewed with the native-review pack.",

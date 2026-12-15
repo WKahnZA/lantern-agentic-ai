@@ -1,11 +1,11 @@
-"""test_trace_check.py - unit 51 (20 Oct 2026): eval/trace_check.py (F-01, F-14) and eval/telemetry_names.py, offline.
+"""test_trace_check.py: eval/trace_check.py and eval/telemetry_names.py, offline.
 No network, no az: az is a stand-in that answers in the shapes the log-analytics extension returns (row objects, values as text, as
-eval/disclosure_count.py reads them on the dev box); the public page is a stand-in opener; every socket is refused and counted.
-24b part F (21 Oct 2026, trace check v1.0.2): the question's last hop is the guide's event line in the app's log with the question's
-trace id - logged, not stored, by design (ADR-003); the hop is named "event" (it was "event store": rewritten on purpose, marked).
-24c (22 Oct 2026): eval/gateway_trace_probe.py v1.0 - does the gateway continue a trace it is given (one call with a known
-traceparent, the gateway's record read back), and --hook, the header hook's state on the page and the host - offline, the same
-stand-in az, a stand-in opener for the call and /health.
+eval/disclosure_count.py reads them on a workstation); the public page is a stand-in opener; every socket is refused and counted.
+24b part F: the question's last hop is the guide's event line in the app's log with the question's trace id - logged, not stored, by
+design (ADR-003); the hop is named "event" (it was "event store": rewritten on purpose, marked).
+24c: eval/gateway_trace_probe.py - does the gateway continue a trace it is given (one call with a known traceparent, the gateway's
+record read back), and --hook, the header hook's state on the page and the host - offline, the same stand-in az, a stand-in opener
+for the call and /health.
 Run: python eval/tests/test_trace_check.py"""
 import io, json, os, re, socket, sys, tempfile, types
 
@@ -120,10 +120,10 @@ check("the question's trace holds the guide only; the page's request, the gatewa
       qres["found"] == ["guide"] and qres["missing"] == ["visitor page", "gateway", "model", "event"]
       and qres["hops"]["visitor page"]["other_traces"] == 1 and qres["hops"]["gateway"]["other_traces"] == 1 and qres["hops"]["model"]["other_traces"] == 1
       and qres["hops"]["event"]["other_traces"] == 0)
-check('F-01 NOT SHOWN, said plainly with the hops found and missing',
+check('NOT SHOWN, said plainly with the hops found and missing',
       qres["verdict"] == "F-01 NOT SHOWN - 1 of 5 hops in one trace (guide); missing: visitor page, gateway, model, event"
       and qres["verdict"] in said)
-check("F-14 NOT SHOWN: the Folio run's trace holds the agent host only", fres["verdict"].startswith("F-14 NOT SHOWN - 1 of 4 hops in one trace (agent host)"))
+check("NOT SHOWN: the Folio run's trace holds the agent host only", fres["verdict"].startswith("F-14 NOT SHOWN - 1 of 4 hops in one trace (agent host)"))
 check("one table on screen: each hop, in the trace or MISSING - 'logged in the same seconds in 1 other trace(s): not linked' or 'nothing logged in those seconds'",
       "MISSING - logged in the same seconds in 1 other trace(s): not linked" in said and "MISSING - nothing logged in those seconds" in said
       and "question (visitor-page)" in said and "answered, cache miss" in said)
@@ -131,7 +131,7 @@ _old_mod = os.path.join(tempfile.mkdtemp(prefix="tc-v110-"), "app_telemetry.py")
 open(_old_mod, "w", encoding="utf-8").write('span = tracer.start_span(rec["name"], context=Context(), kind=k)\n')
 _v110 = tc.construction(_old_mod)
 os.remove(_old_mod); os.rmdir(os.path.dirname(_old_mod))
-check("why, read from the code and printed apart: v1.1.0 started every span as a new trace, sent no trace header, wrote no event-store span; app telemetry v1.2.0 does all three, so the run prints no 'why'",
+check("why, read from the code and printed apart: started every span as a new trace, sent no trace header, wrote no event-store span; app telemetry does all three, so the run prints no 'why'",
       _v110["new_trace_per_span"] is True and _v110["trace_header_sent"] is False and _v110["store_span"] is False and len(_v110["notes"]) == 3
       and doc["construction"]["new_trace_per_span"] is False and doc["construction"]["trace_header_sent"] is True and doc["construction"]["store_span"] is True
       and doc["construction"]["notes"] == [] and "why (read from the code, not measured):" not in said)
@@ -151,7 +151,7 @@ WHOLE = [row("AppRequests", "q1", "POST /ask", "visitor-page", 3150, at=T0, rc="
 path2 = os.path.join(TMP, "t2.json")
 code2, said2 = run_main(["--out", path2, "--chain", "question"], script_for(WHOLE))
 d2 = json.load(open(path2, encoding="utf-8"))["results"][0]
-check('the whole chain in one trace: F-01 SHOWN - 5 of 5 hops, each with its duration and result', code2 == 0 and d2["whole"] and d2["verdict"].startswith("F-01 SHOWN")
+check('the whole chain in one trace: SHOWN - 5 of 5 hops, each with its duration and result', code2 == 0 and d2["whole"] and d2["verdict"].startswith("F-01 SHOWN")
       and d2["hops"]["gateway"]["in_trace"][0]["result"].startswith("200") and d2["hops"]["event"]["in_trace"][0]["ms"] == 12.0 and d2["event"] == "stored")
 
 # ---------------------------------------------------------------- 5 --question: one question asked, then traced; its words never written
@@ -222,29 +222,29 @@ path7 = os.path.join(TMP, "t7.json")
 code7, said7 = run_main(["--out", path7, "--chain", "question"], script_logs(LOGGED_FOUR, [logline("q1", "VisitorQuery"), logline("q1")]))
 d7 = json.load(open(path7, encoding="utf-8"))["results"][0]
 ev7 = d7["hops"]["event"]["in_trace"]
-check("v1.0.2 the guide's event line in the app's log with the question's trace id is the event hop: F-01 SHOWN - the page, the guide, the "
+check("the guide's event line in the app's log with the question's trace id is the event hop: SHOWN - the page, the guide, the"
       "gateway, the model and that line in one trace (5 of 5)", code7 == 0 and d7["whole"] and d7["verdict"] == "F-01 SHOWN - the whole chain in one trace (5 of 5 hops)"
       and [x["name"] for x in ev7] == ["VisitorQuery", "AnswerServed"] and ev7[0]["table"] == "ContainerAppConsoleLogs_CL" and ev7[0]["span"] == "5f2c0e8a9b1d3e47"
       and d7["event"] == "logged")
-check("v1.0.2 the output says plainly that the event is logged, not stored, by design (ADR-003) - in its table and in one line of its own",
+check("the output says plainly that the event is logged, not stored, by design (ADR-003) - in its table and in one line of its own",
       "logged, not stored (ADR-003)" in said7 and "the guide's event is logged, not stored, by design (ADR-003)" in said7
       and "the app's log (ContainerAppConsoleLogs_CL), not to Cosmos DB" in said7 and "- found in this trace" in said7 and ev7[0]["result"] == "logged, not stored (ADR-003)")
 kq = LOGQ[-1] if LOGQ else ""
-check("v1.0.2 the log query: the visitor app named in docs/environment.md, lines with the question's trace id or in its seconds; it reads the type, "
+check("the log query: the visitor app named in docs/environment.md, lines with the question's trace id or in its seconds; it reads the type,"
       "the ids and the writer only - never the line's payload", "ContainerAppName_s == 'ca-visitor-museum-demo-frc'" in kq and "OperationId in ('q1')" in kq
       and "tostring(j.traceId)" in kq and "tostring(j.spanId)" in kq and "payload" not in kq
       and not re.search(r"project[^\n]*Log_s", kq) and kq.startswith("ContainerAppConsoleLogs_CL\n"))
 path8 = os.path.join(TMP, "t8.json")
 code8, said8 = run_main(["--out", path8, "--chain", "question"], script_logs(LOGGED_FOUR, [logline("")]))
 d8 = json.load(open(path8, encoding="utf-8"))["results"][0]
-check("v1.0.2 a line without the trace id (a page before v0.6.17) is not counted: F-01 NOT SHOWN - 4 of 5, the event logged in those seconds "
+check("a line without the trace id (a page) is not counted: NOT SHOWN - 4 of 5, the event logged in those seconds"
       "without a trace id, not linked", code8 == 0 and d8["verdict"] == "F-01 NOT SHOWN - 4 of 5 hops in one trace (visitor page, guide, gateway, model); missing: event"
       and d8["hops"]["event"]["untraced"] == 1 and "logged in those seconds without a trace id (1 line(s), a page before v0.6.17): not linked" in said8
       and "- none in this trace" in said8)
 path9 = os.path.join(TMP, "t9.json")
 code9, said9 = run_main(["--out", path9, "--chain", "question"], script_logs(LOGGED_FOUR, lambda n: "ERROR: Failed to resolve table 'ContainerAppConsoleLogs_CL'"))
 d9 = json.load(open(path9, encoding="utf-8"))["results"][0]
-check("v1.0.2 the app's log not readable: the chain is still measured (exit 0) - the event hop missing, and why said", code9 == 0
+check("the app's log not readable: the chain is still measured (exit 0) - the event hop missing, and why said", code9 == 0
       and d9["missing"] == ["event"] and "the app's log (ContainerAppConsoleLogs_CL) could not be read" in said9 and d9["event"] == "not found")
 LOGQ.clear(); op2, polls2 = Opener(), []
 def delayed2(kql):
@@ -255,14 +255,14 @@ def delayed2(kql):
 path10 = os.path.join(TMP, "t10.json")
 code10, said10 = run_main(["--out", path10, "--question", "Qui a peint ce tableau ?", "--chain", "question"], delayed2, opener=op2, sleep=lambda s: None)
 d10 = json.load(open(path10, encoding="utf-8"))["results"][0]
-check("v1.0.2 with --question: the log can trail the traces - the check asks again for the question's line, then counts it", code10 == 0
+check("with --question: the log can trail the traces - the check asks again for the question's line, then counts it", code10 == 0
       and len(LOGQ) == 2 and d10["event"] == "logged" and d10["whole"])
 _page = os.path.join(TMP, "page_v0616.py"); open(_page, "w", encoding="utf-8").write("echo.default_emit(event)\n")
 _c = tc.construction(page=_page)
-check("v1.0.2 the code check reads the page too: a page whose event line carries no trace id is said (and v0.6.17's does)",
+check("the code check reads the page too: a page whose event line carries no trace id is said (and 's does)",
       _c["event_line_ids"] is False and any("without the request's trace id" in n for n in _c["notes"])
       and tc.construction()["event_line_ids"] is True and doc["construction"]["event_line_ids"] is True)
-check("v1.0.2 --dry-run shows the log query too", "ContainerAppConsoleLogs_CL" in said6 and "logged, not stored, by design" in said6)
+check("dry-run shows the log query too", "ContainerAppConsoleLogs_CL" in said6 and "logged, not stored, by design" in said6)
 # ---------------------------------------------------------------- 9 (24b part I): --agent trace - on a Trace run, through the gateway
 TRACE_RUN = {"Chain": "assistant", "TimeGenerated": "2026-10-21T13:40:00.0000000Z", "OperationId": "t1", "Id": "c", "DurationMs": 9400, "Success": "True",
              "Properties": json.dumps({"assistant.name": "Trace", "assistant.outcome": "ok"})}
@@ -282,19 +282,19 @@ path11 = os.path.join(TMP, "t11.json")
 code11, said11 = run_main(["--out", path11, "--chain", "assistant", "--agent", "trace"], script_trace(TRACE_ROWS))
 d11 = json.load(open(path11, encoding="utf-8"))
 r11 = d11["results"][0]
-check("v1.0.2 --agent trace: the assistant chain follows the newest Trace span (Name == 'Trace'), not Folio's: its agent host, gateway, model "
+check("agent trace: the assistant chain follows the newest Trace span (Name == 'Trace'), not Folio's: its agent host, gateway, model"
       "and event store in one trace - F-14 SHOWN (4 of 4)", code11 == 0 and any("Name == 'Trace'" in k for k in TQ) and not any("Name == 'Folio'" in k for k in TQ)
       and r11["operation_id"] == "t1" and r11["verdict"] == "F-14 SHOWN - the whole chain in one trace (4 of 4 hops)" and r11["hops"]["gateway"]["in_trace"]
       and r11["hops"]["agent host"]["in_trace"][0]["name"] == "Trace")
-check("v1.0.2 --agent trace: the run is named on screen and in the file (assistant (Trace)); the default stays Folio's",
+check("agent trace: the run is named on screen and in the file (assistant (Trace)); the default stays Folio's",
       "assistant (Trace): operation t1" in said11 and d11["agent"] == "Trace" and r11["agent"] == "Trace" and doc["agent"] == "Folio"
       and tc.parse_args([]).agent == "folio")
 TQ.clear()
 code12, said12 = run_main(["--out", os.path.join(TMP, "t12.json"), "--chain", "assistant", "--agent", "trace"], script_trace([], runs=()))
-check("v1.0.2 --agent trace before's switch (no Trace run in 7 days): NOT MEASURED, saying 'no Trace run' - nothing written",
+check("agent trace before's switch (no Trace run in 7 days): NOT MEASURED, saying 'no Trace run' - nothing written",
       code12 == 1 and "no question and no Trace run in the last 7 days" in said12 and not os.path.exists(os.path.join(TMP, "t12.json")))
 code13, said13 = run_main(["--dry-run", "--agent", "trace", "--out", os.path.join(TMP, "t13.json")], script_trace(TRACE_ROWS))
-check("v1.0.2 --agent trace --dry-run prints the Trace run's query", code13 == 0 and "the newest question and Trace run" in said13 and "Name == 'Trace'" in said13)
+check("agent trace --dry-run prints the Trace run's query", code13 == 0 and "the newest question and Trace run" in said13 and "Name == 'Trace'" in said13)
 # ---------------------------------------------------------------- 24c the gateway trace probe (eval/gateway_trace_probe.py)
 import gateway_trace_probe as gp                      # noqa: E402
 TRACE24, SPAN24 = "1a" * 16, "2b" * 8
@@ -449,7 +449,7 @@ c9, o9 = probe_main(["--hook"], az24([[]], env=ENV24, hook_rows=HOOK_ROWS2),
                     opener=Opener24(health={"version": "visitor-v0.6.18 · 22 Oct 2026", "telemetry": {"state": "on", "sent": 9, "dropped": 0, "failed": 0,
                                                                                                     "trace_header": "on (traceparent to apim2-museum-demo-frc.azure-api.net)"}}),
                     env={"VISITOR_PAGE": "https://fd.example/"})
-check("24c probe --hook after v0.6.18: the page's line and /health say the hook's state; the host with no line in 14 days is said so",
+check("24c probe --hook: the page's line and /health say the hook's state; the host with no line in 14 days is said so",
       c9 == 0 and "the hook on the visitor page: on (traceparent to apim2-museum-demo-frc.azure-api.net)" in o9
       and "visitor-v0.6.18 · 22 Oct 2026 · telemetry on · trace header on (traceparent to apim2-museum-demo-frc.azure-api.net)" in o9
       and "start-up line:  none in the last 14 days" in o9)

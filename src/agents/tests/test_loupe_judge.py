@@ -1,16 +1,16 @@
-"""Offline checks for unit 53, part A (agent host v0.8.1, 21 Oct 2026): Loupe adds the judge (switch LOUPE_JUDGE).
+"""Offline checks for, part A: Loupe adds the judge (switch LOUPE_JUDGE).
 Run: python src/agents/tests/test_loupe_judge.py
-No Azure, no store, no network: sockets are blocked (loopback aside) and every attempt is counted; the model is a stand-in that
-gives the recorded answers in tests/recorded/model_steps.json (the judge's JSON shape, as eval/judge_folio.py reads it). Unit 53's brief
-as changed at 13:27: Cachet's part dropped (Cachet stays the rights engine, rules only - nothing of it is built); the judge's rule for
-inscriptions added (an inscription read on the photograph is "cannot tell", never the photograph_claim failure). Follow-up 53b (host
-v0.8.2 16:51): the marks are written as soon as the judge answers - right after Cachet, before Trace - and the judge's own time
-is recorded apart from the time until its marks were written (section 7).
+No Azure, no store, no network: sockets are blocked (loopback aside) and every attempt is counted; the model is a stand-in that gives
+the recorded answers in tests/recorded/model_steps.json (the judge's JSON shape, as eval/judge_folio.py reads it). 's brief as changed
+at 13:27: Cachet's part dropped (Cachet stays the rights engine, rules only - nothing of it is built); the judge's rule for inscriptions
+added (an inscription read on the photograph is "cannot tell", never the photograph_claim failure). Follow-up 53b: the marks are written
+as soon as the judge answers - right after Cachet, before Trace - and the judge's own time is recorded apart from the time until its
+marks were written (section 7).
 
-What is pinned: off = v0.7.6 exactly (one check, the same keys, no model call, the same pass); on = the judge after the proposal is
-written, a judge "no" adds a flag and never removes one, its mark beside each field, the route through the gateway (direct by
-identity as the fallback), and every way the model can fail - error, refusal, nonsense, time-out - leaving the rules' check standing
-with the reason said. The allow-list does not change.
+What is pinned: off = exactly (one check, the same keys, no model call, the same pass); on = the judge after the proposal is written, a
+judge "no" adds a flag and never removes one, its mark beside each field, the route through the gateway (direct by identity as the
+fallback), and every way the model can fail - error, refusal, nonsense, time-out - leaving the rules' check standing with the reason
+said. The allow-list does not change.
 """
 from __future__ import annotations
 import socket
@@ -174,9 +174,9 @@ ON = {"LOUPE_JUDGE": "1"}
 CALLS.clear(); SCRIPT[:] = []
 items, lines = run_pass()
 chks = checks_of(items)
-check("off: one check per proposal, as v0.7.6", len(chks) == 1)
-check("off: the check's payload has v0.7.6's keys exactly (no 'judge')", set(chks[0]["payload"]) == {"checked_seq", "verdict", "flags", "checker", "via", "note"})
-check("off: the pass is v0.7.6's - Folio, Loupe, Cachet, then AssistantsCompleted ran [folio, loupe, cachet]",
+check("off: one check per proposal, as before", len(chks) == 1)
+check("off: the check's payload has 's keys exactly (no 'judge')", set(chks[0]["payload"]) == {"checked_seq", "verdict", "flags", "checker", "via", "note"})
+check("off: the pass is 's - Folio, Loupe, Cachet, then AssistantsCompleted ran [folio, loupe, cachet]",
       [e["type"] for e in items] == ["MetadataProposed", "ProposalChecked", "RightsDetermined", "AssistantsCompleted"]
       and items[-1]["payload"]["ran"] == ["folio", "loupe", "cachet"] and "judge_s" not in items[-1]["payload"]["timings_s"])
 check("off: no model call, no token asked for", CALLS == [] and BEARERS == [])
@@ -184,7 +184,7 @@ check("off: no judge line in the log", not any(l.strip().startswith("Judge") for
 check("off: LOUPE_JUDGE unset, '0', 'off' or 'no' all read as off", not host.loupe_judge_on() and all(
     (os.environ.__setitem__("LOUPE_JUDGE", w) or not host.loupe_judge_on()) for w in ("0", "off", "no", "")))
 os.environ.pop("LOUPE_JUDGE", None)
-check("the allow-list is v0.7.6's, unchanged", host.AGENT_MAY_WRITE == ("MetadataProposed", "ProposalChecked", "RightsDetermined", "AssistantsCompleted",
+check("the allow-list is 's, unchanged", host.AGENT_MAY_WRITE == ("MetadataProposed", "ProposalChecked", "RightsDetermined", "AssistantsCompleted",
                                                                       "ProvenanceAssessed", "ProvenanceDeferred", "LicenceAssessed", "LicenceIssued", "LicenceRevoked"))
 check('HOST_VERSION is host-v0.8.1 - or a later host that keeps its line',
       host.HOST_VERSION.startswith("host-v0.8.1-2026-10-21") or (host.HOST_VERSION.startswith("host-v0.8.") and
@@ -218,11 +218,11 @@ check("on: the pass says the judge ran, with its time; Folio's time is measured 
       items[-1]["payload"]["ran"] == ["folio", "loupe", "cachet", "judge"] and isinstance(items[-1]["payload"]["timings_s"].get("judge_s"), float)
       and list(items[-1]["payload"]["timings_s"])[0] == "folio_s")
 body = CALLS[0]["body"]; user = json.loads(body["messages"][1]["content"])
-check("on: the judge gets the F-15 prompt and JSON - EVIDENCE (the record Folio read, its lookups, its sources) and FIELDS",
+check("on: the judge gets the prompt and JSON - EVIDENCE (the record Folio read, its lookups, its sources) and FIELDS",
       body["messages"][0]["content"] == jc.SYSTEM and set(user) == {"EVIDENCE", "FIELDS"} and user["EVIDENCE"]["record"]["title"] == IMPORTED["payload"]["record"]["title"]
       and [f["field"] for f in user["FIELDS"]] == [f for f in jc.FIELDS if f in PROPOSAL] and "authority" in user["EVIDENCE"]["sources_available"]
       and "national_catalogue" not in user["EVIDENCE"]["sources_available"] and user["EVIDENCE"]["a_photograph_may_give"] == ["inscription"])
-check("on: JSON answers only, the F-15 room for the answer (90 a field + 800)", body["response_format"] == {"type": "json_object"}
+check("on: JSON answers only, the room for the answer (90 a field + 800)", body["response_format"] == {"type": "json_object"}
       and body["max_completion_tokens"] == 90 * len(PROPOSAL) + 800)
 check("on: the log says what the judge found", any(l.strip().startswith("Judge") and "verdict needs_attention" in l and "runtime model:gpt-5.4" in l for l in lines))
 
@@ -343,10 +343,10 @@ try:
         and _jf.VERSION.startswith("judge-folio-v1.1-2026-10-21")
 except Exception as _ex:
     print("  (eval/judge_folio.py:", type(_ex).__name__, str(_ex)[:120], ")"); _ok = False
-check("eval/judge_folio.py v1.1 applies the same rule to every judged proposal (its options and output format unchanged)", _ok)
+check("eval/judge_folio.py applies the same rule to every judged proposal (its options and output format unchanged)", _ok)
 
 # ============================================================================= 5. the shared core (judge_core) - the page's marks
-check("judge_core keeps the F-15 judge word for word: its failure modes, its fixed answers", list(jc.FAILURE_MODES)[:3] == ["unsupported_value", "embellished", "wrong_source_cited"]
+check("judge_core keeps the judge word for word: its failure modes, its fixed answers", list(jc.FAILURE_MODES)[:3] == ["unsupported_value", "embellished", "wrong_source_cited"]
       and jc.FAITHFUL == ("yes", "no", "cannot_tell", "n/a") and jc.GAP == ("sound", "unsound", "n/a") and "cannot see the photograph" in jc.SYSTEM)
 check("every failure mode has its French words", set(jc.FAILURE_MODES_FR) == set(jc.FAILURE_MODES))
 cases = [({"faithful": "yes", "cited": "yes"}, False, "yes"), ({"faithful": "no", "cited": "no"}, False, "no"), ({"faithful": "yes", "cited": "no"}, False, "no"),
@@ -420,7 +420,7 @@ check('(note)',
       and all(f'# {v} line kept: HOST_VERSION = "host-{v}-' in open(host.__file__, encoding="utf-8").read()
                                                                    for v in ("v0.8.3", "v0.8.2", "v0.8.1", "v0.8.0", "v0.7.6")))
 items, lines, took = pass_with_trace(trace_s=0.2)
-check("53b off, Trace on: the pass as v0.8.1 wrote it - Folio, Loupe, Cachet, Trace, done; no judge, no model call, no judge time",
+check("53b off, Trace on: the pass as before wrote it - Folio, Loupe, Cachet, Trace, done; no judge, no model call, no judge time",
       [e["type"] for e in items] == ["MetadataProposed", "ProposalChecked", "RightsDetermined", "ProvenanceAssessed", "AssistantsCompleted"]
       and CALLS == [] and not {"judge_s", "judge_model_s"} & set(items[-1]["payload"]["timings_s"]) and items[-1]["payload"]["ran"] == ["folio", "loupe", "cachet", "trace"])
 items, lines, took = pass_with_trace(trace_s=2.0, env=ON, answers=[completion(RECORDED["loupe_judge"]["one_embellished"])])

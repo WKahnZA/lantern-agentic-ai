@@ -1,7 +1,7 @@
-"""test_content_clear.py - unit 28 (Workbench v5.39.1, 19 Oct 2026): after a held intake is cleared, the assistants run.
-Found live on 19 Oct (unit 24's acceptance check, step 3): a test object with a planted instruction in its archive note was flagged and
-its assistants held; the curator cleared the flag, and the page then offered only "Catalogue by hand". Offline, with the code as written
-(main.py's read model, the clear route and its permission check; object.html's notice and ask form; publishing.py's gate):
+"""test_content_clear.py: after a held intake is cleared, the assistants run.
+Found live ('s acceptance check, step 3): a test object with a planted instruction in its archive note was flagged and its assistants
+held; the curator cleared the flag, and the page then offered only "Catalogue by hand". Offline, with the code as written (main.py's
+read model, the clear route and its permission check; object.html's notice and ask form; publishing.py's gate):
   1. a held intake plus a clear gives exactly one AssistantsRequested (after: content_cleared), right after the ContentCleared,
      in the curator's name, with one refresh of the shared model;
   2. a record that already has a request gets none;

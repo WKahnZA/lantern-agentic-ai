@@ -50,7 +50,7 @@ r = t.lookup_authority("Barye", auths); check("lookup: surname finds the entry w
 r = t.lookup_authority("BARYE Antoine-Louis (1795-1875)", auths); check("lookup: full catalogue form -> exact", r["matches"][0]["match"] == "exact")
 r = t.lookup_authority("Rembrandt", auths); check("lookup: unknown artist -> no match, honest note, nothing invented", not r["matches"] and "keep the author as written" in r["note"])
 r = t.lookup_authority("", auths); check("lookup: empty query -> no match", not r["matches"])
-check("tools: the four functions Folio v0.5 registers (the national catalogue since 5 Oct)", [f.__name__ for f in t.TOOLS] == ["lookup_authority", "normalise_date", "find_similar_objects", "search_national_catalogue"])
+check("tools: the four functions Folio registers (the national catalogue)", [f.__name__ for f in t.TOOLS] == ["lookup_authority", "normalise_date", "find_similar_objects", "search_national_catalogue"])
 check("tools: every tool has a docstring (the model reads it)", all(f.__doc__ and len(f.__doc__) > 60 for f in t.TOOLS))
 
 print(f"\n{len(failures)} failure(s)")

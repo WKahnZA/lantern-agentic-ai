@@ -116,7 +116,7 @@ rc = [a for a in CALLS if a[1] == "rest"][0]
 check("the deployments' counts: az monitor metrics list on the Foundry resource from docs/environment.md, ProcessedPromptTokens and GeneratedTokens, by ModelDeploymentName",
       mc[mc.index("--resource") + 1].endswith("/resourceGroups/rg-museum-demo/providers/Microsoft.CognitiveServices/accounts/aif-museum-demo")
       and "ProcessedPromptTokens" in mc and "GeneratedTokens" in mc and mc[mc.index("--dimension") + 1] == "ModelDeploymentName" and mc[mc.index("--interval") + 1] == "5m")
-check("the bill: az rest POST to Cost Management (api-version 2026-06-01) for the resource group, ActualCost, month to date, by service; the body as @file, ASCII",
+check("the bill: az rest POST to Cost Management for the resource group, ActualCost, month to date, by service; the body as @file, ASCII",
       "/resourceGroups/rg-museum-demo/providers/Microsoft.CostManagement/query?api-version=2026-06-01" in rc[rc.index("--url") + 1]
       and json.load(open(rc[rc.index("--body") + 1][1:], encoding="ascii")) == uc.COST_BODY)
 

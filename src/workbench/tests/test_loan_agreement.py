@@ -156,7 +156,7 @@ check("the loan documents are opened by those who agree or register loans - head
 _q = {"seq": 3, "borrower": "MBA Lyon", "loan_from": "2027-01-10", "until": "2027-04-30"}
 _lt = lambda has_file=False, **kw: ns["loan_terms_from_form"]({"basis": "fee", "amount_eur": "2500", "partner": "", "period_from": "", "period_to": "",
                                                                 "agreement_url": "https://x.sharepoint.com/a.pdf", **kw}, _q, has_file=has_file)
-check("the link path is unchanged: a link alone records exactly the v5.40 terms, nothing added",
+check("the link path is unchanged: a link alone records exactly the terms, nothing added",
       _lt() == ({"request_seq": 3, "basis": "fee", "amount_eur": "2500.00", "partner": "MBA Lyon", "period_from": "2027-01-10", "period_to": "2027-04-30",
                  "agreement_url": "https://x.sharepoint.com/a.pdf"}, None))
 check("a PDF alone is enough (the link stays empty); neither link nor file is refused; a link typed wrong is refused even with a file",
@@ -240,7 +240,7 @@ check("a role that does not sign for loans is refused (403) before anything is s
 
 # 4b the link alone: exactly as before
 _o = terms(Req(HC, dict(_T, agreement_url="https://contoso.sharepoint.com/sites/loans/lyon.pdf"), lang="en"), "LN-2")
-check("the link path unchanged: the terms with a link only are written as in v5.40 - no file, nothing stored",
+check("the link path unchanged: the terms with a link only are written as before - no file, nothing stored",
       _o == ("redirect", "/objects/LN-2?done=loan_terms#lane-loan", 303) and WRITES[-1]["type"] == "LoanTermsRecorded" and "agreement_file" not in WRITES[-1]["payload"]
       and WRITES[-1]["payload"]["agreement_url"] == "https://contoso.sharepoint.com/sites/loans/lyon.pdf" and STORE.blobs == {})
 
@@ -321,7 +321,7 @@ check("in French too: « Convention signée (PDF, N Ko) — déposée par X le d
       f"Convention signée (PDF, {_size_fr}) — déposée par Hélène Garnier le 20 oct. 2026" in _pf and "Versions précédentes (1)" in _pf)
 check("a documentation officer sees that the agreement is on record, but no download (the route would say 403)",
       f"Signed agreement (PDF, {_size_en})" in _pd and "/loan/3/agreement" not in _pd)
-check("the terms line keeps its v5.40 text; the link shows when there is one, and never as an empty link",
+check("the terms line keeps its text; the link shows when there is one, and never as an empty link",
       "<b>Agreement</b> · Cost recovery · 1900.00 € · Musée des Beaux-Arts de Lyon · 2027-01-10 → 2027-04-30" in _pe
       and 'href="https://contoso.sharepoint.com/sites/loans/lyon-avenant.pdf"' in _pe and 'href=""' not in _pe)
 _p2 = page(HC, "LN-2")
@@ -403,7 +403,7 @@ check("French typography: a no-break space before : ; ! ? and inside « » - non
 check("no double space, no leading or trailing space; English: no five-digit number without its separator, never 'license'", _mech == [] and _en_bad == [])
 check("the size in French has its no-break space; the page's sizes never round up", AG.size_text(1_999_999, "fr") == "1,9\u00a0Mo" and AG.size_text(999, "fr") == "999\u00a0octets")
 _ver = re.search(r'^VERSION = "([^"]+)"', src, re.M).group(1)
-check("the version line names v5.41.3 (47, the wording sweep, takes v5.41.2; v5.41.4, the request traces, leads), in French with its no-break space",
+check("the version line names, in French with its no-break space",
       "v5.41.3 · 20 Oct 2026 · la convention signée d'un prêt ou d'un partenariat\u00a0: le PDF déposé" in _ver and " · v5.41.1 · " in _ver)   # [48 part 2: rewritten on purpose] leads
 check("the settings: the documents account defaults to the demonstration's one account, the container to 'documents'",
       'DOCUMENTS_ACCOUNT_URL = os.environ.get("DOCUMENTS_ACCOUNT_URL", "").strip() or IMAGES_ACCOUNT_URL' in src

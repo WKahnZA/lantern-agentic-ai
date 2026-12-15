@@ -1,4 +1,4 @@
-﻿# deploy-workbench.ps1 - v1 (28 Sept 2026)
+﻿# deploy-workbench.ps1 - v1
 # the rate card travels in the image (its invoicing block holds the terms every licence invoice carries), and the script stops unless the
 # app is pinned to ONE replica.
 # Builds the Workbench image in Azure from src/workbench and rolls the container app to it. No Docker on the machine.

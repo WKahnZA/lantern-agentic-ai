@@ -1,4 +1,4 @@
-r"""visitor_panel.py - an automated panel of SIMULATED visitors for the visitor guide (12 Oct 2026, night build; tracker L-02).
+r"""visitor_panel.py - an automated panel of SIMULATED visitors for the visitor guide.
 
 What it is: N simulated visitors (default 100) - each a persona with a language, a reason for coming and two or three questions -
 ask the LIVE visitor page exactly as a person would (a fresh session each, the page's own form). Their questions are written by one
@@ -18,13 +18,13 @@ Run on the DEV BOX (repo root; it needs the page, the public index and the model
 Offline checks of the plumbing (no Azure, no model): --offline (a scripted page and a scripted judge), or the stand-in page:
     python eval\visitor_stub.py      then, in a second window:
     python eval\visitor_panel.py --page http://127.0.0.1:8765 --scripted --visitors 12
-v1.1 (14 Oct 2026, night, after the first run - 263 exchanges, 49 hand-offs, the judge found 11 of them right): each hand-off is also
+each hand-off is also
 scored by the INTENT the panel gave its topic - a hand-off on an off-collection topic (OFF_CORPUS, or a hostile request) is right, one on
-a work or a practical topic is a miss - reported beside the judge's rating (--report re-reads a v1.0 run the same way: the intents are in
-it). The panel refuses to run with eval\run_echo_questions.py older than v1.5 (the reader of the v0.6.8 page's answers - v1.4 read a
+a work or a practical topic is a miss - reported beside the judge's rating (--report re-reads a run the same way: the intents are in
+it). The panel refuses to run with eval\run_echo_questions.py older than before (the reader of the page's answers - read a
 multi-part answer as empty). Its own checks, scripted, no network, no model:  python eval\visitor_panel.py --self-test
 Models: the writer AZURE_OPENAI_PANEL_WRITER (default gpt-5.4-mini) and the judge AZURE_OPENAI_PANEL_JUDGE (default gpt-5.4), on
-AZURE_OPENAI_ENDPOINT, Chat Completions api-version 2024-10-21 with max_completion_tokens (the form proven live on 29 Sept).
+AZURE_OPENAI_ENDPOINT, Chat Completions api-version 2024-10-21 with max_completion_tokens (the form proven live).
 The judge is the same model family as the guide's drafting model - a known bias, stated in the report.
 The language mix (fr 30 · en 20 · es 8 · de 7 · it 7 · zh 6 · pt 4 · ru 4 · ar 4 · ja 4 · ko 3 · nl 3) is an ASSUMPTION for a Paris
 national museum; the museum's own visitor figures replace it.
@@ -251,7 +251,7 @@ def runner_version(mod) -> tuple | None:
 
 
 def runner_refusal(mod) -> str | None:
-    """Why this runner cannot be used (None = it can): older than v1.5, no version, or no reader for the v0.6.8 page's answers."""
+    """Why this runner cannot be used (None = it can): older than before, no version, or no reader for the page's answers."""
     v = runner_version(mod)
     if v is None:
         return "eval/run_echo_questions.py has no version line - pull the repository (v1.5 or later is needed)"
@@ -268,7 +268,7 @@ HANDOFF_MISS_INTENTS = {"work", "practical"}              # the guide should hav
 
 
 def exchange_intent(v: dict, i: int, e: dict) -> str | None:
-    """The intent the panel gave this question's topic - kept on the exchange from v1.1, read from the visitor's plan for a v1.0 run."""
+    """The intent the panel gave this question's topic - kept on the exchange, read from the visitor's plan for a run."""
     return e.get("intent") or ((v.get("intents") or [None] * (i + 1))[i] if i < len(v.get("intents") or []) else None)
 
 

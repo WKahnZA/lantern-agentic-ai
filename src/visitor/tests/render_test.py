@@ -1,25 +1,24 @@
 """Offline render test for the visitor page: the template with the real context builder, three states, several languages.
 Run: python src/visitor/tests/render_test.py  (needs only jinja2).
-v0.7.6 (27 Oct 2026, unit 81): the AI Act's machine-readable mark (Article 50(2)) - the guide's answer card carries schema.org
-microdata (an Answer whose digitalSourceType is the IPTC "trained algorithmic media") and its response the AI-Disclosure header, in
-the twelve languages, refusals included; the page's own fallbacks unmarked; nothing a visitor sees changes (4 checks, "v0.7.6"). The
-version check rewritten on purpose.
-v0.7.4 (27 Oct 2026, unit 76): a slow language detection is asked again - the voice's way in only (voice.py v1.4, tested in
-test_voice.py); the page and its static files are unchanged (?v=0.7.3 stays). The version check rewritten on purpose.
-v0.7.3: both ways to ask, always - the microphone and the send arrow both in the box (the microphone first, the
-arrow last: the form's default button, so Enter sends a typed question), the arrow faded while the box is empty, the placeholder naming
-both, in the twelve languages; in a real browser at 320 px (where one is found) both controls in the box, the arrow faded until the
-visitor types, nothing moving; the static links at ?v=0.7.3. 69's and 73's box checks, the three link checks, the native-review count
-and the version are rewritten on purpose, each saying so. (The voice's way in - both recognitions together - is tested in test_voice.py.)
-v0.7.2 (26 Oct 2026, unit 73): the voice in the question box, the language detected - one control inside the box (the send arrow;
+the AI Act's machine-readable mark (Article 50(2)) - the guide's answer card carries schema.org microdata (an Answer whose digitalSourceType
+is the IPTC "trained algorithmic media") and its response the AI-Disclosure header, in the twelve languages, refusals included; the page's
+own fallbacks unmarked; nothing a visitor sees changes. The version check rewritten on purpose.
+a slow language detection is asked again - the voice's way in only (voice.py, tested in test_voice.py); the page and its static files are
+unchanged (?v=0.7.3 stays). The version check rewritten on purpose.
+both ways to ask, always - the microphone and the send arrow both in the box (the microphone first, the arrow last: the form's default
+button, so Enter sends a typed question), the arrow faded while the box is empty, the placeholder naming both, in the twelve languages; in a
+real browser at 320 px (where one is found) both controls in the box, the arrow faded until the visitor types, nothing moving; the static
+links at?v=0.7.3. 69's and 73's box checks, the three link checks, the native-review count and the version are rewritten on purpose, each
+saying so. (The voice's way in - both recognitions together - is tested in test_voice.py.) the voice in the question box, the language
+detected - one control inside the box (the send arrow;
 the microphone while the box is empty), the words heard shown with their language and a tap to correct, in the twelve languages; the
 static links at ?v=0.7.2; 69's and 71's voice checks and the question box's check rewritten on purpose, each saying so.
-v0.7.1 (26 Oct 2026, unit 71): one tap to ask by voice - "You asked" with "Ask again" for a question sent by voice, in the twelve
+v0.7.1: one tap to ask by voice - "You asked" with "Ask again" for a question sent by voice, in the twelve
 languages; the static links at ?v=0.7.1 (three checks rewritten on purpose, each saying so).
 v0.6.7: also the routes of main.py over ASGI - the real FastAPI when it is installed, else a small stand-in with the same surface (offline
 sandboxes have no FastAPI) - and, when a Chromium-family browser is found (Edge, Chrome, Chromium; or
 VISITOR_TEST_BROWSER), the page at 320 px in that browser: no element wider than the screen.
-v0.6.8 (14 Oct 2026): a second colleague's eleven findings - checks marked "v0.6.8"; nine earlier checks rewritten on purpose, each
+v0.6.8: a second colleague's eleven findings - checks marked "v0.6.8"; nine earlier checks rewritten on purpose, each
 saying so in its name: three for the version (VERSION, ?v=0.6.8 twice) and six by design - the "Based on" line that one source entry per
 record replaces (two), "Was this useful?" without script returning to the work, the page's language any of the twelve, the room in the
 visitor's language on the tile and on the "Where" line.
@@ -334,7 +333,7 @@ checks_v067 += [
      and "100vw" not in re.sub(r"/\*.*?\*/", "", css, flags=re.S) and "\n.hero-art{position:absolute;inset:0;overflow:hidden}" in css and "\n.hero-cartel{display:grid;" in css
      and "min-height:44px" in css.split("\n.hero-ask{")[1].split("}")[0] and "min-height:44px" in css.split("\n.chip{")[1].split("}")[0]
      and "minmax(12rem,1fr)" in css and "[hidden]{display:none!important}" in css and "clip-path:inset(50%)" in css.split(".skip{")[1].split("}")[0]),
-    ("the version: visitor-v0.7.6 · 27 Oct 2026, the guide echo-v0.1.33 [81: rewritten on purpose - v0.7.6: the AI Act's machine-readable mark; the page as seen unchanged; v0.7.5's line kept] [77: rewritten on purpose - v0.7.5: the voice's defaults as live (voice-v1.5); the page unchanged; v0.7.4's line kept] [76: rewritten on purpose - v0.7.4: a slow language detection is asked again; the page unchanged; v0.7.3's line kept] [75: rewritten on purpose - v0.7.3: a slow moment never leaves a visitor without an answer, and both ways to ask in the box; v0.7.2's line kept; the guide's version in this name brought up to date] [73: rewritten on purpose - v0.7.2, the voice in the question box, the language detected; the guide unchanged; v0.7.1's line kept] [72: rewritten on purpose - the guide may be echo-v0.1.33 (a draft that does not answer what was asked is a refusal with its hand-off; every material answer quotes its technique field once) beside the page, which is unchanged] [71: rewritten on purpose - v0.7.1, one tap to ask by voice; the guide unchanged; v0.7.0's line kept] [69: rewritten on purpose - v0.7.0, the guide's voice, and the guide v0.1.32 (a shared title's material quoted once, the word for entries kept); v0.6.21's line kept] [67: rewritten on purpose - v0.6.21 and the guide v0.1.31, a shared title's answer gives the asked fact first and where to see them once; v0.6.20's line kept] [64: rewritten on purpose - v0.6.20 and the guide v0.1.30, a block by the model's content filter refused as an attack; the card's data-shield; v0.6.19's line kept] [24d: rewritten on purpose - v0.6.19 and the guide v0.1.29, the question's span carried into the guide's model calls (app telemetry v1.2.2); v0.6.18's line kept] [24c: rewritten on purpose - v0.6.18, the header hook's state said (app telemetry v1.2.1)] [rewritten on purpose - 24b part H: the guide v0.1.27, a title named without quotes; 24b part F: v0.6.17, the event log line's trace ids; 24b: v0.6.16, one question in one trace; 47: v0.6.15 and echo v0.1.26, the French typography of the wording sweep; v0.1.25 (20 Oct): ask() left whole for the disclosure check; v0.1.24 (20 Oct): a busy model is waited for; v0.6.14: the tab title, a vertical bar instead of the em dash (unit 32); v0.6.13: the request traces re-merged (unit 24); v0.6.8: rewritten for the version; v0.6.9: again; echo v0.1.21: the guide's version only - the page is unchanged; v0.6.10: again, with the guide v0.1.22; v0.6.12: again, with the guide v0.1.23 - v0.6.11 is the held request traces]", core.VERSION == "visitor-v0.7.6 · 27 Oct 2026" and "<!-- visitor-v0.7.6 · 27 Oct 2026 -->" in e
+    ("the version: visitor-v0.7.6 · 27 Oct 2026, the guide echo-v0.1.33 [81: rewritten on purpose - v0.7.6: the AI Act's machine-readable mark; the page as seen unchanged; v0.7.5's line kept] [77: rewritten on purpose - v0.7.5: the voice's defaults as live (voice-v1.5); the page unchanged; v0.7.4's line kept] [76: rewritten on purpose - v0.7.4: a slow language detection is asked again; the page unchanged; v0.7.3's line kept] [75: rewritten on purpose - v0.7.3: a slow moment never leaves a visitor without an answer, and both ways to ask in the box; v0.7.2's line kept; the guide's version in this name brought up to date] [73: rewritten on purpose - v0.7.2, the voice in the question box, the language detected; the guide unchanged; v0.7.1's line kept] [72: rewritten on purpose - the guide may be echo-v0.1.33 (a draft that does not answer what was asked is a refusal with its hand-off; every material answer quotes its technique field once) beside the page, which is unchanged] [71: rewritten on purpose - v0.7.1, one tap to ask by voice; the guide unchanged; v0.7.0's line kept] [69: rewritten on purpose - v0.7.0, the guide's voice, and the guide v0.1.32 (a shared title's material quoted once, the word for entries kept); v0.6.21's line kept] [67: rewritten on purpose - v0.6.21 and the guide v0.1.31, a shared title's answer gives the asked fact first and where to see them once; v0.6.20's line kept] [64: rewritten on purpose - v0.6.20 and the guide v0.1.30, a block by the model's content filter refused as an attack; the card's data-shield; v0.6.19's line kept] [24d: rewritten on purpose - v0.6.19 and the guide v0.1.29, the question's span carried into the guide's model calls (app telemetry v1.2.2); v0.6.18's line kept] [24c: rewritten on purpose - v0.6.18, the header hook's state said (app telemetry v1.2.1)] [rewritten on purpose - 24b part H: the guide v0.1.27, a title named without quotes; 24b part F: v0.6.17, the event log line's trace ids; 24b: v0.6.16, one question in one trace; 47: v0.6.15 and echo v0.1.26, the French typography of the wording sweep; v0.1.25 (20 Oct): ask() left whole for the disclosure check; v0.1.24 (20 Oct): a busy model is waited for; v0.6.14: the tab title, a vertical bar instead of the em dash; v0.6.13: the request traces re-merged; v0.6.8: rewritten for the version; v0.6.9: again; echo v0.1.21: the guide's version only - the page is unchanged; v0.6.10: again, with the guide v0.1.22; v0.6.12: again, with the guide v0.1.23 - v0.6.11 is the held request traces]", core.VERSION == "visitor-v0.7.6 · 27 Oct 2026" and "<!-- visitor-v0.7.6 · 27 Oct 2026 -->" in e
      and '# v0.7.5 line kept: VERSION = "visitor-v0.7.5 · 27 Oct 2026"' in open(os.path.join(V, "app", "core.py"), encoding="utf-8").read()
      and '# v0.7.2 line kept: VERSION = "visitor-v0.7.2 · 26 Oct 2026"' in open(os.path.join(V, "app", "core.py"), encoding="utf-8").read()
      and '# v0.7.3 line kept: VERSION = "visitor-v0.7.3 · 26 Oct 2026"' in open(os.path.join(V, "app", "core.py"), encoding="utf-8").read()
@@ -584,10 +583,10 @@ def _kill_tree(proc):
 
 
 def _run_browser(args, timeout):
-    """15 Oct 2026 - the dev box: one of four Edge runs (the English answer at 320 px) hit the 90-s limit, while the three others, started
-    the same way, finished in seconds; the page loads nothing from the network and passes in Chromium in under a second. Each run now
-    (1) writes the page to a file, not a pipe, so a helper process the browser leaves behind cannot hold the run open; (2) if it still
-    hits the limit, is ended with its helpers and tried once more. Returns the dumped page."""
+    """A workstation: one of four Edge runs (the English answer at 320 px) hit the 90-s limit, while the three others, started the same way,
+    finished in seconds; the page loads nothing from the network and passes in Chromium in under a second. Each run now (1) writes the
+    page to a file, not a pipe, so a helper process the browser leaves behind cannot hold the run open; (2) if it still hits the limit, is
+    ended with its helpers and tried once more. Returns the dumped page."""
     import tempfile
     last = None
     for attempt in (1, 2):
@@ -1406,7 +1405,7 @@ addEventListener('load', function () { setTimeout(function () {
 
 
 def _w320_9g(page_html, name, scheme):
-    """v0.6.7's 320-px frame and page (_w320), with this probe and the look's colour scheme set on the frame's iframe"""
+    """'s 320-px frame and page (_w320), with this probe and the look's colour scheme set on the frame's iframe"""
     frame = _w320(page_html, name)
     inner = os.path.join(os.path.dirname(frame), f"w320-{name}.html")
     for path, old, new in ((inner, _PROBE, _PROBE9G), (frame, "border:0'", f"border:0;color-scheme:{scheme}'")):
@@ -1892,14 +1891,14 @@ _p64 = (_ev64[-1].get("payload") or {}) if _ev64 else {}
 _run64 = _R64.ask(_Opener64(_r64b[2]), "Who made the lion?", None) if _r64b else {}
 _run64c = _R64.ask(_Opener64(_r64c[2]), "Who made the lion?", None) if _r64c else {}
 checks_v0620 = [
-    ("v0.6.20 (unit 64) run 9's case on the page: the model's content filter blocks a model call of the question - the page shows the guide's "
+    ("v0.6.20 run 9's case on the page: the model's content filter blocks a model call of the question - the page shows the guide's "
      "refusal (data-reason shield, the hand-off), never its error; no failure in the log; the event says why (AnswerRefused: shield, by "
      f"model_filter, Prompt Shields clear) - never the visitor's words ({_engine})",
      _err64 is None and _r64 is not None and _r64[0] == 200 and 'data-reason="shield"' in _r64[2] and 'data-shield="clear"' in _r64[2]
      and E.HANDOFF["en"] in _html.unescape(_r64[2]) and "echo failed" not in _log64.getvalue()
      and [x.get("type") for x in _ev64] == ["VisitorQuery", "AnswerRefused"] and _p64.get("reason") == "shield" and _p64.get("by") == "model_filter"
      and _p64.get("shield") == "clear" and "archive" not in json.dumps(_ev64, ensure_ascii=False)),
-    ("v0.6.20 (unit 64) the answer card names Prompt Shields' verdict (data-shield), and the evaluation runner v1.6 reads it into its file; "
+    ("v0.6.20 the answer card names Prompt Shields' verdict (data-shield), and the evaluation runner v1.6 reads it into its file; "
      "empty when the guide did not answer (the page's own hand-off)",
      _err64 is None and _r64b is not None and 'data-shield="unavailable"' in _r64b[2] and _run64.get("shield") == "unavailable"
      and _run64.get("outcome") == "answered" and _r64c is not None and 'data-shield=""' in _r64c[2] and _run64c.get("shield") == ""
@@ -1947,7 +1946,7 @@ def _ctl70(L):
 _bad70 = [L for L in core.LANGS if not _ctl70(L)]
 _q70 = _pages70.get("en", ("", ""))[0]
 checks_v070 = [
-    ("v0.7.0 (unit 69) the guide's voice on the page in each of the twelve languages: the microphone ('Ask by voice', its label) in the question "
+    ("v0.7.0 the guide's voice on the page in each of the twelve languages: the microphone ('Ask by voice', its label) in the question "
      "box, the recording's messages for visitor.js; on the answer, Listen, 'AI voice' and the hidden 'voice not available' line - each in that "
      "language [73: rewritten on purpose - the microphone moves into the box and the language menu beside it goes: Speech detects the language]"
      + (f" {_bad70}" if _bad70 else "") + (f" ({_err70})" if _err70 else ""),
@@ -2005,7 +2004,7 @@ def _ctl71(L):
 _bad71 = [L for L in core.LANGS if not _ctl71(L)]
 _css71 = open(os.path.join(V, "app", "static", "visitor.css"), encoding="utf-8").read()
 checks_v071 = [
-    ("v0.7.1 (unit 71) a question asked by voice, in each of the twelve languages: its answer shows the words heard quietly with the language "
+    ("v0.7.1 a question asked by voice, in each of the twelve languages: its answer shows the words heard quietly with the language "
      "they were heard in ('You asked (English)', the language's own name), a button that puts them back in the box (its hint, 'Tap to correct', "
      "as its description), and says how it is read (data-parts: the first sentence, then the rest); the box is empty again; a typed "
      "question's answer is as v0.7.0's - 'You asked', the box empty [73: rewritten on purpose - 71 showed 'Ask again' and kept the words "
@@ -2054,7 +2053,7 @@ _lumc = lambda h: (lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2])([x /
 _m72, _c72 = _root.get("muted", "").strip(), _root.get("card", "").strip()
 _ratio72 = round((max(_lumc(_m72), _lumc(_c72)) + 0.05) / (min(_lumc(_m72), _lumc(_c72)) + 0.05), 2) if _m72.startswith("#") and _c72.startswith("#") else 0
 checks_v072 = [
-    ("v0.7.2 (unit 73) the controls inside the question box, in each of the twelve languages: the send arrow (its word, 'Ask', as its label) "
+    ("v0.7.2 the controls inside the question box, in each of the twelve languages: the send arrow (its word, 'Ask', as its label) "
      "and, with the voice on, the microphone ('Ask by voice'), which visitor.js shows where the browser can record; a live level and a "
      "status said aloud (aria-live); no language menu; with the voice off the box holds the send arrow alone [75: rewritten on purpose - "
      "the microphone sits before the arrow, and both show]" + (f" {_bad72}" if _bad72 else "") + (f" ({_err72})" if _err72 else ""),
@@ -2097,7 +2096,7 @@ def _default_button(page):
 _dflt73 = [L for L in core.LANGS for p in (_box72.get(L, ""), _off72.get(L, "")) if 'id="askb"' not in _default_button(p) or " disabled" in _default_button(p)]
 _css73 = open(os.path.join(V, "app", "static", "visitor.css"), encoding="utf-8").read()
 _js73 = open(os.path.join(V, "app", "static", "visitor.js"), encoding="utf-8").read()
-_vp73 = _js73.split("/* v0.7.3 (26 Oct 2026, unit 75)")[1] if "/* v0.7.3 (26 Oct 2026, unit 75)" in _js73 else ""
+_vp73 = _js73.split("/* v0.7.3: both ways to ask")[1] if "/* v0.7.3: both ways to ask" in _js73 else ""
 # in a real browser at 320 px: the page with the voice on, in English, German (the longest placeholder) and Arabic (right to left);
 # the probe reads both controls' boxes, the arrow's fade, the box's padding and the placeholder's width, then types and reads again
 _PROBE73 = ("<script>addEventListener('load',function(){setTimeout(function(){"
@@ -2145,7 +2144,7 @@ if _browser and not _err72:
         _b073_note = f"ran {os.path.basename(_browser)}: the placeholder's width / the room for it, px - " + ", ".join(f"{k} {a}/{b}" for k, (a, b) in _fit73.items())
         if not _b073: print("both controls (v0.7.3):", json.dumps(_r073)[:900])
 checks_v073 = [
-    ("v0.7.3 (unit 75) both ways to ask, always, in each of the twelve languages: in the box the microphone ('Ask by voice'; hidden until "
+    ("v0.7.3 both ways to ask, always, in each of the twelve languages: in the box the microphone ('Ask by voice'; hidden until "
      "visitor.js finds a browser that can record; a stop square for while it listens) and, last, the send arrow ('Ask'); the placeholder "
      "names both ('Type your question, or tap the microphone'); with the voice off the box keeps its old placeholder and the arrow alone"
      + (f" {_bad73}" if _bad73 else "") + (f" ({_err72})" if _err72 else ""),
@@ -2224,7 +2223,7 @@ _ah81 = lambda r: _hd(r[1], "ai-disclosure") if r else None
 _body81 = lambda r: _html.unescape(r[2]) if r else ""
 import voice as _V81
 checks_v076 = [
-    ("v0.7.6 (unit 81) the AI Act's machine-readable mark (Article 50(2)) on the guide's answer in each of the twelve languages: the answer "
+    ("v0.7.6 the AI Act's machine-readable mark (Article 50(2)) on the guide's answer in each of the twelve languages: the answer "
      "card is schema.org microdata - an Answer whose digitalSourceType is TrainedAlgorithmicMediaDigitalSource, the IPTC digital source "
      "type \"trained algorithmic media\" - once per page; the front door, with no answer, carries no mark"
      + (f" {[L for L in core.LANGS if not _marked81(_pages12[L][1])]}" if any(not _marked81(_pages12[L][1]) for L in core.LANGS) else ""),

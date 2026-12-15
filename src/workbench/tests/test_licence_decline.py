@@ -1,9 +1,9 @@
 """test_licence_decline.py: the rights officer can decline any waiting request.
-Alex, 26 Oct 10:16, on E-05b's third walk: the tile "waiting for the rights officer" showed 5 - five requests the assistant assessed
-"not licensable as it stands" - and their object pages offered nothing to do: the decide form showed only for a waiting RATE_CARD
-request, so a waiting request of any other tier could never leave the count. The route (licence_decide) already declines any assessed,
-undecided request with a reason; this is the page. Offline, with the code as written (main.py's fold, licence_requests, boards, can,
-_check and the licence_decide route; object.html; i18n.py), in French and in English:
+10:16, on 's third walk: the tile "waiting for the rights officer" showed 5 - five requests the assistant assessed "not licensable as
+it stands" - and their object pages offered nothing to do: the decide form showed only for a waiting RATE_CARD request, so a waiting
+request of any other tier could never leave the count. The route (licence_decide) already declines any assessed, undecided request
+with a reason; this is the page. Offline, with the code as written (main.py's fold, licence_requests, boards, can, _check and the
+licence_decide route; object.html; i18n.py), in French and in English:
   1. a NOT_LICENSABLE, a NEEDS_DEPOSITOR and a NEEDS_CONSENT waiting request each show the reason field and Decline - no Sign - to the
      three roles that decide licences (RightsOfficer, HeadOfCollections, Admin), and the "not yours" line to everyone else;
   2. the reason's placeholder says what to write: why, and whom the requester should ask;
@@ -182,7 +182,7 @@ check("the head of collections declines the NEEDS_DEPOSITOR request the same way
 req, out = post(user("RightsOfficer"), S_ND, "decline", "Encore.", "en")
 check("a decided request cannot be declined twice (lic.err.state), nothing written", len(WRITES) == 2 and req.session.get("flash_error") == i18n.t("en", "lic.err.state"))
 ver = re.search(r'^VERSION = "([^"]+)"', src, re.M).group(1)
-check('the version line: v5.42.9 leads, in French with its no-break spaces, then v5.42.8 unchanged',
+check('the version line: leads, in French with its no-break spaces, then unchanged',
       (ver.startswith("v5.42.9 · 26 Oct 2026 · les licences (unité 68)\u00a0: ") or ((ver.startswith("v5.42.10 · 26 Oct 2026 · ") or ver.startswith("v5.42.11 · 26 Oct 2026 · ")) and " · v5.42.9 · 26 Oct 2026 · les licences (unité 68)\u00a0: " in ver)) and ver.index(" · v5.42.8 · 23 Oct 2026 · les licences (unité 66)") < ver.index(" · v5.42.7 · "))
 
 print(f"{ok} ok, {len(fails)} failed")

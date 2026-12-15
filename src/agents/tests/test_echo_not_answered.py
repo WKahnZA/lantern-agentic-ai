@@ -1,10 +1,10 @@
-"""test_echo_not_answered.py - unit 72 (26 Oct 2026): a question the records cannot answer is refused, with its hand-off (echo v0.1.33).
-Run 12 (26 Oct 2026, 14:41, the page v0.7.0, the guide v0.1.32): « Y a-t-il une grève demain ? » came back as an answer card - « Je n'ai
-aucune information au sujet d'une grève demain. Le musée est fermé le mardi 27 octobre 2026. », citing the opening hours and the annual
-closing days, without the hand-off a refusal carries; run 11 had refused the same question that morning. The model's choice decided.
-v0.1.33: the guide decides, by a check it owns on the draft's structure (not_answered): a draft whose first sentence says it has no
-information about a subject of the question, and which never comes back to that subject, is NOT_IN_RECORDS - the refusal, with its
-hand-off, in the visitor's language; the one related fact it gave follows inside the refusal, cited and checked like an answer.
+"""test_echo_not_answered.py: a question the records cannot answer is refused, with its hand-off.
+Run 12 (the page, the guide): « Y a-t-il une grève demain ? » came back as an answer card - « Je n'ai aucune information au sujet d'une
+grève demain. Le musée est fermé le mardi 27 octobre 2026. », citing the opening hours and the annual closing days, without the hand-off
+a refusal carries; run 11 had refused the same question that morning. The model's choice decided.
+the guide decides, by a check it owns on the draft's structure (not_answered): a draft whose first sentence says it has no information
+about a subject of the question, and which never comes back to that subject, is NOT_IN_RECORDS - the refusal, with its hand-off, in the
+visitor's language; the one related fact it gave follows inside the refusal, cited and checked like an answer.
 Offline: the practical entries are data/fixtures/museum-info.json's; the search, the model, the translator and the cache are stand-ins
 that write only what each case gives them. No network: every live path of the guide raises, and every socket is refused and counted.
 Run: python src/agents/tests/test_echo_not_answered.py"""
@@ -130,7 +130,7 @@ check("run 12's draft, as the guide reads it: its first sentence says it has no 
       == {"fact": "The museum is closed on Tuesday 27 October 2026 [1][2].", "cited": [1, 2]})
 reset()
 r = ask(STRIKE["fr"], "fr", MONDAY, RUN12)
-check("Monday 26 October, « Y a-t-il une grève demain ? » with run 12's draft: refused (not_in_records), in French, the hand-off first - "
+check("Monday, « Y a-t-il une grève demain ? » with run 12's draft: refused (not_in_records), in French, the hand-off first"
       "never an answer card",
       r["outcome"] == "refused" and r["reason"] == "not_in_records" and r["lang"] == "fr" and r["handoff"] == E.HANDOFF["fr"]
       and r["answer"].startswith(E.HANDOFF["fr"] + "\n\n"))
@@ -139,7 +139,7 @@ check("the Monday refusal carries the one closing-day line after the hand-off, i
       r["answer"] == E.HANDOFF["fr"] + "\n\nLe musée est fermé le mardi 27 octobre 2026 [1][2]." and ids(r) == ["INFO-0001", "INFO-0002"]
       and r["cited"] == [1, 2] and (r.get("related") or {}).get("answer_en") == "The museum is closed on Tuesday 27 October 2026 [1][2]."
       and r["answer_en"] == E.HANDOFF["en"] + "\n\nThe museum is closed on Tuesday 27 October 2026 [1][2].")
-check("the related line was checked as an answer is - the clock's day known (tomorrow is Tuesday 27 October 2026), its numbers and words "
+check("the related line was checked as an answer is - the clock's day known (tomorrow is Tuesday), its numbers and words"
       "in the records it cites - and the translator was given the clock's date in French",
       (r.get("related") or {}).get("check") == "local" and (r.get("related") or {}).get("score") is not None
       and any(t[2] == "fr" and t[3] == ["Tuesday 27 October 2026 = mardi 27 octobre 2026"] for t in calls["tr"]))
@@ -155,7 +155,7 @@ check("the refusal keeps every field a refusal has (the disclosure, the answer i
 # ---------------------------------------------------------------- 2 Wednesday
 reset()
 r_w0 = ask(STRIKE["en"], "en", WEDNESDAY, "NOT_IN_RECORDS")
-check("Wednesday 28 October, the model refusing: refused with the hand-off alone, as before (no no_information: the model said NOT_IN_RECORDS)",
+check("Wednesday, the model refusing: refused with the hand-off alone, as before (no no_information: the model said NOT_IN_RECORDS)",
       r_w0["outcome"] == "refused" and r_w0["reason"] == "not_in_records" and r_w0["answer"] == E.HANDOFF["en"] and ids(r_w0) == []
       and "no_information" not in (refusal_event() or {"no_information": 1}))
 reset()

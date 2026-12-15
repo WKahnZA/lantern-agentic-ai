@@ -1,4 +1,4 @@
-r"""unit_costs.py - F-08 and G-20: the cost of one Folio proposal and of one guide answer, measured two ways - v1.0, 20 Oct 2026 (unit 51,
+r"""unit_costs.py - and the cost of one Folio proposal and of one guide answer, measured two ways - (,
 Read-only: nothing in Azure changes.
 
     Dev box, in <repo>\eval:
@@ -16,7 +16,7 @@ METHOD A - tokens x price (measured by the system):
               ProcessedPromptTokens, GeneratedTokens, by ModelDeploymentName), less what passed the gateway on that deployment, plus
               what the agents' key sent through the gateway (Folio's fall-back route); divided by the Folio runs the agent host's
               telemetry counted ("Folio" spans, outcome ok). It includes any direct call in the window - a golden-set or judge run from
-              the dev box: choose a window without one.
+              a workstation: choose a window without one.
   prices      docs\model-prices.md section 1 (USD per 1M tokens - the table the cost model and the golden-set run use)
 METHOD B - the bill / the counts (measured by the system): the month-to-date "Foundry Models" cost of the resource group (Azure Cost
   Management, ActualCost, by service) and the month's counts in the logs (the guide's journal: AnswerServed and AnswerRefused; the agent

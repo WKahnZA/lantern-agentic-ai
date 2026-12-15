@@ -1,9 +1,9 @@
-"""Offline checks for the order the agent host serves waiting objects in (unit 46b, host v0.8.5, 22 Oct 2026).
+"""Offline checks for the order the agent host serves waiting objects in.
 Run: python src/agents/tests/test_host_order.py
 
-Alex, 22 Oct 14:04, on whether a curator's own "ask the assistants" goes ahead of the queued bulk proposals: "it probably
-should". Before v0.8.5 the listener served every waiting object in reference order and ran the whole list before it looked
-again, so a curator's request could wait behind up to 20 bulk objects (PROPOSALS_MAX_BACKLOG). Now:
+14:04, on whether a curator's own "ask the assistants" goes ahead of the queued bulk proposals: "it probably should". Before the
+listener served every waiting object in reference order and ran the whole list before it looked again, so a curator's request
+could wait behind up to 20 bulk objects (PROPOSALS_MAX_BACKLOG). Now:
   1. people's own requests first, then the bulk queue's (payload.via "bulk-queue"), each oldest request first;
   2. before each bulk object a light look reads only the requests written since (the store's _ts) and serves any person's first;
   3. a store that does not answer never stops the listener.
@@ -166,7 +166,7 @@ s = Store()
 for ref in ("M-3", "A-1", "Z-2"):
     s.ask(ref, bulk=True); s.clock += 1
 served = []; tick(s, served)
-check("3a bulk objects are served oldest request first, not by reference (M-3, A-1, Z-2 as asked; v0.8.4 gave A-1, M-3, Z-2)",
+check("3a bulk objects are served oldest request first, not by reference",
       served == ["M-3", "A-1", "Z-2"])
 s = Store(); s.ask("K-1", bulk=True); s.clock += 1; s.ask("C-9"); s.clock += 1; s.ask("D-1", bulk=True)
 check("3b host.pending: people first, then the bulk queue, each oldest first", host.pending(s) == ["C-9", "K-1", "D-1"])
@@ -187,7 +187,7 @@ w = host.waiting_requests(s)
 check("4c a bulk object already answered and asked again by a curator is a person's request now", [(x["ref"], x["bulk"]) for x in w] == [("E-1", False)])
 s = bulk_store(2); served = []
 tick(s, served, during={"B01": lambda: s.ask("B01")})
-check("4d asked again while it is the object in progress: that run answers it (the waiting rule since v0.1), nothing runs twice",
+check("4d asked again while it is the object in progress: that run answers it (the waiting rule), nothing runs twice",
       served == ["B01", "B02"])
 
 # 5 - a store that does not answer never stops the listener
@@ -264,7 +264,7 @@ src = open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()
 check("8c the listener serves through serve_waiting; the trace retries, licences and revocations run after it as before",
       "served = serve_waiting(container)" in src and src.index("served = serve_waiting(container)") < src.index("for ref in pending_trace(container):")
       < src.index("for ref, req in pending_licences(container):"))
-check("8d the v0.8.4 line is kept under the new version", '# v0.8.4 line kept: HOST_VERSION = "host-v0.8.4-2026-10-22"' in src)
+check("8d the line is kept under the new version", '# v0.8.4 line kept: HOST_VERSION = "host-v0.8.4-2026-10-22"' in src)
 
 print(f"{total[0] - len(failures)} ok, {len(failures)} failed")
 sys.exit(1 if failures else 0)

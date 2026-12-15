@@ -1,9 +1,9 @@
-r"""Offline checks for eval/disclosure_count.py (tracker L-12, measure M6) - no Azure, no az, no network.
+r"""Offline checks for eval/disclosure_count.py - no Azure, no az, no network.
 Every az call is a recorded fake (fixtures/); the real subprocess.run and the PATH lookup are switched off for the whole run, so a
 test that forgot its fake fails instead of asking the real workspace; nothing reads this machine's environment; every file goes
 to a scratch folder beside this file (removed at the end) - the repo's own eval\disclosure_count.json and .kql are never touched.
-Run (dev box, in <repo>\eval\tests):  python test_disclosure_count.py
-run-tests.ps1 v1.2 runs src\**\tests and data\tests only - this file is run on its own."""
+Run (workstation, in <repo>\eval\tests): python test_disclosure_count.py
+run-tests.ps1 runs src\**\tests and data\tests only - this file is run on its own."""
 import contextlib, datetime, hashlib, io, json, os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -136,7 +136,7 @@ if hasattr(time, "tzset"):
     else: os.environ["TZ"] = old_tz
     time.tzset()
 wf = D.window(None, "2026-10-26", "2026-10-30", now=NOW)
-check("--from 2026-10-26 --to 2026-10-30: 26 Oct 00:00 to 31 Oct 00:00 UTC (both days in), no --timespan, the same in four time zones",
+check("to: to UTC (both days in), no --timespan, the same in four time zones",
       len(seen) == 1 and wf["kql"] == "TimeGenerated >= datetime(2026-10-26T00:00:00Z) and TimeGenerated < datetime(2026-10-31T00:00:00Z)"
       and wf["timespan"] is None and D.window(None, "2026-10-26T09:30", None, now=NOW)["start"] == "2026-10-26T09:30:00Z")
 

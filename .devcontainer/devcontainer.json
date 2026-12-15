@@ -1,0 +1,16 @@
+{
+  "name": "Lantern",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "python run-local.py --install",
+  "postAttachCommand": "python run-local.py --no-browser",
+  "forwardPorts": [8001, 8002],
+  "portsAttributes": {
+    "8001": { "label": "Workbench", "onAutoForward": "openBrowser" },
+    "8002": { "label": "Visitor guide", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-azuretools.vscode-bicep"]
+    }
+  }
+}

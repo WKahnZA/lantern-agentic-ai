@@ -70,7 +70,7 @@ def test_first_public_domain_decision_asks_a_person_to_confirm():
 
 
 def test_r0_practical_information_is_the_museums_own_text():
-    """v0.2 (5 Oct 2026, ADR-012 amendment 3): record_type info -> LICENSED_PUBLIC by rule, no judgement, no image; only on that type."""
+    """record_type info -> LICENSED_PUBLIC by rule, no judgement, no image; only on that type."""
     info = {"record_type": "info", "category": "hours", "title": "Horaires d'ouverture", "author": "MNAR — Service des publics (fictional)", "date": "2026-09-29", "description": "Le musée est ouvert tous les jours sauf le mardi."}
     d = c.licences(c.decide(info, TODAY), info, True, None)
     assert d.rights_status == "LICENSED_PUBLIC" and d.rule == "R0" and d.needs_human is False
@@ -313,9 +313,9 @@ def test_a_communes_gift_is_neither():
 
 
 def test_the_deposit_field_is_a_place_read_with_the_same_clause_test():
-    """v0.5.2: the deposit field (Lieu de dépôt) speaks through its PLACE - a ban in it is no deposit; « dépôt du … » names no place
-    and, without a deposit in the legal status, no deposit received (v0.5.1 read it as one); SYN-0004 (its legal status says « dépôt »)
-    keeps its credit in the deposit field's words."""
+    """the deposit field (Lieu de dépôt) speaks through its PLACE - a ban in it is no deposit; « dépôt du … » names no place, without a
+    deposit in the legal status, no deposit received (read it as one); SYN-0004 (its legal status says « dépôt ») keeps its credit in
+    the deposit field's words."""
     assert c.deposit_clause({"deposit": "interdiction de prêt et de dépôt"}) is None and c.placed_at({"deposit": "interdiction de prêt et de dépôt"}) is None
     rec = {"legal_status": CONDE["000PE018875"], "deposit": "Dépôt du Musée du Louvre"}
     assert c.deposit_clause(rec) is None and c.placed_at(rec) is None and c.deposit_place(rec) is None, (c.deposit_clause(rec), c.placed_at(rec))

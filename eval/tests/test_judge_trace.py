@@ -1,12 +1,11 @@
-"""Offline checks for unit 52's measurement (21 Oct 2026; 52b: trace_eval v1.2 - the origin, the known links listed, the M13 line): eval/trace_eval.py --model (Trace v1.0's reading, replayed from
-the recorded answers) and eval/judge_trace.py (a judge reads each kept link against its quote), end to end into a temporary folder.
+"""Offline checks for 's measurement (52b: trace_eval - the origin, the known links listed, the M13 line): eval/trace_eval.py --model (Trace's reading, replayed from the recorded answers) and
+eval/judge_trace.py (a judge reads each kept link against its quote), end to end into a temporary folder.
 No Azure, no network, no model: sockets are blocked and every attempt is counted. Run: python eval/tests/test_judge_trace.py
 
-52f (22 Oct 2026): judge-trace v1.2 - the judge's role list gains Trace v1.2.2's four sides, each with Trace's own line (read from
-trace_model.py), and two SIDE controls (real quotes of the provenance set, a holder put on the wrong side) in a call of their own: six
-controls on a file shaped like 52e's live one. Two checks rewritten on purpose (the dry run's and the estimate's counts); nine new,
-among them a recorded verdict set replayed - the seven links of 52e's live run that the judge v1.1 rejected (STAGED/52f-judge-new-roles/
-INPUTS.md), with its verdicts as printed - and the live path run end to end with the judge's answers stood in (no model)."""
+52f: judge-trace - the judge's role list gains Trace's four sides, each with Trace's own line (read from trace_model.py), and two SIDE controls (real quotes of the provenance set, a holder put on
+the wrong side) in a call of their own: six controls on a file shaped like 52e's live one. Two checks rewritten on purpose (the dry run's and the estimate's counts); nine new, among them a
+recorded verdict set replayed - the seven links of 52e's live run that the judge rejected, with its verdicts as printed - and the live path run end to end with the judge's answers stood in (no
+model)."""
 from __future__ import annotations
 import socket
 
@@ -60,15 +59,15 @@ try:
     rc, text = quiet(te.main)
     doc = json.load(open(out, encoding="utf-8")) if os.path.exists(out) else {}
     s = doc.get("summary") or {}
-    check("trace_eval --offline --model runs Trace v1.0 with the recorded answers and says it is a dry run of the scorer", rc == 0 and "REPLAYED from recorded answers" in text
+    check("trace_eval --offline --model runs Trace with the recorded answers and says it is a dry run of the scorer", rc == 0 and "REPLAYED from recorded answers" in text
           and "(DRY RUN - recorded answers)" in text and doc.get("model", {}).get("kind") == "recorded answers")
-    check("the F-16 targets hold with the reading: flagged 4 of 4, false flags 0 of 1, invented 0 (the model's links included)",
+    check("the targets hold with the reading: flagged 4 of 4, false flags 0 of 1, invented 0 (the model's links included)",
           s.get("flagged_where_applies") == "4 of 4" and s.get("false_flags") == "0 of 1" and s.get("met", {}).get("invented") is True and s.get("model", {}).get("invented") == 0)
     check("the new measures are printed: known links (recall), extra links for a person, leads, suggestions, time p50 / p95, tokens and cost",
           "known links 25 of 25" in text and "EXTRA (for a person): P3" in text and "leads 15" in text and "suggestions 10" in text
           and "TIME Trace an object: p50" in text and "TOKENS an object:" in text)
     check("recorded answers carry no tokens: the cost line says so (never a guess)", "not computed (no tokens reported)" in text)
-    check("52b (trace_eval v1.2): the origin found is counted (2 of 5 with the recorded answers) and each object's known links are listed",
+    check("52b: the origin found is counted (2 of 5 with the recorded answers) and each object's known links are listed",
           s.get("model", {}).get("origin_found") == "2 of 5" and "ORIGIN found 2 of 5" in text and "known found: Hans Wendland, Walter Andreas Hofer" in text)
     check("52b: one M13 line is printed and stored, each figure with its kind, the stated allowance and assumption named, the replay said",
           "M13 line (paste into the measurement plan's M13 row" in text and s.get("m13_line", "").startswith("M13 · provenance set")
@@ -114,7 +113,7 @@ try:
     v11 = jt.SYSTEM.replace(", " + ", ".join(SIDES) + "; or null", "; or null", 1)
     for r in SIDES:
         v11 = v11.replace(f"; {r}: {TM.ROLE_LINES[r]}", "", 1)
-    check("52f: nothing else in the prompt changed - less the four names and their four lines it is v1.1's, byte for byte (md5 8b79421c...); "
+    check("52f: nothing else in the prompt changed - less the four names and their four lines it is 's, byte for byte (md5 8b79421c...);"
           "the instructions' other lines, the failure modes and v1.1's five glosses as they were",
           hashlib.md5(v11.encode("utf-8")).hexdigest() == "8b79421c94613f60f9795703a1b11568"
           and sorted(jt.FAILURE_MODES) == ["how_misread", "merged_events", "not_a_holder", "other", "wrong_date", "wrong_place", "wrong_role"]
@@ -148,7 +147,7 @@ try:
                          + [{"id": "P1", "source_ref": "SYN-0003", "payload": {"model_links": []}}]})
     items = jt.items_of(jt.load_results([f52e]))
     side = items[-1]
-    check("52f: six controls on a file shaped like 52e's - the four v1.1 makes (one per chain, as before) and the two side controls, last, in a "
+    check("52f: six controls on a file shaped like 52e's - the four makes (one per chain, as before) and the two side controls, last, in a"
           "call of their own (S1 Heinrich Hoffmann as received_on_deposit, S2 the République Fédérale d'Allemagne as received_back: each the "
           "side Trace's own rule does not read); none without a chain",
           [it["id"] for it in items] == ["P2", "P3", "P4", "P5", "sides"] and [sum(1 for l in it["links"] if l["control"]) for it in items] == [1, 1, 1, 1, 2]
@@ -194,7 +193,7 @@ try:
         res, spend = jt.run_judge(items, Replay(rec_22oct), 1.0, None)
     s22 = jt.summarise(res)
     per = {r["id"]: sum(1 for l in r["links"] if not l["control"] and r["verdicts"][l["id"]]["supported"] == NS) for r in res if not r.get("controls_only")}
-    check("52f: a recorded verdict set replayed - 22 Oct's seven, as printed: 7 not supported, all wrong_role (P2 3, P3 1, P4 2, P5 1), "
+    check("52f: a recorded verdict set replayed - 's seven, as printed: 7 not supported, all wrong_role (P2 3, P3 1, P4 2, P5 1),"
           "the controls 4 of 4 as then; the side controls, unanswered then, count as no verdict - never as agreement (4 of 6)",
           s22["links"] == 9 and s22["supported"] == {"not_supported": 7, "supported": 2} and list(s22["failure_modes"]) == [WR]
           and s22["failure_modes"][WR]["count"] == 7 and per == {"P2": 3, "P3": 1, "P4": 2, "P5": 1} and s22["chains"] == 4

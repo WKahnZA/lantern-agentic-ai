@@ -1,4 +1,4 @@
-"""Offline checks for F-15 (unit 27, 16 Oct 2026): eval/judge_folio.py - a judge model scores Folio's proposals, field by field.
+"""Offline checks for eval/judge_folio.py - a judge model scores Folio's proposals, field by field.
 Run: python eval/tests/test_judge_folio.py
 No Azure, no network, no store, no settings: sockets are blocked and every attempt is counted (the last lines say how many).
 The judge model is a stand-in that answers as a judge would (JSON); the score files are written to a temporary folder, removed.
@@ -57,10 +57,10 @@ try:
     runs = jf.load_runs([p_run, p_res])
     items = jf.proposals(runs)
     check("two files with the same answers give each proposal once", len(items) == 2)
-    check("the rule verdicts come from the newest runner (v1.2)", all(it["rules"]["title_display"]["_runner"].endswith("v1.2-2026-10-16") for it in items))
+    check("the rule verdicts come from the newest runner", all(it["rules"]["title_display"]["_runner"].endswith("v1.2-2026-10-16") for it in items))
     check("what Folio had is carried: the notice, its sources, the photograph flag",
           items[0]["notice"]["technique"] == "huile sur toile" and "technique" in items[0]["sources_available"] and items[0]["image_sent"] is False)
-    check("the photograph's fields follow the answering Folio's rules (v0.8.0: + inscription)", "inscription" in items[0]["photo_fields"])
+    check("the photograph's fields follow the answering Folio's rules", "inscription" in items[0]["photo_fields"])
     jf.write_json(os.path.join(tmp, "x.json"), {"a": 1})
     try:
         jf.load_runs([os.path.join(tmp, "x.json")]); check("not a score file -> ValueError", False)

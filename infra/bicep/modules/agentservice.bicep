@@ -41,7 +41,7 @@ param roleIds object
 param apimName string
 param gatewayUrl string
 param staffSubscriptionName string = 'caller-agents'
-@description('Unit 57: the AI Gateway is in force (main.bicep: the portal step done, aiGatewayUrls and aiGatewayKeys set).')
+@description('The AI Gateway is in force (main.bicep: the portal step done, aiGatewayUrls and aiGatewayKeys set).')
 param throughAiGateway bool = false
 @description('The staff project\'s AI Gateway URL from the Foundry portal (main.bicep: aiGatewayUrls.staff).')
 param aiGatewayStaffUrl string = ''

@@ -1,5 +1,5 @@
-"""Offline checks for F-16 (unit 27, 16 Oct 2026): eval/provenance_set.json and eval/trace_eval.py - the provenance test set and
-its scorer, Trace (src/agents/trace_core.py) called as its own tests call it, never changed.
+"""Offline checks for eval/provenance_set.json and eval/trace_eval.py - the provenance test set and its scorer, Trace
+(src/agents/trace_core.py) called as its own tests call it, never changed.
 Run: python eval/tests/test_trace_eval.py
 No Azure, no network, no store, no settings: sockets are blocked and every attempt is counted (the last lines say how many).
 The live path is exercised with a stand-in for the national catalogue; every file it writes is in a temporary folder, removed.

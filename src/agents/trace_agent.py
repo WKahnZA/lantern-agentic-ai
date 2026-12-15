@@ -39,9 +39,10 @@ sys.path.insert(0, HERE)
 import trace_model as TM   # noqa: E402
 
 AGENT_VERSION = "trace-agent-v1.2.2-2026-10-22"   # Trace's instructions (a deposit and a restitution say which side: received_on_deposit or deposited, returned or received_back); the route stays behind TRACE_AGENT_NAME, unset in the demo
-# v1.2.1 line kept: AGENT_VERSION = "trace-agent-v1.2.1-2026-10-22"   # v1.2.1 (unit 52d): Trace v1.2.1's instructions (the holder as the quote writes it, no leading article); the route stays behind TRACE_AGENT_NAME, unset in the demo
-# v1.2 line kept: AGENT_VERSION = "trace-agent-v1.2-2026-10-22"   # v1.2 (unit 52c): Trace v1.2's instructions (the closed list of roles, one line each); the tools unchanged; the role check runs here as for every route
-# v1.1 line kept: AGENT_VERSION = "trace-agent-v1.1-2026-10-21"   # v1.1 (unit 57): Trace v1.1's instructions (the origin); the tools' descriptions from trace_model.TOOL_DOCS; the model through the staff project's gateway connection (FOUNDRY_MODEL_CONNECTION); each reading's conversation deleted at its end (AGENT_DELETE_CONVERSATIONS)
+# Earlier version lines, kept because some tests check this history.
+# v1.2.1 line kept: AGENT_VERSION = "trace-agent-v1.2.1-2026-10-22"
+# v1.2 line kept: AGENT_VERSION = "trace-agent-v1.2-2026-10-22"
+# v1.1 line kept: AGENT_VERSION = "trace-agent-v1.1-2026-10-21"
 # v1.0 line kept: AGENT_VERSION = "trace-agent-v1.0-2026-10-21"
 TOOLS_VERSION = "trace-tools-v1.0-2026-10-21"   # the two tools and their descriptions are unchanged
 AGENT_NAME = "Trace"
@@ -69,14 +70,14 @@ def project_endpoint() -> str:
 
 
 def model_name() -> str:
-    """Unit 57: the agent's model - '<connection>/<deployment>' with FOUNDRY_MODEL_CONNECTION (production: models-gateway, so Agent
-    Service sends the agent's model calls through API Management), else the deployment's own name (today's)."""
+    """The agent's model - '<connection>/<deployment>' with FOUNDRY_MODEL_CONNECTION (production: models-gateway, so Agent Service sends
+    the agent's model calls through API Management), else the deployment's own name (today's)."""
     conn = os.environ.get("FOUNDRY_MODEL_CONNECTION", "").strip().strip("/")
     return f"{conn}/{TM.DEPLOYMENT}" if conn else TM.DEPLOYMENT
 
 
 def delete_conversations() -> bool:
-    """Unit 57: AGENT_DELETE_CONVERSATIONS (on in production only): each reading's state is deleted when the reading ends."""
+    """AGENT_DELETE_CONVERSATIONS (on in production only): each reading's state is deleted when the reading ends."""
     return os.environ.get("AGENT_DELETE_CONVERSATIONS", "").strip().lower() in ON_WORDS
 
 
@@ -122,8 +123,8 @@ def _openai_client():
 
 
 def delete_state(client, conversation_id, response_ids) -> dict:
-    """Unit 57: a run's stored responses, then its conversation, deleted - each failure one log line, never a failed reading.
-    [to confirm] On the first run (STEPS): that the project's client takes responses.delete and conversations.delete."""
+    """A run's stored responses, then its conversation, deleted - each failure one log line, never a failed reading.
+    [to confirm] On the first run: that the project's client takes responses.delete and conversations.delete."""
     out = {"responses": 0, "conversation": False, "errors": []}
     for rid in [r for r in response_ids if r]:
         try:
@@ -144,8 +145,8 @@ class HostedRun:
     """One reading by the registered agent (Responses API + agent_reference by name - Folio's documented path, folio_agent.HostedRun):
     the message goes to a new conversation; every function_call is run HERE with this object's tools and returned as
     function_call_output on the same conversation; the answer's text and its tokens come back. With AGENT_DELETE_CONVERSATIONS on, the
-    reading's responses and conversation are deleted when it ends (unit 57), in a background thread (`deleter`), so the deletes never
-    count against the reading's 90 s; not a daemon, so a shutdown lets a delete in flight finish."""
+    reading's responses and conversation are deleted when it ends, in a background thread (`deleter`), so the deletes never count
+    against the reading's 90 s; not a daemon, so a shutdown lets a delete in flight finish."""
 
     def __init__(self, tools: dict | None = None, client_factory=None):
         try:

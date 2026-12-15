@@ -1,4 +1,4 @@
-﻿# role-assignments.ps1 - Lantern, D-05 part 2 (v8.2 26 Oct 2026, unit 69: id-visitor gets Cognitive Services Speech User on the
+﻿# role-assignments.ps1 - Lantern, D-05 part 2 (v8.2 26 Oct 2026, id-visitor gets Cognitive Services Speech User on the
 # Foundry resource - the guide's voice; v8.1 9 Oct 2026: every role is RESOLVED against the subscription's role definitions before
 # use - by GUID where one is pinned, else by name - and a role that does not exist stops the script with its name instead of failing mid-run;
 # the Foundry data-plane role "Azure AI User" was renamed "Foundry User" (same GUID 53ca6127-...), which v8 missed; v8 8 Oct 2026 night: id-agents gets the Foundry data-plane role on the Foundry resource - the

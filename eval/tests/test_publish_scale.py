@@ -337,7 +337,7 @@ try:
     finally:
         if _old42 is None: os.environ.pop("MUSEUM_PHOTO_POLICY", None)
         else: os.environ["MUSEUM_PHOTO_POLICY"] = _old42
-    check('a museum photograph is cleared again on the put-back (holder museum, cleared), field by field as the Workbench v5.40 writes it',
+    check('a museum photograph is cleared again on the put-back (holder museum, cleared), field by field as the Workbench writes it',
           back42 == want42 and back42["media_rights_holder"] == "museum" and back42["media_cleared"] is True and out42["payload"]["media_cleared"] is False
           and ps.media_of([{"type": "MediaAttached", "seq": 2, "payload": {"a": 1}}, {"type": "MediaAttached", "seq": 3, "payload": {"b": 2}}]) == {"b": 2} and ps.media_of([]) is None)
     syn4_out = ps.decide_again({"seq": 5, "payload": {"rights_status": "PUBLIC_DOMAIN", "rule": "R4"}}, "UNDETERMINED", ps.REASON_OUT.format(run="x"), FX["SYN-0004"])
@@ -638,7 +638,7 @@ try:
     code = ps.main(["--each", "5", "--out", os.path.join(d, "publish_scale.json")], container=DeadStore(), index=ReadOnlyIndex(FakeIndex()),
                    clock=lambda: 0.0, sleep=lambda s: None, ts=lambda: "2026-10-19T12:00:00+00:00", ask=lambda p="": "",
                    pool_file=os.path.join(d, "none.json"), eval_file=os.path.join(d, "none2.json"), say=lines.append)
-    check("a dev box that cannot read the store (not signed in): one plain message, exit 2, nothing written, no record",
+    check("a workstation that cannot read the store (not signed in): one plain message, exit 2, nothing written, no record",
           code == 2 and any("could not read the event store or the public index" in x for x in lines) and any("az login" in x for x in lines)
           and not os.path.exists(os.path.join(d, "publish_scale.json")), lines)
 
@@ -676,7 +676,7 @@ try:
     a = ps.args_of(["--each", "5"])
     check("the switches: one of --each/--batch/--restore/--selftest; limits on N and --real; defaults poll 2 s, timeout 180 s, the record eval/publish_scale.json",
           not bad and a.poll == 2.0 and a.timeout == 180.0 and a.real == 0 and not a.dry_run and a.out == os.path.join(EVAL, "publish_scale.json"), bad)
-    check("times shown in the dev box's own clock (HH:MM:SS); a missing time shows dashes",
+    check("times shown in a workstation's own clock (HH:MM:SS); a missing time shows dashes",
           re.fullmatch(r"\d\d:\d\d:\d\d", ps.local_hms("2026-10-19T12:00:00+00:00")) and ps.local_hms(None) == "--:--:--")
 finally:
     shutil.rmtree(TMP, ignore_errors=True)

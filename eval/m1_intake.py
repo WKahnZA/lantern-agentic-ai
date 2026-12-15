@@ -1,8 +1,8 @@
-r"""m1_intake.py - the objects for M1: cataloguing an object that arrives with NO record (16 Oct 2026; design note
+r"""m1_intake.py
 
-Alex, 15 Oct 15:54: "the 5x claim is an object with no record and manual cataloguing - don't forget that part". This script makes
+"the 5x claim is an object with no record and manual cataloguing - don't forget that part". This script makes
 those objects: copies of works already in the store, registered as NEW test objects with no catalogue record. What arrives with each
-one is set by --inputs (one value for the whole set; the brief: the Cataloguing Agent "proposes metadata from images and archives"):
+one is set by --inputs:
   archive (b, the default) - the photograph (its embedded metadata stripped), the inventory number, the measurements, AND the object's
           archive entry: its line in the regulatory inventory (arrêté du 25 mai 2004, annexe 1.a), built from the work's own register-type
           fields only - designation, materials and techniques, measurements, author and date as registered, mode and date of acquisition
@@ -11,9 +11,9 @@ one is set by --inputs (one value for the whole set; the brief: the Cataloguing 
   photo   (a) - the photograph, the inventory number and the measurements only.
 The assisted half gets Folio's proposal before the session; the manual half gets nothing. Each work's own records (its national-catalogue
 notice and the museum's copy, one reference in the stand-in collection) and every test object of the set are held back from Folio's
-lookups (FOLIO_WITHHOLD, folio_tools.py v0.1.1).
+lookups.
 
-On the dev box, from <repo>\eval:
+On a workstation, from <repo>\eval:
   python m1_intake.py plan --n 6        draw 6 pairs + 2 spares, read-only; writes sessions\M1-intake-<date>.json, which is SEALED:
                                         it holds the held-back records - never open it in front of the person timed
                                         (--inputs photo for (a); the default is archive, (b))
@@ -23,13 +23,12 @@ On the dev box, from <repo>\eval:
   python m1_intake.py register <set>    3 events per object (ObjectRegistered, MetadataImported, MediaAttached) and the photograph
                                         copied with its metadata stripped; no assistant is asked; a second run writes nothing
   python m1_intake.py propose <set>     Folio on the assisted half only (folio_core.py, photograph read, hold-back on, direct route);
-                                        Folio's own seconds are printed - they belong to M7, never to M1's timed time. v1.2: they
+                                        Folio's own seconds are printed - they belong to M7, never to M1's timed time. they
                                         are kept beside the set (<set>-folio.json) for the score, which shows them beside the review
-                                        time and never in it; each line also counts Bar v2's eleven fields
-  python m1_intake.py status <set>      read-only: ready or not, object by object (v1.2: an assisted-only set is ready with no
+  python m1_intake.py status <set>      read-only: ready or not, object by object (an assisted-only set is ready with no
                                         by-hand half)
   python m1_intake.py selftest          offline checks - no store, no network, nothing of the machine's
-<set> may be a bare file name (eval\sessions). (--set B draws a second, separate set; Alex: one sitting, 6 + 6, no second run.)
+<set> may be a bare file name (eval\sessions).
 """
 from __future__ import annotations
 import argparse, datetime, io, json, os, random, re, subprocess, sys, time
@@ -43,7 +42,7 @@ VERSION = "m1-intake-v1.2-2026-10-16"   # v1.2: plan --assisted-only (n works + 
 POOL_FILE = os.path.join(REPO, "data", "demo", "demo-set.json")
 EVAL_FILE = os.path.join(REPO, "data", "eval", "echo_questions.json")
 OPEN_LICENCE_FILE = os.path.join(REPO, "data", "curated", "images_open_licence.json")
-EXAMPLE_REF = "M1111160009707"   # the design note's worked example (Boilly, Petit Palais PDUT1983) - read in the note, so never drawn
+EXAMPLE_REF = "M1111160009707"   # read in the note, so never drawn
 IMAGES_ACCOUNT_URL = os.environ.get("IMAGES_ACCOUNT_URL", "https://stmuseumdemo002.blob.core.windows.net")
 IMAGES_CONTAINER = os.environ.get("IMAGES_CONTAINER", "images")
 MUSEUM = "Musée National des Arts Réunis"
@@ -294,7 +293,7 @@ def shared_run(a, b, n: int = 8) -> bool:
 
 def copy_flags(record: dict, held: dict, given: dict | None = None) -> list[str]:
     """What, in a validated record (or a proposal), reads like the held-back record: the same title; eight words in a row shared with its
-    description or history. What the archive entry gave (v1.1, inputs b: the registered designation) is a source, never a flag.
+    description or history. What the archive entry gave (inputs b: the registered designation) is a source, never a flag.
     Flags are read with the person - a match can be honest (a title the object carries)."""
     flags = []
     title_given = bool(norm(held.get("title"))) and norm(held.get("title")) in norm(" ".join(str(v) for v in (given or {}).values()))
@@ -310,7 +309,7 @@ def copy_flags(record: dict, held: dict, given: dict | None = None) -> list[str]
 def draw(by_obj: dict, n: int = 6, spares: int = 2, seed: int = 34, exclude: set = frozenset(), name: str = "M1-intake",
          year: int = 2026, photo_ok=lambda ref: True, inputs: str = "archive", assisted_only: bool = False) -> dict:
     """Choose n pairs (+ spares) of works nobody has handled; a coin toss in each pair; inventory numbers in a shuffled order.
-    v1.2 assisted_only: n works in the same mix (one per slot, the slots numbered like the pairs) + the spares, every one with Folio."""
+    assisted_only: n works in the same mix (one per slot, the slots numbered like the pairs) + the spares, every one with Folio."""
     why: dict = {}
     eligible = {g: [] for g, _w in GROUPS}
     for ref, evs in sorted(by_obj.items()):
@@ -444,7 +443,7 @@ def plan(a) -> int:
 
 # ----------------------------------------------------------------------------- 2 register (writes to the store)
 class AzureBlobs:
-    """The museum's images container through the dev box's identity: names, read, write."""
+    """The museum's images container through a workstation's identity: names, read, write."""
     def __init__(self):
         from azure.identity import DefaultAzureCredential
         from azure.storage.blob import ContainerClient
@@ -472,7 +471,7 @@ def now_iso() -> str:
 
 def registration_events(o: dict, set_name: str, photo: dict | None, ts=now_iso, design: str = "paired") -> list:
     """The three events of one test object - what arrives with an object, and nothing else (no title, maker, date or text).
-    v1.2: the test marker also says the set's design (paired, or assisted-only: no by-hand half)."""
+    the test marker also says the set's design (paired, or assisted-only: no by-hand half)."""
     ref = o["ref"]
     def ev(seq, etype, payload):
         return {"id": f"{ref}:{seq:04d}", "objectId": ref, "seq": seq, "type": etype, "ts": ts(), "actor": ACTOR, "payload": payload, "writtenBy": VERSION}
@@ -509,7 +508,7 @@ def copy_photo(blobs, original: str, ref: str) -> dict:
 
 
 def slot_label(s: dict, o: dict) -> str:
-    """'pair k' in a paired set; v1.2: 'slot k' in an assisted-only set (one object per slot); 'spare' either way."""
+    """'pair k' in a paired set; 'slot k' in an assisted-only set (one object per slot); 'spare' either way."""
     return "spare" if o["spare"] else ("slot " if s.get("design") == "assisted-only" else "pair ") + str(o["pair"])
 
 
@@ -612,14 +611,14 @@ def propose_set(s: dict, container, runner=run_folio, base_env=None, log=print) 
 
 
 def folio_file(set_path: str) -> str:
-    """v1.2 - where Folio's own seconds are kept: beside the set file, <set>-folio.json."""
+    """where Folio's own seconds are kept: beside the set file, <set>-folio.json."""
     return re.sub(r"\.json$", "", set_path) + "-folio.json"
 
 
 def folio_seconds(s: dict, rows: list, old: dict | None = None) -> dict:
-    """v1.2 - Folio's own seconds per test object (process included), for the score to show BESIDE the person's review time, never in it
-    (protocol of 12 Oct: the proposal is waiting before the record is opened; the seconds are M7's subject). A second run keeps what an
-    earlier run measured for an object whose proposal was already there."""
+    """Folio's own seconds per test object (process included), for the score to show BESIDE the person's review time, never in it (protocol of:
+    the proposal is waiting before the record is opened; the seconds are M7's subject). A second run keeps what an earlier run measured
+    for an object whose proposal was already there."""
     kept = dict(((old or {}).get("objects")) or {})
     for r in rows:
         if "seconds" in r:
@@ -697,7 +696,7 @@ def status(a) -> int:
 
 
 def ready_for(s: dict, ready: dict) -> tuple[bool, str]:
-    """Ready or not, and the next line. v1.2: an assisted-only set needs no by-hand half - only its n with Folio's proposal waiting."""
+    """Ready or not, and the next line. an assisted-only set needs no by-hand half - only its n with Folio's proposal waiting."""
     need = s["n"]
     if s.get("design") == "assisted-only":
         if ready["assisted"] >= need:

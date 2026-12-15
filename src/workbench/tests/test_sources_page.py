@@ -224,7 +224,7 @@ check(f"every new wording exists in French and English ({len(_keys)} keys)", _ke
 
 # ---------------------------------------------------------------- 7 the routes and the rest of main.py, as written (read, not run: no FastAPI here)
 src = open(os.path.join(WB, "app", "main.py"), encoding="utf-8").read()
-sect = src[src.index("v5.37 (16 Oct 2026, unit 14): the Sources page"):]
+sect = src[src.index("v5.37: the Sources page"):]
 check("the routes: GET /sources, POST /sources/test, /sources/{sid}/save, /retest, /{action} (trust | off), GET /sources/allowed-sites.json",
       all(x in sect for x in ('@app.get("/sources"', '@app.post("/sources/test")', '@app.post("/sources/{sid}/save")', '@app.post("/sources/{sid}/retest")',
                               '@app.post("/sources/{sid}/{action}")', '@app.get("/sources/allowed-sites.json")')) and 'if action not in ("trust", "off")' in sect)

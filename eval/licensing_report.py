@@ -1,24 +1,24 @@
-r"""licensing_report.py - new licensing revenue as the system shows it: enablement and tracking (M15) - v1.0, 16 Oct 2026
+r"""licensing_report.py - new licensing revenue as the system shows it: enablement and tracking (M15)
 
-Alex, 15 Oct: "we can't guarantee income but we can show enablement and tracking". The brief's outcome "new licensing revenue" is a
-commitment (decisions log, 15 Oct 22:39); this report shows it with the system's own numbers, READ-ONLY, in four parts:
+"we can't guarantee income but we can show enablement and tracking".
+commitment; this report shows it with the system's own numbers, READ-ONLY, in four parts:
   (a) licensable assets surfaced  [measured]  objects whose text AND photograph are both clear to license, by the Workbench board's own
       definition (main.py is_licensable over the board's real objects: BOARD_SETS["licensable"]) - the count, the share of the
       collection, and the count added per week, by the Paris date the second condition became true
   (b) licensing activity  [measured]  requests, assessments, licences issued (free / paid, by tier), declined, revoked, the fees at the
       museum's own rate card (fictional, labelled), the median time from request to licence - as the board's licensing tiles count them
   (c) revenue tracked  [measured]  invoices issued (n, net, VAT, total), payments received (n, amount), outstanding - from InvoiceIssued
-      and PaymentReceived (Workbench v5.36); while there are none the report says so: not measured, never a zero
-  (c2) loans and partnerships  [measured]  (v1.2, unit 42) the money the loan agreements record - fees, costs recovered, loans at no
+      and PaymentReceived; while there are none the report says so: not measured, never a zero
+  (c2) loans and partnerships [measured] the money the loan agreements record - fees, costs recovered, loans at no
       charge (LoanTermsRecorded) - and each partnership's income, once at its latest version, with its yearly figure (PartnershipRecorded;
-      Workbench v5.40); while nothing is recorded the report says so - tracked, never a zero
-  (d) potential at collection scale  [ESTIMATE - never income]  the measured share x 600,000 objects (the brief) x the national photo
+      Workbench); while nothing is recorded the report says so - tracked, never a zero
+  (d) potential at collection scale [ESTIMATE - never income] the measured share x 600,000 objects x the national photo
       agency's published yield per image per year (measurement plan, M15, with its source), the arithmetic shown; and the payback per
       asset against M10's cost per record catalogued, read from the plan - said plainly while M10 is not measured.
-      v1.1 (unit 19) - a SECOND line, labelled an estimate on an assumption: the works whose TEXT is public domain, if the museum
+      a SECOND line, labelled an estimate on an assumption: the works whose TEXT is public domain, if the museum
       licenses its OWN photography (it holds its photographers' rights), x 600,000 x the same yield. The first line stays the measured
       share (text AND photograph clear today).
-  v1.2 (19 Oct 2026, unit 42) - a real-world figure. The licensable share is held down by photographs, not by rights: a real museum
+  a real-world figure. The licensable share is held down by photographs, not by rights: a real museum
       photographs its own works. So (a2) [measured] RIGHTS-READY: works the museum may license once it holds a cleared photograph
       (public domain, not a deposit), and those WAITING for a museum photograph, with the PHOTOGRAPH-NEXT list ranked by the signals the
       store holds (published; visitor questions; loan interest); and (d) THREE potential lines - the rights-ready share x the museum's
@@ -28,14 +28,14 @@ Test records (isSynthetic), the practical-information entries and the hidden-ans
 runs the Workbench's own read-model code (main.py's fold and BOARD_SETS, the slice its render test loads) over the same events and says
 whether the board's figures agree. Nothing is written to the store; no requester or licensee name is printed or written.
 
-On the dev box, from <repo>\eval:
+On a workstation, from <repo>\eval:
   python licensing_report.py                   the report, from the event store (read-only: load_events.get_container(create=False))
-  python licensing_report.py --json --md       also writes licensing-report-<date>.json and .md (the deck's appendix) in this folder
+  python licensing_report.py --json --md       also writes licensing-report-<date>.json .md in this folder
   python licensing_report.py --events-file F   offline, from an events file (.jsonl, .jsonl.gz or .json); a bare name is also looked
                                                for in data\backup (the nightly export of export_events.py)
   python licensing_report.py selftest          offline checks - no store, no network, nothing of the machine's
-  python licensing_report.py --photographed-share 12%    v1.2: the museum's own photographed share (default 8 %, labelled an assumption)
-  python licensing_report.py --visitor-events F          v1.2: the guide's AnswerServed events (cited works) from a file, as a signal
+  python licensing_report.py --photographed-share 12%    the museum's own photographed share (default 8 %, labelled an assumption)
+  python licensing_report.py --visitor-events F          the guide's AnswerServed events (cited works) from a file, as a signal
 Other options: --open-licence FILE (default data\curated\images_open_licence.json) · --plan FILE (docs\measurement-plan.md) ·
   --rate-card FILE · --today YYYY-MM-DD (a Paris date) · --eur-per-usd RATE with --rate-date YYYY-MM-DD (only once M10 is measured in
   dollars: the plan keeps costs in dollars, and a euro figure states its rate and date)
@@ -46,8 +46,9 @@ from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 VERSION = "licensing-report-v1.3-2026-10-26"   # request -> licence path by path, each a true median (statistics.median), as the board's two tiles
-# v1.2 line kept: VERSION = "licensing-report-v1.2-2026-10-19"   # v1.2 (unit 42): rights-ready, the photograph-next list, three photographed-share lines, a sourced yield range; rounded down
-# v1.1 line kept: VERSION = "licensing-report-v1.1-2026-10-16"   # v1.1 (unit 19): (d) gains a second line - the museum's own photography, an ESTIMATE on an assumption
+# Earlier version lines, kept because some tests check this history.
+# v1.2 line kept: VERSION = "licensing-report-v1.2-2026-10-19"
+# v1.1 line kept: VERSION = "licensing-report-v1.1-2026-10-16"
 # v1.0 line kept: VERSION = "licensing-report-v1.0-2026-10-16"
 PLAN_FILE = os.path.join(REPO, "docs", "measurement-plan.md")
 OPEN_LICENCE_FILE = os.path.join(REPO, "data", "curated", "images_open_licence.json")
@@ -57,12 +58,12 @@ BACKUP_DIR = os.path.join(REPO, "data", "backup")
 PAGES_MARK = "# ----------------------------------------------------------------------------- pages"   # main.py: the end of the read model
 BRIEF_OBJECTS = 600000
 CENT = Decimal("0.01")
-# measurement plan M15 (2 Oct): "the Rmn-Grand Palais photo agency ... reported EUR 3.5 M revenue in 2022 (+24 % on 2021) on a catalogue of
-# ~1.5 million digitised images (Rapport d'activité 2022, p. 97)". The plan is read first; these figures are the check and the fallback.
+# measurement plan M15: "the Rmn-Grand Palais photo agency ... reported EUR 3.5 M revenue in 2022 (+24 % on 2021) on a catalogue of ~1.5
+# million digitised images (Rapport d'activité 2022, p. 97)". The plan is read first; these figures are the check and the fallback.
 REF_YIELD = {"revenue_eur": Decimal("3500000"), "images": Decimal("1500000"), "year": "2022", "page": "97",
              "agency": "the Rmn-Grand Palais photo agency"}
 OPEN_WORDS = ("cc0", "cc by", "cc-by", "licence ouverte", "open licence", "domaine public", "public domain")   # main.py photograph_open
-# v1.2 (unit 42): the museum's photographed share. Until the museum supplies it, the brief's "only 8% digitised with rich metadata" stands
+# v1.2: the museum's photographed share. Until the museum supplies it, the brief's "only 8% digitised with rich metadata" stands
 # in for it - an ASSUMPTION, labelled so wherever it is printed.
 DEFAULT_PHOTOGRAPHED = Decimal("0.08")
 PHOTOGRAPHED_DEFAULT_LABEL = "assumption: the museum supplies its figure (the brief's 8 % digitised with rich metadata stands in)"
@@ -101,8 +102,8 @@ def utc(ts) -> datetime.datetime | None:
 
 
 def paris(d: datetime.datetime) -> datetime.datetime:
-    """Paris wall time for a UTC moment: UTC+2 from the last Sunday of March to the last Sunday of October at 01:00 UTC, else UTC+1 (the EU
-    rule, as Workbench v5.36's paris_date) - no time-zone database needed (a Windows box has none)."""
+    """Paris wall time for a UTC moment: UTC+2 from the last Sunday of March to the last Sunday of October at 01:00 UTC, else UTC+1 (the EU rule,
+    as Workbench's paris_date) - no time-zone database needed (a Windows box has none)."""
     def last_sunday(month):
         x = datetime.datetime(d.year, month, 31, 1, tzinfo=datetime.timezone.utc)
         return x - datetime.timedelta(days=(x.weekday() + 1) % 7)
@@ -119,7 +120,7 @@ def week_of(day: datetime.date) -> tuple[str, datetime.date]:
 
 
 def money(value) -> Decimal:
-    """An amount to the cent (half up) from what an event holds ("60.00", 60.0, 60) - through str, so 0.1 stays 0.1 (Workbench v5.36's money)."""
+    """An amount to the cent (half up) from what an event holds ("60.00", 60.0, 60) - through str, so 0.1 stays 0.1."""
     try:
         return Decimal(str(value if value not in (None, "") else "0")).quantize(CENT, rounding=ROUND_HALF_UP)
     except Exception:
@@ -158,9 +159,8 @@ def tally(tiers) -> dict:
 
 
 def median_hours(xs):
-    """v1.3 (unit 70): the true median of a path's hours (statistics.median), to 0.1 - what the board's time tiles show, each over its own
-    licences (Workbench v5.42.10). None when the path has no licence. Before v1.3 this was the board's pct(.., 0.5), the value at rank
-    round((n-1)/2): with two licences, the lower one."""
+    """the true median of a path's hours (statistics.median), to 0.1 - what the board's time tiles show, each over its own licences. None when
+    the path has no licence. Before this was the board's pct(.. 0.5), the value at rank round((n-1)/2): with two licences, the lower one."""
     if not xs:
         return None
     return round(statistics.median(xs), 1)
@@ -383,14 +383,14 @@ def photograph_open(rec: dict, open_refs) -> bool:
 
 
 def rights_ready(rec: dict) -> bool:
-    """v1.2 - main.py rights_ready (Workbench v5.40): the museum may license the work once it holds a cleared photograph of it - the rights
-    decision in force is public domain and the work is not a deposit (a paid licence on a deposit is the owner's)."""
+    """main.py rights_ready: the museum may license the work once it holds a cleared photograph of it - the rights decision in force is public
+    domain and the work is not a deposit (a paid licence on a deposit is the owner's)."""
     rd = rec.get("rights_decision") or {}
     return rd.get("rights_status") == "PUBLIC_DOMAIN" and not (rd.get("basis") or {}).get("deposit")
 
 
 def parse_share(text) -> Decimal:
-    """v1.2 - the museum's photographed share: "0.12", "12" or "12%" -> 0.12; it must lie between 0 and 1 (0 and 100 %)."""
+    """the museum's photographed share: "0.12", "12" or "12%" -> 0.12; it must lie between 0 and 1 (0 and 100 %)."""
     t = str(text).strip().replace(",", ".")
     if t.endswith("%"):
         v = Decimal(t[:-1].strip()) / 100
@@ -404,8 +404,8 @@ def parse_share(text) -> Decimal:
 
 
 def read_visitor(path: str | None, store: bool = False) -> dict:
-    """v1.2 - the guide's citations: from a file of its events, or (in store mode) the visitor-events container where a deployment keeps
-    them (the production templates' container; the demonstration logs them to Log Analytics instead). Read-only; never an error."""
+    """the guide's citations: from a file of its events, or (in store mode) the visitor-events container where a deployment keeps them (the
+    production templates' container; the demonstration logs them to Log Analytics instead). Read-only; never an error."""
     if path:
         try:
             return {"status": f"read from {os.path.basename(path)}", "cited": citations(read_events_file(find_events_file(path)))}
@@ -426,7 +426,7 @@ def read_visitor(path: str | None, store: bool = False) -> dict:
 
 
 def citations(events) -> dict:
-    """v1.2 - how often the guide cited each work: AnswerServed events (payload.cited) in the store, or read from the visitor events."""
+    """how often the guide cited each work: AnswerServed events (payload.cited) in the store, or read from the visitor events."""
     out: dict = {}
     for e in events or []:
         if isinstance(e, dict) and e.get("type") == "AnswerServed":
@@ -436,7 +436,7 @@ def citations(events) -> dict:
 
 
 def down(x) -> Decimal:
-    """v1.2 - a figure rounded DOWN to the euro (or the object): never rounded up."""
+    """a figure rounded DOWN to the euro (or the object): never rounded up."""
     return Decimal(x).quantize(Decimal(1), rounding=ROUND_DOWN)
 
 
@@ -615,8 +615,8 @@ def licence_rows(recs: list[dict]) -> list[dict]:
 
 
 def invoices_of(rec: dict, today: str) -> list[dict]:
-    """Workbench v5.36 invoices_of: each invoice with its payments, what is paid, the balance, the received share excluding VAT (paid x net /
-    total) and its state: paid · overdue · part · due."""
+    """Workbench invoices_of: each invoice with its payments, what is paid, the balance, the received share excluding VAT (paid x net / total) and
+    its state: paid · overdue · part · due."""
     evs = rec.get("invoice_events") or []
     pays: dict = {}
     for e in evs:
@@ -979,8 +979,8 @@ def load_workbench(main_path: str = WORKBENCH_MAIN) -> tuple[dict, str]:
 
 
 def workbench_figures(ns: dict, events: list[dict], open_refs) -> dict:
-    """The board's licensing figures by main.py's own code: the licensable sets over the board's universe as it is, the activity tiles over
-    the same universe with the test records taken out (the v5.35 activity tiles count every object of the collection)."""
+    """The board's licensing figures by main.py's own code: the licensable sets over the board's universe as it is, the activity tiles over the
+    same universe with the test records taken out (the activity tiles count every object of the collection)."""
     ns["_open_refs"] = set(open_refs)
     evs = json.loads(json.dumps(events, default=str))
     evs.sort(key=lambda e: (str(e.get("objectId")), int(e.get("seq") or 0)))

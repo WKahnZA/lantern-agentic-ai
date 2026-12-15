@@ -1,18 +1,18 @@
-"""judge_core.py - the F-15 judge's core, shared by the evaluation and by Loupe (unit 53, 21 Oct 2026).
+"""judge_core.py - the judge's core, shared by the evaluation and by Loupe.
 
-Moved here, word for word, from eval/judge_folio.py (F-15, unit 27): the judge's prompt (SYSTEM), its fixed answers (FAITHFUL,
-GAP), its failure modes and the parser of its JSON. eval/judge_folio.py imports them and keeps its options, its files and its
-tests; the agent host's Loupe asks the same judge about a live proposal when LOUPE_JUDGE is on (host v0.8.1).
+Moved here, word for word, from eval/judge_folio.py: the judge's prompt (SYSTEM), its fixed answers (FAITHFUL, GAP), its failure
+modes and the parser of its JSON. eval/judge_folio.py imports them and keeps its options, its files and its tests; the agent host's
+Loupe asks the same judge about a live proposal when LOUPE_JUDGE is on.
 
-The design rule (Alex, 21 Oct 2026): a model reads and proposes; rules decide and guard; a person signs. Here the model only
-reads: it answers, field by field, whether a value is in the sources Folio had. Code keeps the rest:
+The design rule: a model reads and proposes; rules decide and guard; a person signs. Here the model only reads: it answers, field by
+field, whether a value is in the sources Folio had. Code keeps the rest:
   - every answer must be one of the fixed words below, or it is "no_verdict" - counted, never guessed;
   - the judge proposes no value and no link, so there is nothing of its own to check against a source;
   - a judge "no" adds a flag on Loupe's check; nothing the judge says removes a flag the rules raised;
-  - one rubric rule in code (inscription_rule, the brief's addition of 21 Oct 12:54): an inscription Folio read on the photograph -
-    marked « lue sur la photographie, à confirmer » (read_from "photograph", to_confirm) - is "cannot tell: the photograph, to
-    confirm", never the photograph_claim failure: the judge cannot see the photograph (on 21 Oct it counted 22 of 275 gpt-5.4 fields
-    as relying on it, every example an inscription). Any other field resting on the photograph stays a failure.
+  - one rubric rule in code: an inscription Folio read on the photograph - marked « lue sur la photographie, à confirmer »
+    (read_from "photograph", to_confirm) - is "cannot tell: the photograph, to confirm", never the photograph_claim failure: the
+    judge cannot see the photograph (it counted 22 of 275 gpt-5.4 fields as relying on it, every example an inscription). Any other
+    field resting on the photograph stays a failure.
 Pure functions: no Azure, no network (tested offline - src/agents/tests/test_loupe_judge.py, eval/tests/test_judge_folio.py).
 """
 from __future__ import annotations
@@ -75,13 +75,13 @@ def parse_verdicts(text: str, fields: list[str]) -> dict:
 
 
 def messages(evidence: dict, fields: list[dict]) -> list[dict]:
-    """The judge's two messages: its standing text, then EVIDENCE and FIELDS as one JSON (the F-15 shape)."""
+    """The judge's two messages: its standing text, then EVIDENCE and FIELDS as one JSON."""
     user = json.dumps({"EVIDENCE": evidence, "FIELDS": fields}, ensure_ascii=False, default=str)
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
 
 def max_tokens(n_fields: int) -> int:
-    """The answer's room, as the F-15 run gave it (a verdict line of at most 25 words per field, plus the model's reasoning)."""
+    """The answer's room, as the run gave it (a verdict line of at most 25 words per field, plus the model's reasoning)."""
     return OUT_TOKENS_PER_FIELD * max(1, n_fields) + 800
 
 
@@ -144,7 +144,7 @@ def sources_available(notice: dict, image_sent: bool, tools_used: list) -> list[
 
 
 def live_fields(proposal: dict, key=_key) -> list[dict]:
-    """The FIELDS block for a live proposal - the F-15 field_specs shape, over Folio's eleven fields as the proposal holds them."""
+    """The FIELDS block for a live proposal - the field_specs shape, over Folio's eleven fields as the proposal holds them."""
     out = []
     for field in FIELDS:
         spec = (proposal or {}).get(field)
@@ -160,7 +160,7 @@ def live_fields(proposal: dict, key=_key) -> list[dict]:
 
 
 def live_evidence(notice: dict, tools_used: list, image_sent: bool, prompt_version) -> dict:
-    """The EVIDENCE block for a live proposal - what Folio was given, as the F-15 judge sees it (never the photograph itself)."""
+    """The EVIDENCE block for a live proposal - what Folio was given, as the judge sees it (never the photograph itself)."""
     tools = [{"tool": u.get("tool"), "by": u.get("by"), "result": str(u.get("en") or u.get("fr") or "")[:600]}
              for u in tools_used or [] if isinstance(u, dict)]
     return {"record": notice or {}, "lookups": tools, "sources_available": sources_available(notice, image_sent, tools_used),

@@ -27,6 +27,8 @@ The first run creates `.venv-local` and installs the two apps' packages. Then it
 - the Workbench at http://localhost:8001: choose a person to sign in as (the sign-in is simulated), then review, edit and sign;
 - the visitor guide at http://localhost:8002, with placeholder answers.
 
+**In your browser instead:** open the repository in GitHub Codespaces (the button at the top of the README). The codespace installs the packages and starts both apps, and the Workbench opens in a new tab.
+
 Your changes are kept in `.local/`. `python run-local.py --reset` starts again from the sample. The assistants do not run on a laptop: the sample already holds their drafts, and a request to ask them again waits until they run on Azure.
 
 ## 3. Run the tests

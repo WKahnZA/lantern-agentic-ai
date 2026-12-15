@@ -1,26 +1,25 @@
-"""maquette_model.py - Maquette v0.4.0's model step: groups by meaning (unit 53, 21 Oct 2026; switch MAQUETTE_MODEL, default off).
+"""maquette_model.py - Maquette's model step: groups by meaning (switch MAQUETTE_MODEL, default off).
 
-The design rule (Alex, 21 Oct 2026): a model reads and proposes; rules decide and guard; a person signs. Here:
+The design rule: a model reads and proposes; rules decide and guard; a person signs. Here:
   1. CANDIDATES BY MEANING - what exists: the research index's vector field (contentVector, text-embedding-3-large, 3,072 numbers,
      filled by data/project_research.py) is asked for the works nearest to the theme's embedding; if the index cannot answer, the
      embeddings deployment embeds the eligible works themselves (kept in memory per replica). Only works maquette.eligible() allows
      (PUBLISHED, in the collection, inside the year and domain boxes) are candidates - at most 24.
   2. THE MODEL PROPOSES up to 4 groups - a title, a one-line reason naming the fields it read, the works.
   3. CODE KEEPS (maquette.keep_groups): works among the candidates and published, fields the works hold, quotes their records hold.
-     Feasibility stays v0.3.0's rules, work by work. The page shows the runtime (model:<deployment>).
-Time budget 15 s for the curator's click (MAQUETTE_BUDGET_S); on a time-out, an error or a refusal the page shows v0.3.0's word
-grouping with a plain note - never an empty page.
+     Feasibility stays 's rules, work by work. The page shows the runtime (model:<deployment>).
+Time budget 15 s for the curator's click (MAQUETTE_BUDGET_S); on a time-out, an error or a refusal the page shows 's word grouping
+with a plain note - never an empty page.
 
-Route (Alex, 21 Oct 13:23: "Through the gateway"): the embeddings and the model go through the gateway's staff key, as the agent
-host's model client does - APIM_GATEWAY_URL and APIM_SUBSCRIPTION_KEY on the Workbench (STEPS: a Key Vault reference, as on the
-host); direct by the Workbench's identity only as the fallback, or while the gateway is not set. The research index is read by the
-same identity (Search Index Data Reader). No registered agent, no new package: the standard library's HTTP and azure-identity,
-already in the image. Tested offline with recorded answers: tests/test_maquette_model.py (post and bearer are module functions a
-test replaces).
+Route: the embeddings and the model go through the gateway's staff key, as the agent host's model client does - APIM_GATEWAY_URL and
+APIM_SUBSCRIPTION_KEY on the Workbench; direct by the Workbench's identity only as the fallback, or while the gateway is not set. The
+research index is read by the same identity (Search Index Data Reader). No registered agent, no new package: the standard library's
+HTTP and azure-identity, already in the image. Tested offline with recorded answers: tests/test_maquette_model.py (post and bearer
+are module functions a test replaces).
 
-Unit 57 (21 Oct 2026, Workbench v5.42.4 - the production design, Alex 18:55: "C: production only"): with MAQUETTE_AGENT_NAME set, the
-groups come from Maquette's registered agent in the staff project first (maquette_agent.py), then the model through the gateway, then
-direct; APIM_MODELS_URL, when set, is the gateway's models URL taken whole (the staff project's AI Gateway). Both unset in the demo:
+With MAQUETTE_AGENT_NAME set, the groups come from Maquette's registered agent in the staff project first (maquette_agent.py), then
+the model through the gateway, then direct; APIM_MODELS_URL, when set, is the gateway's models URL taken whole (the staff project's
+AI Gateway). Both unset in the demo:
 exactly's route.
 """
 from __future__ import annotations
@@ -124,7 +123,7 @@ def _model_routes() -> list[str]:
 
 
 def models_base() -> str:
-    """Unit 57: the gateway's models URL - APIM_MODELS_URL taken whole when set (the staff project's AI Gateway), else {gateway}/models."""
+    """The gateway's models URL - APIM_MODELS_URL taken whole when set (the staff project's AI Gateway), else {gateway}/models."""
     return os.environ.get("APIM_MODELS_URL", "").strip().rstrip("/") or (os.environ["APIM_GATEWAY_URL"].strip().rstrip("/") + "/models")
 
 
@@ -268,7 +267,7 @@ def ask_model(message: str, deadline: float) -> tuple[str, dict, str]:
 
 
 def _A():
-    """maquette_agent.py (unit 57) - as a package module in the container, by path in the offline tests."""
+    """maquette_agent.py - as a package module in the container, by path in the offline tests."""
     try:
         from . import maquette_agent as A
     except ImportError:
@@ -278,8 +277,8 @@ def _A():
 
 def propose(message: str, deadline: float) -> tuple[dict, str, str, dict, list]:
     """(the groups' JSON, runtime, route, tokens, what was tried): the model through the gateway, direct by identity as the fallback.
-    Unit 57 (production): with MAQUETTE_AGENT_NAME set, Maquette's agent in the staff project first - a time-out or a refusal ends the
-    step as before; any other failure, or an answer that is not the JSON asked for, goes on to the gateway. Unset: exactly as before."""
+    (production): with MAQUETTE_AGENT_NAME set, Maquette's agent in the staff project first - a time-out or a refusal ends the step as
+    before; any other failure, or an answer that is not the JSON asked for, goes on to the gateway. Unset: exactly as before."""
     tried = []
     name = os.environ.get("MAQUETTE_AGENT_NAME", "").strip()
     if name:
@@ -299,8 +298,8 @@ def propose(message: str, deadline: float) -> tuple[dict, str, str, dict, list]:
 # ----------------------------------------------------------------------------- the click
 def groups_by_meaning(theme: str, recs: list[dict], period=None, domain=None, lang: str = "fr", budget: float | None = None,
                       destination: str = "eu", today=None) -> dict:
-    """One click: candidates by meaning, the model's groups, the rules' cut - within the budget. Never raises: on any failure the
-    result says why, and the page keeps v0.3.0's word grouping. Each grouped work carries v0.3.0's feasibility, by the rules."""
+    """One click: candidates by meaning, the model's groups, the rules' cut - within the budget. Never raises: on any failure the result
+    says why, and the page keeps 's word grouping. Each grouped work carries 's feasibility, by the rules."""
     M = _M()
     b = float(budget if budget is not None else budget_s())
     t0 = time.monotonic(); deadline = t0 + b

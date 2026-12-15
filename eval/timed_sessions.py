@@ -1,42 +1,42 @@
-r"""timed_sessions.py - the timed sessions behind the two headline numbers (12 Oct 2026, night build; tracker L-05 / F-10 and L-07 / M13).
+r"""timed_sessions.py - the timed sessions behind the two headline numbers.
 
   v1.3:
       the bar - every reviewed record must meet Bar v2, the basic catalogue record (Folio's eleven fields in the national catalogue's
       form); it is the default, and --bar 7 keeps the uploaded seven-field design runnable (v1.2's card, word for word). The bar is saved
       in the plan and in every row; a session that mixes bars is not a result yet. A box with no letter or digit (« — ») is empty.
-      the assisted-only design (Alex, 15 Oct 23:39) - only the person's review and correction of Folio's waiting proposal is timed,
+      the assisted-only design - only the person's review and correction of Folio's waiting proposal is timed,
       and it is read against the museum's own figure (MUSEUM_FIGURE: here the stated working assumption, 30 min an object, 15-60): one
       neutral line each at 15 (strict), 30 (working assumption) and 60 min, strict first; --pass-at only names the line the summary calls
-      the headline (30 by default). Folio's own seconds (<set>-folio.json), an end-to-end figure and the quality (Bar v2 on every record,
+      the headline (30 by default).
       the museum's own notice) are shown beside the review time, never in it. A set with no by-hand object plans assisted only by itself.
 
-  M1  cataloguing five times faster - minutes to catalogue an object that arrives with NO record (v1.2, 16 Oct 2026; Alex 15 Oct 15:54):
+  M1 cataloguing five times faster - minutes to catalogue an object that arrives with NO record:
       by hand from nothing (its photograph, inventory number and measurements), and with Folio's proposal in front of the cataloguer;
-      the same seven-field bar both halves. Pass: assisted median <= manual median / 5. Objects: eval/m1_intake.py (design note
-      docs/design-notes/m1-no-record-test-2026-10-15.md). What arrives is the set's --inputs, the same for both halves: (b) archive
+      the same seven-field bar both halves. Pass: assisted median <= manual median / 5.
+      What arrives is the set's --inputs, the same for both halves: (b) archive
       (the default) adds the object's archive entry - its inventory register line - beside the photograph; (a) photo, without it.
   M13 provenance research time down at least 60 % - minutes to a graded ownership chain for one object: by hand from the museum's own
       texts, and reviewing Trace's chain (the curator's Read / Flag included). Pass: assisted median <= 40 % of manual.
 Same person, same kind of object, both halves; the halves alternate in blocks (A B B A) so practice favours neither.
 
-Three steps, from <repo>\eval (dev box for 1 and 3; the timer runs anywhere Python runs). File names may be bare: they are
+Three steps, from <repo>\eval (workstation for 1 and 3; the timer runs anywhere Python runs). File names may be bare: they are
 looked up in eval\sessions.
   1. python timed_sessions.py pick --measure M1                 choose the objects (read-only), write sessions\M1-plan-<date>.json
-       v1.3: --bar 7 for the uploaded seven-field bar (Bar v2 is the default); --assisted-only takes the half with Folio of a paired
+       bar 7 for the uploaded seven-field bar (Bar it is the default); --assisted-only takes the half with Folio of a paired
        set, or M13's unread chains (a set drawn with m1_intake.py plan --assisted-only is planned so by itself)
-  2. python timed_sessions.py run M1-plan-<date>.json --person "Alex"
+  2. python timed_sessions.py run M1-plan-<date>.json --person
        the stopwatch: Enter when the object's page is open (start), Enter when it is validated (stop); p pause/resume, s abandon,
-       q abandon and quit (v1.2: q while an object runs no longer saves it as done). Each M1 object prints the bar card (the one for
+       q abandon and quit (q while an object runs no longer saves it as done). Each M1 object prints the bar card (the one for
        its inputs: with the archive entry, title, author, date and technique may come from it); under a minute is flagged and asks why. Every object is saved as it finishes (sessions\M1-<date>-<person>.csv).
-  3. python timed_sessions.py score M1-<date>-Alex.csv --check-events
+  3. python timed_sessions.py score M1-<date>-.csv --check-events
        medians per half, the ratio with a 90 % interval; --check-events confirms each timed object was validated by the person in the
        store during its timing, checks the bar field by field, and compares each record with the held-back one (M1). PASS / NOT MET and
-       the slide sentence only when the test was sound - otherwise "not a result yet" and the reasons (v1.2).
-       v1.3, assisted only: the museum's figure needs no flag; --baseline-min, --baseline-range and --baseline-label give a museum's
+       the slide sentence only when the test was sound - otherwise "not a result yet" and the reasons.
+       assisted only: the museum's figure needs no flag; --baseline-min, --baseline-range and --baseline-label give a museum's
        own figure; --pass-at 15|30|60 names the headline line (30 by default); M13 adds the owners check, --sealed <owners.json>
   python timed_sessions.py selftest                              offline checks of all three (no store, no network)
-Objects (pick): M1 (v1.2, --manual-pool intake, the default) = the test objects m1_intake.py registered - manual: no proposal, never
-validated; assisted: Folio's proposal waiting. The v1.1 pools (fresh, carried) stay for the record: records that already exist do not test
+Objects (pick): M1 (manual-pool intake, the default) = the test objects m1_intake.py registered - manual: no proposal, never
+validated; assisted: Folio's proposal waiting. The pools (fresh, carried) stay for the record: records that already exist do not test
 the x5 claim, and a plan made from them says so. M13 manual = carried-over objects with a history text and no Trace chain; M13 assisted =
 objects with a Trace chain nobody has read yet. Never the demonstration pool, never fixtures, information entries or the discovery pool.
 """
@@ -172,7 +172,7 @@ def object_state(evs: list[dict]) -> dict:
 
 
 def intake_sets(by_obj: dict) -> list:
-    """v1.2 - the sets of test objects m1_intake.py registered."""
+    """the sets of test objects m1_intake.py registered."""
     return sorted({(object_state(evs).get("m1") or {}).get("set") for evs in by_obj.values()} - {None})
 
 
@@ -183,9 +183,9 @@ def pick_set(sets: list, letter: str = "") -> str | None:
 
 
 def candidates(by_obj: dict, measure: str, exclude: set, manual_pool: str = "fresh", set_name: str | None = None) -> dict:
-    """manual_pool (M1): "intake" (v1.2, the default) = the test objects of one m1_intake.py set - an object that arrived with no record:
+    """manual_pool (M1): "intake" = the test objects of one m1_intake.py set - an object that arrived with no record:
     manual = no proposal, never validated, assistants never asked; assisted = Folio's proposal waiting, never validated. "fresh" and
-    "carried" (v1.0, v1.1) take records that already exist - kept for the record, they do not test the x5 claim (15 Oct 15:54)."""
+    "carried" take records that already exist - kept for the record, they do not test the x5 claim."""
     out = {"manual": [], "assisted": []}
     if measure == "M1" and manual_pool == "intake":
         for ref, evs in sorted(by_obj.items()):
@@ -229,8 +229,8 @@ def choose(cands: dict, n: int, seed: int, manual_path: str = "") -> list[dict]:
 
 
 def choose_intake(cands: dict, n: int) -> list[dict]:
-    """v1.2 - the set is already drawn (pairs, a coin toss in each): its pairs in order, a spare only in place of a missing object of its own
-    half; blocks manual · assisted · assisted · manual, the first pairs in blocks 1-2 and the last in blocks 3-4. By hand opens the hand form."""
+    """the set is already drawn (pairs, a coin toss in each): its pairs in order, a spare only in place of a missing object of its own half; blocks
+    manual · assisted · assisted · manual, the first pairs in blocks 1-2 and the last in blocks 3-4. By hand opens the hand form."""
     picked = {}
     for mode in ("manual", "assisted"):
         regular = sorted((x for x in cands[mode] if not (x[1]["m1"] or {}).get("spare")), key=lambda x: (int((x[1]["m1"] or {}).get("pair") or 0), x[0]))
@@ -246,7 +246,7 @@ def choose_intake(cands: dict, n: int) -> list[dict]:
 
 
 def shown(path: str) -> str:
-    """v1.2 - how a file is named in a "next:" line: bare when it lives in eval/sessions (the commands run from the eval folder)."""
+    """how a file is named in a "next:" line: bare when it lives in eval/sessions (the commands run from the eval folder)."""
     return os.path.basename(path) if os.path.dirname(os.path.abspath(path)) == os.path.abspath(SESSIONS) else path
 
 
@@ -260,9 +260,9 @@ def _refs(path: str) -> set:
 
 
 def make_plan(by_obj: dict, a, exclude: set = frozenset(), log=print) -> dict:
-    """The plan from the store's objects (pure: no store, no file). v1.2: M1 takes the intake pool by default.
-    v1.3: the bar (Bar v2 unless --bar 7) and the design go into the plan; a set with no by-hand object is planned assisted only by itself,
-    and --assisted-only takes the half with Folio of a paired set (or M13's unread chains); n is the set's own n."""
+    """The plan from the store's objects (pure: no store, no file). M1 takes the intake pool by default.
+    the bar and the design go into the plan; a set with no by-hand object is planned assisted only by itself, and --assisted-only takes the
+    half with Folio of a paired set (or M13's unread chains); n is the set's own n."""
     pool, set_name = "fresh", None
     n = a.n
     bar = getattr(a, "bar", None) or "v2"
@@ -354,8 +354,7 @@ def utc() -> str:
 
 
 def card(o: dict, plan: dict, measure: str) -> list[str]:
-    """What the person reads before starting an object (v1.2: the M1 bar card, both halves; v1.3: the plan's bar - Bar v2, or the
-    seven-field bar of a plan made with --bar 7 or by v1.2)."""
+    """What the person reads before starting an object."""
     lines = []
     if measure == "M1" and plan.get("manual_pool") == "intake":
         archive = (o.get("inputs") or plan.get("inputs")) == "archive"
@@ -513,8 +512,8 @@ PROPOSAL_FIELD = {"title": "title_display", "author": "author_display", "date": 
 
 
 def _text(v) -> str:
-    """v1.3 - a box's value as text; a box with no letter or digit (« — », « - », « ? ») is empty: a placeholder is not a value (found the
-    night of 15 Oct: the edit page shows a declared gap as « — », and left there it became the record's value - v1.2 counted it as filled)."""
+    """a box's value as text; a box with no letter or digit (« — », « - », « ? ») is empty: a placeholder is not a value (found the night of: the
+    edit page shows a declared gap as « — », and left there it became the record's value - counted it as filled)."""
     v = " ; ".join(str(x) for x in v) if isinstance(v, list) else str(v if v is not None else "").strip()
     return v if any(ch.isalnum() for ch in v) else ""
 
@@ -561,12 +560,12 @@ def bar_check(rec: dict, noted=(), bar: str = "7", given: dict | None = None) ->
 
 
 def below_bar(bar: dict) -> list[str]:
-    """v1.3 - the fields below the bar, as the verdict names them ('date', 'keywords short', 'date missing (the register line gives it)')."""
+    """the fields below the bar, as the verdict names them ('date', 'keywords short', 'date missing (the register line gives it)')."""
     return [f if v == "missing" else f"{f} {v}" for f, v in bar.items() if v not in ("ok", "noted")]
 
 
 def _fold(s) -> str:
-    """v1.3 - lower case, accents off, letters, digits and the minus sign only (to read a record against the museum's notice)."""
+    """lower case, accents off, letters, digits and the minus sign only (to read a record against the museum's notice)."""
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9-]+", " ", s).strip()
 
@@ -628,10 +627,10 @@ def _agree(field: str, mine: str, theirs: str) -> bool:
 
 
 def notice_check(rec: dict, held: dict) -> dict:
-    """v1.3 - the reviewed record against the museum's own notice, held back in the sealed set (design note 1b.11): author, date, technique,
-    inscription and subject, each 'agrees', 'differs' or 'missed' (the notice has it, the record does not - an inscription left as « aucune
-    inscription visible » included). Lenient on form: accents, case, word order, life dates, « En 1807 » against « 1807 ». Every difference
-    and every miss is a flag read with the person before any result: a difference can be honest (the notice may be the one that is short)."""
+    """the reviewed record against the museum's own notice, held back in the sealed set: author, date, technique, inscription and subject, each
+    'agrees', 'differs' or 'missed' (the notice has it, the record does not - an inscription left as « aucune inscription visible »
+    included). Lenient on form: accents, case, word order, life dates, « En 1807 » against « 1807 ». Every difference and every miss is a
+    flag read with the person before any result: a difference can be honest (the notice may be the one that is short)."""
     out = {}
     for f in NOTICE_FIELDS:
         mine = _text(rec.get(f))
@@ -647,7 +646,7 @@ def notice_check(rec: dict, held: dict) -> dict:
 
 
 def noted_gaps(ev: dict, evs: list[dict]) -> set:
-    """v1.2 - the fields a validation leaves empty WITH a reason: the hand form's reasons, or the gaps Folio declared in the proposal validated."""
+    """the fields a validation leaves empty WITH a reason: the hand form's reasons, or the gaps Folio declared in the proposal validated."""
     p = ev.get("payload") or {}
     noted = set((p.get("gaps") or {}).keys())
     if p.get("proposal_seq"):
@@ -658,8 +657,8 @@ def noted_gaps(ev: dict, evs: list[dict]) -> set:
 
 
 def sealed_records(set_name: str | None) -> dict:
-    """v1.2 - each test object's held-back record and what its archive entry gave (a source, never a copy), from m1_intake.py's sealed
-    set file (the copy check); {} when there is none."""
+    """each test object's held-back record and what its archive entry gave (a source, never a copy), from m1_intake.py's sealed set file (the
+    copy check); {} when there is none."""
     if not set_name:
         return {}
     path = in_sessions(set_name if set_name.endswith(".json") else set_name + ".json")
@@ -672,7 +671,7 @@ def sealed_records(set_name: str | None) -> dict:
 def check_events(rows: list[dict], measure: str, events: list[dict], sealed: dict | None = None) -> dict:
     """Each timed object was really validated (M1) / reviewed (M13) in the store between its start and five minutes after its stop;
     for M1, how many catalogue fields the validated record carries (completeness per half - speed bought with gaps would show).
-    v1.2 (M1): the validation must be a person's; the bar is read field by field; each record is compared with the held-back one."""
+    (M1): the validation must be a person's; the bar is read field by field; each record is compared with the held-back one."""
     want = MEASURES[measure]["done"]
     by = {}
     for e in events: by.setdefault(e.get("objectId"), []).append(e)
@@ -714,7 +713,7 @@ def check_events(rows: list[dict], measure: str, events: list[dict], sealed: dic
 
 
 def set_data(set_name: str | None) -> dict:
-    """v1.3 - the set file m1_intake.py wrote (eval/sessions/<set>.json, sealed: read by the score, never shown), or {}."""
+    """the set file m1_intake.py wrote (eval/sessions/<set>.json, sealed: read by the score, never shown), or {}."""
     if not set_name:
         return {}
     try:
@@ -725,8 +724,8 @@ def set_data(set_name: str | None) -> dict:
 
 
 def folio_seconds(set_name: str | None) -> dict:
-    """v1.3 - Folio's own seconds per test object, kept beside the set by m1_intake.py propose (<set>-folio.json); {} when there is none.
-    Shown beside the person's review time, never added to it (protocol, 12 Oct: the proposal is waiting before the record is opened; M7)."""
+    """Folio's own seconds per test object, kept beside the set by m1_intake.py propose (<set>-folio.json); {} when there is none.
+    Shown beside the person's review time, never added to it (protocol: the proposal is waiting before the record is opened; M7)."""
     if not set_name:
         return {}
     try:
@@ -743,9 +742,9 @@ def folio_seconds(set_name: str | None) -> dict:
 
 
 def museum_figure(measure: str, minutes=None, span: str = "", label: str = "") -> dict | str:
-    """v1.3 - the by-hand figure an assisted-only session is read against: the museum's own, supplied at the score (--baseline-min,
-    --baseline-range, --baseline-label) and then named as supplied, else the stated working assumption (MUSEUM_FIGURE). Its lines, strict
-    first: the range's low end, the figure, the range's high end. A text instead of a dict is the reason the figure cannot be read."""
+    """the by-hand figure an assisted-only session is read against: the museum's own, supplied at the score (--baseline-min, --baseline-range,
+    --baseline-label) and then named as supplied, else the stated working assumption (MUSEUM_FIGURE). Its lines, strict first: the
+    range's low end, the figure, the range's high end. A text instead of a dict is the reason the figure cannot be read."""
     base = MUSEUM_FIGURE[measure]
     label = (label or "").strip()
     supplied = minutes is not None or bool((span or "").strip()) or bool(label)
@@ -772,9 +771,9 @@ def museum_figure(measure: str, minutes=None, span: str = "", label: str = "") -
 
 
 def museum_score(rows: list[dict], measure: str, fig: dict, pass_at: float, folio: dict, sc: dict | None, seed: int = 34) -> dict:
-    """v1.3 - the assisted-only design (design note 1b.11): the HEADLINE is the person's review and correction time per object; beside it
-    the assistant's own seconds, an end-to-end figure and the quality; then one neutral line per baseline, strict first (ratio, its 90 %
-    interval from the timed half alone, the median it needs, MET or NOT MET, N). --pass-at only names the line the summary calls the headline."""
+    """the assisted-only design: the HEADLINE is the person's review and correction time per object; beside it the assistant's own seconds, an
+    end-to-end figure and the quality; then one neutral line per baseline, strict first (ratio, its 90 % interval from the timed half alone, the
+    median it needs, MET or NOT MET, N). --pass-at only names the line the summary calls the headline."""
     spec = MUSEUM_FIGURE[measure]
     done = [r for r in rows if r.get("mode") == "assisted" and r.get("outcome") == "done" and r.get("active_seconds")]
     mins = [float(r["active_seconds"]) / 60 for r in done]
@@ -845,8 +844,8 @@ def _owner_found(owner: str, text_words: set) -> bool:
 
 
 def owners_check(rows: list[dict], events: list[dict], owners: dict) -> dict:
-    """v1.3 (M13, assisted only; design note 1b.11) - every former owner in the sealed answer must be in the chain reviewed (Trace's
-    ProvenanceAssessed) or named in the person's Flag (ProvenanceReviewed); one missed is below the bar."""
+    """every former owner in the sealed answer must be in the chain reviewed (Trace's ProvenanceAssessed) or named in the person's Flag
+    (ProvenanceReviewed); one missed is below the bar."""
     by = {}
     for e in events:
         by.setdefault(e.get("objectId"), []).append(e)
@@ -867,7 +866,7 @@ def owners_check(rows: list[dict], events: list[dict], owners: dict) -> dict:
 
 
 def sealed_owners(path: str) -> dict:
-    """v1.3 (M13) - the sealed answer: {ref: [owners]} or {"objects": {ref: {"owners": [...]}}}; {} when it cannot be read."""
+    """(M13) - the sealed answer: {ref: [owners]} or {"objects": {ref: {"owners": [...]}}}; {} when it cannot be read."""
     try:
         data = json.load(open(in_sessions(path), encoding="utf-8"))
     except (OSError, ValueError, TypeError):
@@ -877,8 +876,8 @@ def sealed_owners(path: str) -> dict:
 
 
 def verdict(res: dict, rows: list[dict], measure: str, reviewed: str = "") -> list[str]:
-    """v1.2 - why the output is not yet a result; empty when it is one. A broken test's output is never a finding about the assistant.
-    v1.3 - one bar and one design per session; the fewest per half is the set's own n; in the assisted-only design, the timed half alone;
+    """why the output is not yet a result; empty when it is one. A broken test's output is never a finding about the assistant.
+    one bar and one design per session; the fewest per half is the set's own n; in the assisted-only design, the timed half alone;
     a difference from the museum's notice and Folio's seconds not recorded are flags; M13 assisted only needs its sealed owners file."""
     reasons = []
     done = [r for r in rows if r.get("outcome") == "done"]
@@ -1026,7 +1025,7 @@ def score(a) -> int:
 
 
 def print_museum(res: dict, rows: list[dict], measure: str, a, ins: list) -> None:
-    """v1.3 - the assisted-only score, in the step list's order (return-steps-2026-10-16.md, step 5): the design and the label; the figure;
+    """the assisted-only score, in the step list's order (return-steps-.md, step 5): the design and the label; the figure;
     what x5 needs on each line; the HEADLINE and what is beside it; the store check and one line per object; one line per baseline, strict
     first; the neutral line; the HEADLINE RESULT the --pass-at line names; the by-hand figure x5 would need; the slide sentence."""
     fig, head, m1 = res["figure"], res["headline"], measure == "M1"

@@ -1,10 +1,10 @@
 """Offline checks for the host's write after another writer took the number.
 Run: python src/agents/tests/test_host_conflict.py
 
-Seen live on 21 Oct (14:14-14:16 UTC, three new objects): while Trace was still searching, another writer added an event to the
-same object; Trace's event then asked for the same number (Conflict, 409) and the pass's AssistantsCompleted after it too, so
-the Workbench showed no time for the pass. The host now reads the object again and writes on the next free number. The
-ledger stays append-only: nothing is overwritten, nothing is written twice.
+Seen live (14:14-14:16 UTC, three new objects): while Trace was still searching, another writer added an event to the same
+object; Trace's event then asked for the same number (Conflict, 409) and the pass's AssistantsCompleted after it too, so the
+Workbench showed no time for the pass. The host now reads the object again and writes on the next free number. The ledger stays
+append-only: nothing is overwritten, nothing is written twice.
 """
 import os, sys
 

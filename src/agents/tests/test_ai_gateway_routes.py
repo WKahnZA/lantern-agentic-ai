@@ -292,7 +292,7 @@ def case_clashes(src):
 ra_code = ps_code(ra.split("#>", 1)[1])
 check("E2 register-agents.ps1 v4: -Assistant Folio|Trace|Maquette, Folio by default; v2's Folio steps unchanged (FOLIO_AGENT_NAME=, FOUNDRY_PROJECT_ENDPOINT=, --remove-env-vars)",
       '[ValidateSet("Folio", "Trace", "Maquette")][string]$Assistant = "Folio"' in ra and '$vars = @("FOLIO_AGENT_NAME=$agent", "FOUNDRY_PROJECT_ENDPOINT=$project")' in ra
-      and "--remove-env-vars" in ra and "register-agents.ps1 - v4 (21 October 2026, unit 57)" in ra)
+      and "--remove-env-vars" in ra and "register-agents.ps1 - v4" in ra)
 check("E3 -Assistant Trace sets TRACE_AGENT_NAME on the host; -Assistant Maquette sets MAQUETTE_AGENT_NAME on the Workbench; -Remove takes the name off only",
       '$nameVar   = "TRACE_AGENT_NAME"' in ra and '$nameVar   = "MAQUETTE_AGENT_NAME"' in ra and '$app       = "ca-workbench-museum-demo-frc"' in ra
       and '--set-env-vars "$nameVar=$agent" "FOUNDRY_PROJECT_ENDPOINT=$project"' in ra and "--remove-env-vars $nameVar --output none" in ra)

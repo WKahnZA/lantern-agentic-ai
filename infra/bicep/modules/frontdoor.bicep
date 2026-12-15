@@ -13,7 +13,7 @@ param environmentId string
 @description('Region of the Container Apps environment (the private link is made there).')
 param location string
 param visitorHost string
-@description('{ visitor } custom domain (empty = the endpoint\'s own azurefd.net name). Unit 55 (21 Oct 2026): visitors only - staff never come through Front Door.')
+@description('{ visitor } custom domain (empty = the endpoint\'s own azurefd.net name). visitors only - staff never come through Front Door.')
 param publicHosts object
 param workspaceId string
 @description('Requests a minute per client address on /ask before the WAF answers 429.')

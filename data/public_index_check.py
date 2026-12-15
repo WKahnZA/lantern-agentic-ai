@@ -1,18 +1,18 @@
-r"""public_index_check.py - Lantern (sample museum: MNAR) - what is public, and should it be? (tracker E-06 · measurement M9)
+r"""public_index_check.py - Lantern (sample museum: MNAR) - what is public, and should it be? (· measurement M9)
 
-Runs on the dev box (the event store is private). Reads the PUBLIC index and the event store, and answers the museum's
+Runs on a workstation (the event store is private). Reads the PUBLIC index and the event store, and answers the museum's
 hardest question about the public side: is there anything public that should not be?
 
-    python data\public_index_check.py --reserves         # unit 15b: copies that still name a store or a room in the reserves (0 = done);
-                                                         # unit 44: each one with what will happen to it, read from its ledger
-    python data\public_index_check.py --stale            # unit 44: public copies written under older rules, and how long the timer takes
+    python data\public_index_check.py --reserves         #: copies that still name a store or a room in the reserves (0 = done);
+                                                         Each one with what will happen to it, read from its ledger
+    python data\public_index_check.py --stale            #: public copies written under older rules, and how long the timer takes
     python data\public_index_check.py --count            # how many documents the PUBLIC index holds (0 until the sequence publishes)
     python data\public_index_check.py --verify           # M9 boundary test: every public document has a Published event newer than any
                                                          # Unpublished AND passes the gate today; anything else is a LEAK (expected: 0)
     python data\public_index_check.py --pending          # objects the sequence should act on next (publish / republish / withdraw)
     python data\public_index_check.py --object <ref>     # the gate's verdict for one object, reason by reason
 
-Roles: your own account (Search Index Data Reader on srch-museum-public-frc; Cosmos data plane) - the dev box has them.
+Roles: your own account (Search Index Data Reader on srch-museum-public-frc; Cosmos data plane) - a workstation has them.
 """
 import argparse, json, os, sys
 
@@ -39,7 +39,7 @@ def public_docs():
 
 
 def public_places():
-    """Unit 15b (16 Oct 2026): every public copy's work, location and text - in pages of 1,000 (the index may hold more than one page)."""
+    """Every public copy's work, location and text - in pages of 1,000 (the index may hold more than one page)."""
     sc, out, skip = search_client(), [], 0
     while True:
         page = [{"objectId": d.get("objectId"), "location": d.get("location"), "content": d.get("content")}
@@ -51,16 +51,16 @@ def public_places():
 
 
 def reserves_report(docs) -> dict:
-    """Unit 15b: how many public copies say « En réserve », and which still name a store or a room (written before publishing v0.1.16)."""
+    """How many public copies say « En réserve », and which still name a store or a room (written before publishing)."""
     return {"copies": len(docs), "en_reserve": sum(1 for d in docs if d.get("location") == publishing.PUBLIC_RESERVES),
             "named": [d.get("objectId") for d in docs if publishing.names_a_store(d)]}
 
 
 def reserves_fate(events) -> str:
-    """Unit 44: what will happen to a public copy that still names a store or a room, read from its object's ledger events - no
-    longer the blind "the timer re-publishes it". Rewritten by the scan (its writer is older than the rules floor, or its schema
-    older), withdrawn, a LEAK (not public in the ledger), or NOT covered by the floor (written under today's rules: the rule itself
-    misses this text - a code change, not a wait)."""
+    """What will happen to a public copy that still names a store or a room, read from its object's ledger events - no longer the blind
+    "the timer re-publishes it". Rewritten by the scan (its writer is older than the rules floor, or its schema older), withdrawn,
+    a LEAK (not public in the ledger), or NOT covered by the floor (written under today's rules: the rule itself misses this text -
+    a code change, not a wait)."""
     d = publishing.decide(events)
     wb = d.get("written_by") or "an unknown version"
     if not d.get("is_public"):
@@ -74,7 +74,7 @@ def reserves_fate(events) -> str:
 
 
 def reserves_lines(r: dict, fates: dict, show: int = 20) -> list[str]:
-    """Unit 44: the --reserves lines - the count, then each named copy with its fate."""
+    """The --reserves lines - the count, then each named copy with its fate."""
     out = [f"PUBLIC index {PUBLIC_INDEX}: {r['copies']} copies · {r['en_reserve']} « En réserve » · {len(r['named'])} still name a store or a room"]
     for ref in r["named"][:show]:
         out.append(f"  {ref}   {fates.get(ref) or 'its ledger was not read'}")
@@ -84,7 +84,7 @@ def reserves_lines(r: dict, fates: dict, show: int = 20) -> list[str]:
 
 
 def stale_line(stale: list, per_scan=None, poll_s: int = 30) -> str:
-    """Unit 44: how many public copies were written under older rules, and how long the timer takes at its pace (an estimate)."""
+    """How many public copies were written under older rules, and how long the timer takes at its pace (an estimate)."""
     per = publishing.rewrites_per_scan(per_scan)
     head = f"public copies written under rules older than {publishing.PUBLIC_TEXT_RULES}: {len(stale)}"
     if per == 0:

@@ -1,5 +1,5 @@
-r"""Offline tests for eval/golden_set_run.py (measurement plan M2, tracker L-06) - no Azure, no model, no network, no store.
-Run - dev box, in <repo>\eval:  python tests\test_golden_set_run.py      (from the repo root: python eval\tests\test_golden_set_run.py)
+r"""Offline tests for eval/golden_set_run.py - no Azure, no model, no network, no store.
+Run - workstation, in <repo>\eval:  python tests\test_golden_set_run.py      (from the repo root: python eval\tests\test_golden_set_run.py)
 Not picked up by run-tests.ps1 (it finds src\**\tests and data\tests only) - run it by hand until that script lists eval\tests.
 
 Pins what the scorer promises:
@@ -189,7 +189,7 @@ def bad(name, content, raw=False):
     p = write(os.path.join(TMP, "bad", name), content, raw=raw)
     return quiet(gs.main, ["--check", "--golden", p, "--curated", F_CURATED, "--cost-doc", F_COST])
 c1, o1 = quiet(gs.main, ["--check", "--golden", os.path.join(TMP, "missing.json"), "--curated", F_CURATED, "--cost-doc", F_COST])
-check("--check: a missing file stops it, and says the golden set lives on the dev box", c1 == 1 and "not found" in o1 and "dev box" in o1 and "CHECK FAILED" in o1)
+check("check: a missing file stops it, and says the golden set lives on a workstation", c1 == 1 and "not found" in o1 and "dev box" in o1 and "CHECK FAILED" in o1)
 c2, o2 = bad("broken.json", '{"objects": [', raw=True)
 check("--check: invalid JSON stops it with the parser's words", c2 == 1 and "not valid JSON" in o2)
 c3, o3 = bad("nolist.json", {"purpose": "x", "count": 2})
@@ -298,14 +298,14 @@ for _ref, (_lk, _md, _rt, _tc, _nat) in _T.items():
                                                   "lookup": {"national": _nat}, "reasoning_effort": None, "model_tools": "all", "route": "direct"}
 _S2 = gs.summarise(_d2, ["gpt-5.4", "gpt-5.4-mini"], prices)
 _tp = _S2["summary"]["gpt-5.4"]["time_parts"]
-check("v1.3: where the time goes, over the golden records whose answer carries Folio v0.8.1's timings - lookups, the national catalogue, the model, retries, tool calls",
+check("where the time goes, over the golden records whose answer carries Folio's timings - lookups, the national catalogue, the model, retries, tool calls",
       _tp == {"records": 3, "lookups_p50": 2.0, "lookups_p95": 2.0, "national_p95": 1.5, "model_p50": 20.0, "model_p95": 20.0, "json_retries": 1,
               "model_tool_calls_mean": 1.0, "model_tool_calls_max": 2, "reasoning_effort": ["None"], "model_tools": ["all"], "routes": ["direct"]})
-check("v1.3: an answer from an older Folio carries no timings - the part says so (None), nothing is made up", _S2["summary"]["gpt-5.4-mini"]["time_parts"] is None)
+check("an answer from an older Folio carries no timings - the part says so (None), nothing is made up", _S2["summary"]["gpt-5.4-mini"]["time_parts"] is None)
 _buf = io.StringIO()
 with contextlib.redirect_stdout(_buf):
     gs.print_table(_d2, _S2, ["gpt-5.4", "gpt-5.4-mini"])
-check("v1.3: the printed table shows where the time goes for each model - figures where Folio recorded them, '-' where it did not",
+check("the printed table shows where the time goes for each model - figures where Folio recorded them, '-' where it did not",
       "where: the model p50 / p95" in _buf.getvalue() and "20.0 / 20.0" in _buf.getvalue() and "tool calls by the model, mean" in _buf.getvalue() and "1.0 (max 2)" in _buf.getvalue())
 check("run: one row per field - 8 + 7 answered records x 11 fields", len(doc["rows"]) == (8 + 7) * 11 and all(set(r) >= {"model", "ref", "field", "verdict", "invented"} for r in doc["rows"]))
 check("run: the per-field breakdown - keywords 3 accepted for A; description 2 edited 1 rejected",
@@ -403,7 +403,7 @@ check("live: Folio's own log lines are kept with the answer, not printed over th
 BEHAVIOUR["mode"] = "retry"
 rR = asyncio.run(lf.propose(nA, "gpt-5.4"))
 check("live: Folio's 'not valid JSON' retry is counted - both runs' tokens added", rR["usage"] == {"in": 5000, "out": 1000, "runs": 2, "reported_runs": 2})
-check("live v1.3: Folio v0.8.1's parts of the time travel with each answer - the lookups, the model, the retry, the settings that answered",
+check("live Folio's parts of the time travel with each answer - the lookups, the model, the retry, the settings that answered",
       isinstance(rA.get("timings"), dict) and {"total_s", "lookups_s", "lookup", "model_s", "json_retry_s", "model_tool_calls", "route", "reasoning_effort", "model_tools"} <= set(rA["timings"])
       and rA["timings"]["json_retried"] is False and rR["timings"]["json_retried"] is True and rA["timings"]["model_tools"] == "all" and rA["timings"]["reasoning_effort"] is None)
 BEHAVIOUR["mode"] = "slow"; lf.timeout = 0.2
@@ -491,26 +491,26 @@ check("a score file held open by another program: the run goes on, one note, the
 
 # ---------------------------------------------------------------- inscriptions by type, descriptions both ways
 C = gs.compare
-check('v1.4: the version says v1.4', "v1.4" in gs.VERSION)
-check("v1.2 inscription: a signature and a date read match the reference's types « daté,signé » - accepted",
+check('the version says', "v1.4" in gs.VERSION)
+check("inscription: a signature and a date read match the reference's types « daté,signé » - accepted",
       C("inscription", "signé et daté en haut à gauche : L. Bonnat 1882", {"inscription": "daté,signé"})["verdict"] == "accepted")
-check("v1.2 inscription: numbers and a stamp read are a collection mark - accepted against « marque concernant les collections »",
+check("inscription: numbers and a stamp read are a collection mark - accepted against « marque concernant les collections »",
       C("inscription", "numéro en haut à gauche : 202 ; cachet en bas à droite : [...]", {"inscription": "marque concernant les collections"})["verdict"] == "accepted")
-check("v1.2 inscription: « aucune inscription visible » where the reference lists a mark - rejected",
+check("inscription: « aucune inscription visible » where the reference lists a mark - rejected",
       C("inscription", "aucune inscription visible", {"inscription": "marque"})["verdict"] == "rejected")
-check("v1.2 inscription: a signature read where the reference lists « signé,daté » - edited, half the types",
+check("inscription: a signature read where the reference lists « signé,daté » - edited, half the types",
       C("inscription", "signé en bas à droite : [...]", {"inscription": "signé,daté"})["verdict"] == "edited")
-check("v1.2 inscription: a reference that is a text (« livre des morts (hiératique) ») keeps the words rule - rejected here",
+check("inscription: a reference that is a text (« livre des morts (hiératique) ») keeps the words rule - rejected here",
       C("inscription", "inscription en colonnes sur le recto : [...]", {"inscription": "livre des morts (hiératique)"})["verdict"] == "rejected")
-check("v1.2 inscription: a transcribed reference with a colon is never judged by type - a different name is not accepted",
+check("inscription: a transcribed reference with a colon is never judged by type - a different name is not accepted",
       C("inscription", "signé en bas à droite : J. Dupond", {"inscription": "signé en bas à droite : J. Dupont"})["verdict"] != "accepted")
-check("v1.2 description: a fuller description that holds the whole short reference - edited, not rejected",
+check("description: a fuller description that holds the whole short reference - edited, not rejected",
       C("description", "Cette miniature ronde sur ivoire, destinée à un bracelet, représente Marie-Caroline de Bourbon-Siciles à l'âge de deux ans.",
         {"description": "miniature sur ivoire destinée à un bracelet"})["verdict"] == "edited")
-check("v1.2 description: a reference that is history, not a description - still rejected",
+check("description: a reference that is history, not a description - still rejected",
       C("description", "La photographie montre un grand vase en bronze posé sur un haut piédouche.",
         {"description": "Acheté par le duc d'Aumale le samedi 3 janvier 1891"})["verdict"] == "rejected")
-check("v1.2: the title keeps the v1.1 rule - a long title over a one-word reference is rejected, the same text as a description is edited",
+check("the title keeps the rule - a long title over a one-word reference is rejected, the same text as a description is edited",
       C("title_display", "Portrait de Marie-Caroline enfant en buste avec collier et ruban bleu", {"title": "Portrait"})["verdict"] == "rejected"
       and C("description", "Portrait de Marie-Caroline enfant en buste avec collier et ruban bleu", {"description": "Portrait"})["verdict"] == "edited")
 
@@ -518,17 +518,17 @@ check("v1.2: the title keeps the v1.1 rule - a long title over a one-word refere
 # ---------------------------------------------------------------- Folio's rule 11 - a photograph gives the inscriptions only
 _av = ["photograph", "title", "description"]
 _d = {"value": "Femme en robe bleue.", "source_fields": ["photograph"]}
-check("v1.4: a v0.9.0 run - the photograph gives the inscriptions only; v0.8.x and older runs keep their own rules",
+check("a run - the photograph gives the inscriptions only.x and older runs keep their own rules",
       gs.photo_fields("folio-v0.9.0-2026-10-20") == ("inscription",) == gs.PHOTO_FIELDS_V090 and gs.photo_fields("folio-v0.8.2-2026-10-19") == gs.PHOTO_FIELDS_V080
       and gs.photo_fields("folio-v0.6.0-2026-10-08") == gs.PHOTO_FIELDS and gs.photo_fields(None) == gs.PHOTO_FIELDS)
-check("v1.4: a description named on the photograph alone is invented in a v0.9.0 run (a photograph cannot give it), held in a v0.8.0 run; an inscription read "
+check("a description named on the photograph alone is invented in a run (a photograph cannot give it), held in a run; an inscription read"
       "on it is held in both; the same description named on the record's own description is held in both",
       gs.invented("description", _d, _av, gs.photo_fields("folio-v0.9.0-2026-10-20"))["invented"] is True
       and gs.invented("description", _d, _av, gs.photo_fields("folio-v0.8.0-2026-10-16"))["invented"] is False
       and not gs.invented("inscription", {"value": "signé en bas : X", "source_fields": ["photograph"]}, _av, gs.PHOTO_FIELDS_V090)["invented"]
       and not gs.invented("description", dict(_d, source_fields=["description"]), _av, gs.PHOTO_FIELDS_V090)["invented"]
       and "a photograph cannot give description" in gs.invented("description", _d, _av, gs.PHOTO_FIELDS_V090)["reason"])
-check("v1.4: the runner says its version", gs.VERSION == "golden-set-run-v1.4-2026-10-20")
+check("the runner says its version", gs.VERSION == "golden-set-run-v1.4-2026-10-20")
 
 builtins.open = _real_open
 check("hermetic: the real golden set, curated records and score files were never opened", OPENED == [])

@@ -98,7 +98,7 @@ cases = {"fixture_ok": (FIX, consult_ok, "a woman in a blue shawl"), "fixture_do
 for c in SET["chains"]:
     cases[c["id"]] = (c["record"], consult_none, None)
 got = {k: fingerprint(T.assess(dict(n), img, consult=cons, best_match=bm, fetch=fetch_ok)) for k, (n, cons, img) in cases.items()}
-check("A1 off: assess() gives Trace v0.4's payload, field for field, on the fixture (found, source down) and the five chains of the provenance set "
+check("A1 off: assess gives Trace's payload, field for field, on the fixture (found, source down) and the five chains of the provenance set"
       "(fingerprints taken with v0.4's own code on 21 Oct; only the version line differs)", got == V04)
 check("A2 the version is Trace v1.1 (trace-v1.1-2026-10-21) [52b: rewritten on purpose - v1.0's line kept] [52c: rewritten on purpose - Trace v1.2 leads, v1.1's line kept] "
       "[52d: rewritten on purpose - Trace v1.2.1 leads, v1.2's line kept] [52e: rewritten on purpose - Trace v1.2.2 leads, v1.2.1's line kept]; "
@@ -111,8 +111,8 @@ os.environ["TRACE_MODEL"] = "on"; _on = T.model_on(); os.environ["TRACE_MODEL"] 
 check("A3 TRACE_MODEL=on turns it on, 0 turns it off - no restart of the module", _on is True and _off is False)
 p0 = T.assess(dict(FIX), None, consult=consult_ok, best_match=bm, fetch=fetch_ok)
 ch, gp, wt = T.chain_rules(list(p0["chain"]), FIX)
-check("A4 chain_rules (the rules moved out of build_chain) gives v0.4's gaps and watch terms on v0.4's own chain", gp == p0["gaps"] and wt == p0["watch"] and ch == p0["chain"])
-check("A5 an off payload has none of v1.0's fields (runtime, model_links ...): the Workbench shows it as before",
+check("A4 chain_rules (the rules moved out of build_chain) gives 's gaps and watch terms on 's own chain", gp == p0["gaps"] and wt == p0["watch"] and ch == p0["chain"])
+check("A5 an off payload has none of 's fields (runtime, model_links...): the Workbench shows it as before",
       not any(k in p0 for k in ("runtime", "model_links", "leads", "suggestions", "name_proposals", "dropped", "model_status")))
 
 # ---------------------------------------------------------------- B  rule 1, in code
@@ -215,11 +215,11 @@ check("E2 invented 0: every kept link's quote is in the field it cites, its hold
 flag = {k: bool(p["watch"]) or any(g.get("touches_1933_1945") for g in p["gaps"]) for k, (c, p) in results.items()}
 check("E3 the rules still flag 4 of 4 where 1933-1945 applies and raise no false flag on the control (P5)", flag == {"P1": True, "P2": True, "P3": True, "P4": True, "P5": False})
 _plain = lambda gs: [{k: v for k, v in g.items() if k != "origin"} for g in gs]   # 52b: 's gap between the making and the first owner may be marked as the origin's
-check("E4 the grade is never stronger than the rules' alone (rules_only), and v0.4's gaps all stay [52b: rewritten on purpose - a gap may carry the origin's mark]",
+check("E4 the grade is never stronger than the rules' alone (rules_only), and 's gaps all stay [52b: rewritten on purpose - a gap may carry the origin's mark]",
       all(TM.GRADE_RANK[p["grade"]] >= TM.GRADE_RANK[p["rules_only"]["grade"]] and all(g in _plain(p["gaps"]) for g in T.assess(dict(c["record"]), consult=consult_none,
           best_match=lambda *a, **k: None, fetch=lambda cand: None)["gaps"]) for c, p in results.values()))
 p4 = results["P4"][1]
-check("E5 a reading of a text v0.4 read is shown against the link it clarifies (P4: one passage, eight readings of it) and does not move the rules",
+check("E5 a reading of a text read is shown against the link it clarifies (P4: one passage, eight readings of it) and does not move the rules",
       all(m["found_in"] == "record" and m["reads"] == 0 for m in p4["model_links"]) and p4["grade"] == p4["rules_only"]["grade"] and p4["watch"] == T.assess(dict(results["P4"][0]["record"]),
           consult=consult_none, best_match=lambda *a, **k: None, fetch=lambda cand: None)["watch"])
 check("E6 P4: Martin Fabiani (a sale in 1941, in the window) is the first lead; an undated link stays undated (Albert Charpentier, no year)",
@@ -285,7 +285,7 @@ lead_links = [m for m in pl["model_links"] if m["found_in"] == "lead"]
 check("F3 links read in a lead's record are kept under rule 1, cite that record (a source on trial) and name the lead",
       [m["holder"] for m in lead_links] == ["Georges Petit", "Galerie Charpentier"] and all(m["source"]["kind"] == "external_source" and m["source"]["trial"] is True
                                                                                        and m["lead"] == "Collection Durand" and m["grade"] == "probable" for m in lead_links))
-check("F4 the rules run on the merged chain: a lead's link dated 1938 and 1941 brings the 1933-1945 watch; v0.4's gap 1900-1950 stays a gap; the grade only weakens",
+check("F4 the rules run on the merged chain: a lead's link dated 1938 and 1941 brings the 1933-1945 watch; 's gap 1900-1950 stays a gap; the grade only weakens",
       "daté 1938 (1933-1945)" in pl["watch"] and "daté 1941 (1933-1945)" in pl["watch"] and any(g["from"] == 1900 and g["to"] == 1950 for g in pl["gaps"])
       and pl["rules_only"]["grade"] == "incomplet" and pl["grade"] == "incomplet" and "must read this chain" in pl["note"]["en"])
 check("F5 round 2 searches the names round 1 found (Georges Petit, Galerie Charpentier); at most 5 names, at most 2 rounds",
@@ -311,7 +311,7 @@ check("F7 a source that does not answer during a lead is a deferral, never 'not 
 pq = T.research(dict(LEAD_NOTICE), consult=lambda q, title=None: (consult_none(q) if q.startswith("Nature") else
                 {"candidates": [], "consulted": [{"source": "joconde", "status": "ok", "n": 0}, {"source": "SRC-reg", "status": "unavailable", "stored": True, "n": 0}]}),
                 best_match=bm, fetch=fetch_lead, reader=reader_of([LEAD_ANSWER, EMPTY]), budget_s=90)
-check("F8 an added source's silence is noted, never a deferral (v0.3's rule): status partial, the research is not held up", pq["leads"][0]["status"] == "partial"
+check("F8 an added source's silence is noted, never a deferral: status partial, the research is not held up", pq["leads"][0]["status"] == "partial"
       and pq["external_status"] == "ok")
 TM_clock = {"now": 0.0}
 pt = TM.add_reading(dict(LEAD_NOTICE), T.assess(dict(LEAD_NOTICE), consult=consult_none, best_match=bm, fetch=fetch_lead), [], consult=consult_lead, best_match=bm,
@@ -351,7 +351,7 @@ def strip_model(p):
 
 
 pe = T.research(dict(FIX), None, consult=consult_ok, best_match=bm, fetch=fetch_ok, reader=boom, budget_s=90)
-check("G1 a model error: v0.4's assessment as it is (chain, gaps, grade, watch, sources), runtime 'rules', status fallback, the reason and the error recorded",
+check("G1 a model error: 's assessment as it is (chain, gaps, grade, watch, sources), runtime 'rules', status fallback, the reason and the error recorded",
       strip_model(pe) == {k: v for k, v in base.items() if k != "note"} and pe["runtime"] == "rules" and pe["model_status"] == "fallback" and pe["model_reason"] == "error"
       and "ConnectionError" in pe["model_error"] and pe["note"]["en"].startswith(base["note"]["en"]) and "The model did not answer" in pe["note"]["en"])
 pj = T.research(dict(FIX), None, consult=consult_ok, best_match=bm, fetch=fetch_ok, reader=reader_of(["I cannot help with that.", "Still no JSON."]), budget_s=90)
@@ -416,7 +416,7 @@ check("H1 (52b, rewritten on purpose) through the gateway, then direct; with TRA
       and "trace_agent" not in sys.modules and os.path.exists(os.path.join(AGENTS, "trace_agent.py")))
 check("H2 (52b, rewritten on purpose) the gateway fails: direct answers; the failed route is not tried again for the same object",
       a2[2:] == ("direct", f"model:{TM.DEPLOYMENT}") and log2 == ["gateway", "direct", "direct"] and r2.failed[0][0] == "gateway")
-check("H3 no gateway set (the dev box): direct by identity, the only route", [r for r, _ in r3.routes] == ["direct"] and a3[2] == "direct")
+check("H3 no gateway set: direct by identity, the only route", [r for r, _ in r3.routes] == ["direct"] and a3[2] == "direct")
 check("H4 the gateway route uses the staff key on the gateway's /models (as Folio's client); no identity token on that hop",
       'kwargs["api_key"] = key' in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read() and 'endpoint = f"{gateway}/models" if gateway else AOAI_ENDPOINT'
       in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read())
@@ -483,15 +483,15 @@ finally:
 line_off = host.provenance_reading()
 host.TRACE_ENABLED = False
 line_trace_off = host.provenance_reading()
-check("I1 host v0.8.0 (unit 52), first or kept under a later host; its v0.7.6 line kept [52 and 53 merged, 21 Oct: rewritten on purpose - v0.8.1 leads]", (host.HOST_VERSION.startswith("host-v0.8.0-") or "# v0.8.0 line kept: HOST_VERSION = \"host-v0.8.0-2026-10-21\"" in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()) and "# v0.7.6 line kept: HOST_VERSION = \"host-v0.7.6-2026-10-16\""
+check("I1 host v0.8.0, first or kept under a later host; its v0.7.6 line kept [52 and 53 merged, 21 Oct: rewritten on purpose - v0.8.1 leads]", (host.HOST_VERSION.startswith("host-v0.8.0-") or "# v0.8.0 line kept: HOST_VERSION = \"host-v0.8.0-2026-10-21\"" in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()) and "# v0.7.6 line kept: HOST_VERSION = \"host-v0.7.6-2026-10-16\""
       in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read())
-check("I1b 52b: the agent host v0.8.2 leads (its image carries Trace v1.1); the v0.8.1 (unit 53) and v0.8.0 (unit 52) lines kept [57: rewritten on purpose - v0.8.3 leads, its v0.8.2 line kept] "
+check("I1b 52b: the agent host v0.8.2 leads (its image carries Trace v1.1); the v0.8.1 and v0.8.0 lines kept [57: rewritten on purpose - v0.8.3 leads, its v0.8.2 line kept] "
       "[52c: rewritten on purpose - v0.8.4 leads (Trace v1.2), its v0.8.3 line kept] [46b: rewritten on purpose - v0.8.4, or a later host that keeps its v0.8.4 line]",
       (host.HOST_VERSION.startswith("host-v0.8.4-2026-10-22") or (host.HOST_VERSION.startswith("host-v0.") and '# v0.8.4 line kept: HOST_VERSION = "host-v0.8.4-2026-10-22"' in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()))
       and '# v0.8.3 line kept: HOST_VERSION = "host-v0.8.3-2026-10-21"' in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()
       and '# v0.8.2 line kept: HOST_VERSION = "host-v0.8.2-2026-10-21"' in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read() and '# v0.8.1 line kept: HOST_VERSION = "host-v0.8.1-2026-10-21"' in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()
       and '# v0.8.0 line kept: HOST_VERSION = "host-v0.8.0-2026-10-21"' in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read())
-check("I2 TRACE_MODEL off: the host writes what v0.7.6 wrote - Trace by the rules, no v1.0 field",
+check("I2 TRACE_MODEL off: the host writes what wrote - Trace by the rules, no field",
       ev_off["agent"] == {"name": "Trace", "model": "rules"} and "runtime" not in ev_off["payload"] and fingerprint({k: v for k, v in ev_off["payload"].items() if k != "via"})
       == fingerprint(T.assess(dict(FIX), None, consult=consult_ok, best_match=bm, fetch=fetch_ok)))
 check("I3 TRACE_MODEL on: the event carries the reading (runtime model:gpt-5.4, the kept link with its quote) and the agent names the rules and the model",
@@ -503,7 +503,7 @@ check("I3b (52c) the host prints a ROLES line right after Trace's reading line: 
       _i_read >= 0 and _i_read + 1 < len(_on_lines)
       and _on_lines[_i_read + 1] == "  Trace   ROLES   SYN-0003  links checked 1 · roles corrected 0 · roles not stated 0"
       and ev_on["payload"]["roles"] == {"checked": 1, "corrected": 0, "not_stated": 0, "kept": 1})
-check("I4 the model fails on the host: v0.4's result is written, runtime rules, the reason in the event; no deferral is invented",
+check("I4 the model fails on the host: 's result is written, runtime rules, the reason in the event; no deferral is invented",
       ev_fb["payload"]["runtime"] == "rules" and ev_fb["payload"]["model_status"] == "fallback" and ev_fb["agent"] == {"name": "Trace", "model": "rules", "runtime": "rules"}
       and [e["type"] for e in fc3.items] == ["ProvenanceAssessed"])
 check("I5 a lead's silent national catalogue on the host: ProvenanceAssessed, then ProvenanceDeferred naming the source - the retry schedule, never 'not found'",
@@ -514,7 +514,7 @@ _hsrc = open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()
 check("I7 the start-up line keeps what register-agents.ps1 and test_host read ('cataloguing agent ... · telemetry ...')",
       'cataloguing agent {cataloguing_route()} · telemetry {traces}"' in _hsrc and "{provenance_reading()}" in _hsrc)
 _df = open(os.path.join(AGENTS, "Dockerfile"), encoding="utf-8").read()
-check("I8 the host image carries trace_model.py (the 6 Oct lesson: a module left out crashed the host) [52b: rewritten on purpose - no agent module] [57: rewritten on purpose - the production design restores the agent route behind TRACE_AGENT_NAME, off in the demo]: and trace_agent.py",
+check("I8 the host image carries trace_model.py (the lesson: a module left out crashed the host) [52b: rewritten on purpose - no agent module] [57: rewritten on purpose - the production design restores the agent route behind TRACE_AGENT_NAME, off in the demo]: and trace_agent.py",
       "COPY src/agents/trace_model.py src/agents/trace_agent.py /app/src/agents/" in _df)
 check("I9 nothing a visitor touches is changed: the guide and the visitor page do not import Trace's model step",
       "trace_model" not in open(os.path.join(AGENTS, "echo_core.py"), encoding="utf-8").read()
@@ -530,7 +530,7 @@ og = lambda p: [g for g in p["gaps"] if g.get("origin")]
 check("J2 no stated origin: an explicit first gap 'origin not documented' (P2 and P3: from the unknown making to the first known date)",
       res_j["P2"]["origin"] == {"documented": False} and res_j["P2"]["gaps"][0] == {"from": None, "to": 1944, "years": None, "touches_1933_1945": True,
       "note": "origin not documented", "origin": "not documented"} and og(res_j["P3"])[0]["to"] == 1941 and res_j["P3"]["gaps"][0]["origin"] == "not documented")
-check("J3 when v0.4 already has its gap between the making and the first owner, that gap is marked as the origin's - not doubled (P1: 1710 -> 1938)",
+check("J3 when already has its gap between the making and the first owner, that gap is marked as the origin's - not doubled (P1: 1710 -> 1938)",
       len(og(res_j["P1"])) == 1 and og(res_j["P1"])[0]["from"] == 1710 and og(res_j["P1"])[0]["note"] == "between the making and the first known owner"
       and len(res_j["P1"]["gaps"]) == len(T.assess(dict(results["P1"][0]["record"]), consult=consult_none, best_match=lambda *a, **k: None, fetch=lambda c: None)["gaps"]))
 check("J4 the origin gap can weaken the grade, never strengthen it: P3 assuré by the rules -> incomplet; P4 and P5 (documented) keep the rules' grade",
@@ -607,7 +607,7 @@ sw_code = "\n".join((_re.sub(r"'[^']*'", "''", ln).split("#")[0]) for ln in sw.s
 names = {}
 for m_ in _re.finditer(r"\$(?:script:|global:|env:)?([A-Za-z_]\w*)", sw_code):
     names.setdefault(m_.group(1).lower(), set()).add(m_.group(1))
-check("M1 assistant-switches.ps1 v1.1 shows three switches on their apps - TRACE_MODEL and LOUPE_JUDGE (agent host), MAQUETTE_MODEL (Workbench); no CACHET_READ",
+check("M1 assistant-switches.ps1 shows three switches on their apps - TRACE_MODEL and LOUPE_JUDGE (agent host), MAQUETTE_MODEL (Workbench); no CACHET_READ",
       all(f'"{n}"' in sw for n in ("TRACE_MODEL", "LOUPE_JUDGE", "MAQUETTE_MODEL")) and "CACHET_READ" not in sw and '"MAQUETTE_MODEL" = @{ app = "workbench"' in sw
       and 'host = "ca-agents-museum-demo-frc"' in sw and 'workbench = "ca-workbench-museum-demo-frc"' in sw)
 check("M2 -Set NAME=on|off changes one switch with --set-env-vars (on = 1, off = 0); anything else refused; without -Set it only reads",
@@ -617,7 +617,7 @@ check("M3 Windows PowerShell 5.1 rules: no names that differ only by case, brace
 ra = open(os.path.join(REPO, "infra", "register-agents.ps1"), encoding="utf-8").read()
 check("M4 register-agents.ps1 is v2 again (Folio's only): no -Assistant, no TRACE_AGENT_NAME [57: rewritten on purpose - the production design restores the agent route behind TRACE_AGENT_NAME, off in the demo]: v4 - -Assistant Folio|Trace|Maquette, Folio by default, v2's Folio steps unchanged",
       '[ValidateSet("Folio", "Trace", "Maquette")][string]$Assistant = "Folio"' in ra and "TRACE_AGENT_NAME" in ra
-      and "FOLIO_AGENT_NAME=$agent" in ra and "register-agents.ps1 - v4 (21 October 2026, unit 57)" in ra)
+      and "FOLIO_AGENT_NAME=$agent" in ra and "register-agents.ps1 - v4" in ra)
 
 # ---- N. 52b, Trace's brief item 6: where Trace's time goes, in the host's log ----
 check("N1 52b each source's time for Trace's log line - 'joconde 3.21 s · Archives X 1.02 s (time limit 15 s)'; nothing when no source carries a time",
@@ -697,7 +697,7 @@ check("O8 (52d) the words: without_article() takes one leading le, la, les or l'
       == ["Führerbau", "Amis du Louvre", "État", "Office", None, None, None, None, None, None]
       and TM.quote_form("Le tableau est déposé au Mobilier national de 1964", "MOBILIER NATIONAL") == "Mobilier national"
       and TM.quote_form("déposé au Mobilier national", "musée") is None)
-check("O9 (52d) the prompt v1.2.1: the holder copied as the quote writes it, with no leading article - INPUTS.md's example (« au musée Calvet "
+check("O9 (52d) the prompt the holder copied as the quote writes it, with no leading article - INPUTS.md's example (« au musée Calvet"
       "d'Avignon » gives « musée Calvet d'Avignon »); a holder the quote names only by a pronoun is left out or quoted where it is named "
       "[52e: rewritten on purpose - v1.2.2 may lead, keeping v1.2.1's line]",
       "with no leading article" in TM.INSTRUCTIONS and "« musée Calvet d'Avignon », never « le musée Calvet d'Avignon »" in TM.INSTRUCTIONS
@@ -744,7 +744,7 @@ finally:
     _sh52d.rmtree(_tmp52d, ignore_errors=True)
 _m52d = (_doc52d.get("summary") or {}).get("model") or {}
 _read52d = [ln for ln in _txt52d.splitlines() if ln.startswith("  READING ")]
-check("O11 (52d) trace_eval v1.4, offline, INPUTS.md's links replayed: the READING line counts holder_article_dropped 8; the known links the "
+check("O11 (52d) trace_eval, offline, INPUTS.md's links replayed: the READING line counts holder_article_dropped 8; the known links the"
       "eight bring back are counted (6: the Collecting Point, the Louvre twice, Calvet, the Mobilier national, the musées de l'État de Berlin); "
       "invented 0 - every kept holder is in its quote [52e: rewritten on purpose - trace_eval v1.5 may run it]",
       _rc52d == 0 and (TE.VERSION.startswith("trace-eval-v1.4-") or TE.VERSION.startswith("trace-eval-v1.5-")) and len(_read52d) == 1 and " · holder_article_dropped 8 " in _read52d[0]

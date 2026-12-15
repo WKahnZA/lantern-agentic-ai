@@ -111,7 +111,7 @@ def main():
     check("untouched: fixture, pool, open licence, person, info, reserve, a pending proposal", all(skipped[k] >= 1 for k in (
         "fixture (the scripted stories)", "in the demo pool", "open-licence photograph (kept for the stage)", "a person already touched it",
         "practical information (use --info)", "reserved for the demo pool (--reserve)", "an assistant's proposal is waiting for the curator (the demo pool)")), dict(skipped))
-    check("v0.1.2 the object with a pending proposal is never chosen", "M0012PROP" not in chosen)
+    check("the object with a pending proposal is never chosen", "M0012PROP" not in chosen)
     check("the already-public object is never chosen", "M0011PUBLIC" not in chosen)
     chosen_w, _ = S.choose(by, args(reserve=1, skip_watch=True))
     check("--skip-watch leaves the watch record alone", "M0007WATCH" not in chosen_w and len(chosen_w) == 5)
@@ -134,7 +134,7 @@ def main():
           and r["payload"]["rule"] == "R4" and r["payload"]["rights_status"] == "PUBLIC_DOMAIN" and r["payload"]["rule_version"].startswith("cachet-policy"))
     check("sequence numbers continue without a gap", [e["seq"] for e in evs] == [3, 4] and v["id"] == "M0003PD:0003")
     evs_dep = S.staged_events("M0004DEP", by["M0004DEP"], "all", TS)
-    check("deposit (13 Oct): decided by copyright - PUBLIC_DOMAIN R4, the deposit recorded, a loan needs the owner",
+    check("deposit: decided by copyright - PUBLIC_DOMAIN R4, the deposit recorded, a loan needs the owner",
           evs_dep[1]["payload"]["rights_status"] == "PUBLIC_DOMAIN" and evs_dep[1]["payload"]["rule"] == "R4" and evs_dep[1]["payload"]["basis"].get("deposit") == "Dépôt de l'État"
           and evs_dep[1]["payload"]["exhibition_code"] == "EXHIBIT_NEEDS_DEPOSITOR", evs_dep[1]["payload"].get("rights_status"))
     check("--rights publishable writes no decision for an undetermined object", len(S.staged_events("M0005UND", by["M0005UND"], "publishable", TS)) == 1)
@@ -145,7 +145,7 @@ def main():
     # 4. what the sequence then does - read with its own gate
     new, after, actions = S.simulate(by, chosen, "all")
     check("sequence: publishes the public-domain, deposited and in-copyright texts (4)", actions["publish"] == 4, dict(actions))
-    check("sequence: the deposit is not blocked at rights (13 Oct)", actions["blocked: rights_BLOCKED_DEPOT"] == 0, dict(actions))
+    check("sequence: the deposit is not blocked at rights", actions["blocked: rights_BLOCKED_DEPOT"] == 0, dict(actions))
     check("sequence: undetermined blocked at rights", actions["blocked: rights_UNDETERMINED"] == 1, dict(actions))
     check("sequence: watch record waits for a reader", actions["blocked: provenance_unread"] == 1, dict(actions))
     check("after: split moves to the lanes", after["object"]["ready — the sequence publishes next"] == 4 and after["object"]["validated — rights blocked (officer)"] == 1
@@ -181,7 +181,7 @@ def main():
     os.unlink(f.name)
 
     # 8. the real files are never touched
-    check("the real demo pool and open-licence list are untouched (12 Oct: this test once overwrote them on the dev box)",
+    check("the real demo pool and open-licence list are untouched (this test once overwrote them on a workstation)",
           all(_state(p) == BEFORE[p] for p in REAL_FILES) and S.POOL_FILE.startswith(TMP) and S.OPEN_LICENCE_FILE.startswith(TMP))
     shutil.rmtree(TMP, ignore_errors=True)
 

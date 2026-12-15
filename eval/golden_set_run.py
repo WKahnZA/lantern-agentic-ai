@@ -1,5 +1,5 @@
 r"""golden_set_run.py - measure M2: Folio's field accuracy on the frozen golden set, gpt-5.4 against gpt-5.4-mini
-(tracker L-06, due Fri 16 Oct 2026). Nothing here writes to the event store.
+Nothing here writes to the event store.
 
     Dev box, in <repo>\eval (the paths are the script's own, so any folder works):
     python golden_set_run.py --check                            what the golden set holds - no model, no store, no network
@@ -9,7 +9,7 @@ r"""golden_set_run.py - measure M2: Folio's field accuracy on the frozen golden 
     options: --limit N (the first N records only) - --photographs (send each object's photograph; off by default, as on the live
              agent route, which takes text only) - --no-data-quality (skip the five known data-quality records) - --timeout S (per call)
 
-WHAT IS RUN (measurement plan M2, as written): the frozen records of data\eval\golden-set.json (F-12; src\agents\golden_set.py
+WHAT IS RUN (measurement plan M2, as written): the frozen records of data\eval\golden-set.json (src\agents\golden_set.py
 --freeze: "the evaluation reads this file, never the live store") and the five known data-quality records (folio_core's
 KNOWN_DATA_QUALITY; their raw notices from data\curated\joconde_candidates_500.json, re-homed to MNAR as data\load_events.py does)
 - each once per model, through Folio's own function folio_core.propose(), the one `folio_core.py --dry-run` and the host call. Its
@@ -19,7 +19,7 @@ catalogue when the record lacks a date, technique or dimensions).
 
 THE ROUTE: Folio's DIRECT route. folio_core.build_agent() names the deployment on every call (model=DEPLOYMENT - through API
 Management when APIM_GATEWAY_URL is set, by identity otherwise), so this script sets folio_core.DEPLOYMENT per model. The registered
-Foundry agent (FOLIO_AGENT_NAME=Folio, the live route since 14 Oct) cannot carry the comparison: a run names the agent, not a
+Foundry agent (FOLIO_AGENT_NAME=Folio, the live route) cannot carry the comparison: a run names the agent, not a
 model - the model belongs to the registered version (version 1: gpt-5.4), so the mini there would mean registering another
 version in the live project; that route also takes no picture. The agent route is therefore switched off IN THIS PROCESS ONLY
 (folio_agent.AGENT_ID cleared); the live host is not touched.
@@ -34,11 +34,11 @@ overlap >= 0.5"):  accepted unchanged = exact, or the same after normalising;  e
 substance (a curator keeps it and corrects it);  rejected = nothing in common (a curator throws it away).
     title, technique, subject, inscription, description   normalised = the same words (case, accents, punctuation, word order
                      aside); edited = at least half of the proposal's content words are in the reference value; else rejected
-    inscription      v1.2: when the reference lists only TYPES (Joconde's field: « daté,signé », « marque »), by type - signé,
+    inscription      when the reference lists only TYPES (Joconde's field: « daté,signé », « marque »), by type - signé,
                      daté, monogramme, marque (a stamp or a number is a mark), légende, titre, inscription, dédicace, armoiries:
                      all of the reference's types named = accepted; some = edited; none, or « aucune inscription visible » = rejected.
                      A reference that is a text (a colon, a digit or a part of more than four words) keeps the rule above.
-    description      v1.2: as above, and edited also when at least half of the reference's content words are in the proposal (a
+    description      as above, and edited also when at least half of the reference's content words are in the proposal (a
                      fuller description from the photograph that agrees with a short reference is kept, not thrown away)
     author           the same name words (life dates and punctuation aside); edited = at least half shared; else rejected
     date, period     the same year span (folio_tools.normalise_date's reading: 'vers 1710' = 1705-1715, '17e siècle' = XVIIe
@@ -53,8 +53,8 @@ does not hold is "proposed, no reference" - in no denominator. The percentages a
 
 INVENTED (the never-fail; target 0): a value proposed with no source - Loupe's no_source flag (source_fields empty) - or whose named
 sources were none of them in what Folio was given: a record field the notice did not hold, "photograph" when no picture was sent
-(or for a field a photograph cannot give - rules 11-12: only description, keywords, technique, subject; from Folio v0.8.0, rule 16,
-the inscriptions too; from Folio v0.9.0, rule 11, the inscriptions only - read from the prompt version the run records, so an older run is
+(or for a field a photograph cannot give - rules 11-12: only description, keywords, technique, subject; from Folio, rule 16,
+the inscriptions too; from Folio, rule 11, the inscriptions only - read from the prompt version the run records, so an older run is
 scored under its own rules), a tool result that did
 not come back (authority entry, comparable objects, a national-catalogue match). Counted apart from accepted / edited / rejected.
 To read, not counted: years or measurements in a value that appear nowhere in what Folio was given.
@@ -80,9 +80,10 @@ try:                                                       # titles in French; a
 except Exception:
     pass
 
-VERSION = "golden-set-run-v1.4-2026-10-20"   # v1.4 (unit 49): Folio v0.9.0's rule 11 - a photograph gives the inscriptions only, so in a v0.9.0 run a description, keywords, a technique or a subject that names the photograph is counted invented (older runs keep their own rules)
-# v1.3 line kept: VERSION = "golden-set-run-v1.3-2026-10-16"   # v1.3 (unit 17, M7): where the time goes - the parts Folio v0.8.1 records per call (lookups, the model, a JSON retry, tool calls by the model) summed up p50 / p95 per model, with the settings that answered
-# v1.2 line kept: VERSION = "golden-set-run-v1.2-2026-10-16"   # v1.2 (16 Oct, Alex's yes 15:32): an inscription by TYPE when the reference lists only types; a description by shared substance both ways · v1.1 (16 Oct, Folio v0.8.0): an inscription may come from a photograph sent, under the rules of the Folio that answered
+VERSION = "golden-set-run-v1.4-2026-10-20"   # v1.4: Folio v0.9.0's rule 11 - a photograph gives the inscriptions only, so in a v0.9.0 run a description, keywords, a technique or a subject that names the photograph is counted invented (older runs keep their own rules)
+# Earlier version lines, kept because some tests check this history.
+# v1.3 line kept: VERSION = "golden-set-run-v1.3-2026-10-16"
+# v1.2 line kept: VERSION = "golden-set-run-v1.2-2026-10-16"
 GOLDEN = os.path.join(DATA, "eval", "golden-set.json")
 CURATED = os.path.join(DATA, "curated", "joconde_candidates_500.json")
 COST_DOC = os.path.join(REPO, "docs", "model-prices.md")
@@ -420,8 +421,8 @@ def available_sources(notice: dict, image_sent: bool, results: dict, tools_used:
 
 
 def photo_fields(prompt_version) -> tuple:
-    """What a photograph may give under the rules of the Folio that answered: from folio-v0.8.0 (rule 16) the inscriptions too; from folio-v0.9.0
-    (rule 11, unit 49) the inscriptions only."""
+    """What a photograph may give under the rules of the Folio that answered: from folio-(rule 16) the inscriptions too; from folio-the inscriptions
+    only."""
     m = re.match(r"folio-v(\d+)\.(\d+)\.(\d+)", str(prompt_version or ""))
     v = tuple(int(x) for x in m.groups()) if m else None
     if v and v >= (0, 9, 0):
@@ -600,8 +601,8 @@ def build_plan(golden: dict, curated: dict | None, fields_in, data_quality: bool
 
 # ----------------------------------------------------------------------------- prices
 def read_prices(path: str = COST_DOC) -> dict:
-    """USD per 1M tokens from the cost estimate's §1 table ('| Azure OpenAI gpt-5.4-mini, Data Zone | $0.83 / 1M input · $4.95 /
-    1M output |'); the built-in figures (the same document, 14 Oct) when the file cannot be read."""
+    """USD per 1M tokens from the cost estimate's §1 table ('| Azure OpenAI gpt-5.4-mini, Data Zone | $0.83 / 1M input · $4.95 / 1M
+    output |'); the built-in figures (the same document) when the file cannot be read."""
     found = {}
     try:
         with open(path, encoding="utf-8-sig") as f:
@@ -806,8 +807,8 @@ class StubFolio:
 
 # ----------------------------------------------------------------------------- scoring
 def score_result(item: dict, reference: dict | None, res: dict, photo: tuple = PHOTO_FIELDS) -> dict:
-    """The rows of one Folio answer: one per proposed field (compared when the record is a golden one), the invented check on
-    every field, the flags. `photo`: what a photograph may give under the answering Folio's rules (v1.1)."""
+    """The rows of one Folio answer: one per proposed field (compared when the record is a golden one), the invented check on every
+    field, the flags. `photo`: what a photograph may give under the answering Folio's rules."""
     proposal = ((res.get("data") or {}).get("proposal")) or {}
     available = res.get("sources_available") or []
     src_numbers = set(res.get("source_numbers") or [])

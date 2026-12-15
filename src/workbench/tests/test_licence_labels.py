@@ -1,7 +1,7 @@
-"""test_licence_labels.py - unit 66 (Workbench v5.42.8, 23 Oct 2026): licence labels say what a person can do.
-Alex's live walk for E-05b (23 Oct 15:50-15:53): the Dashboards' Licensing tile "awaiting signature" showed 6, but only one of its six
-requests could be signed - the other five were assessed "not licensable as it stands" and wait for the rights officer to decline or refer
-them. And once the rate-card licence was signed, its assessment still read "rate card - to sign" beside "Licence signed".
+"""test_licence_labels.py: licence labels say what a person can do.
+Live walk for the Dashboards' Licensing tile "awaiting signature" showed 6, but only one of its six requests could be signed - the other
+five were assessed "not licensable as it stands" and wait for the rights officer to decline or refer them. And once the rate-card licence
+was signed, its assessment still read "rate card - to sign" beside "Licence signed".
 Offline, with the code as written (main.py's fold, licence_requests, boards, board_list and _cell; boards.html, board_list.html,
 object.html and objects.html; i18n.py), in French and in English:
   1. a NOT_LICENSABLE request that waits for a person counts under the new label, "waiting for the rights officer"; the count's rule
@@ -141,7 +141,7 @@ waits_rule = src[src.index('"waits": bool(a) and not d'):src.index('return _with
 check("wording only: who waits is the same rule (the four tiers that need a person), and the rate-card role check is untouched",
       '("RATE_CARD", "NEEDS_DEPOSITOR", "NEEDS_CONSENT", "NOT_LICENSABLE")' in waits_rule and '"lic": {"RightsOfficer", "HeadOfCollections", "Admin"}' in src)
 ver = re.search(r'^VERSION = "([^"]+)"', src, re.M).group(1)
-check('the version line: v5.42.8 leads, in French with its no-break spaces, then v5.42.7 unchanged',
+check('the version line: leads, in French with its no-break spaces, then unchanged',
       (ver.startswith("v5.42.8 · 23 Oct 2026 · les licences (unité 66)\u00a0: ") or ((ver.startswith("v5.42.9 · 26 Oct 2026 · ") or ver.startswith("v5.42.10 · 26 Oct 2026 · ") or ver.startswith("v5.42.11 · 26 Oct 2026 · ")) and " · v5.42.8 · 23 Oct 2026 · les licences (unité 66)\u00a0: " in ver)) and "«\u00a0à signer\u00a0»" in ver.split(" · v5.42.7 · ")[0]
       and ver.index(" · v5.42.7 · 23 Oct 2026 · Nouvel objet (unité 61)") < ver.index(" · v5.42.6 · "))
 

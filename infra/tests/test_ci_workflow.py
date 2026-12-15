@@ -20,21 +20,23 @@ try:
     doc = yaml.safe_load(text)
     on = doc.get(True) or doc.get("on")          # PyYAML reads the key 'on' as True
     jobs = doc["jobs"]
-    check("four jobs: lint, tests, bicep, whatif", set(jobs) == {"lint", "tests", "bicep", "whatif"})
+    check("five jobs: lint, tests, apps, bicep, whatif", set(jobs) == {"lint", "tests", "apps", "bicep", "whatif"})
     check("triggers: push to main, pull requests, by hand with a whatif input", "push" in on and "pull_request" in on and on["workflow_dispatch"]["inputs"]["whatif"]["type"] == "boolean")
     check("read-only token by default", doc["permissions"] == {"contents": "read"})
     w = jobs["whatif"]
     check("the what-if runs only by hand, only when asked, only with the OIDC identity configured",
           "workflow_dispatch" in w["if"] and "inputs.whatif" in w["if"] and "vars.AZURE_CLIENT_ID != ''" in w["if"])
     check("only the what-if job may request an OIDC token", w["permissions"].get("id-token") == "write"
-          and all("permissions" not in jobs[j] for j in ("lint", "tests", "bicep")))
+          and all("permissions" not in jobs[j] for j in ("lint", "tests", "apps", "bicep")))
     check("the what-if waits for lint, tests and bicep, behind a protected environment", set(w["needs"]) == {"lint", "tests", "bicep"} and w["environment"] == "prod-whatif")
     bsteps = [s.get("run", "") for s in jobs["bicep"]["steps"]]
     check("bicep: the compile stub before the build, then build and build-params",
           bsteps.index("python infra/bicep/compile_stub.py") < [i for i, r in enumerate(bsteps) if "az bicep build --file" in r][0] and any("build-params" in r for r in bsteps))
     check("tests: the suites through the network-guarded runner", any("run_offline_suites.py" in s.get("run", "") for s in jobs["tests"]["steps"]))
+    check("apps: both apps start on the sample museum and every page opens (run-local.py --check)",
+          any(s.get("run", "").strip() == "python run-local.py --check" for s in jobs["apps"]["steps"]))
 except ImportError:
-    check("four jobs (text)", all(f"\n  {j}:\n" in text for j in ("lint", "tests", "bicep", "whatif")))
+    check("five jobs (text)", all(f"\n  {j}:\n" in text for j in ("lint", "tests", "apps", "bicep", "whatif")))
     check("what-if guarded (text)", "github.event_name == 'workflow_dispatch' && inputs.whatif && vars.AZURE_CLIENT_ID != ''" in text)
 check("no secret is read anywhere (OIDC and repository variables only)", "secrets." not in text)
 check("no deployment exists in CI: what-if only", not re.search(r"deployment (sub|group) create|containerapp (update|up|create)|az acr build", text) and "what-if" in text)

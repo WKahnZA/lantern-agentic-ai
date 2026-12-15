@@ -1,4 +1,4 @@
-"""maquette.py - Lantern (sample museum: MNAR) - Maquette v0, the Exhibition Planning assistant (L1 - assist; tracker E-13b)
+"""maquette.py - Lantern (sample museum: MNAR) - Maquette, the Exhibition Planning assistant (L1 - assist)
 
 The brief: "suggests object groupings and loan feasibility - L1, assist". Two pure functions over the Workbench's read model - no model
 call, no event, no write anywhere (that is what L1 means here, and the Workbench's identity has no writer role to give it):
@@ -7,30 +7,31 @@ call, no event, no write anywhere (that is what L1 means here, and the Workbench
     group(theme, recs, k)                  -> which objects belong together for a theme?  a ranked shortlist with the reason per object
 
 Feasibility reads what the other assistants and the people produced: the publication status (a curator's signature and a rights
-decision), the travel permission on the rights decision (Cachet v0.3: EXHIBIT_*), the provenance grade and flags (Trace and the
-curator's reading), the deposit status, the collection status (missing, stolen, destroyed, restituted, deaccessioned, on loan), the
-destination (outside the EU: export formalities), the material (works on paper: exposure limits) - and says "condition unknown"
-every time, because there is no collection management system in the demonstration (design note maquette-exhibition-planning-agent.md).
+decision), the travel permission on the rights decision, the provenance grade and flags (Trace and the curator's reading), the deposit
+status, the collection status (missing, stolen, destroyed, restituted, deaccessioned, on loan), the destination (outside the EU: export
+formalities), the material (works on paper: exposure limits) - and says "condition unknown" every time, because there is no collection
+management system in the demonstration.
 
 Groupings in v0 are facet-and-word similarity over the read model (artist · period · school · domain · technique · subject · the
 title's and description's content words), deterministic and explainable; the vector search over the research index (built 23 Sept)
 is the v1 mechanism and plugs in here (score_fn) without changing the page. Tested offline: tests/test_maquette.py.
 
-v0.4.0 (21 Oct 2026, unit 53) - groups by meaning, behind MAQUETTE_MODEL (off by default: the page is v0.3.0's). The model step and its
-calls live in maquette_model.py; what stays here is pure and decides: which works may be candidates (published, in the collection,
-the year and domain boxes applied - eligible), which of the model's groups are kept and what is dropped (keep_groups), and the rows
-of a group a curator takes to the dossier (rows_for_refs) - feasibility by the same rules as v0.3.0. Tested offline:
+groups by meaning, behind MAQUETTE_MODEL (off by default: the page is 's). The model step and its calls live in maquette_model.py; what
+stays here is pure and decides: which works may be candidates (published, in the collection, the year and domain boxes applied -
+eligible), which of the model's groups are kept and what is dropped (keep_groups), and the rows of a group a curator takes to the
+dossier (rows_for_refs) - feasibility by the same rules as before. Tested offline:
 tests/test_maquette.py and tests/test_maquette_model.py.
 """
 from __future__ import annotations
 import datetime, json, os, re, unicodedata
 
 VERSION = "maquette-v0.4.0-2026-10-21"   # "ok lets do it then it's a proper solution"): groups by MEANING behind the switch MAQUETTE_MODEL (default off) - candidates from the research index's vectors (the embeddings deployment if the index cannot answer), a model proposes up to 4 groups, code keeps only published candidates, the fields the works hold and the quotes their records hold (maquette_model.py); feasibility stays 's rules; a group can be taken to the dossier (rows_for_refs)
-# v0.3.0 line kept: VERSION = "maquette-v0.3.0-2026-10-20"   # v0.3.0 (unit 45, 20 Oct 2026; Alex, 11:12: "yes apply the above fixes"): a year typed in the theme becomes a period (1600 -> 1575-1625; "1600-1650" -> that range; "1600s" -> 1600-1699), and a search runs on a period or a domain alone; English theme words are mapped to the catalogue's French (landscape -> paysage, still life -> nature morte, Dutch -> Pays-Bas...), the reason saying which; an artist is recognised only by the surname (or a manufactory by its place), so a first name alone ("Henri IV", "Louis") no longer lists every Henri's or Louis's works
-# v0.2.4 line kept: VERSION = "maquette-v0.2.4-2026-10-13"   # v0.2.4: a work the rule places elsewhere (basis.placed_at, rule v0.5.2) is CONDITIONAL - recalled first, the museum's own decision, no owner's agreement; a donor's loan ban stays NO
-# v0.2.3 line kept: VERSION = "maquette-v0.2.3-2026-10-13"   # v0.2.3: EXHIBIT_PROHIBITED (rule v0.5.1) - a donor's loan ban says NO, « Prêt interdit (conditions du don) » / "Loan forbidden (donor's conditions)", with the clause
-# v0.2.2 line kept: VERSION = "maquette-v0.2.2-2026-10-12"   # v0.2.2: a loan request registered from the dossier carries it - the overview shows its id, its works and its total
-# v0.2.1 line kept: VERSION = "maquette-v0.2.1-2026-10-08"   # v0.2.1: an artist is matched on the whole name (a shared first name no longer pulls in other artists); a theme of several words needs more than one of them; several versions of one title count once · v0.2: the dossier - paperwork and costs at the museum's own tariff after the shortlist; the assistant never values a work
+# Earlier version lines, kept because some tests check this history.
+# v0.3.0 line kept: VERSION = "maquette-v0.3.0-2026-10-20"
+# v0.2.4 line kept: VERSION = "maquette-v0.2.4-2026-10-13"
+# v0.2.3 line kept: VERSION = "maquette-v0.2.3-2026-10-13"
+# v0.2.2 line kept: VERSION = "maquette-v0.2.2-2026-10-12"
+# v0.2.1 line kept: VERSION = "maquette-v0.2.1-2026-10-08"
 GO, CONDITIONAL, NO = "GO", "CONDITIONAL", "NO"
 PAPER_WORDS = ("dessin", "estampe", "gravure", "aquarelle", "pastel", "photographie", "arts graphiques", "papier", "textile", "tapisserie", "manuscrit", "lithographie", "eau-forte", "fusain")
 EU = {"france", "eu", "allemagne", "germany", "belgique", "belgium", "espagne", "spain", "italie", "italy", "pays-bas", "netherlands", "portugal", "autriche", "austria",
@@ -130,7 +131,7 @@ STOP = set("le la les de des du un une et en au aux a d l par pour sur avec dans
 
 
 def _stem(w: str) -> str:
-    """A light French/English plural fold so 'vaches' meets 'vache' and 'paysages' meets 'paysage' (v0: no real stemmer)."""
+    """A light French/English plural fold so 'vaches' meets 'vache' and 'paysages' meets 'paysage'."""
     if len(w) > 4 and w.endswith("aux"):
         return w[:-3] + "al"
     if len(w) > 4 and w.endswith(("s", "x")):
@@ -229,7 +230,7 @@ def theme_concepts(theme) -> list[dict]:
     """The theme's words, each one concept a record may match: {"word": what was typed (normalised), "stems": record-word stems that match it,
     "phrases": phrases matched in the record's text and facets, "en": True when the word was English and is read in the catalogue's French}.
     The years (theme_period) and the words that only join them are left out. A French word is one concept with itself as its only stem, so a
-    French theme reads exactly as in v0.2.4."""
+    French theme reads exactly as before."""
     t = _YEAR_RX.sub(" ", _theme_norm(theme))
     out = []
     for m in list(_CENTURY_RX.finditer(t)):                       # "17th century" -> the catalogue's "17e siecle" (and "XVIIe")
@@ -266,9 +267,9 @@ def _phrase_in(text: str, phrase: str) -> bool:
 
 
 def name_keys(author) -> set[str]:
-    """What an artist is known by in a theme: the SURNAME, the first word of each ';'-separated name as the catalogue writes it
-    (surnames_of), and for a manufactory ("manufacture de Sevres") the place. Stems, as the theme's words are. v0.3.0: a first name alone
-    is no longer enough - "Henri IV" is not Henri Harpignies, "Louis" is not Antoine-Louis Barye."""
+    """What an artist is known by in a theme: the SURNAME, the first word of each ';'-separated name as the catalogue writes it (surnames_of),
+    and for a manufactory ("manufacture de Sevres") the place. Stems, as the theme's words are. a first name alone is no longer enough -
+    "Henri IV" is not Henri Harpignies, "Louis" is not Antoine-Louis Barye."""
     keys = set()
     for seg in str(author or "").split(";"):
         seg = re.sub(r"\(.*?\)", " ", seg)
@@ -294,11 +295,11 @@ def _facets(record: dict) -> dict:
 def group(theme: str, recs: list[dict], k: int = 12, period: tuple[int, int] | None = None, domain: str | None = None, score_fn=None, max_per_title: int = 2) -> list[dict]:
     """The candidate group for a theme, ranked, each with the reason it belongs. Only objects a curator could show: validated or
     published, in the collection. `score_fn(theme, rec) -> (score, why)` replaces the facet scoring when the vector search is wired.
-    v0.2.1 (8 Oct, after the first live run): an artist is recognised by the SURNAME - the first word of the author field, the
-    way the national catalogue writes it ("DAURA Pierre (1896-1976)", "Berchem, Nicolaes") - so "Pierre Daura" no longer pulls in
-    every Pierre; when the theme names an artist in full, the list is that artist's works; a theme of three words or more needs at
-    least two of them in a record (a Dutch-landscape theme no longer fills with any "paysage"); several versions of one title by
-    one artist count once (max_per_title) so a shortlist is not five "Trophée d'armes".
+    an artist is recognised by the SURNAME - the first word of the author field, the way the national catalogue writes it ("DAURA
+    Pierre (1896-1976)", "Berchem, Nicolaes") - so "Pierre Daura" no longer pulls in every Pierre; when the theme names an artist in
+    full, the list is that artist's works; a theme of three words or more needs at least two of them in a record (a Dutch-landscape
+    theme no longer fills with any "paysage"); several versions of one title by one artist count once (max_per_title) so a shortlist
+    is not five "Trophée d'armes".
     a period or a domain alone lists its works in date order; an artist is matched by surname only (name_keys)."""
     tn = _theme_norm(theme)
     concepts = theme_concepts(theme)                                            # the words, English read in French, the years left out
@@ -478,8 +479,8 @@ def keep_groups(answer: dict, candidates: list[dict], recs_by_ref: dict, max_gro
 
 
 def rows_for_refs(refs: list[str], recs: list[dict], destination: str = "eu", today=None) -> list[dict]:
-    """The works of a group a curator took to the dossier (?works=ref,ref), in that order - the shortlist's own rows and the same
-    feasibility rules (v0.3.0); a ref that is not a showable work (no title, practical information, gone from the collection) is left out."""
+    """The works of a group a curator took to the dossier (?works=ref,ref), in that order - the shortlist's own rows and the same feasibility rules;
+    a ref that is not a showable work (no title, practical information, gone from the collection) is left out."""
     by_ref = {r["objectId"]: r for r in recs}
     rows, seen = [], set()
     for ref in refs:

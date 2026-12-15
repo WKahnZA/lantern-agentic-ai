@@ -1,8 +1,8 @@
-"""Offline tests for Folio v0.8.1 (unit 17, 16 Oct 2026; tracker F-29, M7: Folio p95 <= 20 s, measured 32.1 s): the levers on Folio's time.
+"""Offline tests for Folio: the levers on Folio's time.
 - shorter answers: each reason one short sentence (fifteen words at most); the gap texts no longer written twice - the code takes them from
   the reason; no tool call for what the lookups already gave;
 - the two lookups that leave the machine (the comparable objects, the national catalogue) side by side - same results, same order;
-- the parts of the time recorded in data["timings"] (M2's runner v1.3 sums them up per model);
+- the parts of the time recorded in data["timings"] (M2's runner sums them up per model);
 - two settings to try in M2, both off by default: FOLIO_REASONING_EFFORT and FOLIO_MODEL_TOOLS.
 The model is a stub (folio_core.build_agent replaced); the lookups are stubs; nothing is read from the machine, no network, no Azure, no
 agent framework. Run: python src/agents/tests/test_folio_speed.py
@@ -103,7 +103,7 @@ def run_folio(model, notice=NOTICE):
 
 # ---------------------------------------------------------------- 1 the version and the shorter answers the instructions ask for
 I = fv.INSTRUCTIONS
-check("v0.8.1's shorter answers, now in v0.9.0: the prompt version is folio-v0.9.0-2026-10-20 and the Foundry definition built from the code carries it (a new version to register)",
+check("'s shorter answers, now in the prompt version is folio-- and the Foundry definition built from the code carries it (a new version to register)",
       fv.PROMPT_VERSION == "folio-v0.9.0-2026-10-20" and folio_agent.definition()["metadata"]["prompt_version"] == fv.PROMPT_VERSION
       and folio_agent.definition()["instructions"] == I)
 check("shorter answers: each reason is one short sentence, fifteen words at most (FR and EN)", "en une phrase courte - quinze mots au plus -, en français" in I and '"rationale_en" (la même phrase en anglais)' in I)

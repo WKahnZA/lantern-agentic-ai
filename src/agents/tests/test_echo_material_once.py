@@ -1,9 +1,9 @@
-"""test_echo_material_once.py - unit 72 item 1b (26 Oct 2026): every answer on a material quotes the record's technique field once, the
-materials only (echo v0.1.33). (item 16) did it for a title several entries share; run 12 showed a single title
-still quoting twice: [en] « Jeune couple dansant le swing (Titre en anglais : 'Teen swing, blank faces') » answered « It is oil paint on
-paper (« peinture · papier, peinture à l'huile · scène (couple) ») (« papier, peinture à l'huile »). » - the whole field (the domain, the
-technique and a subject) added beside the model's own quotation of the materials. v0.1.33 applies 69's rule (technique_field,
-one_technique_quote) to every material answer. Offline: the record, the search, the model and the translator are stand-ins.
+"""test_echo_material_once.py - item 1b: every answer on a material quotes the record's technique field once, the materials only. (item 16)
+did it for a title several entries share; run 12 showed a single title still quoting twice: [en] « Jeune couple dansant le swing (Titre
+en anglais : 'Teen swing, blank faces') » answered « It is oil paint on paper (« peinture · papier, peinture à l'huile · scène (couple)
+») (« papier, peinture à l'huile »). » - the whole field (the domain, the technique and a subject) added beside the model's own quotation
+of the materials. applies 69's rule (technique_field, one_technique_quote) to every material answer. Offline: the record, the search, the
+model and the translator are stand-ins.
 Run: python src/agents/tests/test_echo_material_once.py"""
 import json, os, re, socket, sys
 
@@ -81,13 +81,13 @@ def ask(q, lang, draft, title):
 check("the record's technique field alone is « papier, peinture à l'huile » - the whole field read after the title, the artist and the date is "
       "« peinture · papier, peinture à l'huile · scène (couple) » (the domain, the technique and a subject)",
       E.technique_field(SWING) == "papier, peinture à l'huile" and E.field_value("technique", SWING) == "peinture · papier, peinture à l'huile · scène (couple)")
-check("run 12's text, reproduced by v0.1.32's rule for a single title: the whole field put beside the model's own quotation of the materials "
+check("run 12's text, reproduced by 's rule for a single title: the whole field put beside the model's own quotation of the materials"
       "(its last part, « scène (couple) », is not in the answer, so the record's words looked missing)",
       E.with_record_terms("It is oil paint on paper (« papier, peinture à l'huile ») [1].", [(1, E.field_value("technique", SWING))]) == RUN12[:-1] + " [1].")
 
 # ---------------------------------------------------------------- 2 on run 12's question
 r = ask(Q_SWING, "en", "It is oil paint on paper (« papier, peinture à l'huile ») [{n}].", SWING["title"])
-check("v0.1.33, run 12's question and the model's same draft: ONE quotation, the materials only - « It is oil paint on paper (« papier, peinture "
+check("run 12's question and the model's same draft: ONE quotation, the materials only - « It is oil paint on paper (« papier, peinture"
       "à l'huile ») [1]. », the record cited",
       r["outcome"] == "answered" and r["answer"] == "It is oil paint on paper (« papier, peinture à l'huile ») [1]." and r["answer"].count("«") == 1
       and "scène" not in r["answer"] and "peinture ·" not in r["answer"] and [s["objectId"] for s in r["sources"]] == [SWING["objectId"]])

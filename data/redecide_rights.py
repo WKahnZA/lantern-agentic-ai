@@ -1,7 +1,7 @@
 """redecide_rights.py - Lantern (sample museum: MNAR) - a rights-rule change, applied to the decisions already taken
 
-Cachet v0.5 (Alex, 13 Oct: deposits as a live museum handles them) decides a deposit by copyright like any other work, and
-v0.5.1 (13 Oct) reads a deposit right: most of the works below were never deposits. The old R1 fired on any legal status containing
+Cachet decides a deposit by copyright like any other work
+reads a deposit right: most of the works below were never deposits. The old R1 fired on any legal status containing
 "dépôt", so it caught the musée Condé's « interdiction de prêt et de dépôt » - the condition of the duc d'Aumale's gift: the works
 may never be lent or deposited. Of the 362 "deposits" it counted, about 8 may be real (musée des Augustins); the Condé works
 are the bulk. Decided again, a real deposit gets its deposit clause and a Condé work its loan ban (basis.loan_prohibited,
@@ -12,39 +12,39 @@ a new RightsDetermined under the rule version it runs). A person's decision alwa
 a person is never asked for (the host would refuse it too).
 
 The works: the latest RightsDetermined is the assistant's (actor type "agent") and is
-  - BLOCKED_DEPOT - rule R1 before v0.5 (the invented publication gate, fired by the word "dépôt" - a loan ban included), or
-  - lifted by a "depositor's" consent letter (v0.4: basis.deposit_consent) - decided by copyright, but with neither a deposit nor
+  - BLOCKED_DEPOT - rule R1 (the invented publication gate, fired by the word "dépôt" - a loan ban included)
+  - lifted by a "depositor's" consent letter - decided by copyright, but with neither a deposit nor
     a loan ban on the decision, so the loan reads free (a Condé work's must read forbidden).
 Every work whose status carries the ban (« … de prêt et de dépôt » / « … de prêt ou de dépôt ») contains "dépôt", so the old R1
 decided it BLOCKED_DEPOT: it is in one of these two groups unless a person decided it (counted, it stands).
 Skipped and counted: a person decided (it stands) - a request already waiting for the host (run this again once it has
 answered). Nothing else is touched; create only, never upsert (the ledger is append-only).
 
-v1.2 (rule v0.5.2, 13 Oct 2026): the deposit field is Joconde's « Lieu de dépôt » - a PLACE. Two more groups, read from the work's
-latest decision by the assistant against what v0.5.2 writes for the work's current record (load_events.current_record, as the host
+the deposit field is Joconde's « Lieu de dépôt » - a PLACE. Two more groups, read from the work's
+latest decision by the assistant against what writes for the work's current record (load_events.current_record, as the host
 reads it):
   - deposit_reading: basis.deposit or basis.placed_at differs from the rule's reading (cachet_core.deposit_clause, placed_at) - the
-    seven Augustins works the museum placed elsewhere (v0.5.1 wrote a bare « Dépôt » and EXHIBIT_NEEDS_DEPOSITOR) and 00000083429,
+    seven Augustins works the museum placed elsewhere (wrote a bare « Dépôt » and EXHIBIT_NEEDS_DEPOSITOR) and 00000083429,
     the State's work deposited at the museum (« Dépôt » becomes the owner's credit « Dépôt de l'Etat »);
   - statement: the decision carries a rights statement the rule no longer writes for its status (cachet_core.RS) - InC-OW-EU on an
     image-rights or out-of-commerce decision, now In Copyright (InC).
 A person's decision is never asked for (counted), nor a work with a request already waiting.
 
-v1.3 (rule v0.5.3, 16 Oct 2026): a work the assistant sent to a person (UNDETERMINED, R6) under an earlier rule version is read
+a work the assistant sent to a person (UNDETERMINED, R6) under an earlier rule version is read
 again by this repo's rule on the work's current record - the death year in « Précisions sur l'auteur », the date fields in full
 (« av JC », part of a century). Two more groups:
-  - read_again: v0.5.3 decides it (R3, R4, R5, R5a) - the line shows R6 -> the new rule and status;
-  - why: it stays with a person, and v0.5.3 now says why (basis.reason) - the recorded decision does not.
-A person's decision always stands (counted); a decision already taken by v0.5.3 is not concerned. The dry run also prints:
-  - the M3 line: the real works whose decision in force sends them to a person (UNDETERMINED), now and with v0.5.3 on the same
-    records - measured, read-only (synthetic fixtures and the museum's practical information apart). It replaces the 14 Oct
-    projection (decisions page 3a), and M3's target is set after it (3c);
+  - read_again: decides it (R3, R4, R5, R5a) - the line shows R6 -> the new rule and status;
+  - why: it stays with a person, and now says why (basis.reason) - the recorded decision does not.
+A person's decision always stands (counted); a decision already taken by is not concerned. The dry run also prints:
+  - the M3 line: the real works whose decision in force sends them to a person (UNDETERMINED), now and with on the same
+    records - measured, read-only (synthetic fixtures and the museum's practical information apart). It replaces the
+    projection, and M3's target is set after it (3c);
   - the field check: how many real records hold « Précisions sur l'auteur » - none means STOP: the loaded records lack the field
-    v0.5.3 reads (3a).
+    reads (3a).
 
 Dev box, repo root (git pull first):
     python data\\redecide_rights.py             dry run, read-only, any time: the list, with what changes, the M3 line
-    python data\\redecide_rights.py --apply     one request per work - only AFTER deploy-host (the host must run rule v0.5.3)
+    python data\\redecide_rights.py --apply     one request per work - only AFTER deploy-host (the host must run rule)
     python data\\redecide_rights.py --selftest  offline, no Azure
 """
 from __future__ import annotations
@@ -82,8 +82,8 @@ def by_object(events: list[dict]) -> dict[str, list[dict]]:
 
 
 def changes(evs: list[dict], p: dict) -> dict:
-    """v1.2: what rule v0.5.2 writes differently from the decision payload p, for the work's current record - {field: (recorded, rule)}
-    for basis.deposit / basis.placed_at (only when the record was read: a MetadataImported is among the events) and the statement."""
+    """what rule writes differently from the decision payload p, for the work's current record - {field: (recorded, rule)} for basis.deposit /
+    basis.placed_at (only when the record was read: a MetadataImported is among the events) and the statement."""
     out = {}
     rec, imported = current_record(evs)
     basis = p.get("basis") if isinstance(p.get("basis"), dict) else {}
@@ -98,9 +98,9 @@ def changes(evs: list[dict], p: dict) -> dict:
 
 
 def reread(evs: list[dict], p: dict, today: datetime.date | None = None) -> tuple[str | None, "cachet_core.Decision | None"]:
-    """v1.3: a decision that sent the work to a person (UNDETERMINED, R6) under an earlier rule version, read again by this repo's rule
-    (v0.5.3) on the work's current record - ('read_again', d) when it now decides, ('why', d) when it stays with a person and now says
-    why, (None, d or None) otherwise. Only a record that was read (a MetadataImported among the events) is read again."""
+    """a decision that sent the work to a person (UNDETERMINED, R6) under an earlier rule version, read again by this repo's rule on the
+    work's current record - ('read_again', d) when it now decides, ('why', d) when it stays with a person and now says why, (None, d or
+    None) otherwise. Only a record that was read (a MetadataImported among the events) is read again."""
     if p.get("rights_status") != "UNDETERMINED" or p.get("rule") != "R6" or p.get("rule_version") == cachet_core.RULE_VERSION:
         return None, None
     rec, imported = current_record(evs)
@@ -155,9 +155,9 @@ def _real(evs: list[dict]) -> bool:
 
 
 def m3(by_obj: dict[str, list[dict]], today: datetime.date | None = None) -> dict:
-    """v1.3: M3 measured - of the real works, how many the decision in force sends to a person (UNDETERMINED), now and once this repo's
-    rule (v0.5.3) has read again what the assistant sent to a person (a person's decision stands); and how many real records hold
-    « Précisions sur l'auteur » (author_note), the field v0.5.3 reads."""
+    """M3 measured - of the real works, how many the decision in force sends to a person (UNDETERMINED), now and once this repo's rule has
+    read again what the assistant sent to a person (a person's decision stands); and how many real records hold « Précisions sur
+    l'auteur » (author_note), the field reads."""
     out = {"real": 0, "now": 0, "after": 0, "precisions": 0}
     for ref, evs in by_obj.items():
         if not _real(evs):
@@ -339,7 +339,7 @@ def selftest() -> int:
     check("v1.2: --apply asks for every group, the request names the rule it is for (v0.5.3 since 16 Oct, v0.5.2's reading kept in its reason)",
           [r for k in REDECIDE for r in sel12[k]] == ["A1", "B1", "Q1"] and "v0.5.3" in REASON and "v0.5.2" in REASON and "v0.5.3" in ACTOR["display"])
 
-    # v1.3 (rule v0.5.3): a work the assistant sent to a person is read again - « Précisions sur l'auteur », the date fields in full
+    # a work the assistant sent to a person is read again - « Précisions sur l'auteur », the date fields in full
     today = datetime.date(2026, 10, 16)
     old = "cachet-policy-v0.5.2-2026-10-13"
     def imp3(ref, synthetic=False, **record):

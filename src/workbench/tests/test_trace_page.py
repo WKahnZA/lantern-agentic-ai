@@ -31,7 +31,7 @@ def check(name, cond):
 
 SRC = open(os.path.join(WB, "app", "templates", "object.html"), encoding="utf-8").read()
 m = re.search(r"(\{# ---- v5\.42\.1 BEGIN.*?#\}.*?\{# ---- v5\.42\.1 END #\})", SRC, re.S)
-check("the object page holds one v5.42.1 block, inside the provenance section (#trace), before the research history",
+check("the object page holds one block, inside the provenance section (#trace), before the research history",
       m is not None and SRC.count("v5.42.1 BEGIN") == 1 and SRC.index('<div class="trace" id="trace">') < SRC.index("v5.42.1 BEGIN") < SRC.index("t('prov.history')"))
 env = Environment(loader=FileSystemLoader(os.path.join(WB, "app", "templates")), autoescape=True)
 tpl = env.from_string(m.group(1) if m else "")
@@ -120,7 +120,7 @@ fb = TM.fallback(base, "timeout", None, 90.0, 90.0, [])
 check("[en] the fallback: 'Read by the rules alone' and why - the model's reading did not finish within 90 s", "Read by the rules alone" in render(fb, "en")
       and "did not finish within 90 s" in render(fb, "en") and "Read by the model" not in render(fb, "en"))
 check("[fr] repli : « Lu par les règles seules » et pourquoi", "Lu par les règles seules" in render(fb, "fr") and "ne s'est pas terminée en 90 s" in render(fb, "fr"))
-check("[both] an event written before v1.0, or with the switch off (no runtime): nothing new shows", render(base, "en").strip() == "" and render(base, "fr").strip() == "")
+check("[both] an event written, or with the switch off (no runtime): nothing new shows", render(base, "en").strip() == "" and render(base, "fr").strip() == "")
 evil = dict(pv4, model_links=[dict(pv4["model_links"][0], quote="<script>alert(1)</script>", holder="<b>x</b>")])
 check("[both] a quote is text, never markup (escaped)", "<script>" not in raw(evil, "en") and "&lt;script&gt;" in raw(evil, "en"))
 
@@ -134,7 +134,7 @@ check("every lead status the code writes has its words", all(i18n.t(l, f"trm.lea
                                                              for s in ("found", "known", "nothing", "partial", "deferred", "time")))
 main_src = open(os.path.join(WB, "app", "main.py"), encoding="utf-8").read()
 ver = re.search(r'^VERSION = "([^"]+)"', main_src, re.M).group(1)
-check("the version line names v5.42.2 first (or right after v5.42.3, 24b part K's licence lane), then v5.42.1, in French with their no-break spaces; v5.41.4 follows",
+check("the version line names first (or right, 24b part K's licence lane), in French with their no-break spaces; follows",
       (ver.startswith("v5.42.2 · 21 Oct 2026 · la recherche de provenance commence par l'origine de l'objet")
        or re.match(r"v5\.42\.3 · 21 Oct 2026 · la voie des licences [^·]*· v5\.42\.2 · 21 Oct 2026 · la recherche de provenance commence par l'origine de l'objet", ver) is not None
        or re.match(r"v5\.42\.4 · 21 Oct 2026 · en production seulement[^·]*· v5\.42\.3 · 21 Oct 2026 · la voie des licences [^·]*· v5\.42\.2 · 21 Oct 2026 · la recherche de provenance commence par l'origine de l'objet", ver) is not None
@@ -163,23 +163,23 @@ check("[both] the chain in the profession's written form, in a text box to copy,
       and pv4["standard_text"]["en"] in en and pv4["standard_text"]["fr"] in fr and "Copier le texte" in fr and "La provenance rédigée selon l'usage de la profession" in fr)
 check("[both] a fallback shows no written form (nothing the model read)", "prov-standard" not in raw(fb, "en"))
 G = re.search(r'(<ul class="gaps">.*?</ul>)', SRC, re.S)
-check("the gaps list handles the origin gap (marked v5.42.2)", G is not None and "v5.42.2 (unit 52b): the origin gap" in G.group(1))
+check("the gaps list handles the origin gap", G is not None and "v5.42.2: the origin gap" in G.group(1))
 gt = env.from_string("{% set pv = pv %}" + (G.group(1) if G else ""))
 gl = lambda pv, lang: _html.unescape(gt.render(pv=pv, t=lambda k, **kw: i18n.t(lang, k, **kw)))
 check("[both] the gaps list: 'Origin not documented: … → 1944' for an origin gap with no start (P2), in each language",
       "Origin not documented: … → 1944" in gl(pv2, "en") and "Origine non documentée\u00a0: … → 1944" in gl(pv2, "fr"))
 p1rec = next(c["record"] for c in SET["chains"] if c["id"] == "P1")
 pv1 = T.research(dict(p1rec), consult=none, best_match=lambda *a, **k: None, fetch=lambda c: None, reader=reader_of([REC["answers"]["SYN-0003"][0], EMPTY]), budget_s=90)
-check("[both] v0.4's gap between the making and the first owner keeps its line and gains the origin's mark (P1: 1710 → 1938)",
+check("[both] 's gap between the making and the first owner keeps its line and gains the origin's mark (P1: 1710 → 1938)",
       "1710 → 1938" in gl(pv1, "en") and "origin not documented" in gl(pv1, "en") and "origine non documentée" in gl(pv1, "fr"))
 p1_v04 = T.assess(dict(p1rec), consult=none, best_match=lambda *a, **k: None, fetch=lambda c: None)
 old_line = i18n.t("en", "prov.gap.line", a=1710, b=1938, y=228) + " — " + i18n.t("en", "prov.gap.making")
-check("[both] an older event's gaps render as before (v0.4's P1: its line and its note, no origin mark)",
+check("[both] an older event's gaps render as before ('s P1: its line and its note, no origin mark)",
       old_line in gl(p1_v04, "en") and "origin not documented" not in gl(p1_v04, "en") and "origine non documentée" not in gl(p1_v04, "fr"))
 
 # ---- 52b, Trace's brief items 5 and 6 (16:40): the pass's time said plainly; each source's time ----
 HD = re.search(r"(\{% elif rec\.assistants_completed %\}\{# v5\.42\.2 \(unit 52b, brief item 5\).*?</p>\{% endif %\})", SRC, re.S)
-check("item 5: the object page's time line is marked v5.42.2", HD is not None)
+check("item 5: the object page's time line is marked", HD is not None)
 ht = env.from_string("{% if rec.assistants_working %}working" + (HD.group(1) if HD else "{% endif %}"))
 hl = lambda ac, lang: _html.unescape(ht.render(rec={"assistants_working": False, "assistants_completed": ac}, lang=lang, t=lambda k, **kw: i18n.t(lang, k, **kw)))
 full = {"ran": ["folio", "loupe", "cachet", "trace"], "timings_s": {"folio_s": 16.2, "loupe_s": 0.01, "cachet_s": 0.02, "trace_s": 32.1}, "total_s": 48.4}
@@ -198,7 +198,7 @@ check("[en] item 5: a time is never shown shorter than it was - one decimal, rou
       "Folio's proposal in 16.3 s" in hl({"timings_s": {"folio_s": 16.25, "trace_s": 0.0}, "total_s": 16.31}, "en")
       and "in 16.4 s, of which 0.0 s for" in hl({"timings_s": {"folio_s": 16.25, "trace_s": 0.0}, "total_s": 16.31}, "en"))
 CS = re.search(r"(\{% if pv\.sources_consulted %\}<p class=\"small muted consulted\">.*?</p>\{% endif %\})", SRC, re.S)
-check('item 6: the sources consulted line is marked v5.42.2', CS is not None and "v5.42.2 (unit 52b, brief item 6)" in CS.group(1))
+check('item 6: the sources consulted line is marked', CS is not None and "v5.42.2 (unit 52b, brief item 6)" in CS.group(1))
 ct = env.from_string(CS.group(1) if CS else "")
 cl = lambda cons, lang: _html.unescape(ct.render(pv={"sources_consulted": cons}, lang=lang, t=lambda k, **kw: i18n.t(lang, k, **kw)))
 _ok = [{"source": "joconde", "label": "Joconde", "status": "ok", "s": 3.21}]

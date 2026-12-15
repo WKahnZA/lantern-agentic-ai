@@ -1,4 +1,4 @@
-r"""visitor_stub.py - a stand-in for the LIVE visitor page, for the runner's dry run (8 Oct 2026, night build).
+r"""visitor_stub.py - a stand-in for the LIVE visitor page, for the runner's dry run.
 
 Serves the REAL template (src/visitor/app/templates/page.html) through the REAL context builder (core.build_context) with a
 scripted answer per question, so eval/run_echo_questions.py is exercised end to end - parsing, verdicts, the table, the JSON -
@@ -7,13 +7,13 @@ with deliberate faults sprinkled in so every verdict appears at least once:
     the 3rd expected answer    -> answered WITHOUT the must-mention values         (verdict: miss)
     the 2nd expected refusal   -> answered anyway                                   (verdict: leak)
     the 5th expected answer    -> the guide is down (reason 'error', hand-off text) (verdict: error - never a refusal)
-    one answered work carries the free-image line (Echo v0.1.5)
-Run (dev box or laptop, repo root, two windows; needs jinja2 and data\eval\echo_questions.json):
+    one answered work carries the free-image line
+Run (workstation or laptop, repo root, two windows; needs jinja2 and data\eval\echo_questions.json):
     python eval\visitor_stub.py
     $env:VISITOR_PAGE = "http://127.0.0.1:8765"; python eval\run_echo_questions.py --pause 0 --out eval\echo_score_dryrun.json
 Expected on the stand-in: 47 hits, 1 miss, 1 leak, 1 error, 10 correct refusals, 0 false refusals (the faults are scripted).
-Then clear the variable ($env:VISITOR_PAGE = $null) before the live run. First run against it: 8 Oct 2026 - it found that a
-guide-down hand-off was scored as a refusal (runner v1.1 reads the card's data-reason; page v0.3.5 writes it).
+Then clear the variable ($env:VISITOR_PAGE = $null) before the live run. First run against it: - it found that a
+guide-down hand-off was scored as a refusal (runner reads the card's data-reason; page writes it).
 """
 import json, os, sys, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer

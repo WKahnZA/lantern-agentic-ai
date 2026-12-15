@@ -51,14 +51,14 @@ param uiLanguage string = 'fr'
 @description('Language the museum writes its catalogue records in (two-letter code). The guide searches in it and translates to and from it.')
 param recordsLanguage string = 'fr'
 
-@description('The museum\'s photography policy, a setting it supplies (unit 42): studio-owned = photographs by its own studio are museum-owned, so its photograph of a public-domain work is licensable as an image service; case-by-case = a person clears each photograph (the default).')
+@description('The museum\'s photography policy, a setting it supplies: studio-owned = photographs by its own studio are museum-owned, so its photograph of a public-domain work is licensable as an image service; case-by-case = a person clears each photograph (the default).')
 @allowed(['case-by-case', 'studio-owned'])
 param photoPolicy string = 'case-by-case'
 
 @description('The credit line the museum\'s studio signs with: recognises its photographs attached before the intake recorded a rights holder. Empty = not set.')
 param studioCredit string = ''
 
-@description('Unit 53 (21 Oct 2026): the model steps beside the rules, each OFF by default and each reversible - loupeJudge (LOUPE_JUDGE on the agent host: the judge reads each field of a proposal; a judge no adds a flag, never removes one) and maquetteModel (MAQUETTE_MODEL on the Workbench: groups by meaning; the Workbench then reads the gateway\'s staff key - every model call goes through the gateway). Measure before switching on (runbook).')
+@description('The model steps beside the rules, each OFF by default and each reversible - loupeJudge (LOUPE_JUDGE on the agent host: the judge reads each field of a proposal; a judge no adds a flag, never removes one) and maquetteModel (MAQUETTE_MODEL on the Workbench: groups by meaning; the Workbench then reads the gateway\'s staff key - every model call goes through the gateway). Measure before switching on (runbook).')
 param modelSteps object = {
   loupeJudge: false
   maquetteModel: false
@@ -73,20 +73,20 @@ param traceModel bool = false
 // ---- BEGIN: the guide's voice on the visitor page - a visitor speaks a question and hears the answer, in the twelve
 // languages. Azure Speech on the Foundry resource (the region of `location`), with the visitor identity (Cognitive Services Speech User);
 // no key and no token reaches the browser. The voices are src/visitor/app/voices.json's unless visitorVoices names others.
-@description('Unit 69: the guide\'s voice - on (a microphone beside the question box, the answer read aloud, a Listen button; the visitor identity gets Cognitive Services Speech User on the Foundry resource) or off (none of them; the voice routes answer 404). The visitor page\'s app setting VOICE.')
+@description('The guide\'s voice - on (a microphone beside the question box, the answer read aloud, a Listen button; the visitor identity gets Cognitive Services Speech User on the Foundry resource) or off (none of them; the voice routes answer 404). The visitor page\'s app setting VOICE.')
 @allowed([
   'on'
   'off'
 ])
 param visitorVoice string = 'on'
-@description('Unit 69: per language, the recognition locale and the neural voice that replace src/visitor/app/voices.json\'s - in the form { <language>: { locale: <locale>, voice: <neural voice> } }. Empty: the file\'s twelve. The visitor page\'s app setting VOICE_TABLE.')
+@description('Per language, the recognition locale and the neural voice that replace src/visitor/app/voices.json\'s - in the form { <language>: { locale: <locale>, voice: <neural voice> } }. Empty: the file\'s twelve. The visitor page\'s app setting VOICE_TABLE.')
 param visitorVoices object = {}
 // END
-// ---- unit 77 (27 Oct 2026): the voice where the region allows it. regions.json says, per region, whether Azure Speech serves it and
+// ---- BEGIN: the voice where the region allows it. regions.json says, per region, whether Azure Speech serves it and
 // whether it offers fast transcription (the language detected among the twelve), from the Speech regions table (read 27 Oct 2026).
 // No Speech in the region: the voice is off whatever visitorVoice says. No fast transcription: the real-time recognition alone, in the
 // page language (VOICE_FAST_TRANSCRIPTION off). A region not in the table keeps the code defaults (on, on).
-@description('Unit 77: fast transcription for the voice (the language detected among the twelve) - on or off; empty = from regions.json: on where the Speech regions table lists fast transcription in the region, off where it lists real-time transcription only (the real-time recognition alone, in the page language); a region not in the table: on. The visitor page setting VOICE_FAST_TRANSCRIPTION.')
+@description('Fast transcription for the voice (the language detected among the twelve) - on or off; empty = from regions.json: on where the Speech regions table lists fast transcription in the region, off where it lists real-time transcription only (the real-time recognition alone, in the page language); a region not in the table: on. The visitor page setting VOICE_FAST_TRANSCRIPTION.')
 @allowed([
   ''
   'on'
@@ -111,35 +111,35 @@ param hubVnetId string = ''
 
 // ---- BEGIN: every model call through Foundry's AI Gateway (our API Management),
 // a visitor project and a staff project, each with its own token limit; Folio, Trace and Maquette as Foundry agents in the staff project.
-@description('Unit 57: tokens a minute the VISITOR project may use - the AI Gateway\'s limit for the guide, typed in the Foundry portal after the deployment (output aiGatewayLimits; no Bicep or CLI step is documented). 150,000 = the 21 Oct measurement (M16 met: 20 visitors at once, p95 7.51 s).')
+@description('Tokens a minute the VISITOR project may use - the AI Gateway\'s limit for the guide, typed in the Foundry portal after the deployment (output aiGatewayLimits; no Bicep or CLI step is documented). 150,000 = the 21 Oct measurement (M16 met: 20 visitors at once, p95 7.51 s).')
 @minValue(1000)
 param aiGatewayVisitorTokensPerMinute int = 150000
 
-@description('Unit 57: tokens a minute the STAFF project may use (Folio, Trace and Maquette as agents, Loupe\'s judge) - typed in the portal.')
+@description('Tokens a minute the STAFF project may use (Folio, Trace and Maquette as agents, Loupe\'s judge) - typed in the portal.')
 @minValue(1000)
 param aiGatewayStaffTokensPerMinute int = 50000
 
-@description('Unit 57: each project\'s AI Gateway URL, { visitor, staff }, as the Foundry portal shows it after the portal step (README section 5, step 11). Empty until then. Set together with aiGatewayKeys: the apps call their project\'s gateway (APIM_MODELS_URL), the agents\' connection follows, and the per-key subscriptions are suspended.')
+@description('Each project\'s AI Gateway URL, { visitor, staff }, as the Foundry portal shows it after the portal step (README section 5, step 11). Empty until then. Set together with aiGatewayKeys: the apps call their project\'s gateway (APIM_MODELS_URL), the agents\' connection follows, and the per-key subscriptions are suspended.')
 param aiGatewayUrls object = {
   visitor: ''
   staff: ''
 }
 
 @secure()
-@description('Unit 57: each project\'s AI Gateway key, { visitor, staff }, from the Foundry portal. Written into Key Vault as the apps\' gateway keys; never an output.')
+@description('Each project\'s AI Gateway key, { visitor, staff }, from the Foundry portal. Written into Key Vault as the apps\' gateway keys; never an output.')
 param aiGatewayKeys object = {}
 
-@description('Unit 57: the agents registered in the staff project, { folio, trace, maquette } (FOLIO_AGENT_NAME, TRACE_AGENT_NAME, MAQUETTE_AGENT_NAME). Trace\'s and Maquette\'s are used only while their model step is on. Empty: the model through the gateway.')
+@description('The agents registered in the staff project, { folio, trace, maquette } (FOLIO_AGENT_NAME, TRACE_AGENT_NAME, MAQUETTE_AGENT_NAME). Trace\'s and Maquette\'s are used only while their model step is on. Empty: the model through the gateway.')
 param agentNames object = {
   folio: 'Folio'
   trace: 'Trace'
   maquette: 'Maquette'
 }
 
-@description('Unit 57: the agent host and the Workbench delete each agent run\'s conversation when the run ends (AGENT_DELETE_CONVERSATIONS) - the agent state in the museum\'s Cosmos DB is kept only while a run lasts. On in production; the demo never sets it.')
+@description('The agent host and the Workbench delete each agent run\'s conversation when the run ends (AGENT_DELETE_CONVERSATIONS) - the agent state in the museum\'s Cosmos DB is kept only while a run lasts. On in production; the demo never sets it.')
 param agentDeleteConversations bool = true
 
-@description('Unit 57: an inbound private endpoint for API Management - the AI Gateway needs it privately reachable while the Foundry resource has no public access (Microsoft Learn).')
+@description('An inbound private endpoint for API Management - the AI Gateway needs it privately reachable while the Foundry resource has no public access (Microsoft Learn).')
 param gatewayPrivateEndpoint bool = true
 // END
 
@@ -227,7 +227,7 @@ param redisSku string = 'Balanced_B1'
 @maxValue(365)
 param storageRetentionDays int = 30
 
-@description('Event archive (unit 43): layer 4 of the event store\'s protection. The change feed of \'events\' is copied, as it is written, into write-once storage in the recovery region (modules/archive.bicep), with its own identity, a daily check and three alerts. Off by default; on in prod.bicepparam.')
+@description('Event archive: layer 4 of the event store\'s protection. The change feed of \'events\' is copied, as it is written, into write-once storage in the recovery region (modules/archive.bicep), with its own identity, a daily check and three alerts. Off by default; on in prod.bicepparam.')
 param eventArchive bool = false
 
 @description('Event archive: days each archived blob is kept write-once. While the policy is unlocked this can be changed; once locked it can only be extended.')
@@ -540,14 +540,14 @@ module foundry 'modules/foundry.bicep' = {
     location: location
     tags: tags
     name: names.aif
-    projectNames: { visitor: names.aifProjectVisitor, staff: names.aifProjectStaff }   // unit 57: two projects
+    projectNames: { visitor: names.aifProjectVisitor, staff: names.aifProjectStaff }   // two projects
     contentSafetyName: names.cs
     deployments: modelDeployments
     deploymentType: modelDeploymentType
     peSubnetId: network.outputs.subnetIds.pe
     dnsZoneIds: network.outputs.dnsZoneIds
     workspaceId: monitoring.outputs.workspaceId
-    agentSubnetId: network.outputs.subnetIds.agent               // unit 57: network injection of the Agent Service
+    agentSubnetId: network.outputs.subnetIds.agent               // network injection of the Agent Service
   }
 }
 
@@ -597,10 +597,10 @@ module gateway 'modules/apim.bicep' = {
     units: gatewayUnits
     workspaceId: monitoring.outputs.workspaceId
     keyVaultName: keyVault.outputs.name
-    privateEndpoint: gatewayPrivateEndpoint                       // unit 57: the AI Gateway with a private Foundry
+    privateEndpoint: gatewayPrivateEndpoint                       // the AI Gateway with a private Foundry
     peSubnetId: network.outputs.subnetIds.pe
     dnsZoneId: network.outputs.dnsZoneIds.apim
-    projectsInForce: aiGatewayOn                                  // unit 57: the per-key subscriptions suspended, the project keys in Key Vault
+    projectsInForce: aiGatewayOn                                  // the per-key subscriptions suspended, the project keys in Key Vault
     projectKeys: aiGatewayKeys
   }
 }
@@ -644,12 +644,12 @@ module apps 'modules/containerapps.bicep' = {
     recordsLanguage: recordsLanguage
     photoPolicy: photoPolicy
     studioCredit: studioCredit
-    modelSteps: modelSteps   // unit 53: the switches of the model steps, off by default
-    traceModel: traceModel                 // unit 52: the Trace v1.0 switch, off by default
+    modelSteps: modelSteps   // the switches of the model steps, off by default
+    traceModel: traceModel                 // the Trace v1.0 switch, off by default
     agentNames: agentNames // /: the agents in the staff project
     agentDeleteConversations: agentDeleteConversations
-    modelsUrls: aiGatewayOn ? aiGatewayUrls : {}   // unit 57: the project gateway of each app, once the AI Gateway is in force
-    voice: { state: voiceUsed, table: visitorVoices, endpoint: foundry.outputs.speechEndpoint, resourceId: foundry.outputs.id, fastTranscription: voiceFastUsed }   // unit 69: the voice of the guide; unit 77: as the region allows
+    modelsUrls: aiGatewayOn ? aiGatewayUrls : {}   // the project gateway of each app, once the AI Gateway is in force
+    voice: { state: voiceUsed, table: visitorVoices, endpoint: foundry.outputs.speechEndpoint, resourceId: foundry.outputs.id, fastTranscription: voiceFastUsed }   // the voice of the guide; as the region allows
     tags: tags
     deployApps: deployApps
     environmentName: names.cae
@@ -666,7 +666,7 @@ module apps 'modules/containerapps.bicep' = {
     identityClientIds: identities.outputs.clientIds
     publicHosts: publicHosts
     frontDoorId: frontDoorId
-    intake: { container: 'intake', dailyBudgetUsd: proposalsDailyBudgetUsd, maxBacklog: proposalsMaxBacklog }   // unit 46: the container made in modules/intake.bicep
+    intake: { container: 'intake', dailyBudgetUsd: proposalsDailyBudgetUsd, maxBacklog: proposalsMaxBacklog }   // the container made in modules/intake.bicep
     appNames: {
       workbench: names.caWorkbench
       agents: names.caAgents
@@ -679,7 +679,7 @@ module apps 'modules/containerapps.bicep' = {
       searchPublic: searchServices.outputs.publicEndpoint
       searchResearch: searchServices.outputs.researchEndpoint
       openAi: foundry.outputs.openAiEndpoint
-      foundryProject: foundry.outputs.projectEndpoints.staff   // unit 57: the staff project, where the agents run
+      foundryProject: foundry.outputs.projectEndpoints.staff   // the staff project, where the agents run
       contentSafety: foundry.outputs.contentSafetyEndpoint
       gateway: gateway.outputs.gatewayUrl
       redis: redis.outputs.endpoint
@@ -718,7 +718,7 @@ module functions 'modules/functions.bicep' = {
       AZURE_OPENAI_ENDPOINT: foundry.outputs.openAiEndpoint
       AZURE_OPENAI_EMBEDDING_DEPLOYMENT: 'text-embedding-3-large'
       PUBLISH_POLL_SECONDS: '30'
-      PUBLISH_REWRITES_PER_SCAN: '10'          // unit 44: old public copies rewritten per 30 s pass after a rule change (0 pauses; up to 20)
+      PUBLISH_REWRITES_PER_SCAN: '10'          // old public copies rewritten per 30 s pass after a rule change (0 pauses; up to 20)
     }, eventArchive ? {
       EVENT_ARCHIVE_ENABLED: '1'
       ARCHIVE_COSMOS__accountEndpoint: cosmos.outputs.endpoint
@@ -795,8 +795,8 @@ module access 'modules/roles.bicep' = {
     appInsightsName: monitoring.outputs.appInsightsName
     workspaceName: names.log
     apimPrincipalId: gateway.outputs.principalId
-    foundryProjects: foundry.outputs.projects                    // unit 57: each identity on its own project
-    voiceOn: voiceUsed == 'on'                                   // unit 69: the speech role of the visitor identity on the Foundry resource; unit 77: only where Speech serves the region
+    foundryProjects: foundry.outputs.projects                    // each identity on its own project
+    voiceOn: voiceUsed == 'on'                                   // the speech role of the visitor identity on the Foundry resource; only where Speech serves the region
   }
 }
 
@@ -858,7 +858,7 @@ module alerts 'modules/alerts.bicep' = if (deployApps) {
     eventArchive: eventArchive
     archiveLagSeconds: archiveLagAlertSeconds
     eventStoreDeleteAlert: eventStoreDeleteAlert
-    voiceAlert: voiceUsed == 'on'                                // unit 77: the voice failing or falling back, from its lines in the visitor app log
+    voiceAlert: voiceUsed == 'on'                                // the voice failing or falling back, from its lines in the visitor app log
     visitorAppName: names.caVisitor
   }
 }
@@ -902,4 +902,4 @@ output aiGatewayLimits object = {
 output foundryProjectEndpoints object = foundry.outputs.projectEndpoints
 output agentModelConnection string = agentService.outputs.modelConnection
 output frontDoorId string = deployApps ? edge!.outputs.frontDoorId : ''
-output visitorVoiceUsed object = { state: voiceUsed, fastTranscription: voiceFastUsed }   // unit 77: the voice as the region allows it
+output visitorVoiceUsed object = { state: voiceUsed, fastTranscription: voiceFastUsed }   // the voice as the region allows it

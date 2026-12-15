@@ -33,7 +33,7 @@ def check(name, cond):
 # ---------------------------------------------------------------- the definition
 d = TA.definition()
 tools = {t["function"]["name"]: t["function"] for t in d["tools"]}
-check("1 the definition: the agent 'Trace', Trace v1.1's instructions VERBATIM (the origin among them), the deployment as its model, the versions in its metadata",
+check("1 the definition: the agent 'Trace', Trace's instructions VERBATIM (the origin among them), the deployment as its model, the versions in its metadata",
       d["name"] == "Trace" and d["instructions"] == TM.INSTRUCTIONS and "ORIGIN" in d["instructions"] and d["model"] == TM.DEPLOYMENT
       and d["metadata"]["prompt_version"] == TM.PROMPT_VERSION == "trace-prompt-v1.2.2-2026-10-22" and d["metadata"]["agent_version"] == TA.AGENT_VERSION   # [52d: rewritten on purpose, the holder as the quote writes it] [52e: rewritten on purpose, which side]
       and TA.AGENT_VERSION.startswith("trace-agent-v1.2.2-") and '# v1.2.1 line kept: AGENT_VERSION = "trace-agent-v1.2.1-2026-10-22"' in open(TA.__file__, encoding="utf-8").read() and '# v1.2 line kept: AGENT_VERSION = "trace-agent-v1.2-2026-10-22"' in open(TA.__file__, encoding="utf-8").read()
@@ -192,7 +192,7 @@ check("17 57: TRACE_AGENT_NAME set - the agent first, then the gateway, then dir
       [r for r, _ in r1.routes] == ["foundry-agent", "gateway", "direct"] and a1[2:] == ("foundry-agent", "foundry-agent:Trace"))
 check("18 57: the agent fails - the gateway answers (model:<deployment>); the failed route is not tried again for the same object",
       a2[2:] == ("gateway", f"model:{TM.DEPLOYMENT}") and log2 == ["foundry-agent", "gateway", "gateway"] and r2.failed[0][0] == "foundry-agent")
-check("19 57: no gateway set (the dev box): the agent, then direct", [r for r, _ in r3.routes] == ["foundry-agent", "direct"])
+check("19 57: no gateway set: the agent, then direct", [r for r, _ in r3.routes] == ["foundry-agent", "direct"])
 check("20 57: TRACE_AGENT_NAME unset (the demo): exactly 52b's routes - the gateway, then direct; direct alone without a gateway",
       [r for r, _ in r4.routes] == ["gateway", "direct"] and [r for r, _ in r5.routes] == ["direct"])
 
@@ -234,7 +234,7 @@ check("22 57: end to end with the agent - the event's runtime says foundry-agent
       p.get("runtime") == "foundry-agent:Trace" and p.get("model_links") and p["model_links"][0]["quote"] == "galerie Dumont (fictional), Paris, 1947"
       and p.get("grade") in ("assuré", "probable", "incomplet"))
 _df = open(os.path.join(AGENTS, "Dockerfile"), encoding="utf-8").read()
-check("23 57: the host image carries trace_agent.py again (the 6 Oct lesson: a module left out crashed the host)",
+check("23 57: the host image carries trace_agent.py again (the lesson: a module left out crashed the host)",
       "COPY src/agents/trace_model.py src/agents/trace_agent.py /app/src/agents/" in _df)
 
 print(f"{ok} ok, {fail} failed")

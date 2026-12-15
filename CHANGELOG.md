@@ -10,7 +10,8 @@ The first public release.
 - The Workbench, where staff review, edit and sign every proposal, and manage rights, licences, loans and exhibitions.
 - The visitor guide: answers in twelve languages, typed or spoken, only from signed public records.
 - The production design on Azure as Bicep templates (`infra/bicep`), deployable in any region, with a one-command plan and deployment (`infra/deploy.py`).
-- Try it on a laptop with one command (`run-local.py`), on a sample museum, without Azure.
+- Try it on a laptop with one command (`run-local.py`), on a sample museum, without Azure, or in the browser with GitHub Codespaces.
+- Every push starts both apps on the sample museum and opens every page, beside the offline test suites.
 - One settings file for every Azure name and address (`lantern.settings.json`), applied everywhere by `configure.py`.
 - Offline test suites, run on every push with the network blocked.
 - An operations guide and a threat model, in `docs`.

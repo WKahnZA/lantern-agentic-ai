@@ -1,7 +1,7 @@
-"""run_offline_suites.py - unit 25 (G-14, 16 Oct 2026). The CI twin of run-tests.ps1: discovers the same suites (src/*/tests,
-data/tests, eval/tests, infra/tests) and the evaluation tools' self-tests, runs each in its own process with a network guard
-(every outbound connection is refused and counted), and fails on any red suite or any network attempt. Two passes: plain, and
-with the dev box's settings set (endpoints and names that must change no result - the 14 Oct lesson).
+"""run_offline_suites.py. The CI twin of run-tests.ps1: discovers the same suites (src/*/tests, data/tests, eval/tests,
+infra/tests) and the evaluation tools' self-tests, runs each in its own process with a network guard (every outbound
+connection is refused and counted), and fails on any red suite or any network attempt. Two passes: plain, and with a
+workstation's settings set (endpoints and names that must change no result - the lesson).
     python .github/scripts/run_offline_suites.py            both passes
     python .github/scripts/run_offline_suites.py --plain    one pass
 """

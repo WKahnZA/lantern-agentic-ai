@@ -1,4 +1,4 @@
-"""content_check.py - the content check at intake. Workbench v5.38.
+"""content_check.py - the content check at intake. Workbench.
 
 When a record is saved at intake, Azure AI Content Safety screens it - the same service (and the same resource) that screens
 visitors' questions for the guide:
@@ -6,7 +6,7 @@ visitors' questions for the guide:
   image     the photograph, when one is attached - harm categories
   note      the archive note, through Prompt Shields' document analysis - an instruction planted for the assistants
 A hit is a FLAG, never a refusal: the record is registered as typed, a ContentFlagged event says what was found, and the publishing
-sequence publishes nothing while a flag is open (publishing.py rule 4, built 1 Oct). A curator reads it and clears it with a reason
+sequence publishes nothing while a flag is open (publishing.py rule 4, built). A curator reads it and clears it with a reason
 (ContentCleared) - "it flags, a person decides" (how-it-works 6b). A museum holds nudes and battle scenes on purpose, so the default
 thresholds flag only the top severity of sexual or violent imagery and medium hate or self-harm (INTAKE_SCREEN_THRESHOLDS changes them).
 

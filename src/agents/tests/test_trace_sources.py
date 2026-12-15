@@ -87,7 +87,7 @@ cands = [{"ref": "A", "title": "Lion au serpent", "author": "BARYE Antoine-Louis
 check("best_match: same title AND the maker's surname -> found; a near miss or another maker -> None; the same title by two makers with NO maker given -> ambiguous, None", (ts.best_match("Lion au serpent", "Antoine-Louis Barye", cands) or {}).get("ref") == "A" and ts.best_match("Lion au serpent", "Rodin", cands) is None and ts.best_match("Lionne", None, cands) is None and ts.best_match("Lion au serpent", None, cands) is None and [c["ref"] for c in ts.matches("Lion au serpent", None, cands)] == ["A", "B"])
 versions = [{"ref": "P", "title": "Le Radeau de la Méduse", "author": "Géricault Théodore (1791-1824)", "date": "1819", "dimensions": "H. 491 ; L. 716", "holder": "musée du Louvre"},
             {"ref": "S", "title": "Le Radeau de la Méduse", "author": "Géricault Théodore (1791-1824)", "date": "1818", "dimensions": "H. 65, l. 83", "holder": "musée du Louvre"}]
-check("6 Oct: the painting and its sketch share a title and a maker -> no match (a person decides); the museum's own date OR dimensions single one out",
+check("the painting and its sketch share a title and a maker -> no match (a person decides); the museum's own date OR dimensions single one out",
       ts.best_match("Le Radeau de la Méduse", "Géricault", versions) is None and len(ts.matches("Le Radeau de la Méduse", "Géricault", versions)) == 2
       and (ts.best_match("Le Radeau de la Méduse", "Géricault", versions, record={"date": "1819"}) or {}).get("ref") == "P"
       and (ts.best_match("Le Radeau de la Méduse", "Géricault", versions, record={"dimensions": "65 x 83 cm"}) or {}).get("ref") == "S"
@@ -123,7 +123,7 @@ jw = ts.JocondeSource(); jw.transport = transport_word
 cw = jw.search("Radeau de la Méduse (Le) Géricault", title="Radeau de la Méduse (Le)")
 check("open-data route, second pass: the title as written is not found -> its key word is searched; the record comes back", ts.key_word("Radeau de la Méduse (Le)") == "Radeau" and ts.key_word("Lion au serpent") == "serpent" and ts.key_word("Le Lac") == "" and len(_calls2) == 3 and len(cw) == 1 and cw[0]["ref"] == "R1" and jw.last_query == "Radeau")   # accented + unaccented + the key word = three asks
 ts.JocondeSource._title_column = None
-check("6 Oct: the catalogue's two spellings of a title are one title - 'Le Radeau de la Méduse' and 'Radeau de la Méduse (Le)' match fully; the extract is asked without the article; 'Tigre' is not 'Lion au serpent'",
+check("the catalogue's two spellings of a title are one title - 'Le Radeau de la Méduse' and 'Radeau de la Méduse (Le)' match fully; the extract is asked without the article; 'Tigre' is not 'Lion au serpent'",
       ts.similarity("Le Radeau de la Méduse", "Radeau de la Méduse (Le)") == 1.0 and ts.similarity("Lion au serpent", "Le Lion au serpent") == 1.0 and ts.similarity("Lion au serpent", "Tigre") < 0.5
       and ts.search_title("Le Radeau de la Méduse") == "Radeau de la Méduse" and ts.search_title("L'Atelier du peintre") == "Atelier du peintre" and ts.norm_title("RADEAU DE LA MEDUSE") == "radeau de la meduse")
 _sp = []
@@ -133,7 +133,7 @@ def transport_spelling(url, headers, timeout, method="GET", body=None):
     return 404, ""
 ts.JocondeSource._title_column = None
 js = ts.JocondeSource(); js.transport = transport_spelling; cs = js.search("Le Radeau de la Méduse Géricault", title="Le Radeau de la Méduse")
-check("6 Oct: the extract is asked for 'Radeau de la Méduse' (no article, page 20) and the inverted-article spelling comes back as a full match", "Titre__contains=Radeau+de+la+M" in _sp[0] and "page_size=20" in _sp[0] and len(cs) == 1 and ts.matches("Le Radeau de la Méduse", "Géricault", cs)[0]["score"] == 1.0)
+check("the extract is asked for 'Radeau de la Méduse' (no article, page 20) and the inverted-article spelling comes back as a full match", "Titre__contains=Radeau+de+la+M" in _sp[0] and "page_size=20" in _sp[0] and len(cs) == 1 and ts.matches("Le Radeau de la Méduse", "Géricault", cs)[0]["score"] == 1.0)
 ts.JocondeSource._title_column = None
 check("adding a source is one class + one line: the registry is the only list", set(ts.SOURCES) == {"joconde", "rose-valland"} and all(issubclass(v, ts.ExternalSource) for v in ts.SOURCES.values()))
 check("available() never raises", jd.available() is False and ts.JocondeSource().__class__ is ts.JocondeSource and j.available() is True)

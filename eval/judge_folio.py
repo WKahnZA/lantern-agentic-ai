@@ -1,4 +1,4 @@
-r"""judge_folio.py - F-15: a judge model scores Folio's proposals, field by field (16 Oct 2026, v1.0; tracker F-15, unit 27).
+r"""judge_folio.py - a judge model scores Folio's proposals, field by field.
 
 The M2 runner (golden_set_run.py) scores Folio's proposals by RULES: each value against the reference record, and "invented"
 when no named source was really there. This script asks a judge model the three questions the rules cannot read, for every
@@ -12,12 +12,12 @@ What the judge sees is what Folio was given, as the score file kept it: the noti
 the lookups Folio made (tools_used), the names of the sources it really had (sources_available) and whether a photograph was
 sent. The judge does NOT see the photograph: a value whose only source is the photograph is "cannot_tell", never "no".
 
-Calibration: the rules of the M2 runner v1.2 decide some fields beyond doubt - a field with no source Folio had (invented), a
+Calibration: the rules of the M2 runner decide some fields beyond doubt - a field with no source Folio had (invented), a
 value copied exactly from the notice, a gap where the notice held the value, a gap where nothing could be known. On those clear
 cases the judge must agree with the rules; the agreement rate is printed with its count and stored.
 
 The judge is the museum's own model deployment, reached the way the guide's evaluator reaches it (eval\evaluate_answers.py,
-F-21): AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_EVAL_DEPLOYMENT (default gpt-5.4), your own sign-in, no key, and the same handling of
+AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_EVAL_DEPLOYMENT (default gpt-5.4), your own sign-in, no key, and the same handling of
 the reasoning models' parameters. The evaluator has no cost guard, so this script has its own: it prices the run before the first
 call (the cost estimate's prices, docs\model-prices.md), refuses to start above --max-usd, and stops when the spend reaches it.
 
@@ -81,8 +81,8 @@ def phash(obj) -> str:
 
 
 def proposals(runs: list[dict], models: list[str] | None = None) -> list[dict]:
-    """One item per (model, record, proposal): the same answers in two files (a run and its rescore) are judged once. The
-    rule verdicts come from the newest runner that scored them (v1.2 for a rescored file)."""
+    """One item per (model, record, proposal): the same answers in two files (a run and its rescore) are judged once. The rule
+    verdicts come from the newest runner that scored them (for a rescored file)."""
     rules = {}
     for run in sorted(runs, key=runner_rank):                   # the newest runner's rows win
         for row in run.get("rows") or []:

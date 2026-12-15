@@ -126,7 +126,7 @@ BY_REF = {r["objectId"]: r for r in RECS}
 _base_spec = None
 check("off: MAQUETTE_MODEL unset, '0' or 'off' reads as off", not MM.on() and all((os.environ.__setitem__("MAQUETTE_MODEL", w) or not MM.on()) for w in ("0", "off", "")))
 os.environ.pop("MAQUETTE_MODEL", None)
-check("v0.4.0's version line, v0.3.0's kept", M.VERSION.startswith("maquette-v0.4.0-2026-10-21") and "v0.3.0 line kept" in open(M.__file__, encoding="utf-8").read())
+check("'s version line, 's kept", M.VERSION.startswith("maquette-v0.4.0-2026-10-21") and "v0.3.0 line kept" in open(M.__file__, encoding="utf-8").read())
 same = True
 for theme in ("paysage vaches", "Berchem", "paysage hollandais", "portrait", "1650", "eau-forte bergers troupeau"):
     a = M.shortlist(theme, RECS, "eu", 12, today=TODAY)
@@ -135,13 +135,13 @@ for theme in ("paysage vaches", "Berchem", "paysage hollandais", "portrait", "16
             same = False
     if [r["ref"] for r in a] != [r["ref"] for r in M.group(theme, RECS, 12)]:
         same = False
-check("off: the word shortlist is v0.3.0's - group() and feasibility() untouched (six themes)", same)
+check("off: the word shortlist is 's - group and feasibility untouched (six themes)", same)
 
 # ============================================================================= 2. who may be a candidate
 el = sorted(r["objectId"] for r in RECS if M.eligible(r))
 check("candidates: published works in the collection only - not the work on loan (P6), not the imported record (P8), not practical information",
       el == sorted(["P1", "P2", "P3", "P4", "P5", "P7", "P9", "P10"]), el)
-check("candidates: the year and domain boxes apply as in v0.3.0", sorted(r["objectId"] for r in RECS if M.eligible(r, (1940, 1960))) == ["P7"]
+check("candidates: the year and domain boxes apply as before", sorted(r["objectId"] for r in RECS if M.eligible(r, (1940, 1960))) == ["P7"]
       and "P9" in [r["objectId"] for r in RECS if M.eligible(r, None, "peinture")] and "P1" not in [r["objectId"] for r in RECS if M.eligible(r, None, "peinture")])
 c = M.candidate(BY_REF["P1"], 0.91)
 check("a candidate carries its ref, its catalogue fields and nothing of its rights or provenance", c["ref"] == "P1" and c["title"] == "Paysage avec vaches"
@@ -159,7 +159,7 @@ check("on: two groups kept of four - a work not among the candidates dropped, a 
       and res["dropped"]["repeated"] == 1)
 check("on: the reason kept when its quote is in a work's record («\u00a0vaches au bord d'une rivière\u00a0» is P1's description); the fields named that the works hold",
       "vaches au bord d'une rivière" in g[0]["reason"] and g[0]["fields"] == ["description", "title"] and g[1]["fields"] == ["title", "school"])
-check("on: every grouped work carries v0.3.0's feasibility, by the rules (P2 incomplete provenance -> CONDITIONAL; P4 a 1933-1945 gap -> NO; P3 a deposit)",
+check("on: every grouped work carries 's feasibility, by the rules (P2 incomplete provenance -> CONDITIONAL; P4 a 1933-1945 gap -> NO; P3 a deposit)",
       all(r["feasibility"] == M.feasibility(BY_REF[r["ref"]], "eu", TODAY) for x in g for r in x["rows"])
       and {r["ref"]: r["feasibility"]["flag"] for x in g for r in x["rows"]}["P4"] == "NO"
       and "deposit" in [z["code"] for z in {r["ref"]: r for x in g for r in x["rows"]}["P3"]["feasibility"]["reasons"]])
@@ -225,9 +225,9 @@ os.environ.pop("MAQUETTE_BUDGET_S", None)
 
 # ============================================================================= 6. a group taken to the dossier - the rules' rows
 rows = M.rows_for_refs(["P1", "P5", "P2", "P6", "INFO-0001", "P1", "NOPE"], RECS, "eu", TODAY)
-check("a group taken to the dossier: its works in order, each once; practical information, a work out on loan and an unknown ref left out (as v0.3.0's shortlist leaves them)",
+check("a group taken to the dossier: its works in order, each once; practical information, a work out on loan and an unknown ref left out (as before's shortlist leaves them)",
       [r["ref"] for r in rows] == ["P1", "P5", "P2"] and all(r["why"] == [("group", "Maquette")] for r in rows))
-check("... each row's feasibility is v0.3.0's, by the rules", all(r["feasibility"] == M.feasibility(BY_REF[r["ref"]], "eu", TODAY) for r in rows))
+check("... each row's feasibility is 's, by the rules", all(r["feasibility"] == M.feasibility(BY_REF[r["ref"]], "eu", TODAY) for r in rows))
 check("... and the dossier prices them as it prices the shortlist", M.dossier(rows, BY_REF, "eu", {})["travelling"] == sum(1 for r in rows if r["feasibility"]["flag"] != "NO"))
 check("?works= is read as refs, at most 50", M.parse_refs(" P1, P5 ,,P2 ") == ["P1", "P5", "P2"] and len(M.parse_refs(",".join(f"X{i}" for i in range(80)))) == 50)
 

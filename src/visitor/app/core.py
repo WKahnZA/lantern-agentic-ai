@@ -9,28 +9,30 @@ try:                                         # the guide: its one location funct
 except ImportError:
     _echo = None
 
-# v0.6.14 line kept: VERSION = "visitor-v0.6.14 · 19 Oct 2026"   # v0.6.14 (19 Oct 2026, unit 32): the tab title reads "Ask the guide | Musée National des Arts Réunis", a vertical bar instead of the em dash (Alex: "more professional"); page.html line 5 only, the same in all 12 languages. Nothing else changed.
+# Earlier version lines, kept because some tests check this history.
+# v0.6.14 line kept: VERSION = "visitor-v0.6.14 · 19 Oct 2026"
 VERSION = "visitor-v0.7.6 · 27 Oct 2026"   # 4 of 5: "Not built: a machine-readable mark on the generated text itself"): every answer the guide gives carries a machine-readable mark that it is AI-generated - the IPTC digital source type "trainedAlgorithmicMedia" as schema.org microdata on the answer card and the AI-Disclosure response header - and every clip it reads aloud the same term in the audio's own metadata (voice-); nothing a visitor sees changes; the static files unchanged (?v=0.7.3); the guide unchanged (echo-)
-# v0.7.5 line kept: VERSION = "visitor-v0.7.5 · 27 Oct 2026"   # v0.7.5 (27 Oct 2026, unit 77 - Alex's dev box, 27 Oct, the voice check v1.4 at 13:24 with the live settings: 22 of 24 detected, 23 of 24 recognised, 1 of 24 fell back, the whole loop 4.03 s at the median; 13:42: "do the updates now"): the voice v1.5 - its defaults are the live settings (the detection 8 s, the window 8 s, the second request off; the worst case still 8 s); VOICE_FAST_TRANSCRIPTION off: the real-time recognition alone, in the page's language (a region without fast transcription); with the events in the event store, one line of each voice step's types on the log as well (the production alert); the page and its static files unchanged (?v=0.7.3); the guide unchanged (echo-v0.1.33)
-# v0.7.4 line kept: VERSION = "visitor-v0.7.4 · 27 Oct 2026"   # v0.7.4 (27 Oct 2026, unit 76 - Alex's dev box, 27 Oct, the voice check v1.3 at 10:42 and 11:58: the language detection was late 5 times in 24 and those questions went on the real-time words in the browser's language, misheard): a slow language detection is asked again - fast transcription not in by 1.5 s gets the same recording once more and the first answer is used (never more than two requests; the worst case stays 8 s); the window's default 3.1 s, as live; the voice check v1.4 (asked twice named and counted, --rounds); the page and its static files unchanged (?v=0.7.3); the guide unchanged (echo-v0.1.33)
-# v0.7.3 line kept: VERSION = "visitor-v0.7.3 · 26 Oct 2026"   # v0.7.3 (26 Oct 2026, unit 75 - Alex's dev box, 20:26, and phone, 20:44: voice questions timed out in slow moments of Azure Speech and those visitors got "voice not available" and no words; 20:41: "if i want to type there's no way to press \"enter\" there's just the mic button?"): a slow moment never leaves a visitor without an answer - fast transcription (the language detected, 6 s at most) and the real-time recognition (the browser's first language among the twelve, else the page's) start together, and the real-time words go on when the detection is late (at most 8 s in all); both ways to ask, always, inside the box - the send arrow (inactive while the box is empty) and the microphone just before it, the placeholder naming both; the voice check asks fresh questions and reads fresh speech; the static files' cache-busting version follows the page (?v=0.7.3); the guide unchanged (echo-v0.1.33)
-# v0.7.2 line kept: VERSION = "visitor-v0.7.2 · 26 Oct 2026"   # v0.7.2 (26 Oct 2026, unit 73 - Alex 18:19: "can the ask by voice have a language detection instead of asking me to pick a language? also the ask button seems intrusive is this the best way to design this?"): the language is detected, not chosen (Speech's fast transcription with the twelve candidate locales; the page's language the tie-break and the fallback) and the guide answers in it; one control inside the question box - a microphone while the box is empty, the send arrow as soon as the visitor types (the messaging-app pattern), "Listening…" in the box with a live level; the words heard shown quietly with the language detected, a tap putting them in the box; the language menu and "Ask again" gone; one plain line in the footer's privacy column says the voice is turned into text in France and not kept; the static files' cache-busting version follows the page (?v=0.7.2); the guide unchanged (echo-v0.1.33)
-# v0.7.1 line kept: VERSION = "visitor-v0.7.1 · 26 Oct 2026"   # v0.7.1 (26 Oct 2026, unit 71 - Alex on his phone, 14:19: "pressing start, talking and then pressing stop ... this is WAY too many clicks"; "the answer voice starts reading slowly and missed the start of the sentence"; "the voice should not say the automated guide AI part because it's on the page"): one tap to ask by voice - listening ends by itself about a second after the visitor stops talking (nothing heard in about 5 s: "I didn't catch that"), the words heard are sent at once and shown with the answer as "You asked" beside "Ask again", and kept in the box; the answer is read through the same player as Listen, unlocked by the tap, once the microphone is released, its first sentence first after a short silence; the AI disclosure is no longer read (it is on every answer, and the controls say the voice is an AI voice); the static files' cache-busting version follows the page (?v=0.7.1); the guide unchanged (echo-v0.1.32)
-# v0.7.0 line kept: VERSION = "visitor-v0.7.0 · 26 Oct 2026"   # v0.7.0 (26 Oct 2026, unit 69 - Alex 10:58: "this will enable a visitor to talk to the visitor agent and then get a voice reponse, obviously in the 12 languages"): the guide's voice behind one switch (VOICE=on|off) - a microphone beside the question box and the language spoken beside it, the words in the box to correct before sending, the same POST /ask as a typed question; the answer read aloud when it was asked by voice, a Listen button otherwise; an AI voice, and the first spoken answer of a visit begins with the AI disclosure (voice.py, voices.json, visitor.js); the image carries the guide echo-v0.1.32 (unit 69 items 16 and 17)
-# v0.6.21 line kept: VERSION = "visitor-v0.6.21 · 23 Oct 2026"   # v0.6.21 (23 Oct 2026, unit 67 - unit 65's two answers below 4, both « Fruits ; Nature morte », the title four works share): the image carries the guide echo-v0.1.31 - a shared title's answer gives the asked fact first, once, and where to see them once, in a form that needs no agreement (« Где они находятся: Кабинет графики … »). Nothing on the screen changes.
-# v0.6.20 line kept: VERSION = "visitor-v0.6.20 · 23 Oct 2026"   # v0.6.20 (23 Oct 2026, unit 64 - run 9: an injection the model's content filter blocked came back as the page's error): the image carries the guide echo-v0.1.30 - a filter block is the guide's refusal ("shield"), never the error hand-off; the answer card names Prompt Shields' verdict (data-shield: attack, clear, unavailable or off), so the evaluation runner's file shows a shield that did not answer. Nothing a visitor sees changes.
-# v0.6.19 line kept: VERSION = "visitor-v0.6.19 · 22 Oct 2026"   # v0.6.19 (22 Oct 2026, unit 24d - F-01 live after 24c: 3 of 5 hops; --local: the guide's model client sent no traceparent): the image carries the guide echo-v0.1.29 and app telemetry v1.2.2 - the question's span is carried into the guide's model calls, and the header is attached at its model client's own HTTP client (or per request). Nothing on the screen changes.
-# v0.6.18 line kept: VERSION = "visitor-v0.6.18 · 22 Oct 2026"   # v0.6.18 (22 Oct 2026, unit 24c - F-01 live, 22 Oct 11:28 and 11:34 UTC: the gateway and the model were logged in other traces): the image carries app telemetry v1.2.1 - the start-up line says the header hook's state ("visitor: telemetry on · trace header on (traceparent to <host>)") and /health's telemetry block carries it (trace_header); the header now also goes on the answer cache's embeddings call (urllib) and to APIM_MODELS_URL's host when it is set. Nothing on the screen changes.
-# v0.6.17 line kept: VERSION = "visitor-v0.6.17 · 21 Oct 2026"   # v0.6.17 (21 Oct 2026, unit 24b part F - F-01, Alex 13:23: "Count the log line"): the guide's events go to the app's log, not to Cosmos DB, by design (ADR-003); each event's log line now carries the request's trace id and span id (traceId, spanId), written while the request is served, so eval/trace_check.py v1.0.2 counts it as the question's last hop. The stored event (COSMOS_ENDPOINT set) is unchanged; nothing is added while telemetry is off. Nothing on the screen changes.
-# v0.6.16 line kept: VERSION = "visitor-v0.6.16 · 21 Oct 2026"   # v0.6.16 (21 Oct 2026, unit 24b - one visitor question in one trace, tracker F-01): the request's span ids are chosen as it arrives and the question span is nested under it (app telemetry v1.2.0); while the guide answers, its calls to the gateway carry the W3C traceparent header; a guide event written to the event store (only when COSMOS_ENDPOINT is set - the demo writes the guide's events to the log) is an event-store span. Nothing on the screen changes.
-# v0.6.15 line kept: VERSION = "visitor-v0.6.15 · 20 Oct 2026"   # v0.6.15 (20 Oct 2026, unit 47, the wording sweep): the French strings in French typography (a no-break space before : ; ! ? and inside « »); the English strings quote a title with “ ” instead of « » (looking_at, f_where, f_when, f_tell). The other ten languages are unchanged. And (Alex, 18:52, on /ask?ref=00000057346: the page featured a random work whose "Ask about this work" asked about it) a page opened from a label features the label's work - its picture when its rights allow, else its title alone - and the random work only lights the page opened without a label (label_hero).
-# v0.6.13 line kept: VERSION = "visitor-v0.6.13 · 16 Oct 2026"   # v0.6.13 (16 Oct 2026 night, unit 24 - second builder): the request traces (U9, held as v0.6.11, decision 9i option b) re-merged on top of v0.6.12 by a three-way merge; nothing else changed. Off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set. Deploy only on Alex's word, after units 14 and 15.
-# v0.6.12 line kept: VERSION = "visitor-v0.6.12 · 16 Oct 2026"   # v0.6.12 (16 Oct 2026, unit 15; with the guide v0.1.23 - deploy only on Alex's word; v0.6.11 is the held request traces, U9): a work in the reserves shows "Not on display — kept in the museum's reserves" on its tile and its "Where" line, in the page's language - never the store or the room (the guide's one location function, echo_core.where_parts); the guide's answers write places as plain sentences and titles in the visitor's quotation marks. No template, stylesheet or script changed (the static links keep ?v=0.6.10).
-# v0.6.11 line kept (the held U9 build): VERSION = "visitor-v0.6.11 · 16 Oct 2026"   # v0.6.11 (16 Oct 2026, rebuilt offline from the night's records - decision 9i, option b; staged on top of v0.6.10, deploy only on Alex's word, after the dev box's package install and real-library test): request traces through src/agents/app_telemetry.py, OFF unless APPLICATIONINSIGHTS_CONNECTION_STRING is set - per request the route template, status, duration and version; per question the time to answer, language, cache state and outcome; never the question's words, the answer, a cookie or the address (main.py; no template, stylesheet or script change)
-# v0.6.10 line kept: VERSION = "visitor-v0.6.10 · 16 Oct 2026"   # v0.6.10 (15 Oct 2026 night, rebuilt offline 16 Oct from the night's records; staged with the guide v0.1.22 - decisions 7 and 8, deploy only on Alex's word): the footer's privacy line says what is really kept since the answer cache went on (14 Oct) - the privacy-line draft's words in all twelve languages (no words of a question; usage statistics; for repeat answers, up to 24 hours, numbers that capture a question's meaning and can partly reveal it - so no personal details; a question Microsoft's checks flag as misuse, for review in Europe) - in place of "Your questions are not stored and are never linked to you", untrue since then (decision 7a; the ten machine translations go to the native check, 9f); the guide's failure is logged with the error's type only - its message could quote the visitor's words (main.py, decision 8). With them, decision 9g (16 Oct 2026, U13; Alex's 10:46 reply - the line once, in the footer, plus one short hint under the question box, nothing else): "Please leave out personal details" directly under the question box, in the twelve languages - privacy_hint, the footer line's own advice in its words; one line in ask.html that the box names as its description (aria-describedby); a quiet .q-hint in visitor.css, so the static links move to ?v=0.6.10
-# v0.6.9 line kept: VERSION = "visitor-v0.6.9 · 14 Oct 2026"   # v0.6.9 (14 Oct 2026, staged - deploy only on Alex's word; Alex on the live v0.6.8): CSS only, no behaviour change - the hero's panel fills the column (one left and one right edge with every block, in every look and right to left; it had its own 40rem cap) and the waiting line moves inside the bar (it slid past the screen's edge and a sideways scrollbar flashed while the guide worked); measured in a real browser at 390, 1024 and 1440 px, English and Arabic; the static links move to ?v=0.6.9
-# v0.6.8 line kept: VERSION = "visitor-v0.6.8 · 14 Oct 2026"   # v0.6.8 (14 Oct 2026, staged - deploy only on Alex's word; a second colleague's eleven findings on the live v0.6.4, on top of v0.6.7): the whole page in the chosen language, all twelve, right to left for Arabic (every entry of the language menu switches the page, not only English and French); the words over the hero's picture on a translucent panel measured at 7:1 against a white picture in every look; a different work lights the door on every visit (a random one among the public works whose photograph is cleared, never in quarantine, and large); a work's title stays the catalogue's, with "Unofficial translation (AI): …" under it in the visitor's language on the door, the tiles and the answer's picture (the guide's model, once per title and language; the page never waits - visitor.js fills them in); rooms and galleries in the visitor's language from the guide's one glossary (Room 7, not salle 07) on the tiles and the "Where" lines; one source entry per record (title, its inventory number when titles repeat, the catalogue's credit verbatim, the room, the image line) instead of the "Based on" line; the national catalogue in a new tab; "Was this useful?" thanks in place, and without script returns to the same work with the thanks - never the home page; answers in paragraphs and lists from a safe subset (escaped, then paragraphs, lists and bold only - never the model's HTML); follow-up (same build, Alex 14 Oct: French left on non-French pages): a work's date in the page's language from a closed table of the catalogue's own patterns (« En 1770 » -> 1770, « 1835 vers » -> c. 1835, « -300 av JC--200 av JC » -> 300 BC – 200 BC; anything else as written; French as written) on the door, the tiles, the caption and the source entries; the practical-information entries named in the page's language (the museum's own English, static translations for ten) with the day they were updated written out; the date table is the guide's (echo_core.date_text), so the guide's record-quote line writes a date the same way
-# v0.6.7 line kept: VERSION = "visitor-v0.6.7 · 14 Oct 2026"   # v0.6.7 (14 Oct 2026, staged - deploy only on Alex's word; a colleague's four findings on the live v0.6.4): the answer without its [n] marks and one discreet "Based on: <record titles>" line under it, in the answer's language (twelve; strip_citations / based_on, at render time - the guide's own citations, its check, its log and the answer cache untouched); asking and changing the language keep the visitor on the same page - with script the question goes by fetch to the same POST /ask, which returns only the answer's fragment (no-store, no cookie), the address stays /ask?ref=<work> (no POST in the history, so Back never asks to resubmit) and a language change asks the same question again from the browser's own sessionStorage (never a URL, a log or the server); without script the language menu keeps the work (lang_href); the script moves to /static/visitor.js (no inline script left); the hero picture fills the width in every look (object-fit: cover, the paper looks styled too), one left edge, no 100vw, 44-px targets, three footer columns (visitor.css; links ?v=0.6.7). v0.6.6 (13 Oct 2026 night, staged - deploy only on Alex's word): answer cache, off until configured - the guide (Echo v0.1.19) serves a stored answer when ECHO_CACHE_ENDPOINT is set; a request with X-Echo-Cache: bypass skips it (the evaluation runner); /health shows the cache's state and counts; redis in the image. v0.6.5 (13 Oct 2026, staged - deploy only on Alex's word): contrast ≥ 7:1 - every text on the page 7:1 or more in the three looks (paper light, paper dark, night), borders of the box, chips, buttons and tiles and every focus ring 3:1 or more, the lit hero's words always on the dark (visitor.css only; the stylesheet link moves to ?v=0.6.5). v0.6.4 (staged 12 Oct night, deploy only on Alex's word): front-door tiles and photograph permissions re-read every 30 s, not 10 min; no access log (the client address is not written - GDPR data map fix 3). v0.6.3: the hero decides from the picture's real pixels (full-width from 900 px; below that the wash + the picture on the label). v0.6.1/0.6.2: the hero photograph at full size and never stretched (a blurred wash + the picture at its own size)
+# Earlier version lines, kept because some tests check this history.
+# v0.7.5 line kept: VERSION = "visitor-v0.7.5 · 27 Oct 2026"
+# v0.7.4 line kept: VERSION = "visitor-v0.7.4 · 27 Oct 2026"
+# v0.7.3 line kept: VERSION = "visitor-v0.7.3 · 26 Oct 2026"
+# v0.7.2 line kept: VERSION = "visitor-v0.7.2 · 26 Oct 2026"
+# v0.7.1 line kept: VERSION = "visitor-v0.7.1 · 26 Oct 2026"
+# v0.7.0 line kept: VERSION = "visitor-v0.7.0 · 26 Oct 2026"
+# v0.6.21 line kept: VERSION = "visitor-v0.6.21 · 23 Oct 2026"
+# v0.6.20 line kept: VERSION = "visitor-v0.6.20 · 23 Oct 2026"
+# v0.6.19 line kept: VERSION = "visitor-v0.6.19 · 22 Oct 2026"
+# v0.6.18 line kept: VERSION = "visitor-v0.6.18 · 22 Oct 2026"
+# v0.6.17 line kept: VERSION = "visitor-v0.6.17 · 21 Oct 2026"
+# v0.6.16 line kept: VERSION = "visitor-v0.6.16 · 21 Oct 2026"
+# v0.6.15 line kept: VERSION = "visitor-v0.6.15 · 20 Oct 2026"
+# v0.6.13 line kept: VERSION = "visitor-v0.6.13 · 16 Oct 2026"
+# v0.6.12 line kept: VERSION = "visitor-v0.6.12 · 16 Oct 2026"
+# v0.6.11 line kept: VERSION = "visitor-v0.6.11 · 16 Oct 2026"
+# v0.6.10 line kept: VERSION = "visitor-v0.6.10 · 16 Oct 2026"
+# v0.6.9 line kept: VERSION = "visitor-v0.6.9 · 14 Oct 2026"
+# v0.6.8 line kept: VERSION = "visitor-v0.6.8 · 14 Oct 2026"
+# v0.6.7 line kept: VERSION = "visitor-v0.6.7 · 14 Oct 2026"
 LANGS = ["fr", "en", "es", "de", "it", "pt", "nl", "zh", "ja", "ko", "ar", "ru"]
 LANG_NAMES = {"fr": "Français", "en": "English", "es": "Español", "de": "Deutsch", "it": "Italiano", "pt": "Português", "nl": "Nederlands",
               "zh": "中文", "ja": "日本語", "ko": "한국어", "ar": "العربية", "ru": "Русский"}
@@ -294,8 +296,8 @@ S = {
     'voice_listen': {'fr': 'Écouter', 'en': 'Listen', 'es': 'Escuchar', 'de': 'Anhören', 'it': 'Ascolta', 'pt': 'Ouvir', 'nl': 'Beluisteren', 'zh': '收听', 'ja': '聞く', 'ko': '듣기', 'ar': 'استمع', 'ru': 'Прослушать'},
     'voice_ai': {'fr': 'Voix générée par IA', 'en': 'AI voice', 'es': 'Voz generada por IA', 'de': 'KI-Stimme', 'it': "Voce generata dall'IA", 'pt': 'Voz gerada por IA', 'nl': 'AI-stem', 'zh': 'AI 合成语音', 'ja': 'AI音声', 'ko': 'AI 음성', 'ar': 'صوت مولَّد بالذكاء الاصطناعي', 'ru': 'Голос, созданный ИИ'},
     'voice_none': {'fr': 'Voix indisponible\xa0: la réponse est dans le texte ci-dessus.', 'en': 'Voice not available - the answer is in the text above.', 'es': 'Voz no disponible: la respuesta está en el texto de arriba.', 'de': 'Sprachausgabe nicht verfügbar – die Antwort steht im Text oben.', 'it': 'Voce non disponibile: la risposta è nel testo qui sopra.', 'pt': 'Voz indisponível: a resposta está no texto acima.', 'nl': 'Spraak niet beschikbaar – het antwoord staat in de tekst hierboven.', 'zh': '语音不可用，答案见上方文字。', 'ja': '音声は利用できません。回答は上の文章をご覧ください。', 'ko': '음성을 사용할 수 없습니다. 답변은 위의 글에 있습니다.', 'ar': 'الصوت غير متاح، والإجابة في النص أعلاه.', 'ru': 'Озвучивание недоступно — ответ приведён в тексте выше.'},
-    # v0.7.2 (26 Oct 2026, unit 73): voice_asked (the words heard, with the language detected), voice_edit (a tap puts them in the box),
-    # voice_privacy (the footer's one line on the voice); voice_lang (the language menu) and voice_again ("Ask again") gone
+    # voice_asked (the words heard, with the language detected), voice_edit (a tap puts them in the box), voice_privacy (the footer's
+    # one line on the voice); voice_lang (the language menu) and voice_again ("Ask again") gone
     'voice_asked': {'fr': 'Votre question ({lang})', 'en': 'You asked ({lang})', 'es': 'Su pregunta ({lang})', 'de': 'Ihre Frage ({lang})', 'it': 'La vostra domanda ({lang})', 'pt': 'A sua pergunta ({lang})', 'nl': 'Uw vraag ({lang})', 'zh': '您的问题（{lang}）', 'ja': 'ご質問（{lang}）', 'ko': '질문하신 내용 ({lang})', 'ar': 'سؤالك ({lang})', 'ru': 'Ваш вопрос ({lang})'},
     'voice_edit': {'fr': 'Touchez pour corriger', 'en': 'Tap to correct', 'es': 'Toque para corregir', 'de': 'Tippen Sie, um zu korrigieren', 'it': 'Toccate per correggere', 'pt': 'Toque para corrigir', 'nl': 'Tik om te verbeteren', 'zh': '点击即可修改', 'ja': 'タップして修正できます', 'ko': '수정하려면 누르세요', 'ar': 'اضغط للتصحيح', 'ru': 'Нажмите, чтобы исправить'},
     'voice_privacy': {'fr': "Votre voix est transcrite en texte en France et n'est pas conservée.", 'en': 'Your voice is turned into text in France and not kept.', 'es': 'Su voz se convierte en texto en Francia y no se conserva.', 'de': 'Ihre Stimme wird in Frankreich in Text umgewandelt und nicht gespeichert.', 'it': 'La vostra voce viene trascritta in testo in Francia e non viene conservata.', 'pt': 'A sua voz é convertida em texto em França e não é guardada.', 'nl': 'Uw stem wordt in Frankrijk omgezet in tekst en niet bewaard.', 'zh': '您的语音在法国转换为文字，不会被保留。', 'ja': '音声はフランス国内で文字に変換され、保存されません。', 'ko': '음성은 프랑스에서 텍스트로 변환되며 보관되지 않습니다.', 'ar': 'يُحوَّل صوتك إلى نص في فرنسا ولا يُحتفَظ به.', 'ru': 'Ваш голос преобразуется в текст во Франции и не сохраняется.'},
@@ -309,8 +311,8 @@ PLAN_CHIPS = ("q_hours", "q_tickets", "q_access", "q_accessible", "q_hour", "q_e
 
 
 def native_review() -> list[tuple[str, str, str, str]]:
-    """v0.6.8: the page's words that are machine translations, for a native speaker to check - (key, language, text, the English) for every
-    language but English, and for French only the strings new in v0.6.8 (the museum wrote the earlier French)."""
+    """the page's words that are machine translations, for a native speaker to check - (key, language, text, the English) for every language but
+    English, and for French only the strings new in (the museum wrote the earlier French)."""
     out = []
     for key, by in S.items():
         if key == "museum":
@@ -336,10 +338,10 @@ _CITE_CLOSING = set(".,;:!?…)]}»”’\"'、。，．！？：；）」』〉
 
 
 def strip_citations(text: str | None) -> str:
-    """v0.6.7: the answer as the visitor reads it - without the guide's citation marks ([1], [1][3], [1, 2] and the full-width or CJK
-    forms ［1］ 【1】 〔1〕) and without the space a removed mark leaves before a full stop or a comma (« 18s [1]. » -> « 18s. »; « です［1］。 »
-    -> « です。 »); a space typed before French « ; ! ? : » stays; between two sentences one space remains. An answer made of marks only
-    is returned as it came."""
+    """the answer as the visitor reads it - without the guide's citation marks ([1], [1][3], [1, 2] and the full-width or CJK forms ［1］ 【1】
+    〔1〕) and without the space a removed mark leaves before a full stop or a comma (« 18s [1]. » -> « 18s. »; « です［1］。 » -> « です。 »);
+    a space typed before French « ; ! ? : » stays; between two sentences one space remains. An answer made of marks only is returned
+    as it came."""
     if not text:
         return text or ""
 
@@ -369,10 +371,10 @@ def _inline(text: str) -> str:
 
 
 def answer_html(text: str | None) -> Markup:
-    """v0.6.8 (a colleague: "formatting ... can be improved for readability, instead of it just being a text dump"): the answer as short
-    paragraphs and lists. A safe subset only: the text is escaped, its [n] marks dropped (strip_citations), then blank lines make
-    paragraphs, lines that start with "- " (or "1.") make a list, and **…** makes bold - nothing else, never the model's own HTML. A
-    one-paragraph answer stays <p class="answer"> as before."""
+    """(a colleague: "formatting ... can be improved for readability, instead of it just being a text dump"): the answer as short paragraphs
+    and lists. A safe subset only: the text is escaped, its [n] marks dropped (strip_citations), then blank lines make paragraphs, lines
+    that start with "- " (or "1.") make a list, and **…** makes bold - nothing else, never the model's own HTML. A one-paragraph answer
+    stays <p class="answer"> as before."""
     t = strip_citations(text)
     blocks, para, items, kind = [], [], [], None
 
@@ -412,9 +414,9 @@ def answer_html(text: str | None) -> Markup:
 
 
 def lang_href(code: str, ref: str | None = None, answer_page: bool = False) -> str:
-    """v0.6.7 (finding 2 - "ask about the work, then translate: it sends me to the home page"): a language entry keeps the visitor where
-    they are - /ask with the same work when a work or an answer is on screen, the front door otherwise; English and French also switch
-    the chrome. The question never rides in it: it travels only in a POST body (with script, the browser's sessionStorage re-asks it)."""
+    """(finding 2 - "ask about the work, then translate: it sends me to the home page"): a language entry keeps the visitor where they are -
+    /ask with the same work when a work or an answer is on screen, the front door otherwise; English and French also switch the chrome.
+    The question never rides in it: it travels only in a POST body (with script, the browser's sessionStorage re-asks it)."""
     params = [("lang", code)] + ([("ui", code)] if code in ("en", "fr") else []) + ([("ref", ref)] if ref else [])
     return ("/ask" if (ref or answer_page) else "/") + "?" + urllib.parse.urlencode(params)
 
@@ -434,8 +436,8 @@ def short_title(title, n: int = 60) -> str:
 
 
 def where_parts(location, lang: str) -> list[dict]:
-    """v0.6.8: the guide's own location function (echo_core.where_parts - one glossary, twelve languages) for the tiles and the "Where"
-    lines; without the guide, the record's words as they are."""
+    """the guide's own location function (echo_core.where_parts - one glossary, twelve languages) for the tiles and the "Where" lines; without
+    the guide, the record's words as they are."""
     if _echo is not None and hasattr(_echo, "where_parts"):
         return _echo.where_parts(location, lang)
     loc = " ".join(str(location or "").split())
@@ -449,10 +451,10 @@ def where(location, lang: str, building: bool = True) -> str:
 
 
 # ===================================================================================================================================
-# v0.6.8 follow-up (14 Oct 2026; Alex: "Moreau Jean-Michel · En 1770" on the English door and tiles, and on the Arabic page) - a
-# work's date in the page's language with the guide's ONE table (echo_core.date_text; formatting, not translation, no AI label - the
-# guide's record-quote line uses the same table): « En 1770 » -> 1770, « 1835 vers » -> c. 1835, « -300 av JC--200 av JC » -> 300 BC –
-# 200 BC; French, and anything the table cannot read whole, as the record writes it. Without the guide, the record's words as they are.
+# follow-up - a work's date in the page's language with the guide's ONE table (echo_core.date_text; formatting, not translation, no AI
+# label - the guide's record-quote line uses the same table): « En 1770 » -> 1770, « 1835 vers » -> c. 1835, « -300 av JC--200 av JC »
+# -> 300 BC – 200 BC; French, and anything the table cannot read whole, as the record writes it. Without the guide, the record's words
+# as they are.
 DATE_FMT = getattr(_echo, "DATE_FMT", {})
 DATE_RANGE_SEP = getattr(_echo, "DATE_RANGE_SEP", {})
 DATE_LIST_SEP = getattr(_echo, "DATE_LIST_SEP", {})
@@ -470,10 +472,9 @@ def date_lang(raw, shown: str, ui: str) -> str:
     return "fr" if (re.search(r"[A-Za-zÀ-ÿ]", shown or "") and " ".join(str(raw or "").split()) == shown) else ui
 
 
-# v0.6.8 follow-up (14 Oct 2026; Alex: the English ticket answer listed « MNAR practical information — Tarifs / Gratuité / Ateliers
-# en famille, updated 2026-10-01 »): the practical-information entries named in the visitor's language. English is the museum's own
-# name for each entry (museum-info.json v0.2.1, "title_en" - official, no AI label); the ten other languages are static translations
-# of it, on the native-review list. An entry the table does not hold is named by no name on a non-French page - never its French one.
+# follow-up: the practical-information entries named in the visitor's language. English is the museum's own name for each entry
+# (museum-info.json, "title_en" - official, no AI label); the ten other languages are static translations of it, on the native-review
+# list. An entry the table does not hold is named by no name on a non-French page - never its French one.
 INFO_TITLES = {
     "Horaires d'ouverture": {"en": "Opening hours", "es": "Horario de apertura", "de": "Öffnungszeiten", "it": "Orari di apertura", "pt": "Horário de abertura", "nl": "Openingstijden", "zh": "开放时间", "ja": "開館時間", "ko": "개관 시간", "ar": "مواعيد الفتح", "ru": "Часы работы"},
     "Jours de fermeture annuels": {"en": "Annual closing days", "es": "Días de cierre anual", "de": "Jährliche Schließtage", "it": "Giorni di chiusura annuale", "pt": "Dias de encerramento anual", "nl": "Jaarlijkse sluitingsdagen", "zh": "年度闭馆日", "ja": "年間休館日", "ko": "연간 휴관일", "ar": "أيام الإغلاق السنوية", "ru": "Ежегодные выходные дни"},
@@ -536,7 +537,7 @@ LONG_DATE = {"fr": "{d1} {month} {y}", "en": "{d} {month} {y}", "es": "{d} de {m
 
 
 def long_date(iso, ui: str) -> str:
-    """'2026-10-01' in the page's language: 1 October 2026 · 1er octobre 2026 · 1. Oktober 2026 · 2026年10月1日 · 1 октября 2026 г.
+    """'' in the page's language: · 1er octobre 2026 · 1. Oktober 2026 · 2026年10月1日 · 1 октября 2026 г.
     Anything that is not an ISO date comes back unchanged."""
     m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(iso or "").strip())
     if not m or ui not in LANGS or not 1 <= int(m.group(2)) <= 12:
@@ -557,8 +558,8 @@ def info_name(title, ui: str) -> str:
 
 
 def info_line(title, iso_date, ui: str) -> str:
-    """v0.6.8 follow-up: the source line of a practical-information entry in the page's language - « MNAR practical information — Ticket
-    prices, updated 1 October 2026 »; without a known name: « MNAR practical information, updated 1 October 2026 »."""
+    """follow-up: the source line of a practical-information entry in the page's language - « MNAR practical information — Ticket prices,
+    updated 1 October 2026 »; without a known name: « MNAR practical information, updated 1 October 2026 »."""
     base, upd = INFO_LINE.get(ui, INFO_LINE["en"])
     name = info_name(title, ui)
     date = long_date(iso_date, ui) if iso_date else ""
@@ -570,9 +571,9 @@ DATE_FR_EXAMPLES = {"circa": "« Vers 1770 », « 1835 vers »", "before": "« A
 
 
 def native_review_formats() -> list[tuple[str, str, str, str, str]]:
-    """v0.6.8 follow-up: the follow-up's words for a native speaker - (table, key, language, text, the English): the date patterns in the
-    eleven languages that change them, the separators that differ, the long date and its months and the information line (French and
-    the ten others - the English line is the guide's own), and the forty entry names in the ten languages the museum did not write."""
+    """follow-up: the follow-up's words for a native speaker - (table, key, language, text, the English): the date patterns in the eleven
+    languages that change them, the separators that differ, the long date and its months and the information line (French and the ten
+    others - the English line is the guide's own), and the forty entry names in the ten languages the museum did not write."""
     out = []
     for kind, by in DATE_FMT.items():                              # the guide's table (echo_core.DATE_FMT), the page's and the record quote's
         out += [("DATE_FMT", f"{kind} — {DATE_FR_EXAMPLES[kind]}", lang, by[lang], by["en"]) for lang in LANGS if lang != "fr"]
@@ -598,9 +599,9 @@ def _fold(s) -> str:
 
 
 def title_translation(title: str | None, ui: str) -> tuple[str | None, bool]:
-    """v0.6.8 (a colleague: keep the original title, "and below it show an "unofficial translation""): (the translation this process
-    already holds, whether one is still to come). None, False for the records' own language, a missing guide, or a translation that is
-    the title itself (a name); the page never waits for one - main.py asks the guide in the background and visitor.js fills it in."""
+    """(a colleague: keep the original title, "and below it show an "unofficial translation""): (the translation this process already holds,
+    whether one is still to come). None, False for the records' own language, a missing guide, or a translation that is the title
+    itself (a name); the page never waits for one - main.py asks the guide in the background and visitor.js fills it in."""
     if not title or ui == "fr" or ui not in LANGS or _echo is None or not hasattr(_echo, "cached_translation"):
         return None, False
     tr = _echo.cached_translation("title", title, ui)
@@ -610,9 +611,9 @@ def title_translation(title: str | None, ui: str) -> tuple[str | None, bool]:
 
 
 def pick_explore(pictured: list[dict] | None, others: list[dict] | None, n: int = 6, day: int | None = None) -> list[dict]:
-    """v0.5.1: which published works stand at the front door today. Works whose photograph is open come first (there will be few of
-    them at first - a national catalogue's photographs are mostly « © musée » - so the door must not leave them to chance), then the
-    rest, each group rotated by the day so the door changes; a work appears once; only works with a title."""
+    """which published works stand at the front door today. Works whose photograph is open come first (there will be few of them at first -
+    a national catalogue's photographs are mostly « © musée » - so the door must not leave them to chance), then the rest, each
+    group rotated by the day so the door changes; a work appears once; only works with a title."""
     day = datetime.date.today().timetuple().tm_yday if day is None else day
     seen, pic, rest = set(), [], []
     for h in list(pictured or []) + list(others or []):
@@ -631,10 +632,10 @@ def pick_explore(pictured: list[dict] | None, others: list[dict] | None, n: int 
 
 
 def hero_pick(candidates: list[dict] | None, rng=None) -> dict | None:
-    """v0.6.8 (a colleague: "Would be great to see the art in the header change whenever the page is refreshed"): the work that lights the
-    front door, drawn at random on every page view (the pages are no-store, so a refresh draws again) among the eligible: a public work
-    whose photograph's rights are clear and that the page holds (has_image), never one in quarantine, and - when any is known - one whose
-    picture is large enough to cover the hero (large). None when none is eligible (the hero is then plain ink, as v0.4.3)."""
+    """(a colleague: "Would be great to see the art in the header change whenever the page is refreshed"): the work that lights the front door,
+    drawn at random on every page view (the pages are no-store, so a refresh draws again) among the eligible: a public work whose
+    photograph's rights are clear and that the page holds (has_image), never one in quarantine, and - when any is known - one whose
+    picture is large enough to cover the hero (large). None when none is eligible (the hero is then plain ink, as before)."""
     eligible = [w for w in candidates or [] if w.get("has_image") and not w.get("quarantine")]
     big = [w for w in eligible if w.get("large")]
     pool = big or eligible
@@ -642,14 +643,14 @@ def hero_pick(candidates: list[dict] | None, rng=None) -> dict | None:
 
 
 def hero_work(tiles_: list[dict] | None, rng=None) -> dict | None:
-    """v0.6 (kept): the hero from the explore tiles - since v0.6.8 a random eligible one (hero_pick), not always the first."""
+    """(kept): the hero from the explore tiles - a random eligible one (hero_pick), not always the first."""
     return hero_pick(tiles_, rng)
 
 
 def label_hero(work: dict | None, ui: str = "en") -> dict | None:
-    """v0.6.15 (Alex, 20 Oct 18:52): a page opened from a label (/ask?ref=...) features the label's work, never a random one. `work` is
-    the public record the ref resolves to (main.py); its picture only when its rights allow it (the page holds the thumbnail, never in
-    quarantine) - else its title with no picture (pic False). None when the ref names no public work: no featured work at all."""
+    """a page opened from a label (/ask?ref=...) features the label's work, never a random one. `work` is the public record the ref resolves
+    to (main.py); its picture only when its rights allow it (the page holds the thumbnail, never in quarantine) - else its title with
+    no picture (pic False). None when the ref names no public work: no featured work at all."""
     shown = tiles([work], ui) if work else []
     if not shown:
         return None
@@ -659,8 +660,8 @@ def label_hero(work: dict | None, ui: str = "en") -> dict | None:
 
 def tiles(hits: list[dict] | None, ui: str = "en") -> list[dict]:
     """The Explore strip: real published works, as the public copy says them - title, author, date, where it is; nothing invented.
-    v0.6.8: where it is in the visitor's language from the guide's one glossary (the wing or gallery and the room), the title's
-    unofficial translation when the guide holds it, the date in the page's language (date_text)."""
+    where it is in the visitor's language from the guide's one glossary (the wing or gallery and the room), the title's unofficial
+    translation when the guide holds it, the date in the page's language (date_text)."""
     out = []
     for h in hits or []:
         if (h.get("record_type") or "object") == "info" or not h.get("title"):
@@ -688,12 +689,12 @@ def tiles(hits: list[dict] | None, ui: str = "en") -> list[dict]:
 
 
 def source_entries(result: dict | None, lang: str, ui: str | None = None) -> list[dict]:
-    """v0.6.8 (a colleague: "the source list duplicates the content for "Source", "Where" and "Image""): ONE entry per record - its title
-    (a work's; an information entry is named by its own source line), its inventory number when titles repeat, the catalogue's credit
-    line verbatim (attribution - French for a French answer, English otherwise, as the guide writes it), the public record, where it is in
-    the answer's language (the guide's glossary) and the image line. None for a refusal.
-    v0.6.8 follow-up: a work's date beside its title and an information entry's line - its name and the day it was updated - in the
-    page's language `ui` (info_line, date_text): never a French entry name on a non-French page."""
+    """(a colleague: "the source list duplicates the content for "Source", "Where" and "Image""): ONE entry per record - its title (a work's; an
+    information entry is named by its own source line), its inventory number when titles repeat, the catalogue's credit line verbatim
+    (attribution - French for a French answer, English otherwise, as the guide writes it), the public record, where it is in the answer's
+    language (the guide's glossary) and the image line. None for a refusal.
+    follow-up: a work's date beside its title and an information entry's line - its name and the day it was updated - in the page's
+    language `ui` (info_line, date_text): never a French entry name on a non-French page."""
     ui = ui if ui in LANGS else (lang if lang in LANGS else "en")
     if not result or result.get("outcome") != "answered":
         return []
@@ -756,8 +757,8 @@ THEME = os.environ.get("VISITOR_THEME", "night").strip().lower() or "night"   # 
 
 
 def cache_bypass(header_value: str | None) -> bool:
-    """v0.6.6: X-Echo-Cache: bypass (or off / no) - this question skips the answer cache, neither read nor written. The evaluation
-    runner sends it, so a run measures the guide itself and leaves the cache as visitors made it."""
+    """X-Echo-Cache: bypass (or off / no) - this question skips the answer cache, neither read nor written. The evaluation runner sends
+    it, so a run measures the guide itself and leaves the cache as visitors made it."""
     return (header_value or "").strip().lower() in ("bypass", "off", "no")
 
 
@@ -777,7 +778,7 @@ def browser_lang(accept_language: str | None) -> str:
 
 def pick_lang(query_lang: str | None, cookie_lang: str | None, accept_language: str | None) -> str | None:
     """An EXPLICIT answer language only - the picker (query) or a remembered choice (cookie); None = answer in the language the
-    visitor writes in (6 Oct 2026: the picker became the exception, not the first question)."""
+    visitor writes in (the picker became the exception, not the first question)."""
     for cand in (query_lang, cookie_lang):
         if cand and cand.split("-")[0].lower() in LANGS:
             return cand.split("-")[0].lower()
@@ -785,9 +786,8 @@ def pick_lang(query_lang: str | None, cookie_lang: str | None, accept_language: 
 
 
 def pick_ui(query_ui: str | None, cookie_ui: str | None, chosen: str | None = None) -> str:
-    """The page's own language. v0.6.8 (a colleague: "Switching to other languages, like Arabic ... the switch is not complete"): any of the
-    twelve - an explicit ?ui=, else the language just chosen in the menu (?lang=, not "auto"), else the one the page remembers; English
-    by default (the judges' language rule)."""
+    """The page's own language. (a colleague: "Switching to other languages, like Arabic ... the switch is not complete"): any of the twelve - an
+    explicit?ui=, else the language just chosen in the menu (?lang=, not "auto"), else the one the page remembers; English by default."""
     for cand in (query_ui, chosen, cookie_ui):
         c = (cand or "").split("-")[0].lower()
         if c in LANGS:
@@ -814,8 +814,8 @@ def hours_line(h: dict | None, ui: str) -> str | None:
 
 
 def hours_info(h: dict | None, ui: str) -> dict:
-    """v0.6.8: the hours sentence in the page's language - the record's own French or English; for the ten other languages the guide's
-    translation of the English sentence once it holds one (marked "translated by AI"), the English sentence until then."""
+    """the hours sentence in the page's language - the record's own French or English; for the ten other languages the guide's translation of
+    the English sentence once it holds one (marked "translated by AI"), the English sentence until."""
     fr, en, parts = _hours_parts(h)
     if not h:
         return {"text": None, "lang": ui, "ai": False, "pending": False, "source": None}
@@ -832,7 +832,7 @@ def hours_info(h: dict | None, ui: str) -> dict:
 
 
 def picture_ctx(result: dict | None, ui: str) -> dict | None:
-    """v0.6.8: the work's picture beside its answer, its caption the catalogue's title with the unofficial translation under it."""
+    """the work's picture beside its answer, its caption the catalogue's title with the unofficial translation under it."""
     p = (result or {}).get("picture")
     if not p:
         return None
@@ -860,9 +860,9 @@ def build_context(ui: str, lang: str | None, result: dict | None = None, questio
                   ref_work: dict | None = None) -> dict:
     """Everything the template needs; the same dict whether the page is empty, answered or refused. `lang` is the explicit
     choice or None (answer in the language written); the answer card uses the language the guide actually answered in.
-    v0.6.8: `hero_pool` - the works that may light the door (main.py: public, cleared, measured); without it, the tiles.
+    `hero_pool` - the works that may light the door (main.py: public, cleared, measured); without it, the tiles.
     `thanks_page` - "Was this useful?" answered without script: the same work, the thanks in place of the answer, no front door.
-    v0.6.15: `ref_work` - the public record a label's `ref` resolves to; with a ref the featured work is that one (label_hero) or none."""
+    `ref_work` - the public record a label's `ref` resolves to; with a ref the featured work is that one (label_hero) or none."""
     answered_in = (result or {}).get("lang") or lang or browser
     explore_tiles = tiles(explore, ui)
     hi = hours_info(hours, ui)

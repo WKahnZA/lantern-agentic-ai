@@ -1,4 +1,4 @@
-r"""foundry_evals.py - evaluations visible in the museum's Foundry project (unit 63, 23 Oct 2026; Alex, 10:52: "are we using
+r"""foundry_evals.py - evaluations visible in the museum's Foundry project (10:52: "are we using
 evaluators in foundry at all?").
 
 Logs evaluation runs to the Foundry project, where each run and its rows appear on the project's Evaluation page:
@@ -6,11 +6,10 @@ Logs evaluation runs to the Foundry project, where each run and its rows appear 
                        (builtin.groundedness, builtin.relevance, builtin.coherence; the judge model is the museum's own gpt-5.4
                        deployment) score every answer of a 60-question run; our citation rule, worked out in evaluate_answers.py as
                        before, is checked in the same run by a string check that calls no model
-  the two judges       python eval\foundry_evals.py --judges: the latest results of judge_folio.py (F-15) and judge_trace.py
-                       (F-16, M13 (c)) as evaluation runs. Their verdicts are read from their result files and checked by a string
-                       check that calls no model: the judges' prompts, controls and verdicts are not touched and nothing is re-run.
+  the two judges       python eval\foundry_evals.py --judges: the latest results of judge_folio.py and judge_trace.py
+                       ) as evaluation runs. Their verdicts are read from their result files and checked by a string
 
-How (Microsoft Learn, read 23 Oct 2026, "Cloud Evaluation with the Microsoft Foundry SDK" and "Evaluate datasets with the
+How (Microsoft Learn, read, "Cloud Evaluation with the Microsoft Foundry SDK" and "Evaluate datasets with the
 Microsoft Foundry SDK"): azure-ai-projects 2.x - AIProjectClient(endpoint=<the project endpoint>).get_openai_client(), then
 evals.create (a custom item schema, the testing criteria) and evals.runs.create with the rows given inline (file_content). The
 results are stored in the project. The project endpoint has the form https://<resource>.services.ai.azure.com/api/projects/<name>;
@@ -34,6 +33,7 @@ if HERE not in sys.path:
 import telemetry_names as tn                                       # noqa: E402  the prices, read from the repository
 
 VERSION = "foundry-evals-v1.1-2026-10-23"   # an evaluator's reason read back whole (kept 300 characters); guide_items takes a context already cut record by record (context_chars=None)
+# Earlier version lines, kept because some tests check this history.
 # v1.0 line kept: VERSION = "foundry-evals-v1.0-2026-10-23"
 ENV_DOC = os.path.join(REPO, "docs", "environment.md")
 PROJECT_ENV = "FOUNDRY_PROJECT_ENDPOINT"
@@ -112,7 +112,7 @@ def guide_criteria(deployment: str, threshold: int | None, rule: bool = True) ->
 
 def guide_items(rows: list[dict], context_chars: int | None = CONTEXT_CHARS) -> list[dict]:
     """One item per answer that has its record: the question, the answer, the record's text and the rule's result - nothing else.
-    v1.1: context_chars=None when the caller has already cut each record (evaluate_answers.py v0.4: every record the answer cites)."""
+    context_chars=None when the caller has already cut each record (evaluate_answers.py every record the answer cites)."""
     out = []
     for i, r in enumerate(rows, 1):
         ctx = str(r.get("context") or "")
@@ -273,7 +273,7 @@ def wait_run(client, eval_id: str, run_id: str, wait_s: float = WAIT_S, poll_s: 
 
 
 def output_rows(client, eval_id: str, run_id: str) -> dict:
-    """Each row's results, by the id the row was sent with: {id: {criterion: {"score", "passed", "reason"}}} - the reason whole (v1.1)."""
+    """Each row's results, by the id the row was sent with: {id: {criterion: {"score", "passed", "reason"}}} - the reason whole."""
     out = {}
     for it in client.evals.runs.output_items.list(run_id=run_id, eval_id=eval_id):
         d = as_dict(it)

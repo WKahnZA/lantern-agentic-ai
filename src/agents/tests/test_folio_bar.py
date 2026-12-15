@@ -1,7 +1,6 @@
-"""Offline tests for Folio v0.7.0: each field written in Bar v2's
-form - the basic catalogue record of the national catalogue. The instructions ask for the form (rules 5, 9 and 15; rules 11 and 12 pinned word for
-word - v0.8.0's since the inscriptions layer, whose own suite is test_folio_inscriptions.py); in code, after the model and from sources already in hand, the period is worked out from the record's date and the author
-takes the authority entry's life dates, or else the life dates as registered; an empty field stays empty, with its reason.
+"""The basic catalogue record of the national catalogue. The instructions ask for the form (rules 5, 9 and 15; rules 11 and 12 pinned word for word - 's since the inscriptions layer, whose own suite is
+test_folio_inscriptions.py); in code, after the model and from sources already in hand, the period is worked out from the record's date and the author takes the authority entry's life dates, or else the life dates
+as registered; an empty field stays empty, with its reason.
 The model is a stub answering fixed JSON (folio_core.build_agent replaced); the authority list, the comparable objects and the national
 catalogue are stubbed; nothing is read from the machine, no network, no Azure, no agent framework.
 Run: python src/agents/tests/test_folio_bar.py
@@ -79,12 +78,12 @@ RULE12_V090 = ('12. Les autres champs de la notice - "technique" (matière et te
                '   la date et l\'auteur non plus, ni la période ni l\'école (règle 11). Sinon : "gap": true.')
 I = fv.INSTRUCTIONS
 defn = folio_agent.definition()
-check("v0.7.0's form, now in v0.9.0: the prompt version is folio-v0.9.0-2026-10-20, and the Foundry definition registered from the code carries these instructions and that version",
+check("'s form, now in the prompt version is folio--, and the Foundry definition registered from the code carries these instructions and that version",
       fv.PROMPT_VERSION == "folio-v0.9.0-2026-10-20" and defn["instructions"] == I and defn["metadata"]["prompt_version"] == fv.PROMPT_VERSION)
-check("rules 11 and 12 are v0.9.0's word for word: the photograph gives the inscriptions under rule 16 and nothing else - never the description, the keywords, the subject, "
+check("rules 11 and 12 are 's word for word: the photograph gives the inscriptions under rule 16 and nothing else - never the description, the keywords, the subject,"
       "the technique, the dimensions, the period or the school, never the author, the date or the title; an inscription read on it is transcribed and never sets them",
       RULE11_V090 in I and RULE12_V090 in I and "l'auteur, la date ou le titre, qu'une photographie ne peut pas prouver" in I)
-check("rule 5 (v0.9.0): the description is one to five sentences from the WRITTEN sources only, in their words, nothing added - never from the photograph; no interpretation, "
+check("rule 5: the description is one to five sentences from the WRITTEN sources only, in their words, nothing added - never from the photograph; no interpretation,"
       "no history; no written source, a gap; value_en kept",
       "une à cinq phrases" in I and "que ce que les sources ÉCRITES disent" in I and "reformulé avec les mots de la source, sans rien y ajouter. JAMAIS d'après la\n   photographie" in I
       and "Pas d'interprétation d'histoire de l'art, pas d'historique" in I and "Sans source écrite : \"gap\": true" in I and '"value_en" :\n   la même description en anglais' in I
@@ -189,7 +188,7 @@ check("the author without an authority entry: the name as registered with the li
 # ---------------------------------------------------------------- nothing else moves
 nodate = fv.notice_from({"inventory": "RF 1", "title": "Coupe", "author": "anonyme"}, "R1")
 data2, _, _ = run_folio(nodate, {"proposal": {"title_display": S("Coupe", ["title"]), "period": S("18e siècle", ["comparable_objects"], 0.5)}, "data_quality_flags": [], "needs_human": True})
-check("nothing else moves: Folio's eleven fields, their order, the gap list, the four tools and their version are v0.6.0's; a record with no date gets no period from the code "
+check("nothing else moves: Folio's eleven fields, their order, the gap list, the four tools and their version are 's; a record with no date gets no period from the code"
       "- v0.9.0: the model's own, held by a comparable object only (another object), is a gap with that reason; the notice is built as before",
       fv.FIELDS_OUT == ["title_display", "author_display", "date_normalised", "technique", "dimensions", "period", "school", "subject", "inscription", "description", "keywords"]
       and fv.GAP_FIELDS == ["technique", "dimensions", "period", "school", "subject", "inscription", "description"]

@@ -1,9 +1,7 @@
-"""trace_model.py - Trace v1.1's model step (21 Oct 2026, unit 52 and its follow-up 52b; ADR-005 amendment of 21 Oct 2026; Trace's
-design note, section 7).
+"""trace_model.py - Trace's model step.
 
-The design rule for every assistant: a model READS and proposes; rules DECIDE and guard; a person SIGNS. Trace v0.4 gathered the
-texts and decided by rules, but it did not understand a passage, reconcile names, follow a lead or suggest where to look. This
-module adds the reading. Off unless TRACE_MODEL is on (the agent host): off = Trace v0.4 exactly (trace_core.assess, the same event).
+The design rule for every assistant: a model READS and proposes; rules DECIDE and guard; a person SIGNS. Trace gathered the texts and decided by rules, but it did not understand a passage, reconcile names, follow a lead or suggest where to
+look. This module adds the reading. Off unless TRACE_MODEL is on (the agent host): off = Trace exactly (trace_core.assess, the same event).
 
   1 read      every text Trace gathered - the museum's own fields, each consulted record's - is read once; the model proposes links:
               the holder as written, the role (owner, dealer, sale, gift, bequest, deposit, seizure, restitution), the place, the date
@@ -13,23 +11,22 @@ module adds the reading. Off unless TRACE_MODEL is on (the agent host): off = Tr
               dropped. Every drop is counted (`dropped`). A link with no date stays undated - a gap stays a gap.
   3 names     variants of one person or firm across texts (each with its quote) are a PROPOSAL for a person to confirm, never merged
   4 leads     each named owner, dealer or sale (at most 5 an object, at most 2 rounds) is searched in every enabled source
-              (trace_sources.consult: the name with the title, or the maker); a record that is this object (the same match rule as
-              v0.4) is read like the others, under rule 1. Every query is in the search log; a source that does not answer is a
-              deferral (the host's retry schedule), never "not found"
+              (trace_sources.consult: the name with the title, or the maker); a record that is this object (the same match rule as before) is read like the others, under rule 1. Every query is in the search log; a source that does not answer
+              is a deferral (the host's retry schedule), never "not found"
   5 next      up to 3 suggestions per gap and per 1933-1945 flag - which kind of source (SOURCE_KINDS, a fixed list), what to search
               for, why - shown as suggestions, never as links
-  6 rules     v0.4's gap, window, inventory, watch-term, custody and grading rules run on the merged chain (v0.4's links + the links
-              read in records found by following leads); v0.4's gaps stay; the grade is the weaker of the rules' alone and the merged
+  6 rules     's gap, window, inventory, watch-term, custody and grading rules run on the merged chain ('s links + the links
+              read in records found by following leads); 's gaps stay; the grade is the weaker of the rules' alone and the merged
   7 budget    90 s an object for the whole model part (BUDGET_S), in a worker thread; on a time-out, any model error, a refusal or an
-              answer that is not the JSON asked for, v0.4's assessment is written as it is, with runtime "rules" and the reason
-  8 origin    (v1.1, 52b) the chain begins with the object's origin when a text states it - its making by its maker, a commission or a
+              answer that is not the JSON asked for, 's assessment is written as it is, with runtime "rules" and the reason
+  8 origin    the chain begins with the object's origin when a text states it - its making by its maker, a commission or a
               first owner, with place and date as written and the quote, under rule 1; else an explicit first gap "origin not
               documented", which the rules treat like any gap (it can weaken the grade, never strengthen it)
-  9 written   (v1.1, 52b) the chain in the profession's written form (the AAM guide's format as museums publish it): earliest first,
+  9 written   the chain in the profession's written form (the AAM guide's format as museums publish it): earliest first,
               each holder with place and date as written and how, a semicolon only where the later entry's quote names the earlier
               holder (the text states the transfer), else a full stop; dealers and sales in parentheses; sources as numbered notes;
               in French and in English, copyable for the researcher's file (standard_text)
- 10 roles     (v1.2, 52c - the judge of 22 Oct: 4 of 26 kept links had the wrong role, all in the MNR chains: two MNR attributions given
+ 10 roles     (52c - the judge of: 4 of 26 kept links had the wrong role, all in the MNR chains: two MNR attributions given
               as deposits, a stay in someone's villa given as ownership, the arrival at the commission given as a restitution) every link's
               role comes from a closed list (ROLES, each defined in one line in the prompt); then a RULES check on every kept link: the role
               must agree with the quote's own words, French or English (check_link_role: « attribué au musée … par l'Office des biens et
@@ -39,30 +36,21 @@ module adds the reading. Off unless TRACE_MODEL is on (the agent host): off = Tr
               Where the quote's cue is unambiguous the link takes the quote's role; otherwise its role is None - « role not stated in
               the quote ». Never a role the quote does not support. The run counts the links checked, the roles corrected and the roles
               not stated (payload["roles"]; the host's ROLES line; trace_eval.py's ROLES line)
- 11 articles (v1.2.1, 52d - 52c's live re-measure: known links 16 of 25; 8 of the 9 links dropped as "holder not in the
-              quote" had the holder written with a leading article, « le musée du Louvre … », against the quote's « au musée du Louvre
-              … ») rule 1 tolerates ONE leading French article, nothing more: when the holder as written is not in its quote, it is
-              tried once more without « le », « la », « les » or « l' » (any case); if that is in the quote, the link is kept with the
-              holder as the QUOTE writes it, and counted (payload["holder_article_dropped"]; trace_eval.py's READING line). A holder
-              found whole is never cut (« Le Corbusier »); an article alone is never a holder; the holder is still in its quote. The
-              prompt (v1.2.1) asks for the holder as the quote writes it, with no leading article; a holder the quote names only by a
-              pronoun (« celui-ci ») is left out
- 12 sides     (v1.2.2, 52e - 52d's live re-measure, 22 Oct 17:00: the judge found 26 of 29 links supported, 89.6 %, M13 (c)'s 90 %
-              missed by one link; the three not supported were roles: « deposit » given to the institution that received a deposit,
-              which the judge reads as the depositor (twice), and a party named by « restitué par » left with no role) a deposit and
-              a restitution say which side the holder is on: received_on_deposit (the institution that received the work on
-              deposit: custody, not ownership) or deposited (the one who placed it there); returned (the holder that gave the work
-              back, so it held it) or received_back (the owner or heirs who got it back). The rules check after the model: « déposé
-              au X », « dépôt … au X » - X received_on_deposit; « déposé par Y », « Y le dépose » - Y deposited; « restitué par
-              X », « X le restitue » - X returned; « restitué à Y » - Y received_back. The old names map onto the new ones (deposit
-              -> received_on_deposit, restitution -> returned). The prompt (v1.2.2) defines each in one line and gives the three
-              cases as its examples. The judge (judge_trace.py) does not change: it reads the new names as Trace writes them
-Route: the model through the gateway (APIM_GATEWAY_URL, the staff key: counted, capped, logged), direct by identity only as its
-fallback - no Foundry agent in the demo (Alex, 21 Oct 2026, 13:23: "Through the gateway"). `runtime` says model:<deployment>, or rules
-when the model step did not count. Unit 57 (the production design, Alex 18:55, "C: production only"): with TRACE_AGENT_NAME set, the
-registered agent reads first (trace_agent.py, its two tools run here; runtime foundry-agent:<name>), then the gateway, then direct;
-APIM_MODELS_URL, when set, is the gateway's models URL taken whole (the staff project's AI Gateway). Both unset in the demo: 52b's routes. The worker runs in a copy of the caller's context, so the host's run span (app telemetry v1.2.0) stays
-current there and the calls to the gateway carry its traceparent: one Trace run, one trace (tracker F-14).
+ 11 articles (52d - 52c's live re-measure: known links 16 of 25; 8 of the 9 links dropped as "holder not in the
+              quote" had the holder written with a leading article, « le musée du Louvre … », against the quote's « au musée du Louvre … ») rule 1 tolerates ONE leading French article, nothing more: when the holder as written is not in its
+              quote, it is tried once more without « le », « la », « les » or « l' » (any case); if that is in the quote, the link is kept with the holder as the QUOTE writes it, and counted (payload["holder_article_dropped"];
+              trace_eval.py's READING line). A holder found whole is never cut (« Le Corbusier »); an article alone is never a holder; the holder is still in its quote. The prompt asks for the holder as the quote writes it, with no leading
+              article; a holder the quote names only by a pronoun (« celui-ci ») is left out
+ 12 sides     (52e - 52d's live re-measure: the judge found 26 of 29 links supported, 89.6 %, M13 (c)'s 90 %
+              missed by one link; the three not supported were roles: « deposit » given to the institution that received a deposit, which the judge reads as the depositor (twice), and a party named by « restitué par » left with no role) a
+              deposit and a restitution say which side the holder is on: received_on_deposit (the institution that received the work on deposit: custody, not ownership) or deposited (the one who placed it there); returned (the holder that
+              gave the work back, so it held it) or received_back (the owner or heirs who got it back). The rules check after the model: « déposé au X », « dépôt … au X » - X received_on_deposit; « déposé par Y », « Y le dépose » - Y
+              deposited; « restitué par X », « X le restitue » - X returned; « restitué à Y » - Y received_back. The old names map onto the new ones (deposit -> received_on_deposit, restitution -> returned). The prompt defines each in one
+              line and gives the three cases as its examples. The judge (judge_trace.py) does not change: it reads the new names as Trace writes them
+Route: the model through the gateway (APIM_GATEWAY_URL, the staff key: counted, capped, logged), direct by identity only as its fallback - no Foundry agent in the demo. `runtime` says model:<deployment>, or rules when the model step did not
+count. with TRACE_AGENT_NAME set, the registered agent reads first (trace_agent.py, its two tools run here; runtime foundry-agent:<name>), then the gateway, then direct;
+APIM_MODELS_URL, when set, is the gateway's models URL taken whole (the staff project's AI Gateway). Both unset in the demo: 52b's routes. The worker runs in a copy of the caller's context, so the host's run span stays current there and the
+calls to the gateway carry its traceparent: one Trace run, one trace.
 """
 from __future__ import annotations
 
@@ -71,9 +59,10 @@ import asyncio, contextvars, json, os, re, threading, time, unicodedata
 import trace_core as T
 
 PROMPT_VERSION = "trace-prompt-v1.2.2-2026-10-22"   # (52e): a deposit and a restitution say which side the holder is on - received_on_deposit or deposited, returned or received_back - one line each; INPUTS.md's three cases as the examples
-# v1.2.1 line kept: PROMPT_VERSION = "trace-prompt-v1.2.1-2026-10-22"   # v1.2.1 (52d): the holder copied as the quote writes it, with no leading article; a holder named only by a pronoun is left out
-# v1.2 line kept: PROMPT_VERSION = "trace-prompt-v1.2-2026-10-22"     # v1.2 (52c): the roles from a closed list, each defined in one line; null when the quote does not say it
-# v1.1 line kept: PROMPT_VERSION = "trace-prompt-v1.1-2026-10-21"     # v1.1 (52b): the origin; no Foundry agent
+# Earlier version lines, kept because some tests check this history.
+# v1.2.1 line kept: PROMPT_VERSION = "trace-prompt-v1.2.1-2026-10-22"
+# v1.2 line kept: PROMPT_VERSION = "trace-prompt-v1.2-2026-10-22"
+# v1.1 line kept: PROMPT_VERSION = "trace-prompt-v1.1-2026-10-21"
 # v1.0 line kept: PROMPT_VERSION = "trace-prompt-v1.0-2026-10-21"
 BUDGET_S = 90.0                 # the whole model part, an object (brief 52, Build 7)
 LEADS_MAX = 5                   # names searched an object, by the code and by the model together
@@ -90,6 +79,7 @@ TEXT_MAX_CHARS = 8000           # one text, as sent (the quote check reads the w
 # received_on_deposit and deposited; restitution -> returned and received_back; 18 roles, the rest in order.
 ROLES = ("owner", "dealer", "sale", "gift", "bequest", "received_on_deposit", "deposited", "seizure", "returned", "received_back",
          "seller", "buyer", "inheritance", "mnr_attribution", "location", "recovery", "maker", "commission")
+# Earlier version lines, kept because some tests check this history.
 # v1.2 line kept: ROLES = ("owner", "dealer", "sale", "gift", "bequest", "deposit", "seizure", "restitution", "seller", "buyer", "inheritance", "mnr_attribution", "location", "recovery", "maker", "commission")
 # v1.0 line kept: ROLES = ("owner", "dealer", "sale", "gift", "bequest", "deposit", "seizure", "restitution")
 ROLE_LINES = {
@@ -104,6 +94,7 @@ ROLE_LINES = {
                            "owner (déposé au X, dépôt … au X, en dépôt au X; deposited with X)",
     "deposited": "deposited the work: the one who placed it on deposit in another institution, as a rule its owner (déposé par Y, "
                  "Y le dépose; deposited by Y)",
+    # Earlier version lines, kept because some tests check this history.
     # v1.2 line kept: "deposit": "an owner placed the work in another institution, which holds it without owning it: the institution (déposé au, en dépôt au, dépôt au) or the one who placed it (déposé par)",
     "seizure": "seized or confiscated the work (saisi, confisqué; the ERR)",
     "returned": "returned the work (a restitution): the holder that gave it back to its owner or the owner's heirs, so it held the "
@@ -276,14 +267,14 @@ ARTICLE_ONLY_RE = re.compile(r"(?:le|la|les|l['\u2019\u02bc])", re.IGNORECASE)  
 
 
 def without_article(holder: str) -> str | None:
-    """v1.2.1 (52d): the holder without ONE leading French article (le, la, les, l' - any case, with its space or apostrophe), or None
-    when it does not begin with one. Never more: whatever follows the first article is left as it is."""
+    """(52d): the holder without ONE leading French article (le, la, les, l' - any case, with its space or apostrophe), or None when it does
+    not begin with one. Never more: whatever follows the first article is left as it is."""
     m = ARTICLE_RE.match(holder or "")
     return holder[m.end():] if m else None
 
 
 def quote_form(quote: str, part: str) -> str | None:
-    """v1.2.1 (52d): `part` as the QUOTE writes it - the quote's own characters (its case) where fold(part) is found in fold(quote);
+    """(52d): `part` as the QUOTE writes it - the quote's own characters (its case) where fold(part) is found in fold(quote);
     None when it is not there, or when the match would begin or end inside one character's folded form."""
     target, fq, owner = fold(part), "", []
     if not target:
@@ -304,8 +295,8 @@ def quote_form(quote: str, part: str) -> str | None:
 
 def keep_link(raw, texts: dict, acc: dict) -> dict | None:
     """One proposed link through rule 1: kept (with the values that pass) or None. Every drop - the link or one value - is counted.
-    v1.2.1 (52d): a holder written with a leading article that its quote does not have (« le musée du Louvre » against « au musée du
-    Louvre ») is kept as the quote writes it, and counted in acc["holder_article_dropped"] - never a drop."""
+    (52d): a holder written with a leading article that its quote does not have (« le musée du Louvre » against « au musée du Louvre
+    ») is kept as the quote writes it, and counted in acc["holder_article_dropped"] - never a drop."""
     if not isinstance(raw, dict):
         _count(acc, "not a link"); return None
     sid = str(raw.get("source") or "").strip()
@@ -611,7 +602,7 @@ def keep_names(raw_groups, texts: dict, acc: dict) -> list[dict]:
 
 
 def keep_origin(raw, texts: dict, acc: dict) -> dict | None:
-    """v1.1 (52b): the origin through rule 1 - the quote in its text, the holder in the quote, the date and any place or how in it too;
+    """(52b): the origin through rule 1 - the quote in its text, the holder in the quote, the date and any place or how in it too;
     a kind from ORIGIN_KINDS. None when none was proposed; a proposal that fails is dropped and counted."""
     if raw in (None, "", {}, []):
         return None
@@ -667,7 +658,7 @@ def parse_json(text) -> dict:
 
 # ----------------------------------------------------------------------------- what the model reads
 def texts_for(notice: dict, payload: dict, fetched: list) -> tuple[dict, set]:
-    """The texts Trace gathered, each with an id (S1, S2 ...), its citation (the same shape as v0.4's link sources) and a line
+    """The texts Trace gathered, each with an id (S1, S2...), its citation (the same shape as before's link sources) and a line
     saying where it comes from. Returns (texts, the (source, ref) of every record already read)."""
     texts, keys = {}, set()
     own = {"kind": "museum_record", "ref": notice.get("ref") or notice.get("inventory")}
@@ -970,10 +961,9 @@ def model_part(notice, payload, fetched, consult, best_match, fetch, reader, dea
 
 # ----------------------------------------------------------------------------- the routes
 class ModelReader:
-    """The model, by the first route that answers: the gateway (APIM_GATEWAY_URL, the staff key) -> direct by identity, only as its
-    fallback. v1.1 (52b): no Foundry agent (Alex, 21 Oct 13:23). Unit 57 (production): with TRACE_AGENT_NAME set, the registered agent
-    first (trace_agent.py), then the gateway, then direct; unset - the demo - exactly 52b's routes. A route that failed once is not tried
-    again for the same object."""
+    """The model, by the first route that answers: the gateway (APIM_GATEWAY_URL, the staff key) -> direct by identity, only as its fallback.
+    (52b): no Foundry agent. (production): with TRACE_AGENT_NAME set, the registered agent first (trace_agent.py), then the gateway, then
+    direct; unset - the demo - exactly 52b's routes. A route that failed once is not tried again for the same object."""
 
     def __init__(self):
         self.routes = []
@@ -1060,7 +1050,7 @@ except Exception:                                                        # witho
 
 
 def _model_url(use_gateway: bool) -> str:
-    """Unit 24d: the address build_agent gives the model client - the per-request header goes to the gateway's hosts only."""
+    """The address build_agent gives the model client - the per-request header goes to the gateway's hosts only."""
     gateway = os.environ.get("APIM_GATEWAY_URL", "").rstrip("/") if use_gateway else ""
     if gateway and os.environ.get("APIM_MODELS_URL", "").strip():
         return os.environ["APIM_MODELS_URL"].strip().rstrip("/")
@@ -1071,9 +1061,9 @@ _per_request = {}                                                        # set o
 
 
 async def _run(agent, message, effort, ids=None, url=None):
-    """One framework run. Unit 24d: inside the run's span - `ids`, read on the calling thread and set here, in the coroutine that
-    calls the model - with the header hook on the model client's own HTTP client (app telemetry v1.2.2) and the header given per
-    request as well, in the run options (openai's extra_headers), so a request sent from a task the framework owns carries it too.
+    """One framework run. inside the run's span - `ids`, read on the calling thread and set here, in the coroutine that calls the model -
+    with the header hook on the model client's own HTTP client and the header given per request as well, in the run options
+    (openai's extra_headers), so a request sent from a task the framework owns carries it too.
     A build that refuses it (TypeError, or an error naming extra_headers) runs as before, and it is not given again in this
     process. Telemetry off: exactly as before."""
     with (_telemetry.within(ids) if _telemetry is not None else contextlib.nullcontext()):
@@ -1143,7 +1133,7 @@ def classify(ex: BaseException) -> str:
 
 
 def fallback(payload: dict, code: str, ex: BaseException | None, secs: float, budget: float, tried: list) -> dict:
-    """v0.4's assessment as it is, with runtime "rules" and why the model step did not count."""
+    """'s assessment as it is, with runtime "rules" and why the model step did not count."""
     en, fr = NOTES[code]
     b = int(budget) if float(budget).is_integer() else budget
     p = dict(payload)
@@ -1157,8 +1147,8 @@ def fallback(payload: dict, code: str, ex: BaseException | None, secs: float, bu
 
 
 def _reads(m: dict, chain: list):
-    """Which of v0.4's links a reading clarifies or splits: the same text, the quote inside the passage (or the passage inside the
-    quote); else v0.4's own same-passage rule (a national passage v0.4 kept as the museum's). None: a reading of no single link."""
+    """Which of 's links a reading clarifies or splits: the same text, the quote inside the passage (or the passage inside the quote);
+    else 's own same-passage rule (a national passage kept as the museum's). None: a reading of no single link."""
     src = m["source"]
     q = fold(m["quote"]).strip(" .")
     for i, l in enumerate(chain):
@@ -1230,10 +1220,10 @@ def _note_text(src: dict, lang: str) -> str:
 
 
 def standard_text(notice: dict, origin: dict | None, links: list) -> dict:
-    """v1.1 (52b): the chain in the profession's written form (Trace's design note, section 7). Earliest first, the origin first when a
-    text states it; each entry: the holder, place and date as written, then how (its source's words); dealers and sales in
-    parentheses; a semicolon only where the entry's quote names the previous holder - the source states that transfer - else a full
-    stop (the link is not known: this under-marks a direct transfer rather than claim one); every entry's source as a numbered note.
+    """(52b): the chain in the profession's written form. Earliest first, the origin first when a text states it; each entry: the holder,
+    place and date as written, then how (its source's words); dealers and sales in parentheses; a semicolon only where the entry's
+    quote names the previous holder - the source states that transfer - else a full stop (the link is not known: this under-marks a
+    direct transfer rather than claim one); every entry's source as a numbered note.
     Built only from what passed rule 1, so it holds nothing the sources do not say. Returns {fr, en, entries, notes}."""
     entries = []
     if origin and origin.get("documented"):
@@ -1271,8 +1261,8 @@ def standard_text(notice: dict, origin: dict | None, links: list) -> dict:
 
 
 def merge(notice: dict, payload: dict, acc: dict, secs: float) -> dict:
-    """The model's reading added to v0.4's payload; v0.4's rules run on the merged chain; the grade can only stay or get weaker.
-    v1.1 (52b): the origin first - documented when a text states it, else an explicit first gap the rules count like any gap; the
+    """The model's reading added to 's payload; 's rules run on the merged chain; the grade can only stay or get weaker.
+    (52b): the origin first - documented when a text states it, else an explicit first gap the rules count like any gap; the
     chain in the profession's written form (standard_text)."""
     R = acc["R"]
     chain = payload.get("chain") or []
@@ -1376,8 +1366,8 @@ def merge(notice: dict, payload: dict, acc: dict, secs: float) -> dict:
 
 def add_reading(notice: dict, payload: dict, fetched: list, consult=None, best_match=None, fetch=None, reader=None,
                 budget_s: float | None = None, clock=time.monotonic) -> dict:
-    """The model part for one object, in a worker thread, inside its budget. Returns the merged payload, or v0.4's as it is with the
-    reason (fallback). The worker is told to stop when the budget runs out; what it would still bring is never written."""
+    """The model part for one object, in a worker thread, inside its budget. Returns the merged payload, or 's as it is with the reason
+    (fallback). The worker is told to stop when the budget runs out; what it would still bring is never written."""
     budget = BUDGET_S if budget_s is None else float(budget_s)
     t0 = clock()
     cancel = {"on": False}

@@ -1,12 +1,12 @@
-r"""trace_check.py - F-01 and F-14: one visitor question, and one assistant run, followed through Application Insights - v1.0, 20 Oct 2026
-(unit 51, staged). Read-only: nothing in Azure changes (with --question, one question is asked on the public page, as a visitor would).
+r"""trace_check.py - and one visitor question, and one assistant run, followed through Application Insights
+Read-only: nothing in Azure changes (with --question, one question is asked on the public page, as a visitor would).
 
     Dev box, in <repo>\eval:
     python trace_check.py                              the newest visitor question and the newest Folio run, each traced
     python trace_check.py --question "<text>"          ask one new question on the public page first, then trace that one
     python trace_check.py --chain question             one chain only (question or assistant)
-    python trace_check.py --agent trace                the assistant chain on the newest Trace run instead of Folio's - F-14 on a
-                                                       chain through the gateway (once unit 52's switch is on: TRACE_AGENT_NAME not set)
+    python trace_check.py --agent trace                the assistant chain on the newest Trace run instead of Folio's - on a
+                                                       chain through the gateway (once 's switch is on: TRACE_AGENT_NAME not set)
     python trace_check.py --dry-run                    print the queries and the az commands; ask nothing, write nothing
 
 WHAT IT SHOWS: the newest question (the visitor page's "question" span) and the newest Folio run (the agent host's "Folio" span), and
@@ -16,8 +16,8 @@ every request, dependency and span with the same operation id - one trace. Each 
                       trace id - or a call to Cosmos DB, where a page stores the events)
     assistant chain   agent host (the Folio span) · gateway · model · event store (a call to Cosmos DB)
 THE GUIDE'S EVENT IS LOGGED, NOT STORED, BY DESIGN (ADR-003): the visitor page writes the guide's events to the app's log
-(ContainerAppConsoleLogs_CL), not to Cosmos DB. Since visitor page v0.6.17 each line carries the request's trace id and span id,
-so the line with the question's trace id is the chain's last hop (v1.0.2, 21 Oct 2026, unit 24b part F; Alex 13:23: "Count the
+(ContainerAppConsoleLogs_CL), not to Cosmos DB. Since visitor page each line carries the request's trace id and span id,
+so the line with the question's trace id is the chain's last hop ("Count the
 log line"). Only the line's type, ids and writer are read - never its payload.
 with its duration and result. A hop with nothing in the trace is said plainly - MISSING - with what the same seconds hold in OTHER
 traces (logged but not linked) or that nothing was logged then. That is a finding, reported as measured.
@@ -94,7 +94,7 @@ def props(v) -> dict:
 
 # ----------------------------------------------------------------------------- the queries
 def anchor_query(roles: dict, chains: tuple, since: datetime.datetime | None = None, days: int = LOOKBACK_DAYS, assistant: str = ASSISTANT) -> str:
-    """The newest question span and the newest Folio span (or, after --question, the question spans since it was sent). v1.0.2:
+    """The newest question span and the newest Folio span (after --question, the question spans since it was sent).
     `assistant` - the run the assistant chain follows (Folio, or Trace with --agent trace)."""
     parts, names = [], []
     if "question" in chains:
@@ -125,8 +125,8 @@ def trace_query(anchors: list) -> str:
 
 
 def events_query(anchors: list, app: str) -> str:
-    """v1.0.2: the guide's event lines in the app's log - those with an anchor's trace id, and those written in an anchor's seconds
-    (for 'logged but not linked'). Only the line's type, trace and span ids and writer are read, never its payload."""
+    """the guide's event lines in the app's log - those with an anchor's trace id, and those written in an anchor's seconds (for 'logged
+    but not linked'). Only the line's type, trace and span ids and writer are read, never its payload."""
     if not re.fullmatch(r"[a-z0-9-]+", app or ""):
         raise ValueError(f"not a container app name: {app!r}")
     lo = min(a["start"] for a in anchors) - datetime.timedelta(hours=1)
@@ -229,8 +229,8 @@ def analyse(anchor: dict, rows: list, names: dict, roles: dict) -> dict:
 
 # ----------------------------------------------------------------------------- why, from the code (printed apart from the measurement)
 def construction(path: str = TELEMETRY, page: str = PAGE) -> dict:
-    """What src/agents/app_telemetry.py does with traces: a new trace per span, a trace header sent or not. v1.0.2: and whether the
-    visitor page's event line carries the request's trace id (src/visitor/app/main.py, v0.6.17)."""
+    """What src/agents/app_telemetry.py does with traces: a new trace per span, a trace header sent or not. and whether the visitor page's
+    event line carries the request's trace id."""
     try:
         src = open(path, encoding="utf-8").read()
     except OSError:
@@ -350,9 +350,9 @@ def run_query(kql: str, ws: str, path: str, run=None, which=None) -> list:
 
 def read_events(anchors: list, app: str, ws: str, path: str, run=None, which=None, wait_for: str | None = None, budget: int = 0,
                 sleep=time.sleep) -> tuple:
-    """v1.0.2: the guide's event lines for the question anchors. With wait_for (the asked question's operation id) it asks again
-    every POLL_S seconds, within `budget`, until that line is there. Never fatal: a log that cannot be read is said, and the event
-    hop is reported missing."""
+    """the guide's event lines for the question anchors. With wait_for (the asked question's operation id) it asks again every POLL_S
+    seconds, within `budget`, until that line is there. Never fatal: a log that cannot be read is said, and the event hop is
+    reported missing."""
     waited = 0
     while True:
         try:

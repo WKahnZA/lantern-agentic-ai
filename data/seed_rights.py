@@ -14,10 +14,10 @@ Seeds the RIGHTS MODEL for every object in the event store by appending ONE even
         basis:            the fields the hint was computed from, so a human can check the reasoning
     }
 
-The rule of the design (ADR-003 / D-06): the data may SUGGEST, the engine DECIDES within policy, a person can always
-override. That is why rights_status stays NOT_CLEARED here even when the hint is PUBLIC_DOMAIN.
+The rule of the design: the data may SUGGEST, the engine DECIDES within policy, a person can always override. That is why rights_status stays
+NOT_CLEARED here even when the hint is PUBLIC_DOMAIN.
 
-Runs on the dev box (Cosmos DB is private). Safe to run twice (upsert on a deterministic id).
+Runs on a workstation (Cosmos DB is private). Safe to run twice (upsert on a deterministic id).
 
     python seed_rights.py --dry-run          # reads records_view.json, writes rights_seed.jsonl, prints the distribution
     python seed_rights.py                    # upserts the RightsSeeded events into museum/events
@@ -25,8 +25,8 @@ Runs on the dev box (Cosmos DB is private). Safe to run twice (upsert on a deter
 
 Hint rules (deliberately simple, documented so they can be defended):
     DEPOT          a clause of legal_status or deposit states a deposit       -> depositor's consent needed before any publication (statement stays UND)
-                   (13 Oct 2026: cachet_core.deposit_clause's test - it begins with "dépôt"/"depot" or says "en dépôt"; the musée Condé's
-                   « interdiction de prêt et de dépôt » is a donor's loan ban, not a deposit)
+                   cachet_core.deposit_clause's test - it begins with "dépôt"/"depot" or says "en dépôt"; the musée Condé's « interdiction de prêt et de
+                   dépôt » is a donor's loan ban, not a deposit)
     IN_COPYRIGHT   Joconde rights flag true, or artist_under_rights == oui, or the author's death year > (this year - 71)
     PUBLIC_DOMAIN  public_domain_date in the past, or the author's death year <= (this year - 71), or a date before 1850
                    with no death year (a 175-year-old work whose maker is unknown is public domain in every plausible case)

@@ -163,7 +163,7 @@ check("the definition: name Maquette's instructions verbatim, no tools (the cand
 check("the model: the deployment's own name; with FOUNDRY_MODEL_CONNECTION (production, the staff project's models-gateway) '<connection>/<deployment>'",
       d["model"] == "gpt-5.4" and d_gw["model"] == "models-gateway/gpt-5.4")
 src = open(A.__file__, encoding="utf-8").read()
-check("maquette_agent.py needs no new package: the standard library at import (azure.identity only for the token, azure-ai-projects only to register, on the dev box)",
+check("maquette_agent.py needs no new package: the standard library at import (azure.identity only for the token, azure-ai-projects only to register, on a workstation)",
       not re.search(r"^(import|from) (azure|openai|requests|httpx)", src, re.M) and "[to confirm]" in src and ATTEMPTS == [])
 
 # ============================================================================= 3. on: the agent first
@@ -189,7 +189,7 @@ check("on, AGENT_DELETE_CONVERSATIONS unset: nothing deleted", not any(x["method
 os.environ["MAQUETTE_AGENT_NAME"] = "Maquette"
 _alone_off = not MM.on()
 os.environ.pop("MAQUETTE_AGENT_NAME")
-check("MAQUETTE_AGENT_NAME alone does not turn the step on: MAQUETTE_MODEL off, the page is v5.41's word grouping and the agent is never asked",
+check("MAQUETTE_AGENT_NAME alone does not turn the step on: MAQUETTE_MODEL off, the page is 's word grouping and the agent is never asked",
       _alone_off and "    if not maquette_model.on():" in open(os.path.join(APP, "main.py"), encoding="utf-8").read())
 
 # ============================================================================= 4. the agent failing
@@ -250,7 +250,7 @@ check("APIM_MODELS_URL: the embedding and the model on the project's gateway URL
 # ============================================================================= 7. the version line
 main_src = open(os.path.join(APP, "main.py"), encoding="utf-8").read()
 ver = re.search(r'^VERSION = "([^"]+)"', main_src, re.M).group(1)
-check('the Workbench v5.42.4 leads (en production seulement, in French with its no-break space), then v5.42.2 unchanged',
+check('the Workbench leads (en production seulement, in French with its no-break space), then unchanged',
       (ver.startswith("v5.42.4 · 21 Oct 2026 · en production seulement") or ((ver.startswith("v5.42.5 · 22 Oct 2026 · ") or (ver.startswith("v5.42.6 · 22 Oct 2026 · ") and ver.index(" · v5.42.5 · ") < ver.index(" · v5.42.4 · "))
                                                                             or (ver.startswith("v5.42.7 · 23 Oct 2026 · ") and ver.index(" · v5.42.6 · ") < ver.index(" · v5.42.5 · ") < ver.index(" · v5.42.4 · "))
                                                                             or (ver.startswith("v5.42.8 · 23 Oct 2026 · les licences (unité 66)") and ver.index(" · v5.42.7 · ") < ver.index(" · v5.42.6 · ") < ver.index(" · v5.42.5 · ") < ver.index(" · v5.42.4 · "))

@@ -23,7 +23,7 @@ def demo_location(rec):
 
 
 def valid_to(v):
-    """An ISO date ('2026-11-12') or nothing -> the index's DateTimeOffset or None (null = no expiry)."""
+    """An ISO date or nothing -> the index's DateTimeOffset or None (null = no expiry)."""
     if not v: return None
     v = str(v).strip()
     return v if "T" in v else f"{v}T23:59:59Z"
@@ -36,7 +36,7 @@ def _fold(text):
 
 
 def _states_deposit(clause):
-    """cachet_core.states_deposit (v0.5.1, 13 Oct 2026; unchanged in v0.5.2): the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
+    """cachet_core.states_deposit: the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
     a clause that states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)

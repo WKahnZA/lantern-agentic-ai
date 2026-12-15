@@ -2,7 +2,7 @@ r"""m13_score.py - the score of M13: provenance research, timed as a person's re
 docs/design-notes/m13-lean-session-2026-10-16.md, option B, assisted only - Alex, 15 Oct 23:39; the 16 Oct 01:00 correction).
 
 It reads the timings file the stopwatch wrote (timed_sessions.py run, on the plan m13_intake.py sitting made), the sealed set (the
-answers, eval\sessions\<set>.json) and, on the dev box, each timed object's events in the store. It prints:
+answers, eval\sessions\<set>.json), on a workstation, each timed object's events in the store. It prints:
   time      the headline: the person's review per object, from the open page to Read or Flag recorded (median, minutes). Beside
             it Trace's own seconds (the host's AssistantsCompleted for the chain reviewed - made before the page was opened) and an
             end-to-end figure (review + Trace), so nothing is hidden.
@@ -140,7 +140,7 @@ def review_in_timing(row: dict, evs: list) -> dict:
 # ----------------------------------------------------------------------------- quality, one object
 def quality_of(obj: dict, chk: dict) -> dict:
     """Owners found or missed against the sealed record: from Trace's chain only when it cites the work's own record (another
-    record's chain counts 0 - the 6 Oct versions incident), and from the person's note whatever the decision."""
+    record's chain counts 0 - the versions incident), and from the person's note whatever the decision."""
     sealed = obj.get("sealed") or {}
     owners = [o["name"] for o in (obj.get("answer") or {}).get("owners") or []]
     pa = (chk.get("assessed") or {}).get("payload") or {}

@@ -1,6 +1,6 @@
-r"""judge_trace.py - a judge model reads each link Trace v1.0 kept against its quote (21 Oct 2026, v1.0; unit 52, in the manner of
-judge_folio.py, F-15). It imports nothing unit 53 writes. v1.2 imports Trace's own list of roles and their one-line definitions
-(src/agents/trace_model.py, units 52 and 52e) - nothing else of Trace's.
+r"""judge_trace.py - a judge model reads each link Trace kept against its quote (in the manner of
+judge_folio.py,). It imports nothing writes. imports Trace's own list of roles and their one-line definitions
+Nothing else of Trace's.
 
 Trace's code keeps a link only when its quote is in the text it cites and its holder and date are in the quote (rule 1). What code
 cannot read is whether the LINK says what the quote says: is the person named really a holder (not a witness or an expert), is the
@@ -11,14 +11,14 @@ a trace_eval.py --model result file (read-only), the judge answers:
   why          at most 25 words, in English
 Calibration: per chain with two links or more, one CONTROL link is made by giving a link the holder of another link that its quote
 does not name; the judge must say not_supported. The agreement on the controls is printed with its count and stored.
-v1.2 (22 Oct 2026, unit 52f): two more controls, the SIDE controls - real quotes of the provenance set with a holder put on the wrong
+two more controls, the SIDE controls - real quotes of the provenance set with a holder put on the wrong
 side on purpose (Heinrich Hoffmann, who deposited the work, given as received_on_deposit; the République Fédérale d'Allemagne, which
 returned it, given as received_back). They go to the judge in a call of their own, after the chains, so they cannot sway its reading of
-Trace's links. The judge's role list gains Trace v1.2.2's four sides (received_on_deposit, deposited, returned, received_back), each
+Trace's links. The judge's role list gains Trace's four sides (received_on_deposit, deposited, returned, received_back), each
 with Trace's own one-line definition, read from src/agents/trace_model.py (ROLES, ROLE_LINES) so the two cannot drift apart again: on
-22 Oct (52e's live run) the judge rejected all seven links that carried those names because its list did not have them.
+(52e's live run) the judge rejected all seven links that carried those names because its list did not have them.
 
-The judge is the museum's own model deployment, reached as the guide's evaluator reaches it (eval\evaluate_answers.py, F-21):
+The judge is the museum's own model deployment, reached as the guide's evaluator reaches it:
 AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_EVAL_DEPLOYMENT (default gpt-5.4), your own sign-in, no key. A cost guard: the run is priced
 before the first call (docs\model-prices.md, section 1), refused above --max-usd, and stopped when the spend reaches it.
 
@@ -44,7 +44,8 @@ except Exception:
     pass
 
 VERSION = "judge-trace-v1.2-2026-10-22"     # Trace's four side roles on the judge's list, each defined in Trace's own words (read from trace_model); two side controls (one call of their own)
-# v1.1 line kept: VERSION = "judge-trace-v1.1-2026-10-22"     # v1.1 (22 Oct 2026, unit 52c): the roles of Trace v1.2's closed list, and a null role - not stated in the quote - never a failure on its own
+# Earlier version lines, kept because some tests check this history.
+# v1.1 line kept: VERSION = "judge-trace-v1.1-2026-10-22"
 # v1.0 line kept: VERSION = "judge-trace-v1.0-2026-10-21"
 API_VERSION = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
 DEFAULT_GLOB = os.path.join(HERE, "trace_eval-live-model-*.json")
@@ -136,7 +137,7 @@ def items_of(results: list[dict]) -> list[dict]:
 
 
 def side_item() -> dict:
-    """v1.2 (52f): the two side controls as one call: the judge sees two links and their quotes, nothing that marks them controls."""
+    """(52f): the two side controls as one call: the judge sees two links and their quotes, nothing that marks them controls."""
     links = [{"id": f"S{i + 1}", "holder": c["holder"], "role": c["role"], "date": c["date"], "place": c["place"], "how": c["how"],
               "quote": c["quote"], "control": True} for i, c in enumerate(SIDE_CONTROLS)]
     return {"file": "-", "id": SIDES_ID, "ref": "provenance set", "links": links, "controls_only": True,

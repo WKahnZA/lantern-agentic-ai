@@ -1,4 +1,4 @@
-"""test_eval_sets.py - unit 26 (C-05, 16 Oct 2026): the guide's evaluation sets cover all twelve languages and stay grounded.
+"""test_eval_sets.py: the guide's evaluation sets cover all twelve languages and stay grounded.
 Offline; reads the two files and the code they come from.  python eval/tests/test_eval_sets.py
 """
 import json, os, re, sys
@@ -61,7 +61,7 @@ view = [{"objectId": "M0001", "status": "PUBLISHED", "inventory": "INV 1", "reco
         {"objectId": "M0002", "status": "VALIDATED", "inventory": "INV 2", "record": {"title": "Nature morte", "author": "CHARDIN Jean Siméon (1699-1779)", "date": "1760"}}]
 vp = os.path.join(tempfile.mkdtemp(), "records_view.json"); json.dump(view, open(vp, "w", encoding="utf-8"))
 vr = E.view_records(vp, 20); vq = E.curated(vr)
-check("dev box: only the published record is asked about, in twelve languages", [r["objectId"] for r in vr] == ["M0001"] and {q["lang"] for q in vq if q["type"] == "author"} == set(LANGS)
+check("workstation: only the published record is asked about, in twelve languages", [r["objectId"] for r in vr] == ["M0001"] and {q["lang"] for q in vq if q["type"] == "author"} == set(LANGS)
       and all(q["source"] == "record" for q in vq) and any("Monet" in q["must_mention_any"] for q in vq))
 # the runner reads it as it is
 q0 = next(q for q in qs if q["type"] == "inventory" and q["lang"] == "ja")

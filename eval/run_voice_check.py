@@ -1,4 +1,4 @@
-"""run_voice_check.py - the guide's voice, measured on the live page (unit 69, 26 Oct 2026; the brief's item 12). Dev box only.
+"""run_voice_check.py - the guide's voice, measured on the live page. Dev box only.
 
 It uses only the live visitor page, as a phone would - no Speech key, no Azure call of its own: one question per language, for each of
 the twelve languages of the page:
@@ -10,43 +10,38 @@ the twelve languages of the page:
   4. the whole loop's seconds - what a visitor waits for: the recognition, the answer and the speech.
 A summary line per language and one for all twelve; the file (--out) keeps every figure. Reported as measured, never rounded up.
 
-v1.1:
-  - the first sound: the page (v0.7.1) reads an answer's first sentence first (POST /voice/speak part=first) and the rest after it, so
-    the check times the first sentence's speech too - "first sentence" in each line - and the first sound after the question: the
-    recognition, the answer and the first sentence's speech (on a phone, add the second of quiet that ends the listening and the 0.4 s
-    silent lead-in; neither is measured here). A one-sentence answer is read whole (part=all): its first sound is the whole speech.
+  - the first sound: the page reads an answer's first sentence first (POST /voice/speak part=first) and the rest after it, so the check
+    times the first sentence's speech too - "first sentence" in each line - and the first sound after the question: the recognition, the
+    answer and the first sentence's speech (on a phone, add the second of quiet that ends the listening and the 0.4 s silent lead-in;
+    neither is measured here). A one-sentence answer is read whole (part=all): its first sound is the whole speech.
   - the page's own rate limit is never met: a visit may make 10 questions, 10 recordings and 30 read-alouds a minute (core.RATE_PER_MINUTE,
-    main.VOICE_SPEAK_PER_MINUTE); a language here makes 1, 1 and 3 (2 for a one-sentence answer), so at most 10 languages a minute -
-    one every 6 s. The default pace is 7 s from one language's start to the next's (6 s and 1 s for the network); a language that
-    takes longer is not held back. Alex's run at 14:24 on 26 Oct (--pause 4 s after each language, against v0.7.0's 10 read-alouds a
-    minute and 2 a language) met the limit at the sixth language. A 429 (or the page's "too many" notice instead of an answer) is
-    waited out - the page's Retry-After, else the minute - and that language is run once more; its line says so.
+    main.VOICE_SPEAK_PER_MINUTE); a language here makes 1, 1 and 3 (2 for a one-sentence answer), so at most 10 languages a minute - one
+    every 6 s. The default pace is 7 s from one language's start to the next's (6 s and 1 s for the network); a language that takes longer
+    is not held back. run at 14:24 (pause 4 s after each language, against 's 10 read-alouds a minute and 2 a language) met the limit at
+    the sixth language. A 429 (or the page's "too many" notice instead of an answer) is waited out - the page's Retry-After, else the
+    minute - and that language is run once more; its line says so.
 
-v1.2 (unit 73, 26 Oct 2026; visitor page v0.7.2 - the language detected): the answer's audio goes back to POST /voice/text with NO
-language hint (lang empty): the page has Speech's fast transcription detect it among the twelve, and the check counts a language as
-detected only when the page names the locale it detected and it is the language spoken - never the page's fallback. Each line says
-"heard as <locale>" (or "language NOT detected"); the summary says "detected n of 12" and puts the recognition's median seconds beside
-26 Oct's (2.31 s, voice-check v1.0 at 14:24: the short-audio call with the language given - decisions log 26 Oct 14:26). Reported as
-measured, never rounded up.
+the answer's audio goes back to POST /voice/text with NO language hint (lang empty): the page has Speech's fast transcription detect it
+among the twelve, and the check counts a language as detected only when the page names the locale it detected and it is the language spoken
+- never the page's fallback. Each line says "heard as <locale>" (or "language NOT detected"); the summary says "detected n of 12" and puts
+the recognition's median seconds beside 's. Reported as measured, never rounded up.
 
-v1.3 (unit 75, 26 Oct 2026; visitor page v0.7.3 - a slow moment never leaves a visitor without an answer): fresh by default - the
-questions go past the answer cache (X-Echo-Cache: bypass, as the question runner sends) and the speech past the voice cache
-(X-Voice-Cache: bypass), so the answer, the first sound and the recognition are a fresh question's (Alex's run at 20:26 answered from
-the cache: its questions had been asked at 18:40); --use-cache keeps the caches, and a clip that still came from one says "(cached)" on
-its line. Both recognitions start together on the page; a recognition the page fell back on (fast transcription not in time or
-failing, so the real-time words went on, in the browser's language, else the page's - the page says which it used and why in
-X-Voice-Stt: fast, or short_timeout, short_http_503, ...) is never counted as detected: its line says "fell back after a timeout, heard
-in <language>" and the summary counts the fallbacks.
+fresh by default - the questions go past the answer cache (X-Echo-Cache: bypass, as the question runner sends) and the speech past the
+voice cache (X-Voice-Cache: bypass), so the answer, the first sound and the recognition are a fresh question's; --use-cache keeps the
+caches, and a clip that still came from one says "(cached)" on its line. Both recognitions start together on the page; a recognition the
+page fell back on (fast transcription not in time or failing, so the real-time words went on, in the browser's language, else the page's -
+the page says which it used and why in X-Voice-Stt: fast, or short_timeout, short_http_503...) is never counted as detected: its line says
+"fell back after a timeout, heard in <language>" and the summary counts the fallbacks.
 
-v1.4 (unit 76, 27 Oct 2026; visitor page v0.7.4 - a slow language detection is asked again): the page says how many detection
-requests it sent (X-Voice-Asked) and which answered (X-Voice-Detect: first, second, neither); a line says "asked twice: the second
-answered" (or the first, or neither) when it was, and a summary line counts asked twice, answered by the second and fell back.
+the page says how many detection requests it sent (X-Voice-Asked) and which answered (X-Voice-Detect: first, second, neither); a line says
+"asked twice: the second answered" (or the first, or neither) when it was, and a summary line counts asked twice, answered by the second
+and fell back.
 --rounds N runs the twelve N times (default 1; each line then says its round) with one summary across all rounds - the earlier
 summary lines kept, their counts over every round.
 
-    python run_voice_check.py --out voice_check_75.json                (dev box, in the eval folder, VISITOR_PAGE set to Front Door)
+    python run_voice_check.py --out voice_check_75.json                (workstation, in the eval folder, VISITOR_PAGE set to Front Door)
     python run_voice_check.py --langs fr,en --out voice_check_try.json  (two languages only)
-    python run_voice_check.py --rounds 2 --out voice_check_76.json      (v1.4: the twelve twice, one summary)
+    python run_voice_check.py --rounds 2 --out voice_check_76.json      (the twelve twice, one summary)
 
 Exit 0 when every language spoke, was recognised and its language detected; 1 when one did not; 2 when the page's voice is off (no voice
 form on the answer).
@@ -85,7 +80,7 @@ def opener_with_cookies():
 
 
 def post(opener, path: str, form: dict, timeout: float = 120.0, headers: dict | None = None) -> tuple:
-    """(status, headers in lower case, body bytes, seconds) - one form post to the page, as the page's own forms send it (v1.3: with
+    """(status, headers in lower case, body bytes, seconds) - one form post to the page, as the page's own forms send it (with
     `headers` added - the cache bypasses)."""
     data = urllib.parse.urlencode(form).encode("utf-8")
     req = urllib.request.Request(PAGE.rstrip("/") + path, data=data, headers=dict(UA, **{"Content-Type": "application/x-www-form-urlencoded"}, **(headers or {})))
@@ -111,13 +106,13 @@ def voice_form(page: str) -> dict | None:
 
 
 def voice_parts(page: str) -> int:
-    """v1.1: how the page reads the answer - 2 (the first sentence, then the rest) or 1 (whole); a v0.7.0 page says nothing: 1."""
+    """how the page reads the answer - 2 (the first sentence, then the rest) or 1 (whole); a page says nothing: 1."""
     m = re.search(r'<form class="voice"[^>]*\bdata-parts="(\d)"', page)
     return int(m.group(1)) if m and m.group(1) in ("1", "2") else 1
 
 
 def retry_after(headers: dict) -> float | None:
-    """v1.1: a 429's Retry-After in seconds (the page sends whole seconds), None when it sends none."""
+    """a 429's Retry-After in seconds (the page sends whole seconds), None when it sends none."""
     try:
         return max(1.0, float(headers.get("retry-after", "")))
     except ValueError:
@@ -125,7 +120,7 @@ def retry_after(headers: dict) -> float | None:
 
 
 def lead_in_line(opener) -> str:
-    """v1.1: after the run, the page's /health says whether Speech took the 0.4 s silent lead-in (the page leaves it off after a 400)."""
+    """after the run, the page's /health says whether Speech took the 0.4 s silent lead-in (the page leaves it off after a 400)."""
     req = urllib.request.Request(PAGE.rstrip("/") + "/health", headers=UA)
     try:
         with opener.open(req, timeout=30.0) as r:
@@ -176,7 +171,7 @@ def match(recognised: str, answer: str, lang: str) -> dict:
 
 
 def why(fell: str) -> str:
-    """v1.3: why the page fell back, as a line says it."""
+    """why the page fell back, as a line says it."""
     return "a timeout" if fell == "timeout" else (fell.replace("http_", "HTTP ") if fell.startswith("http_") else fell)
 
 
@@ -272,7 +267,7 @@ def line(r: dict) -> str:
 
 
 def twice(r: dict) -> str:
-    """v1.4: ' (asked twice: the second answered)' - or the first, or neither - when the page asked the detection twice, else ''."""
+    """' (asked twice: the second answered)' - or the first, or neither - when the page asked the detection twice, else ''."""
     if not r.get("asked_twice"):
         return ""
     by = r.get("detect_by") or "neither"
@@ -280,7 +275,7 @@ def twice(r: dict) -> str:
 
 
 def heard(r: dict) -> str:
-    """v1.2: the language the page detected, as the line says it. v1.3: a fallback, named. v1.4: asked twice, named."""
+    """the language the page detected, as the line says it. a fallback, named. asked twice, named."""
     if r.get("fell_back"):
         return f"fell back after {why(r['fell_back'])}, heard in {r.get('heard_lang') or '?'}" + twice(r)
     if r.get("detected"):

@@ -1,8 +1,8 @@
 // roles.bicep - least privilege, one identity per kind of work (ADR-007, environment.md section 4). Role definition ids come from
 // roles.resolved.json (resolved BY NAME at run time by resolve-roles.ps1). The Cosmos DB data-plane role of the apps' writers is the
-// custom MNAR Ledger Append-Only (24b part G, 21 Oct 2026: create and read only, as the demo's writers since 9 Oct); the visitor keeps
-// the built-in "Cosmos DB Built-in Data Contributor" (00000000-0000-0000-0000-000000000002) on its own container. The boundary that
-// matters: the guide (visitor) reads the PUBLIC index only - never RESEARCH, never the event store beyond its own counters container.
+// custom MNAR Ledger Append-Only (24b part G: create and read only, as the demo's writers); the visitor keeps the built-in "Cosmos DB
+// Built-in Data Contributor" (00000000-0000-0000-0000-000000000002) on its own container. The boundary that matters: the guide
+// (visitor) reads the PUBLIC index only - never RESEARCH, never the event store beyond its own counters container.
 param roleIds object
 @description('Principal (object) ids by kind of work: agents, workbench, visitor, saga.')
 param principals object
@@ -18,9 +18,9 @@ param registryName string
 param appInsightsName string
 param workspaceName string
 param apimPrincipalId string
-@description('Unit 57: the Foundry projects\' names, { visitor, staff } (foundry.bicep): each identity holds its role on its own project only.')
+@description('The Foundry projects\' names, { visitor, staff } (foundry.bicep): each identity holds its role on its own project only.')
 param foundryProjects object
-@description('Unit 69: the guide\'s voice is on (main.bicep: visitorVoice) - the visitor identity reads Azure Speech on the Foundry resource.')
+@description('The guide\'s voice is on (main.bicep: visitorVoice) - the visitor identity reads Azure Speech on the Foundry resource.')
 param voiceOn bool = true
 
 
@@ -141,7 +141,7 @@ resource raFunc 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for r in
   }
 }]
 
-// unit 43 (20 Oct 2026): the publishing sequence no longer writes the recovery copy. The nightly export it was granted for (F-17) is
+// the publishing sequence no longer writes the recovery copy. The nightly export it was granted for (F-17) is
 // gone: no backup depends on a person's machine, and the event archive writes its container under its own identity (archive.bicep).
 
 // ---------------------------------------------------------------- the models and Content Safety

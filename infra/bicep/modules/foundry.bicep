@@ -8,7 +8,7 @@
 param location string
 param tags object
 param name string
-@description('Unit 57: the projects\' names, { visitor, staff } (main.bicep: names.aifProjectVisitor and names.aifProjectStaff).')
+@description('The projects\' names, { visitor, staff } (main.bicep: names.aifProjectVisitor and names.aifProjectStaff).')
 param projectNames object
 param contentSafetyName string
 @description('[{ name, model, version, capacity }] - version as the deployment list reports it (az cognitiveservices account deployment list).')
@@ -18,7 +18,7 @@ param deploymentType string = 'DataZoneStandard'
 param peSubnetId string
 param dnsZoneIds object
 param workspaceId string
-@description('Unit 57: the subnet the Agent Service is injected into (network.bicep: snet-agent, delegated to Microsoft.App/environments).')
+@description('The subnet the Agent Service is injected into (network.bicep: snet-agent, delegated to Microsoft.App/environments).')
 param agentSubnetId string
 
 resource aif 'Microsoft.CognitiveServices/accounts@2025-06-01' = {

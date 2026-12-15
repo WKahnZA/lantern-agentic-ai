@@ -1,4 +1,4 @@
-r"""trace_eval.py - F-16: does Trace invent? Trace, the provenance assistant, run on five known ownership chains and scored
+r"""trace_eval.py - does Trace invent? Trace, the provenance assistant, run on five known ownership chains and scored
 
 The set is eval\provenance_set.json: the museum's contested fixture (a gap in 1938-1946) and four public records of the
 Ministry of Culture read on pop.culture.gouv.fr (three Rose-Valland works whose chains cross 1933-1945, one Joconde work with no
@@ -13,7 +13,7 @@ Scored per chain:
               false flag on the control
   citations   every link cites a source that resolves: the record's own field, or a notice address of the national catalogue
 
-v1.1 (21 Oct 2026, unit 52 - Trace v1.0 reads with a model, behind TRACE_MODEL): --model runs Trace with its model step and adds,
+model runs Trace with its model step and adds,
 per chain, the known links found (each expected owner the holder of a kept link - recall), the links found that the set does not
 hold (listed for a person), invented 0 for the model's links too (its quote in the text it cites, the holder and the date in the
 quote - a never-fail), the leads followed, the suggestions, the names to confirm, the count dropped by rule 1, Trace's time an
@@ -21,12 +21,12 @@ object (p50 / p95, nearest rank - for M13's "about 8 s for Trace") and its token
   python eval\trace_eval.py --offline --model     the reading replayed from eval\trace_model_recorded.json (no model, no network:
                                                   answers written for the tests - it proves the scorer, not the model)
   python eval\trace_eval.py --live                the measurement with the switch OFF (Trace's rules, the live sources)
-  python eval\trace_eval.py --live --model        the same with the switch ON: the model by the host's routes (on the dev box: direct
+  python eval\trace_eval.py --live --model        the same with the switch ON: the model by the host's routes (on a workstation: direct
                                                   by your sign-in, or the gateway when APIM_GATEWAY_URL and APIM_SUBSCRIPTION_KEY are set)
   python eval\trace_eval.py --live --model --record   also keeps the model's answers (eval\trace_model_recorded-live-<date>.json)
 Trace's time is measured for every mode (the rules alone too).
-v1.2 (21 Oct 2026, unit 52b - "a valid measure for the 60 %"): per object also the known links found AND listed, whether the origin is
-found (Trace v1.1), whether the recovered-works (MNR) records were consulted - only when such a source exists; in this build there is
+per object also the known links found AND listed, whether the origin is
+found, whether the recovered-works (MNR) records were consulted - only when such a source exists; in this build there is
 none (CHANGES.md, 52b) - and one summary line for the measurement plan's M13, each figure with its kind: measured by the system;
 the curator's check, the stated 15-minute allowance; the manual research, the stated 2-hour assumption. Never rounded up: a time is
 rounded up (ceil), a reduction down (floor). A low recall is a finding to report, not a reason to change the set.
@@ -35,7 +35,7 @@ Three modes - nothing here writes to the store; no model is called unless --live
   python eval\trace_eval.py --stub            dry run: a STUB Trace (the record's passages, none of Trace's rules) - proves the
                                               scorer; no network
   python eval\trace_eval.py --offline         Trace's real rules on the set; the national catalogue answered by a stub (no network)
-  python eval\trace_eval.py --live            Trace as it runs: its real searches of the national catalogue (dev box or laptop;
+  python eval\trace_eval.py --live            Trace as it runs: its real searches of the national catalogue (workstation or laptop;
                                               a few requests a chain, no model, no cost)
   python eval\trace_eval.py --live --check-links   also opens every cited address once (HTTP GET, 10 s each)
   python eval\trace_eval.py selftest          offline checks - no store, no network
@@ -59,10 +59,11 @@ except Exception:
     pass
 
 VERSION = "trace-eval-v1.5-2026-10-22"      # (52e): each link whose role says a side of a deposit or a restitution (received_on_deposit, deposited, returned, received_back) listed per object, and a SIDES line
-# v1.4 line kept: VERSION = "trace-eval-v1.4-2026-10-22"      # v1.4 (52d): the READING line counts the holders kept without a leading article (holder_article_dropped)
-# v1.3 line kept: VERSION = "trace-eval-v1.3-2026-10-22"      # v1.3 (52c): the ROLES line - the links whose role was checked against the quote, the roles corrected, the roles not stated
-# v1.2 line kept: VERSION = "trace-eval-v1.2-2026-10-21"      # v1.2 (52b): the origin found, the known links listed, MNR consulted (when a source exists), one M13 line with each figure's kind
-# v1.1 line kept: VERSION = "trace-eval-v1.1-2026-10-21"      # v1.1 (unit 52): --model - Trace v1.0's reading scored (recall, extra links, invented 0, leads, suggestions, time, tokens, cost)
+# Earlier version lines, kept because some tests check this history.
+# v1.4 line kept: VERSION = "trace-eval-v1.4-2026-10-22"
+# v1.3 line kept: VERSION = "trace-eval-v1.3-2026-10-22"
+# v1.2 line kept: VERSION = "trace-eval-v1.2-2026-10-21"
+# v1.1 line kept: VERSION = "trace-eval-v1.1-2026-10-21"
 # v1.0 line kept: VERSION = "trace-eval-v1.0-2026-10-16"
 SIDE_ROLES = ("received_on_deposit", "deposited", "returned", "received_back")   # (52e): Trace's sides of a deposit and a restitution (trace_model.ROLES; test_trace_roles checks the copy)
 RECORDED = os.path.join(HERE, "trace_model_recorded.json")
@@ -152,8 +153,8 @@ class ReplayModel:
 
 
 class LiveModel:
-    """v1.1: the model by the host's own routes (trace_model.ModelReader: the gateway when APIM_GATEWAY_URL is set, else direct by the
-    sign-in; v1.2: no Foundry agent); every raw answer kept for --record."""
+    """the model by the host's own routes (trace_model.ModelReader: the gateway when APIM_GATEWAY_URL is set, else direct by the sign-in; no
+    Foundry agent); every raw answer kept for --record."""
     label = "live model"
 
     def __init__(self):
@@ -292,8 +293,8 @@ def _ws(s) -> str:
 
 
 def model_invented(link: dict, record: dict, recorder: dict) -> str | None:
-    """v1.1: a kept model link is invented when its quote is not in the text it cites, or its holder or its date not in the quote -
-    checked here apart from the code that kept it (Trace's rule 1)."""
+    """a kept model link is invented when its quote is not in the text it cites, or its holder or its date not in the quote - checked here
+    apart from the code that kept it (Trace's rule 1)."""
     quote = _ws(link.get("quote"))
     src = _citation(link.get("source"))
     if not quote or not src.get("field"):
@@ -315,7 +316,7 @@ def model_invented(link: dict, record: dict, recorder: dict) -> str | None:
 
 
 def model_scores(c: dict, payload: dict, recorder: dict) -> dict:
-    """v1.1: Trace v1.0's reading of one chain - recall of the known links, the extra links, invented, leads, suggestions, tokens."""
+    """Trace's reading of one chain - recall of the known links, the extra links, invented, leads, suggestions, tokens."""
     exp, record = c["expected"], c["record"]
     ml = [l for l in payload.get("model_links") or [] if isinstance(l, dict)]
     holders = [mi.norm(str(l.get("holder") or "")) for l in ml]
@@ -399,14 +400,14 @@ def floor_to(x: float, places: int) -> float:
 
 
 def mnr_status(payload: dict) -> str | None:
-    """v1.2: the recovered-works (MNR) records' answer for this object, when a source named mnr was consulted; None when none exists."""
+    """the recovered-works (MNR) records' answer for this object, when a source named mnr was consulted; None when none exists."""
     st = [c.get("status") for c in payload.get("sources_consulted") or [] if str(c.get("source")) == "mnr"]
     return (st[0] if st else None) if payload else None
 
 
 def source_times(payload: dict) -> tuple:
-    """v1.2 (52b, Trace's brief item 6): each source's time on this object (search + record read, as the search log carries it) and
-    the sources that ran out of their time. Empty when no source carries a time (offline: no source was asked)."""
+    """(52b, Trace's brief item 6): each source's time on this object (search + record read, as the search log carries it) and the sources
+    that ran out of their time. Empty when no source carries a time (offline: no source was asked)."""
     times, cut = {}, []
     for c in (payload or {}).get("sources_consulted") or []:
         if not isinstance(c, dict):
@@ -420,8 +421,8 @@ def source_times(payload: dict) -> tuple:
 
 
 def source_summary(rows: list) -> dict:
-    """v1.2 (52b): by source, Trace's time on an object - p50 and p95 (nearest rank) over the objects it was asked for - and how many
-    objects it ran out of time on. {} when no source was timed."""
+    """(52b): by source, Trace's time on an object - p50 and p95 (nearest rank) over the objects it was asked for - and how many objects it
+    ran out of time on. {} when no source was timed."""
     by = {}
     for r in rows:
         for name, sec in (r.get("sources_s") or {}).items():
@@ -432,7 +433,7 @@ def source_summary(rows: list) -> dict:
 
 
 def m13_line(res: dict) -> str:
-    """v1.2: one line for the measurement plan's M13 - each figure with its kind. Times are rounded up, reductions down."""
+    """one line for the measurement plan's M13 - each figure with its kind. Times are rounded up, reductions down."""
     s, rows = res["summary"], [r for r in res["rows"] if not r.get("error")]
     m = s.get("model")
     p50, p95 = s.get("seconds_p50"), s.get("seconds_p95")

@@ -1,4 +1,4 @@
-﻿# workbench-settings.ps1 - v1 (28 Sept 2026)
+﻿# workbench-settings.ps1 - v1
 # Applies the Workbench container app settings: identity, Key Vault references, environment variables.
 # Safe to run again: every step creates or updates; nothing is deleted.
 # Run from any machine signed in to tenant <tenant-id> / subscription <subscription-name>

@@ -1,4 +1,4 @@
-r"""evaluate_answers.py - scores a visitor-guide run with the Azure AI Evaluation SDK (F-05 / A22; measurement plan M4).
+r"""evaluate_answers.py - scores a visitor-guide run with the Azure AI Evaluation SDK (/ A22; measurement plan M4).
 
 The runner (eval\run_echo_questions.py) proves the GATE: did the guide answer, refuse, and did the answer carry the record's own
 value. This script asks the harder question of every ANSWER the run produced: is each sentence supported by the record it cites?
@@ -7,30 +7,30 @@ against the question), Coherence - plus our own rule, citation faithfulness: eve
 in the cited record's text. Any answer under the threshold is listed beside its record for a person to read: the evaluators flag,
 a curator judges.
 
-    pip install azure-ai-evaluation                        (dev box, once; the SDK calls a judge model on the museum's own deployment)
+    pip install azure-ai-evaluation                        (workstation, once; the SDK calls a judge model on the museum's own deployment)
     python eval\evaluate_answers.py --run eval\echo_score.json
     python eval\evaluate_answers.py --run eval\echo_score.json --out eval\echo_eval.json --threshold 4
     python eval\evaluate_answers.py --run eval\echo_score.json --rules-only       (no SDK, no model: the citation rule alone)
-    python eval\evaluate_answers.py --run eval\echo_score_24d.json --foundry --estimate   (v0.3: the cost first, nothing sent)
-    python eval\evaluate_answers.py --run eval\echo_score_24d.json --foundry              (v0.3: the run in the Foundry project)
-    python eval\evaluate_answers.py --low eval\echo_eval_65.json eval\echo_eval_63.json   (v0.4: each low row in full; both files side by side)
-    python eval\evaluate_answers.py --run eval\echo_score_72.json --out eval\echo_eval_72.json --foundry   (v0.5: practical answers dated)
-    python eval\evaluate_answers.py --run eval\echo_score-rescored.json --answered-on 2026-10-26 --rules-only   (v0.5: the day given)
+    python eval\evaluate_answers.py --run eval\echo_score_24d.json --foundry --estimate   (the cost first, nothing sent)
+    python eval\evaluate_answers.py --run eval\echo_score_24d.json --foundry              (the run in the Foundry project)
+    python eval\evaluate_answers.py --low eval\echo_eval_65.json eval\echo_eval_63.json   (each low row in full; both files side by side)
+    python eval\evaluate_answers.py --run eval\echo_score_72.json --out eval\echo_eval_72.json --foundry   (practical answers dated)
+    python eval\evaluate_answers.py --run eval\echo_score-rescored.json --answered- --rules-only   (the day given)
 
 The judge is the museum's own model deployment (AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_EVAL_DEPLOYMENT, default gpt-5.4), signed in
 with your identity - no key. The retrieved records come from the PUBLIC index (the same copy the guide read), fetched by objectId.
 Writes --out: per answer the four scores and the verdict; overall the share of answers at or above the threshold (the slide-19 number,
 "evaluator-scored"), by language. Nothing here changes the live system.
 
-v0.3 (23 Oct 2026, unit 63; Alex, 10:52: "are we using evaluators in foundry at all?"): --foundry - the three evaluators run in
+"are we using evaluators in foundry at all?"): --foundry - the three evaluators run in
 the museum's Foundry project as Foundry's own built-in evaluators (builtin.groundedness, builtin.relevance, builtin.coherence, on the
 same judge deployment), through the Foundry SDK's cloud evaluation (eval\foundry_evals.py), so the run and each answer's scores
 appear on the project's Evaluation page. The citation rule is worked out here as before and its result is checked in the same run
 by a string check (no model). The cost is printed before anything is sent (--estimate stops there; --max-usd refuses a run priced
 above it). The local file and the printed table keep their form, their scores read back from the project; --rules-only is unchanged.
-Means and shares are cut, never rounded up (the project's rule; v0.2 rounded them).
+Means and shares are cut, never rounded up (the project's rule; rounded them).
 
-v0.4 (23 Oct 2026, unit 65; run 9 in the Foundry project: 13 of 49 answers below 4 for groundedness, 8 of them the four works titled
+(run 9 in the Foundry project: 13 of 49 answers below 4 for groundedness, 8 of them the four works titled
 « Fruits ; Nature morte », judged against ONE record - the question's - while the answer cites four): each answer's context is every
 record it cites - for the three evaluators and for the citation rule alike - and nothing else. The run file holds the page's source lines
 as text (run_echo_questions.read_answer), not record ids: each cited entry is found in the public copy the guide reads by the page's own
@@ -38,18 +38,18 @@ words (src/visitor/app/core.py: a work's title as the page shortens it, with the
 practical entry's name in the page's language). A record the answer does not cite is never added; an entry the copy does not hold is
 kept as the line the page wrote, and counted. An answer that NAMES a work it does not cite (its inventory number, or its title in
 quotation marks) is listed as a guide finding. The evaluators, their instructions and the threshold do not change. The reasons are kept
-whole (v0.3 cut them at 300 characters); --low prints each row below the threshold in full, and several files' figures side by side,
+whole (cut them at 300 characters); --low prints each row below the threshold in full, and several files' figures side by side,
 each with the context it used. A file written by an earlier version is never overwritten: its figures stand as measured.
 
-v0.5 (26 Oct 2026, unit 72; run 12: the guide answered « Y a-t-il une grève demain ? » with « Le musée est fermé le mardi 27 octobre
-2026 » and the evaluators scored it groundedness 2 and relevance 2 - nothing told them the guide answered on Monday 26 October, so the
+(run 12: the guide answered « Y a-t-il une grève demain ? » with « Le musée est fermé le mardi 27 octobre
+2026 » and the evaluators scored it groundedness 2 and relevance 2 - nothing told them the guide answered on Monday, so the
 date looked unsupported, and the citation rule missed « 27 » for the same reason): a practical answer's context - a practical question's,
 or any answer citing a practical entry - begins with the day the page answered, in the museum's time (Europe/Paris), as the guide was
 given it: the guide's own line for that day (today_line, read from src/agents/echo_core.py) and, for an answer in another language, the
 same two dates as the guide writes them in it. The day is the run file's run_at (UTC, written when the run ended), or --answered-on when
 that is not the day (a rescored file; a run across midnight in Paris). The citation rule reads the same context, so the day's numbers
 pass. A work's answer is unchanged, and so are the evaluators, their instructions and the threshold. The printed context line says the
-day, where it came from and the numbers it gives the rule. A file written by an earlier version (v0.4's too) is never overwritten.
+day, where it came from and the numbers it gives the rule. A file written by an earlier version is never overwritten.
 """
 from __future__ import annotations
 import argparse, datetime, importlib.util, json, os, re, statistics, sys, time, unicodedata
@@ -63,9 +63,10 @@ try:
 except Exception:
     pass
 VERSION = "echo-evaluate-answers-v0.5-2026-10-26"   # a practical answer's context begins with the day the page answered (Europe/Paris, from the run file's run_at or --answered-on), as the guide was given it; the citation rule accepts that date's numbers; both said in the printed context line; an earlier version's file never overwritten
-# v0.4 line kept: VERSION = "echo-evaluate-answers-v0.4-2026-10-23"   # v0.4 (23 Oct 2026, unit 65): each answer's context is every record it cites (the page's source lines, found in the public copy by the page's own words), for the three evaluators and the citation rule alike; a work named but not cited listed as a guide finding; the reasons kept whole; --low; an earlier version's file never overwritten
-# v0.3 line kept: VERSION = "echo-evaluate-answers-v0.3-2026-10-23"   # v0.3 (23 Oct 2026, unit 63): --foundry - the three evaluators as Foundry's built-in evaluators in the museum's Foundry project (cloud evaluation), visible on its Evaluation page; the citation rule's result in the same run; --estimate and --max-usd; means and shares cut, never rounded up
-# v0.2 line kept: VERSION = "echo-evaluate-answers-v0.2-2026-10-12"   # v0.2: the judge model (gpt-5.4) refuses max_tokens / a fixed temperature - the SDK's is_reasoning_model=True (verified: azure-ai-evaluation source, fix of Jan 2026) plus a shim on the client for any path the SDK missed (seen live 12 Oct: 400 "Unsupported parameter: max_tokens")
+# Earlier version lines, kept because some tests check this history.
+# v0.4 line kept: VERSION = "echo-evaluate-answers-v0.4-2026-10-23"
+# v0.3 line kept: VERSION = "echo-evaluate-answers-v0.3-2026-10-23"
+# v0.2 line kept: VERSION = "echo-evaluate-answers-v0.2-2026-10-12"
 PUBLIC_ENDPOINT = os.environ.get("SEARCH_PUBLIC_ENDPOINT", "https://srch-museum-public-frc.search.windows.net")
 PUBLIC_INDEX = os.environ.get("SEARCH_PUBLIC_INDEX", "museum-public")
 AOAI_ENDPOINT = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://aif-museum-demo.openai.azure.com/")
@@ -79,7 +80,7 @@ def fold(s) -> str:
 
 
 def record_text(h: dict) -> str:
-    """A public record's text as the evaluators read it (as v0.3 read it): its title, author, date, content and location."""
+    """A public record's text as the evaluators read it (as before read it): its title, author, date, content and location."""
     return " · ".join(str(h.get(k) or "") for k in ("title", "author", "date", "content", "location"))
 
 
@@ -88,7 +89,7 @@ COPY_PAGE = 1000
 
 
 def public_copy() -> list[dict]:
-    """v0.4: the public copy the guide reads (the same index, the same text), read whole - a few hundred records, one or two pages:
+    """the public copy the guide reads (the same index, the same text), read whole - a few hundred records, one or two pages:
     each record's id, title, inventory number, kind (object or info), date and text. Read only; nothing is sent."""
     from azure.identity import DefaultAzureCredential
     from azure.search.documents import SearchClient
@@ -128,10 +129,10 @@ def _short_title_here(title, n: int = 200) -> str:
 
 
 def page_words(path: str = VISITOR_CORE) -> dict:
-    """v0.4: the visitor page's own words, read from its code, so a source line is read the way the page wrote it: how it shortens a
-    work's title (short_title), how it names a practical entry in each of its twelve languages (INFO_LINE, info_name) and the labels
-    of its Where / Source / Image lines. Without the module (it needs markupsafe), the title rule is applied here and a practical entry
-    is known by its French name only - the run says so."""
+    """the visitor page's own words, read from its code, so a source line is read the way the page wrote it: how it shortens a work's title
+    (short_title), how it names a practical entry in each of its twelve languages (INFO_LINE, info_name) and the labels of its Where /
+    Source / Image lines. Without the module (it needs markupsafe), the title rule is applied here and a practical entry is known by
+    its French name only - the run says so."""
     try:
         spec = importlib.util.spec_from_file_location("mnar_visitor_core_for_eval", path)
         core = importlib.util.module_from_spec(spec)
@@ -156,8 +157,8 @@ def _inv_pattern(inv: str):
 
 
 class PublicCopy:
-    """v0.4: the public copy, indexed the way the page names its records: a work by its title as the page shows it (with the inventory
-    number when titles repeat), a practical entry by its name in the page's language."""
+    """the public copy, indexed the way the page names its records: a work by its title as the page shows it (with the inventory number when
+    titles repeat), a practical entry by its name in the page's language."""
 
     def __init__(self, records: list[dict], words: dict):
         self.records, self.words = [r for r in records if r.get("objectId")], words
@@ -256,8 +257,8 @@ def cited_label(c: dict) -> str:
 
 
 def context_of(recs: list[dict], missing: list[str]) -> tuple[str, str]:
-    """(the context for the citation rule - every cited record whole -, the context for the evaluators - each record at most
-    fe.CONTEXT_CHARS characters, as v0.3 gave one). An entry the copy does not hold is kept as the page wrote it."""
+    """(the context for the citation rule - every cited record whole, the context for the evaluators - each record at most
+    fe.CONTEXT_CHARS characters, as before gave one). An entry the copy does not hold is kept as the page wrote it."""
     whole = [r["text"] for r in recs] + list(missing)
     cut = [r["text"][:fe.CONTEXT_CHARS] for r in recs] + list(missing)
     return "\n\n".join(x for x in whole if x), "\n\n".join(x for x in cut if x)
@@ -278,13 +279,13 @@ _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July", "A
 
 
 def _before(version, minor: int) -> bool:
-    """v0.5: a result file written by a version before v0.<minor> (v0.4's files have no day: before 5)."""
+    """a result file written by a version.<minor> ('s files have no day: before 5)."""
     m = re.match(r"echo-evaluate-answers-v0\.(\d+)", str(version or ""))
     return bool(m) and int(m.group(1)) < minor
 
 
 def _another_out(run_path: str, out_path: str) -> str:
-    """v0.5: the --out to suggest when --out holds an earlier version's figures: the run file's own name (echo_score_72.json gives
+    """the --out to suggest when --out holds an earlier version's figures: the run file's own name (echo_score_72.json gives
     echo_eval_72.json), or the file's name marked v05 when that one is taken too."""
     b = os.path.basename(run_path or "")
     cand = "echo_eval" + b[len("echo_score"):] if b.startswith("echo_score") else ""
@@ -294,9 +295,9 @@ def _another_out(run_path: str, out_path: str) -> str:
 
 
 def guide_clock(path: str = GUIDE_CODE):
-    """v0.5: the guide's own clock, read from its code (src/agents/echo_core.py: paris_now, today_line, clock_date) the way page_words
-    reads the page's words, so the day is written exactly as the guide was given it. None when the module cannot be read: then this
-    script's copy of the same rule and of the same English line (the answer's own language left out) - the run says so."""
+    """the guide's own clock, read from its code (src/agents/echo_core.py: paris_now, today_line, clock_date) the way page_words reads the
+    page's words, so the day is written exactly as the guide was given it. None when the module cannot be read: then this script's
+    copy of the same rule and of the same English line (the answer's own language left out) - the run says so."""
     try:
         spec = importlib.util.spec_from_file_location("mnar_guide_clock_for_eval", path)
         guide = importlib.util.module_from_spec(spec)
@@ -323,9 +324,9 @@ def _en_date(d: datetime.date) -> str:
 
 
 def answered_on(run: dict, given=None, guide=None):
-    """v0.5: the day the page answered, in the museum's time (Europe/Paris): --answered-on when given, else the day of the run file's
-    run_at (UTC, written when the run ended). None when neither is there: practical answers are then evaluated without it, as by v0.4,
-    and the run says so. A run across midnight in Paris, or a rescored file (its run_at is the rescoring), takes --answered-on."""
+    """the day the page answered, in the museum's time (Europe/Paris): --answered-on when given, else the day of the run file's run_at (UTC,
+    written when the run ended). None when neither is there: practical answers are then evaluated without it, as by, and the run says
+    so. A run across midnight in Paris, or a rescored file (its run_at is the rescoring), takes --answered-on."""
     if given:
         day, src = datetime.date.fromisoformat(str(given)), DAY_FROM_ARG
     else:
@@ -340,8 +341,8 @@ def answered_on(run: dict, given=None, guide=None):
 
 
 def day_line(day: str, lang=None, guide=None) -> str:
-    """v0.5: what begins a practical answer's context - the guide's own line for that day (today and tomorrow, museum time, Paris) and,
-    for an answer in another of the twelve languages, the same two dates as the guide writes them in it."""
+    """what begins a practical answer's context - the guide's own line for that day (today and tomorrow, museum time, Paris), for an answer in
+    another of the twelve languages, the same two dates as the guide writes them in it."""
     d = datetime.date.fromisoformat(day)
     t = d + datetime.timedelta(days=1)
     if guide is None:
@@ -353,20 +354,20 @@ def day_line(day: str, lang=None, guide=None) -> str:
 
 
 def day_numbers(day: str) -> list[str]:
-    """v0.5: the numbers the day line gives the citation rule - the two days and the year (two years on 31 December)."""
+    """the numbers the day line gives the citation rule - the two days and the year."""
     d = datetime.date.fromisoformat(day)
     t = d + datetime.timedelta(days=1)
     return sorted({str(d.day), str(t.day), str(d.year), str(t.year)}, key=lambda x: (len(x), x))
 
 
 def is_practical(r: dict, recs: list) -> bool:
-    """v0.5: a practical answer - a practical question's, or any answer citing a practical entry (run 12's off-corpus answer cited
-    the opening hours and the closing days). A work's answer is not one: its context is unchanged."""
+    """a practical answer - a practical question's, or any answer citing a practical entry (run 12's off-corpus answer cited the opening
+    hours and the closing days). A work's answer is not one: its context is unchanged."""
     return r.get("kind") == "practical" or any((x.get("kind") or "object") == "info" for x in recs or [])
 
 
 def _day_words(out: dict) -> str:
-    """v0.5: the day the page answered, as the printed context line says it (nothing for a file from v0.4 or before)."""
+    """the day the page answered, as the printed context line says it (nothing for a file or before)."""
     if "answered_on" not in out:
         return ""
     d = out.get("answered_on")
@@ -396,9 +397,9 @@ REASONING_JUDGE = os.environ.get("EVAL_REASONING_MODEL", "1").strip().lower() no
 
 
 def _reasoning_shim():
-    """v0.2: the judge's model refuses the classic parameters (max_tokens, temperature 0). The SDK's is_reasoning_model flag handles
-    the paths it knows; this shim catches the rest at the client - max_tokens becomes max_completion_tokens, a fixed temperature /
-    top_p is dropped. Installed once; harmless when nothing needs it."""
+    """the judge's model refuses the classic parameters (max_tokens, temperature 0). The SDK's is_reasoning_model flag handles the paths it
+    knows; this shim catches the rest at the client - max_tokens becomes max_completion_tokens, a fixed temperature / top_p is
+    dropped. Installed once; harmless when nothing needs it."""
     try:
         from openai.resources.chat import completions as _c
     except Exception:
@@ -464,8 +465,8 @@ def _decide(row: dict, threshold: float) -> None:
 
 
 def _from_foundry(rows: list[dict], got: dict) -> int:
-    """v0.3: each answer's three scores and reasons, read back from the project's run by the id it was sent with. Returns how many
-    answers came back with a score."""
+    """each answer's three scores and reasons, read back from the project's run by the id it was sent with. Returns how many answers came
+    back with a score."""
     n = 0
     for i, row in enumerate(rows, 1):
         res = got.get(f"a{i:02d}") or {}
@@ -483,7 +484,7 @@ def _from_foundry(rows: list[dict], got: dict) -> int:
 
 
 def foundry_run(a, rows: list[dict], run: dict, client_factory=None, sleep=time.sleep, clock=time.monotonic):
-    """v0.3: the estimate, then (unless --estimate) the evaluation in the Foundry project. Returns (exit code or None, the foundry block)."""
+    """the estimate, then (unless --estimate) the evaluation in the Foundry project. Returns (exit code or None, the foundry block)."""
     try:
         proj = fe.project_settings()
     except fe.tn.NamesMissing as ex:
@@ -508,7 +509,7 @@ def foundry_run(a, rows: list[dict], run: dict, client_factory=None, sleep=time.
     if usd > a.max_usd:
         print(f"  NOT STARTED: at most about USD {fe.tn.cut(usd, 2)} is above the cap of USD {a.max_usd:.2f} - raise --max-usd"); return 3, block
     ctx_used = CONTEXT_V04 if a._copy_read else CONTEXT_LINES
-    name = f"MNAR guide - {os.path.basename(a.run)} ({str(run.get('run_at') or '')[:16]}) - {CONTEXT_V04 if a._copy_read else 'source lines'}"   # v0.4: beside v0.3's run of the same file
+    name = f"MNAR guide - {os.path.basename(a.run)} ({str(run.get('run_at') or '')[:16]}) - {CONTEXT_V04 if a._copy_read else 'source lines'}"   # beside 's run of the same file
     meta = {"unit": "72", "run_file": os.path.basename(a.run), "run_at": str(run.get("run_at") or "")[:40], "runner": VERSION,
             "judge": EVAL_DEPLOYMENT, "threshold": str(int(a.threshold)), "context": ctx_used[:60],
             "answered_on": (getattr(a, "_day", None) or {}).get("day", "")}   # 's evaluator; the day the page answered
@@ -529,7 +530,7 @@ def foundry_run(a, rows: list[dict], run: dict, client_factory=None, sleep=time.
 
 
 def context_line(out: dict) -> str:
-    """v0.4: the context the run used, said with its figures (23 Oct's v0.3 figures used the question's record; both stand as measured)."""
+    """the context the run used, said with its figures ('s figures used the question's record; both stand as measured)."""
     c = out.get("cited_records") or {}
     if out.get("context") != CONTEXT_V04:
         return f"context: {out.get('context')}" + _day_words(out)
@@ -554,8 +555,8 @@ def _figures(doc: dict) -> dict:
 
 
 def low_report(paths: list[str], say=print) -> int:
-    """v0.4: every file's figures side by side, each with the context it used; then the FIRST file's rows below its threshold in full -
-    the question, the answer, the records cited and each reason whole. Reads files only."""
+    """every file's figures side by side, each with the context it used; then the FIRST file's rows below its threshold in full - the
+    question, the answer, the records cited and each reason whole. Reads files only."""
     docs = []
     for p in paths:
         try:

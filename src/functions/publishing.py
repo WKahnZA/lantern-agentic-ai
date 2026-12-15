@@ -1,4 +1,4 @@
-"""publishing.py - Lantern (sample museum: MNAR) - the publishing sequence's rules (tracker E-06, ADR-004, ADR-013)
+"""publishing.py - Lantern (sample museum: MNAR) - the publishing sequence's rules
 
 Pure functions, no Azure imports: what the orchestration in function_app.py decides is decided HERE, so it can be unit-tested
 offline (tests/test_publishing.py) and read by a judge in one file.
@@ -7,33 +7,34 @@ The rule the museum set (ADR-013): nothing reaches the public without
     (1) a curator's signature            - the latest RecordValidated,
     (2) a clearing rights decision       - the latest RightsDetermined whose text licence is publishable,
     (3) no open provenance flag          - a watch term read by a person with no objection; a person's "flag" blocks,
-    (4) no open content flag             - ContentFlagged without a later ContentCleared blocks (E-20),
-    (5) the object still in the collection - ObjectStatusChanged to anything but IN_COLLECTION withdraws (v5.11),
+    (4) no open content flag             - ContentFlagged without a later ContentCleared blocks,
+    (5) the object still in the collection - ObjectStatusChanged to anything but IN_COLLECTION withdraws,
 and the sequence is the ONLY writer of Published / Unpublished. A correction after publication (a RecordValidated newer than
 the last Published) re-publishes; a revocation (RightsRevoked, Withdrawn, a blocking rights decision, a provenance flag, the
 object leaving) withdraws. Everything is derived from the object's events - nothing is stored but events.
-v0.1.15: the public index refills itself - a work the ledger holds public whose copy is missing from the PUBLIC index (a lost or
-emptied index) is written again by the same path (refill_candidates, decide(copy_missing=True)), practical information first.
+the public index refills itself - a work the ledger holds public whose copy is missing from the PUBLIC index (a lost or emptied
+index) is written again by the same path (refill_candidates, decide(copy_missing=True)), practical information first.
 """
 from __future__ import annotations
 import datetime, re
 
-RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")   # LICENSED_PUBLIC (5 Oct): the museum's own practical information, rule R0   # mirrors the Workbench (text may publish; media is separate)
+RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")   # LICENSED_PUBLIC: the museum's own practical information, rule R0   # mirrors the Workbench (text may publish; media is separate)
 SAGA_ACTOR = {"type": "system", "id": "publishing-sequence", "display": "Publishing sequence"}
 
 
 def safe_key(ref) -> str:
-    """The public copy's document key. Azure AI Search keys allow letters, digits, '_', '-' and '=' only - an intake inventory
-    number such as 'MNAR-2026.10.2' carries dots, which the index refused on the first live run (5 Oct 2026: Saint Thomas,
-    M1111160005414, published; the lion did not). objectId keeps the real reference; only the key is made safe."""
+    """The public copy's document key. Azure AI Search keys allow letters, digits, '_', '-' and '=' only - an intake inventory number
+    such as 'MNAR-2026.10.2' carries dots, which the index refused on the first live run (Saint Thomas, M1111160005414,
+    published; the lion did not). objectId keeps the real reference; only the key is made safe."""
     return re.sub(r"[^A-Za-z0-9_\-=]", "_", str(ref))
 SAGA_VERSION = "publish-saga-v0.1.17-2026-10-20"   # "Fix it properly (44)"): old public copies are rewritten after a rule change, by the timer itself - PUBLIC_TEXT_RULES names the oldest saga version whose public text is still valid; every public copy written by an older version (its Published event's writtenBy), or under an older DOC_SCHEMA, is offered as a REWRITE even when a decision the sequence answered with nothing is newer than the copy (that is what kept MNAR-2026.10.2's copy naming its store); paced (PUBLISH_REWRITES_PER_SCAN, default 10 a pass), oldest copies first, one instance per copy and floor (pub-<ref>-<seq>-rewrite-v<floor>)
-# v0.1.16 line kept: SAGA_VERSION = "publish-saga-v0.1.16-2026-10-16"   # v0.1.16 (unit 15b; Alex, 16 Oct 2026 17:12): the public copy never names a store or a room in the reserves - a work in the reserves is « En réserve » in its location and its text (the visitor guide's own rule, echo_core.in_reserves); DOC_SCHEMA 5 re-publishes every copy written before. The research index and the ledger keep the full location.
-# v0.1.15 line kept: SAGA_VERSION = "publish-saga-v0.1.15-2026-10-16"   # v0.1.15 (decisions page 9l; built 15 Oct night, rebuilt 16 Oct): the public index refills itself - once per pass the timer reads the PUBLIC index's ids (pages of 1,000); a work the ledger holds public (its latest Published newer than any Unpublished) whose copy is missing is republished by the normal path - one new Published event, the ledger stays append-only - and decide() runs on the object's events as for any decision, so a withdrawn or blocked work is never re-added; a failed id read changes nothing; practical information (record_type info) is refilled first, and only a refill's Published event carries "refill" and a "reason" (REFILL_REASON) · v0.1.14 (13 Oct, rule v0.5.2): the deposit field is a PLACE (Joconde's Lieu de dépôt) - the credit « Dépôt / On deposit » only for a deposit received (« Dépôt de l'Etat »), and a work the museum placed elsewhere says where it is (« Déposé à / Placed at : chambre de commerce, Toulouse ») as its location, never a gallery room; DOC_SCHEMA 4 so the timer refreshes the public copies · v0.1.13 (13 Oct): the deposit mention reads a deposit as the rights rule v0.5.1 does - a clause that begins with "dépôt"/"depot" or says "en dépôt", never one that states a prohibition: the musée Condé's « interdiction de prêt et de dépôt » (the condition of the duc d'Aumale's gift) no longer prints « Dépôt / On deposit : Interdiction de prêt et de dépôt »; DOC_SCHEMA stays 3 - v0.1.12 never went live, so the one refresh carries the corrected text · v0.1.12 (13 Oct, Alex: deposits behave as in a live museum): a deposited work's public copy names the deposit in its text, in the record's words ("Dépôt / On deposit : Dépôt du musée du Louvre 1937" - Code du patrimoine L. 451-9 ff.: the deposit contract fixes the mentions in the documentation); DOC_SCHEMA 3, so the timer republishes every public copy written before it · v0.1.11 (13 Oct, Alex's decision A): a person's withdrawal holds until a person validates the record again - it can then be republished; a withdrawal made before the first publication now holds too (it was ignored) · v0.1.10: after acting, a run reads the decision once more and runs again if a decision landed while it was in flight (a rights block during a publication could leave the copy public against the rule - found writing ADR-004); one run per object at a time; a compensation logs PublishCompensated, so the alert can tell it from a planned withdrawal · v0.1.9: v0.1.9: the public copy carries the inventory number (the label's number - 8 of 9 false refusals on the first live run asked for it) and a DOC_SCHEMA: a copy written under an older schema is republished by the timer, so a new field reaches the whole public set by itself · v0.1.8: the public copy says whether the visitor may download the photograph free of charge (image_open: public-domain work + an open photograph - the open-access tier of the licence rules); a photograph licence attached after publication republishes the copy · v0.1.7: a status change that keeps the record public (a loan, a theft kept public) republishes the copy, and the public record says where the work is ·  v0.1.6: the timer's window counts starts, newest decision first (INFO-0024 starved 2 h) · v0.1.5: the public document built by public_doc.record_to_doc (one schema; the function's own copy had dropped record_type · category · valid_to · the English text) · v0.1.3: Trace's watch counts · v0.1.4: practical information (record_type info, LICENSED_PUBLIC) publishes like a record, with record_type/category/valid_to
+# Earlier version lines, kept because some tests check this history.
+# v0.1.16 line kept: SAGA_VERSION = "publish-saga-v0.1.16-2026-10-16"
+# v0.1.15 line kept: SAGA_VERSION = "publish-saga-v0.1.15-2026-10-16"
 CORPUS_VERSION_PREFIX = "pub"
 REFILL_REASON = "refill — missing from the public index"   # the "reason" on a refill's Published event - the only Published event that carries one
 REFILL_GRACE_S = 60       # a copy whose Published event is younger than this is never judged missing (the index shows a new document after a short delay)
-INFO_RECORD_TYPE = "info"                                  # v0.1.15: practical information, as its registration and its public copy say (record_type)
+INFO_RECORD_TYPE = "info"                                  # practical information, as its registration and its public copy say (record_type)
 REGISTRATION_TYPES = ("ObjectRegistered", "MetadataImported")   # the events that carry record_type (data/load_info.py writes it on both)
 ID_PAGE = 1000            # the PUBLIC index's ids are read in pages of 1,000 - the service's largest page ($skip stops at 100,000)
 PUBLIC_TEXT_RULES = "v0.1.16"  # the oldest saga version whose PUBLIC TEXT is still valid. Bump it with any release that changes
@@ -42,7 +43,8 @@ PUBLIC_TEXT_RULES = "v0.1.16"  # the oldest saga version whose PUBLIC TEXT is st
 REWRITES_PER_SCAN = 10           # rewrites started per pass of the timer (every 30 s) - PUBLISH_REWRITES_PER_SCAN overrides; 0 pauses them; at
                                  # most 20 (the pass's window). Fresh decisions and refills come first and are never held back by rewrites.
 DOC_SCHEMA = 5            # 5 = a work in the reserves is « En réserve » - no store, no room (the timer re-publishes every copy written under 4 or older)
-# v0.1.14 line kept: DOC_SCHEMA = 4            # v0.1.14 (13 Oct 2026): 4 = the credit only for a deposit received; a work placed elsewhere says where it is (location line, no gallery room) · v0.1.12: 3 = a deposited work's text names the deposit (v0.1.13 keeps 3: schema 3 was never written live) · v0.1.9: bump when the public document gains a field or its text changes; the timer republishes every public copy written under an older schema (1 = before image_open and inventory; 2 = before the deposit mention)
+# Earlier version lines, kept because some tests check this history.
+# v0.1.14 line kept: DOC_SCHEMA = 4            # v0.1.14: 4 = the credit only for a deposit received; a work placed elsewhere says where it is (location line, no gallery room) · v0.1.12: 3 = a deposited work's text names the deposit (v0.1.13 keeps 3: schema 3 was never written live) · v0.1.9: bump when the public document gains a field or its text changes; the timer republishes every public copy written under an older schema (1 = before image_open and inventory; 2 = before the deposit mention)
 
 
 def _seq(e) -> int:
@@ -55,7 +57,7 @@ def _latest(events, etype):
 
 
 def text_publishable(rd) -> bool:
-    """A rights decision clears the TEXT when its licence code says so (Cachet v0.1+ / a person), else by status (v0 events)."""
+    """A rights decision clears the TEXT when its licence code says so (Cachet+ / a person), else by status."""
     if not rd:
         return False
     p = rd.get("payload") or {}
@@ -71,8 +73,8 @@ def media_publishable(rd) -> bool:
 
 
 def open_licence_attached(events: list[dict]) -> bool:
-    """A photograph attached under an open licence: a MediaAttached event carrying a licence - written by the intake form, or once
-    by data/attach_open_licences.py from the open-licence list (8 Oct 2026: every layer reads the ledger; the file is a fallback)."""
+    """A photograph attached under an open licence: a MediaAttached event carrying a licence - written by the intake form, or once by
+    data/attach_open_licences.py from the open-licence list (every layer reads the ledger; the file is a fallback)."""
     return any(e.get("type") == "MediaAttached" and bool((e.get("payload") or {}).get("licence")) for e in events)
 
 
@@ -90,8 +92,8 @@ def image_open(events: list[dict], rd) -> bool:
 
 
 def version_number(v) -> tuple[int, ...] | None:
-    """v0.1.17: a saga version as numbers - (0, 1, 16) from "publish-saga-v0.1.16-2026-10-16", "v0.1.16" or "0.1.16"; None when there is
-    none. Versions are compared by their numbers, never as strings: "v0.1.9" < "v0.1.16"."""
+    """a saga version as numbers - (0, 1, 16) from "publish-saga-v0.1.16-2026-10-16", or "0.1.16"; None when there is none. Versions are
+    compared by their numbers, never as strings <."""
     m = re.search(r"v?(\d+)\.(\d+)(?:\.(\d+))?", str(v or ""))
     if not m:
         return None
@@ -99,15 +101,15 @@ def version_number(v) -> tuple[int, ...] | None:
 
 
 def below_floor(written_by, floor: str = PUBLIC_TEXT_RULES) -> bool:
-    """v0.1.17: was this public copy written by a saga version older than the public-text rules? An unknown writer is not judged here
-    (the schema check still applies: a copy with no doc_schema counts as schema 1)."""
+    """was this public copy written by a saga version older than the public-text rules? An unknown writer is not judged here (the schema
+    check still applies: a copy with no doc_schema counts as schema 1)."""
     n, f = version_number(written_by), version_number(floor)
     return n is not None and f is not None and n < f
 
 
 def rewrites_per_scan(value=None) -> int:
-    """v0.1.17: the timer's pace for rewrites - the PUBLISH_REWRITES_PER_SCAN setting, REWRITES_PER_SCAN when absent or not a number,
-    held to 0..20 (0 pauses the rewrites; 20 is the pass's whole window)."""
+    """the timer's pace for rewrites - the PUBLISH_REWRITES_PER_SCAN setting, REWRITES_PER_SCAN when absent or not a number, held to 0..20
+    (0 pauses the rewrites; 20 is the pass's whole window)."""
     try:
         n = REWRITES_PER_SCAN if value is None or str(value).strip() == "" else int(str(value).strip())
     except ValueError:
@@ -116,7 +118,7 @@ def rewrites_per_scan(value=None) -> int:
 
 
 def floor_tag(floor: str = PUBLIC_TEXT_RULES) -> str:
-    """v0.1.17: the floor as it appears in a rewrite's instance id - "v0.1.16"."""
+    """the floor as it appears in a rewrite's instance id."""
     n = version_number(floor)
     return "v" + ".".join(str(x) for x in n) if n else "v0"
 
@@ -168,7 +170,7 @@ def gate(events: list[dict]) -> dict:
     doc_schema = int(((published or {}).get("payload") or {}).get("doc_schema") or 1) if published else 0   # the schema the public copy was written under
     written_by = ((published or {}).get("writtenBy") or ((published or {}).get("payload") or {}).get("saga")) if published else None   # the saga version that wrote it
     media = [e for e in evs if e.get("type") == "MediaAttached" and (e.get("payload") or {}).get("licence")]
-    media_seq = _seq(max(media, key=_seq)) if media else 0   # v0.1.8: a photograph licence attached after publication - the copy must say the image is free
+    media_seq = _seq(max(media, key=_seq)) if media else 0   # a photograph licence attached after publication - the copy must say the image is free
     return {"ready": not blocked, "blocked_by": blocked, "validated_seq": _seq(validated) if validated else 0,
             "rights_seq": _seq(rd) if rd else 0, "is_public": is_public, "published_seq": _seq(published) if published else 0,
             "status_seq": status_seq, "media_seq": media_seq, "doc_schema": doc_schema, "written_by": written_by, "last_seq": _seq(evs[-1]) if evs else 0}
@@ -180,12 +182,12 @@ def decide(events: list[dict], copy_missing: bool = False) -> dict:
     - republish: gate ready, public, and a RecordValidated or RightsDetermined newer than the last Published (a correction)
     - withdraw:  public and the gate no longer holds (rights blocked/revoked, provenance flagged, content flagged, left, withdrawn)
     - nothing:   otherwise (blocked and not public → the Workbench already shows why; or public and unchanged)
-    v0.1.15: copy_missing=True (the timer found no copy in the PUBLIC index) turns "public copy is current" into a refill - a republish
-    marked refill, why REFILL_REASON. It changes nothing else: a work the gate no longer clears is withdrawn, a work the ledger does not
-    hold public is decided as before, and any other reason to republish keeps its own why.
-    v0.1.17: a copy written by a saga version older than PUBLIC_TEXT_RULES (or under an older DOC_SCHEMA) is republished as a REWRITE
-    (rewrite: True, its why naming the writer and the floor). A withdrawal still comes first: a work the gate no longer clears never
-    gets a copy back."""
+    copy_missing=True (the timer found no copy in the PUBLIC index) turns "public copy is current" into a refill - a republish marked
+    refill, why REFILL_REASON. It changes nothing else: a work the gate no longer clears is withdrawn, a work the ledger does not hold
+    public is decided as before, and any other reason to republish keeps its own why.
+    a copy written by a saga version older than PUBLIC_TEXT_RULES (or under an older DOC_SCHEMA) is republished as a REWRITE (rewrite:
+    True, its why naming the writer and the floor). A withdrawal still comes first: a work the gate no longer clears never gets a copy
+    back."""
     g = gate(events)
     if g["ready"] and not g["is_public"]:
         return {"action": "publish", "why": "validated, rights clear, no open flag", **g}
@@ -224,7 +226,7 @@ def current_record(events: list[dict]) -> dict:
 
 
 def loan_state(events: list[dict]) -> dict | None:
-    """v0.1.7: the latest ObjectStatusChanged when it says ON_LOAN (the loan's borrower, venue, city/country, dates, agreement), else None."""
+    """the latest ObjectStatusChanged when it says ON_LOAN (the loan's borrower, venue, city/country, dates, agreement), else None."""
     osc = _latest(sorted(events, key=_seq), "ObjectStatusChanged")
     p = (osc or {}).get("payload") or {}
     if not osc or p.get("collection_status") != "ON_LOAN":
@@ -311,24 +313,24 @@ def public_document(ref: str, events: list[dict], record_to_doc, corpus_version:
 
 # ----------------------------------------------------------------------------- the timer's candidates
 DECISION_TYPES = ("RecordValidated", "RightsDetermined", "RightsRevoked", "ProvenanceReviewed", "ContentFlagged", "ContentCleared",
-                  "Withdrawn", "ObjectStatusChanged", "ProvenanceAssessed", "RecordEdited", "MediaAttached")   # MediaAttached (v0.1.8): a photograph licence after publication
+                  "Withdrawn", "ObjectStatusChanged", "ProvenanceAssessed", "RecordEdited", "MediaAttached")   # MediaAttached: a photograph licence after publication
 SAGA_TYPES = ("Published", "Unpublished", "PublicationBlocked")         # the sequence's own words
 
 
 def fold_candidates(rows: list[dict], public_ids=None, info_refs=(), now: datetime.datetime | None = None) -> list[dict]:
-    """Objects with a decision the sequence has not yet answered: the latest decision-bearing event is newer than the sequence's
-    latest word (Published · Unpublished · PublicationBlocked). Newest decision first, so a fresh validation is served on the next
-    tick whatever else is waiting. v0.1.9: a public copy written under an older DOC_SCHEMA is a candidate too (after the fresh
-    decisions), so a new field reaches the whole public set by itself, a few objects per tick. Pure: rows are {objectId, type, seq,
-    ts[, doc_schema]} - doc_schema travels on Published rows; tested offline.
-    v0.1.15: given the PUBLIC index's ids (public_ids), the refills come after the fresh decisions and before the schema refreshes -
-    practical information first (info_refs) - and a missing copy written under an older schema is refilled once, as a refill.
-    public_ids None (not read, or the read failed) gives exactly the candidates of v0.1.14.
-    v0.1.17 (unit 44): the copies written under older rules - a version older than PUBLIC_TEXT_RULES (the Published row's writtenBy, or
-    its payload's saga), or an older DOC_SCHEMA - come last, oldest copy first, as REWRITES ({ref, seq: that Published, rewrite: True}).
-    Unlike v0.1.9's schema refreshes, a fresh decision does NOT hide a rewrite: a decision the sequence answers with nothing writes no
-    event, so its object stayed "fresh" for ever and its old copy was never rewritten (MNAR-2026.10.2, 19-20 Oct 2026). A copy being
-    refilled in the same pass is not also offered as a rewrite (the refill writes it under today's rules)."""
+    """Objects with a decision the sequence has not yet answered: the latest decision-bearing event is newer than the sequence's latest word
+    (Published · Unpublished · PublicationBlocked). Newest decision first, so a fresh validation is served on the next tick whatever
+    else is waiting. a public copy written under an older DOC_SCHEMA is a candidate too (after the fresh decisions), so a new field
+    reaches the whole public set by itself, a few objects per tick. Pure: rows are {objectId, type, seq, ts[, doc_schema]} - doc_schema
+    travels on Published rows; tested offline.
+    given the PUBLIC index's ids (public_ids), the refills come after the fresh decisions and before the schema refreshes - practical
+    information first (info_refs) - and a missing copy written under an older schema is refilled once, as a refill.
+    public_ids None (not read, or the read failed) gives exactly the candidates of.
+    the copies written under older rules - a version older than PUBLIC_TEXT_RULES (the Published row's writtenBy, or its payload's
+    saga), or an older DOC_SCHEMA - come last, oldest copy first, as REWRITES ({ref, seq: that Published, rewrite: True}).
+    Unlike 's schema refreshes, a fresh decision does NOT hide a rewrite: a decision the sequence answers with nothing writes no event,
+    so its object stayed "fresh" for ever and its old copy was never rewritten. A copy being refilled in the same pass is not also
+    offered as a rewrite (the refill writes it under today's rules)."""
     last_decision, last_saga, when, stale, copy_ts = {}, {}, {}, {}, {}
     for r in rows:
         seq = int(r.get("seq") or 0); ref = r["objectId"]
@@ -350,8 +352,8 @@ def fold_candidates(rows: list[dict], public_ids=None, info_refs=(), now: dateti
 
 
 def stale_copies(rows: list[dict]) -> list[dict]:
-    """v0.1.17: the public copies written under older rules, oldest first - what the timer will rewrite ({ref, seq, ts, written_by,
-    doc_schema}). rows as the timer reads them (Published rows with writtenBy / saga / doc_schema); a work withdrawn since is not in it."""
+    """the public copies written under older rules, oldest first - what the timer will rewrite ({ref, seq, ts, written_by, doc_schema}). rows as
+    the timer reads them (Published rows with writtenBy / saga / doc_schema); a work withdrawn since is not in it."""
     out = []
     pub = ledger_public(rows)
     latest = {}
@@ -366,8 +368,8 @@ def stale_copies(rows: list[dict]) -> list[dict]:
 
 
 def rewrite_hours(n_copies: int, per_scan: int | None = None, poll_s: int = 30) -> float:
-    """v0.1.17: how long the timer takes to rewrite n_copies at its pace (per_scan every poll_s seconds) - an estimate: it assumes every
-    pass has room for its full quota of rewrites (fresh decisions and refills come first)."""
+    """how long the timer takes to rewrite n_copies at its pace (per_scan every poll_s seconds) - an estimate: it assumes every pass has room
+    for its full quota of rewrites (fresh decisions and refills come first)."""
     per = rewrites_per_scan(per_scan)
     return float("inf") if per == 0 else n_copies / per * poll_s / 3600.0
 
@@ -448,9 +450,9 @@ def ids_from_pages(fetch_page, page: int = ID_PAGE) -> set[str]:
 
 
 def plan_pass(rows: list[dict], read_ids, read_info, now: datetime.datetime | None = None, log=None) -> list[dict]:
-    """One pass of the timer: the decisions (fold_candidates) and the refills. read_ids() returns the PUBLIC index's ids - read once per
-    pass, after the ledger rows, since a copy is written before its Published event; read_info() the practical-information references,
-    read only when a copy is missing. Either read failing changes nothing: no refill this pass, the decisions run as in v0.1.14.
+    """One pass of the timer: the decisions (fold_candidates) and the refills. read_ids returns the PUBLIC index's ids - read once per pass,
+    after the ledger rows, since a copy is written before its Published event; read_info the practical-information references, read only
+    when a copy is missing. Either read failing changes nothing: no refill this pass, the decisions run as before.
     log(event, **fields) is told when copies are missing and when a read fails."""
     try:
         ids = read_ids()
@@ -466,10 +468,10 @@ def plan_pass(rows: list[dict], read_ids, read_info, now: datetime.datetime | No
 
 
 def start_spec(c: dict) -> tuple[str, object]:
-    """The timer's instance id and input for one candidate: pub-<ref>-<seq> and the reference, as since v0.1.2 (one instance per decision);
+    """The timer's instance id and input for one candidate: pub-<ref>-<seq> and the reference, as (one instance per decision);
     a refill answers the Published whose copy is missing - pub-<ref>-<seq>-refill and {ref, refill: True}, so it never shares an instance
-    with that Published's own run. v0.1.17: a rewrite answers the Published whose copy is older than the rules - pub-<ref>-<seq>-rewrite-
-    v<floor> and {ref, rewrite: True}; the orchestration decides as for any run (decide() sees the old copy and says republish)."""
+    with that Published's own run. a rewrite answers the Published whose copy is older than the rules - pub-<ref>-<seq>-rewrite- v<floor>
+    and {ref, rewrite: True}; the orchestration decides as for any run (decide sees the old copy and says republish)."""
     if c.get("refill"):
         return f"pub-{c['ref']}-{c['seq']}-refill".replace("/", "_"), {"ref": c["ref"], "refill": True}
     if c.get("rewrite"):                # one instance per copy and per floor - a later floor rewrites the same copy again
@@ -478,8 +480,8 @@ def start_spec(c: dict) -> tuple[str, object]:
 
 
 def blocked_payload(ref: str, decision: dict, instance_id: str, t_started: str) -> dict:
-    """PublicationBlocked - the sequence's answer to a decision that does not publish (v0.1.6). Before it, a blocked object stayed a
-    candidate for ever and 25 of them filled the timer's window: INFO-0024, validated 14:23 on 6 Oct 2026, waited two hours."""
+    """PublicationBlocked - the sequence's answer to a decision that does not publish. Before it, a blocked object stayed a candidate for
+    ever and 25 of them filled the timer's window: INFO-0024, validated 14:23, waited two hours."""
     return {"blocked_by": list(decision.get("blocked_by") or []), "why": decision.get("why"), "validated_seq": decision.get("validated_seq"),
             "rights_seq": decision.get("rights_seq"), "is_public": bool(decision.get("is_public")), "saga": SAGA_VERSION, "instance": instance_id, "started": t_started,
             "note": {"fr": "La séquence de publication a examiné la dernière décision ; rien à publier pour l'instant.",

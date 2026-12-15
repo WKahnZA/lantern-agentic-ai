@@ -1,8 +1,8 @@
 """mirror_images.py — copy each curated object's photograph from POP (the Ministry's Joconde photo library) into the
 museum's own private Storage container `images`, so the Workbench never depends on an external site during the demo.
 
-Why (Alex, 29 Sept 2026): "I don't want to depend on POP or external sources during the demo." ADR-001 4a already puts
-binaries in Storage; the container `images` exists and id-agents holds Storage Blob Data Reader on it (environment.md §4.2).
+Why: "I don't want to depend on POP or external sources during the demo." ADR-001 4a already puts binaries in Storage; the container
+`images` exists and id-agents holds Storage Blob Data Reader on it (environment.md §4.2).
 
 What it does, per curated record with has_image = true
   1. finds the photograph's address — from the Parquet's image column if you pass --parquet and it has one, otherwise from the
@@ -16,7 +16,7 @@ Rights, stated plainly: Joconde METADATA is open (Licence Ouverte 2.0); the PHOT
 rights (the museum's photographer or agency; Cachet's second layer). The copies live in a private container reachable only
 inside the VNet and are shown to signed-in staff with their credit line, for consultation, exactly as POP shows them publicly.
 Nothing here publishes an image: the public copy and the visitor guide only ever get an image with a clearing media licence
-(RightsDetermined). Delete the container after the programme (tracker M5 teardown).
+(RightsDetermined).
 
 Run ON THE DEV BOX (internet for POP, private endpoint for Storage), signed in as yourself:
     az login --tenant 00000000-0000-0000-0000-000000000000

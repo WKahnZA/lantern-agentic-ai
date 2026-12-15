@@ -46,8 +46,8 @@ def s(v):
 
 
 def refs_in_file(path):
-    """v0.2 - the national-catalogue references a JSON file names: a list of records (« ref ») or of references, the discovery
-    answers (« joconde_ref »), or an M13 sealed set (each object's sealed « ref » and every work swapped out)."""
+    """the national-catalogue references a JSON file names: a list of records (« ref ») or of references, the discovery answers («
+    joconde_ref »), or an M13 sealed set (each object's sealed « ref » and every work swapped out)."""
     with open(path, encoding="utf-8-sig") as f:
         data = json.load(f)
     items = (data.get("objects") or data.get("records") or []) if isinstance(data, dict) else data
@@ -68,7 +68,7 @@ def m13_sets(folder=None):
 
 
 def left_out(excludes, folder=None, log=print):
-    """v0.2 - the corpus, every --exclude file, and the works of every M13 sealed set: never drawn."""
+    """the corpus, every --exclude file, and the works of every M13 sealed set: never drawn."""
     excluded = set()
     for path in dict.fromkeys([CORPUS] + list(excludes or [])):
         if os.path.exists(path):

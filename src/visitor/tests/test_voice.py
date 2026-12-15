@@ -588,7 +588,7 @@ check("the read-aloud has its own limit, 30 a minute a visit (an answer is read 
       M.VOICE_SPEAK_PER_MINUTE == 3 * core.RATE_PER_MINUTE == 30 and [r[0] for r in _rs[:30]] == [200] * 30 and _rs[30][0] == 429
       and 1 <= _ra(_rs[30]) <= 61 and _rt[-1][0] == 429 and 1 <= _ra(_rt[-1]) <= 61 and [r[0] for r in _rt[:-1]] == [200] * core.RATE_PER_MINUTE)
 
-# 13 v0.7.2 (unit 73): the language detected - the twelve, a locale outside them, none, a tie, a failure of fast transcription
+# 13 v0.7.2: the language detected - the twelve, a locale outside them, none, a tie, a failure of fast transcription
 fresh_speech(); FS.status_seq = []; FS.fast_fail = None
 _lid, _ev13 = {}, []
 for _L in voice.LANGS:
@@ -649,7 +649,7 @@ check("the footer's privacy column says what happens to a visitor's voice in one
           and _pg[L].count('class="voice-privacy"') == 1 for L in core.LANGS)
       and 'class="voice-privacy"' not in _pg_off and core.t("en", "voice_privacy") == "Your voice is turned into text in France and not kept.")
 
-# 14 v0.7.3 (unit 75): a slow moment never leaves a visitor without an answer - both recognitions together, the window, the worst case
+# 14 v0.7.3: a slow moment never leaves a visitor without an answer - both recognitions together, the window, the worst case
 class SlowSpeech:
     """Azure Speech, late on purpose: fast transcription answers after `fast_delay` s with `fast_text` heard in `fast_locale` (or fails
     with `fast_status`; `first_401` - its first request refused 401 after that many seconds); the real-time recognition after `rt_delay`
@@ -789,7 +789,7 @@ check("v0.7.3 the voice check's fresh clip: X-Voice-Cache: bypass makes Speech r
       "the cache; the new clip is kept for visitors (the next ask is cached); without the header, as before",
       [x[0] for x in _f75] == [200] * 4 and [dict(x[1]).get("x-voice-cached") for x in _f75] == ["0", "1", "0", "1"] and len(FS.reqs) == 2)
 
-# 15 v0.7.4 (unit 76): a slow language detection is asked again - a second fast transcription request at the hedge time, the first
+# 15 v0.7.4: a slow language detection is asked again - a second fast transcription request at the hedge time, the first
 # to answer used, never a third, the worst case unchanged
 class HedgeSpeech:
     """Azure Speech for v0.7.4: fast transcription's i-th request answers after fast[i] = (seconds, text, locale) - a text of None
@@ -964,7 +964,7 @@ check("v0.7.5 with the events in the event store (COSMOS_ENDPOINT: production) e
       and len(_events) == _ne + 1 and _said77b and _said77b not in _prod77[0] and "RIFF" not in _prod77[0] and "answerId" not in _prod77[0])
 
 import importlib.util
-# 17 v0.7.6 (unit 81): every clip read aloud carries the AI Act's machine-readable mark in its own metadata (Article 50(2))
+# 17 v0.7.6: every clip read aloud carries the AI Act's machine-readable mark in its own metadata (Article 50(2))
 def _id3_frames(b):
     """The frames of an ID3v2.4 tag at the start of b: [(id, body)], and the tag's length (0 when b has none)."""
     if b[:5] != b"ID3\x04\x00":

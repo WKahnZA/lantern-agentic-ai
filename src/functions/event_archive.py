@@ -1,4 +1,4 @@
-"""event_archive.py - unit 43 (20 Oct 2026): layer 4 of the event store's protection, the EVENT ARCHIVE (docs/bcdr.md, ADR-001, ADR-007).
+"""event_archive.py: layer 4 of the event store's protection, the EVENT ARCHIVE (docs/bcdr.md, ADR-001, ADR-007).
 
 The event store (Cosmos DB, container `events`) is the record of every decision. Three layers protect it on the account itself: zone
 redundancy, continuous backup (30 days in production) and a read copy in the partner region (a switch). This module is the fourth: a

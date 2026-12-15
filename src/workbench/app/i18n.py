@@ -452,7 +452,7 @@ S.update({
 })
 
 
-# ---- v5.42.1 BEGIN (21 Oct 2026, unit 52) - Trace v1.0 on the object page: what the model read (each link with its quote), the names
+# ---- BEGIN - Trace on the object page: what the model read (each link with its quote), the names
 # to confirm, the leads followed and where to look next (suggestions, never links); the reasons the rules alone read a chain
 S.update({
     "trm.title": {"fr": "Lecture par le modèle", "en": "Read by the model"},
@@ -509,7 +509,6 @@ S.update({
     "trm.role.received_back": {"fr": "a reçu l'œuvre en restitution", "en": "received the work back (restitution)"},
     # BEGIN - Trace: each link's role from a closed list, checked against its quote
     "trm.role.none": {"fr": "rôle non indiqué par la citation", "en": "role not stated in the quote"},
-    # v5.42.4 line kept: "trm.role.none": {"fr": "rôle non précisé", "en": "role not stated"},
     "trm.role.seller": {"fr": "vendeur", "en": "seller"},
     "trm.role.buyer": {"fr": "acheteur", "en": "buyer"},
     "trm.role.inheritance": {"fr": "succession", "en": "inheritance"},

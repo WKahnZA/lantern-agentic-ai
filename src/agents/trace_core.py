@@ -1,6 +1,6 @@
-"""trace_core.py - Trace, the provenance research assistant (L2: recommends, never decides) - v0 scaffold, 5 Oct 2026.
+"""trace_core.py - Trace, the provenance research assistant (L2: recommends, never decides)
 
-What v0 does, deterministically (v1.0, 21 Oct 2026: the model-based reading of free text is trace_model.py, behind TRACE_MODEL -
+What it does, deterministically (the model-based reading of free text is trace_model.py, behind TRACE_MODEL
 research() below; with the switch off nothing here changes):
   1 gather     the museum's own text: history, former owners, acquisition, inscriptions (the primary sources - grade 'assuré')
   2 search     the national catalogue by what the object IS - title + maker (trace_sources.consult; never a reference)
@@ -10,27 +10,28 @@ research() below; with the switch off nothing here changes):
   5 gaps       years between consecutive dated links wider than GAP_YEARS; the 1933-1945 window flagged when a gap or a watch term
                (saisie, spoliation, vente forcée, aryanisation, confiscation, MNR, ERR) touches it
   6 grade      assuré · probable · incomplet - the object's grade is its weakest link
-  7 unavailable (design note §2b): a source that did not answer is recorded as NOT CONSULTED with the time - never as 'not found';
+  7 unavailable: a source that did not answer is recorded as NOT CONSULTED with the time - never as 'not found';
                the chain is still delivered from the museum's text, marked 'unverified externally'; the host schedules the retries
                (TRACE_RETRY_SCHEDULE, default 1h,24h,24h; the demo uses 1m,2m,5m) and after the last one the curator gets the
                'Try the research again' button. Nothing here invents an owner: no link without a source sentence.
 Events (payload shapes the Workbench and the scorer read): ProvenanceAssessed {chain, gaps, grade, watch, sources_consulted,
   external_status, image_used, version} · ProvenanceDeferred {attempt, source, reason, retry_after, final}.
-  v1.0, with TRACE_MODEL on: ProvenanceAssessed also carries runtime, model_status, model_version, model_links (each with its
-  quote), name_proposals, leads, suggestions, dropped, rules_only and model_usage (trace_model.py); v1.1 adds origin and
+  with TRACE_MODEL on: ProvenanceAssessed also carries runtime, model_status, model_version, model_links (each with its
+  quote), name_proposals, leads, suggestions, dropped, rules_only and model_usage (trace_model.py); adds origin
   standard_text; older events stay as they are.
-Try by hand (dev box):  python src\\agents\\trace_core.py --title "Lion au serpent" --author "Barye" --history "Commande de l'Etat, 1835 ; dépôt au musée, 1902"
+Try by hand: python src\\agents\\trace_core.py --title "Lion au serpent" --author "Barye" --history "Commande de l'Etat, 1835 ; dépôt au musée, 1902"
 """
 import argparse, datetime, json, os, re
 
 VERSION = "trace-v1.2.2-2026-10-22"   # 's 90 % missed by one link; the three not supported were roles): with TRACE_MODEL on, a deposit and a restitution say which side the holder is on - received_on_deposit or deposited, returned or received_back (trace_model.ROLES, 18; the rules check reads « déposé au X », « déposé par Y », « restitué par X », « restitué à Y »); the prompt gives INPUTS.md's three cases as its examples. TRACE_MODEL stays off until re-measure.
-# v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"   # v1.2.1 (22 Oct 2026, unit 52d - 52c's live re-measure: known links 16 of 25, 8 of the 9 "holder not in the quote" drops a holder written with a leading article, « le musée du Louvre » against the quote's « au musée du Louvre »): with TRACE_MODEL on, rule 1 tolerates ONE leading article - the link kept with the holder as the quote writes it, and counted (trace_model.keep_link, holder_article_dropped); the prompt v1.2.1 asks for the holder as the quote writes it. TRACE_MODEL stays off until Alex's re-measure.
-# v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"   # v1.2 (22 Oct 2026, unit 52c): with TRACE_MODEL on, every link's role comes from a closed list (trace_model.ROLES, one line each in the prompt) and a rule checks it against the quote's own words - the quote's role, or « role not stated in the quote »; never a role the quote does not support (the judge of 22 Oct: 4 of 26 kept links had the wrong role, all in the MNR chains). TRACE_MODEL off = v0.4 exactly, as before.
-# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"   # v1.1 (21 Oct 2026, unit 52b): with TRACE_MODEL on, the chain begins with the object's origin when a text states it (else an explicit first gap, "origin not documented", counted by the rules like any gap) and is written in the profession's form (standard_text, French and English); the model is called through the gateway only (no Foundry agent - Alex, 21 Oct 13:23)
-# v1.0 line kept: VERSION = "trace-v1.0-2026-10-21"   # v1.0 (21 Oct 2026, unit 52): a model READS the texts Trace gathered and proposes links (each with its verbatim quote), name variants, leads and where to look next - trace_model.py; the code keeps only what it finds in a cited text, v0.4's rules decide on the merged chain (the grade can only stay or get weaker); OFF unless TRACE_MODEL is on (research() below) - off = v0.4 exactly
-# v0.4 line kept: VERSION = "trace-v0.4-2026-10-20"   # v0.4 (20 Oct 2026, F-16 live: one miss, one false flag): a passage dated in 1933-1945 is flagged (a sale at Drouot in 1941 carried no watch term and left no gap); the inventory is read for the national recovered-works series (MNR, OAR, RFR); a holding in deposit is continuous custody, not a gap (a work deposited 1872-2008 was read as a gap)
-# v0.3 line kept: VERSION = "trace-v0.3-2026-10-16"   # v0.3 (unit 14): the sources added on the Workbench's Sources page are consulted too - each matched on its own (the national match unchanged), its passages cited and marked "from a source on trial" while it is on trial; its silence is noted, never deferred
-# v0.2 line kept: VERSION = "trace-v0.2-2026-10-06"   # v0.1: the national catalogue searched on the title alone · v0.2: several national records of one title and maker = no match (a person decides)
+# Earlier version lines, kept because some tests check this history.
+# v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"
+# v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"
+# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"
+# v1.0 line kept: VERSION = "trace-v1.0-2026-10-21"
+# v0.4 line kept: VERSION = "trace-v0.4-2026-10-20"
+# v0.3 line kept: VERSION = "trace-v0.3-2026-10-16"
+# v0.2 line kept: VERSION = "trace-v0.2-2026-10-06"
 ACTOR = {"type": "agent", "id": "trace", "display": "Trace - assistant de recherche de provenance (niveau 2)"}
 GAP_YEARS = 25
 WATCH_TERMS = ("saisie", "saisi", "spoliation", "spolié", "vente forcée", "aryanisation", "confisqué", "confiscation", "mnr", "err ", "jeu de paume", "récupération artistique")
@@ -84,8 +85,8 @@ def link_from(passage: str, source: dict, grade: str) -> dict:
 def build_chain(notice: dict, national: dict | None, others: list | None = None) -> tuple[list, list, list]:
     """Links from the museum's own text first (assuré), then from the matched national record (probable, cited) when the museum's
     text has nothing on a period. Returns (chain, gaps, watch_hits).
-    v0.3 (unit 14): `others` - records matched in sources added on the Sources page - add their passages the same way (probable, cited),
-    with the source's name and, while it is on trial, trial=True: the Workbench says "from a source on trial"."""
+    `others` - records matched in sources added on the Sources page - add their passages the same way (probable, cited), with the
+    source's name, while it is on trial, trial=True: the Workbench says "from a source on trial"."""
     chain = []
     own = {"kind": "museum_record", "ref": notice.get("ref") or notice.get("inventory"), "field": None}
     for field in ("history", "former_owners", "acquisition", "inscription"):
@@ -114,8 +115,8 @@ def build_chain(notice: dict, national: dict | None, others: list | None = None)
 
 
 def chain_rules(chain: list, notice: dict) -> tuple[list, list, list]:
-    """watch terms and the recovered-works inventory. build_chain ends with it (the same code, moved); trace_model runs it on the
-    merged chain (v0.4's links + the links the model found by following leads)."""
+    """watch terms and the recovered-works inventory. build_chain ends with it (the same code, moved); trace_model runs it on the merged
+    chain ('s links + the links the model found by following leads)."""
     # order by first year when known; undated links keep their place at the end
     dated = sorted([l for l in chain if l["from"]], key=lambda l: l["from"])
     chain = dated + [l for l in chain if not l["from"]]
@@ -137,8 +138,8 @@ def chain_rules(chain: list, notice: dict) -> tuple[list, list, list]:
 
 
 def years_agree(notice: dict, cand: dict) -> bool:
-    """v0.3: a match from an added source must not contradict the museum's own date - when both give years and they share none, it is
-    another cast, print or copy of the model (a museum's « Lion au serpent » of 1835 is not another collection's cast of 1832)."""
+    """a match from an added source must not contradict the museum's own date - when both give years and they share none, it is another
+    cast, print or copy of the model (a museum's « Lion au serpent » of 1835 is not another collection's cast of 1832)."""
     ours, theirs = set(years_in(str(notice.get("date") or ""))), set(years_in(str(cand.get("date") or "")))
     return not (ours and theirs) or bool(ours & theirs)
 
@@ -156,7 +157,7 @@ def grade_of(chain: list, gaps: list, external_status: str) -> str:
 
 def default_hooks(consult=None, best_match=None, fetch=None):
     """The search, the match and the fetch assess() uses - trace_sources' own unless a test (or research()) passes its own.
-    v1.0: moved out of assess() unchanged, so research() can keep each record it fetches for the model to read."""
+    moved out of assess unchanged, so research can keep each record it fetches for the model to read."""
     if consult is None or best_match is None:
         import trace_sources as ts
         consult = consult or (lambda q, title=None: ts.consult(q, retries=ts.QUICK_RETRIES_S, title=title))   # the extract is searched on the title alone; the quick retries come from trace_sources (2, 10, 30 s - unchanged), so a test can switch them off
@@ -191,7 +192,7 @@ def assess(notice: dict, image_description: str | None = None, consult=None, bes
 
 
 def _assess(notice: dict, image_description: str | None = None, consult=None, best_match=None, fetch=None) -> dict:
-    """assess() without the search's budget (52b): v0.4's run, unchanged."""
+    """assess without the search's budget (52b): 's run, unchanged."""
     consult, best_match, fetch = default_hooks(consult, best_match, fetch)
     title, author = str(notice.get("title") or "").strip(), str(notice.get("author") or "").strip()
     query = " ".join(x for x in (title, author.split("(")[0].strip(), (image_description or "")[:80]) if x).strip()
@@ -203,7 +204,7 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
     else:
         res = {"candidates": [], "consulted": []}
     consulted = res.get("consulted") or []
-    statuses = [c.get("status") for c in consulted if not c.get("stored")]       # v0.3: the national catalogue's answer, as before
+    statuses = [c.get("status") for c in consulted if not c.get("stored")]       # the national catalogue's answer, as before
     external_status = "ok" if statuses and all(s == "ok" for s in statuses) else ("unavailable" if "unavailable" in statuses else ("not_connected" if statuses else "no_query"))
     national = None
     stored_names = {c.get("source") for c in consulted if c.get("stored")}
@@ -278,8 +279,8 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
 
 
 def model_on() -> bool:
-    """v1.0 (unit 52): TRACE_MODEL on the agent host - 1 / true / yes / on. Read at each run, so -Set TRACE_MODEL=off (a new
-    revision) or a test's setting takes effect without an import."""
+    """TRACE_MODEL on the agent host - 1 / true / yes / on. Read at each run, so -Set TRACE_MODEL=off (a new revision) or a test's
+    setting takes effect without an import."""
     return os.environ.get("TRACE_MODEL", "").strip().lower() in ("1", "true", "yes", "on")
 
 
@@ -298,9 +299,9 @@ def source_times(payload: dict) -> str:
 
 def research(notice: dict, image_description: str | None = None, consult=None, best_match=None, fetch=None, reader=None,
              budget_s: float | None = None) -> dict:
-    """then trace_model.add_reading() - the model reads, the code keeps only what it finds in a cited text, v0.4's rules decide on
-    the merged chain. Any model error, refusal or time-out (90 s) returns assess()'s payload as it is, with runtime "rules" and
-    the reason. The host calls this only when model_on(); `reader` and `budget_s` are for the tests (recorded answers)."""
+    """then trace_model.add_reading - the model reads, the code keeps only what it finds in a cited text, 's rules decide on the merged
+    chain. Any model error, refusal or time-out (90 s) returns assess's payload as it is, with runtime "rules" and the reason. The
+    host calls this only when model_on; `reader` and `budget_s` are for the tests (recorded answers)."""
     consult, best_match, fetch = default_hooks(consult, best_match, fetch)
     fetched = []                                          # (candidate, what fetch returned) - the records the model reads too
 

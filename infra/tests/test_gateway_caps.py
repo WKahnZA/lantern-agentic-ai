@@ -1,4 +1,4 @@
-"""test_gateway_caps.py - unit 24b (21 Oct 2026), part A: the gateway's key caps fit the deployment. Offline and hermetic.
+"""test_gateway_caps.py - unit 24b, part A: the gateway's key caps fit the deployment. Offline and hermetic.
 
 What it proves:
   1. the split is arithmetic on measured figures, each found in the repository where it was recorded (measurement plan, cost

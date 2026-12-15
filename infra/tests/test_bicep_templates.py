@@ -1,4 +1,4 @@
-"""test_bicep_templates.py - unit 23 (16 Oct 2026). Offline checks of the production Bicep templates (infra/bicep). No network,
+"""test_bicep_templates.py - unit 23. Offline checks of the production Bicep templates (infra/bicep). No network,
 no Azure, no Bicep CLI: the compile itself is `az bicep build` on the dev box. What this proves instead:
   - every file is well-formed (brackets, strings, interpolations balance) and every module path exists;
   - every module call passes only parameters the module declares, and every required one; every `<module>.outputs.<x>` exists;
@@ -9,10 +9,10 @@ no Azure, no Bicep CLI: the compile itself is `az bicep build` on the dev box. W
     continuous backup, zone redundancy, replicas, WAF managed rules, staff sign-in, scale, alerts, budget, policy, Defender;
   - role and policy ids come only from roles.resolved.json (no GUID in a template but the Cosmos built-in data role);
   - generated names fit Azure's limits; compile_stub.py writes a stub and --check refuses it;
-  - unit 34 (19 Oct 2026): any region - regions.json is sourced row by row, no French name outside the defaults, the templates'
+  - any region - regions.json is sourced row by row, no French name outside the defaults, the templates'
     own region expressions evaluated for other regions (names, partner, policy, zones, storage, probes, the Cosmos DB read copy),
     and whatif-prod.ps1's region check and read-only pre-flight.
-  - unit 24b part G (21 Oct 2026): the event store append-only by role (the custom role from the demo's own file) and an alert on any
+  - unit 24b part G: the event store append-only by role (the custom role from the demo's own file) and an alert on any
     delete or rewrite in it.
 Run from the repository root:  python infra/tests/test_bicep_templates.py
 """
@@ -280,12 +280,12 @@ rules = [
     ("Gateway token cap policy", "azure-openai-token-limit" in read(os.path.join(B, "policies", "openai-gateway.xml")) and "authentication-managed-identity" in read(os.path.join(B, "policies", "openai-gateway.xml"))),
     ("Container Apps environment internal + zone-redundant + mTLS", all(x in ca for x in ("internal: true", "zoneRedundant: zoneRedundant", "encryption: { enabled: true }"))),
     ("Container Apps logs without a shared key", "destination: 'azure-monitor'" in ca and "sharedKey" not in ca),
-    ("The museum's photography policy reaches the Workbench and the assistants, case by case by default (unit 42)",
+    ("The museum's photography policy reaches the Workbench and the assistants, case by case by default",
      ca.count("{ name: 'MUSEUM_PHOTO_POLICY', value: photoPolicy }") == 2 and ca.count("{ name: 'MUSEUM_STUDIO_CREDIT', value: studioCredit }") == 2
      and "@allowed(['case-by-case', 'studio-owned'])\nparam photoPolicy string = 'case-by-case'" in main),
     ("Workbench behind built-in authentication", "authConfigs" in ca and "unauthenticatedClientAction: 'RedirectToLoginPage'" in ca and "excludedPaths: ['/health']" in ca),
     ("Workbench never configured with the persona switcher", "persona" not in re.sub(r"//.*", "", ca)),
-    ("Secrets only as Key Vault references [unit 53: rewritten on purpose - a sixth, the staff key on the Workbench, only with the Maquette model step]",
+    ("Secrets only as Key Vault references [rewritten on purpose - a sixth, the staff key on the Workbench, only with the Maquette model step]",
      ca.count("keyVaultUrl:") == 6 and all("keyVaultUrl" in ln for blk in re.findall(r"secrets: (?:concat\(\[|\[)(.*?)\n      \]", ca, re.S) for ln in blk.splitlines() if ln.strip().startswith("{"))
      and "steps.maquetteModel ? [\n        { name: 'apim-key', keyVaultUrl: '${kvRef}apim-agents-key', identity: identityIds.workbench }" in ca),
     ("Agent host one replica (min = max from scale.agents)", "minReplicas: scale.agents.min" in ca and "maxReplicas: scale.agents.max" in ca),
@@ -878,7 +878,7 @@ u48 = [
      "resource lock 'Microsoft.Authorization/locks@2020-05-01' = if (deleteLock)" in doc and "level: 'CanNotDelete'" in doc and "deleteLock: deleteLocks" in main and lk.count("level: 'CanNotDelete'") == 3),
     ("48 the audit logs to Log Analytics, with the marked diagnostic-settings exception", "categoryGroup: 'audit'" in doc and "scope: blob\n" in doc and "workspaceId: monitoring.outputs.workspaceId" in main.split("module documents")[1].split("\n}\n")[0]),
     ("48 nothing regional in the documents template", not re.search(r"(?i)france|frc|sweden|sdc|europe/paris", doc_code)),
-    ("48 the README lists the module, its grant and its API version", any("`documents.bicep` (unit 48)" in ln for ln in readme_lines)
+    ("48 the README lists the module, its grant and its API version", any("`documents.bicep`" in ln for ln in readme_lines)
      and any("Microsoft.Security/defenderForStorageSettings" in ln for ln in readme_lines)),
 ]
 for name, cond, *det in u48: check(name, cond, *det)
@@ -996,7 +996,7 @@ uS = [
     ("55 staff 8 the parameter file: no public Workbench host; the hub's id from MUSEUM_HUB_VNET_ID, empty by default (the what-if sets it empty)",
      "MUSEUM_WORKBENCH_HOST" not in _pS and "param hubVnetId = readEnvironmentVariable('MUSEUM_HUB_VNET_ID', '')" in _pS and '$env:MUSEUM_HUB_VNET_ID = ""' in _wS),
     ("55 staff 9 the README's table and steps: Front Door 'for visitors only', the new module's row, the private name, the hub's id, the new API version; no peering",
-     "| `frontdoor.bicep` | The public edge, for visitors only |" in _rS and "| `staffdns.bicep` (unit 55, 21 Oct 2026) | The Workbench's private name |" in _rS
+     "| `frontdoor.bicep` | The public edge, for visitors only |" in _rS and "| `staffdns.bicep` | The Workbench's private name |" in _rS
      and "Staff never come through Front Door" in _rS and "workbenchHost" in _rS and "MUSEUM_HUB_VNET_ID" in _rS
      and "Microsoft.Network/privateDnsZones/A" in _rS and "virtualNetworkPeerings" not in _rS),
     ("55 staff 10 the sign-in script returns to the Workbench's private name (the workbenchHost output)", "workbenchHost output" in _eS),
@@ -1059,11 +1059,11 @@ u24g = [
      "var ledgerWriters = [principals.agents, principals.workbench, principals.saga]" in rl_g and "[for p in ledgerWriters:" in rl_g
      and all(x in _lra for x in ("name: guid(cosmosAcc.id, p, '/dbs/museum')", "roleDefinitionId: ledgerAppendOnly.id", "principalId: p",
                                  "scope: '${cosmosAcc.id}/dbs/museum'"))),
-    ("24b G the intake job (unit 46) holds it too, on 'events' only: its code creates and reads events (CosmosStore)",
+    ("24b G the intake job holds it too, on 'events' only: its code creates and reads events (CosmosStore)",
      "roleDefinitionId: ledgerRoleDefinitionId" in itk_g and DC not in itk_g and "param ledgerRoleDefinitionId string" in itk_g
      and "ledgerRoleDefinitionId: access.outputs.ledgerRoleDefinitionId" in main and _cosmos_scopes(mod("intake.bicep")) == ["/dbs/museum/colls/events"]),
     ("24b G no production identity holds the built-in Data Contributor on the event store: it is left on the visitor's own container (as it "
-     "was) and the archive's 'leases' (unit 43) only - never the database, 'events' or 'sources' [57: rewritten on purpose - the staff "
+     "was) and the archive's 'leases' only - never the database, 'events' or 'sources' [57: rewritten on purpose - the staff "
      "project's identity holds it on the agents' own database, /dbs/enterprise_memory (the standard agent setup), never on museum]",
      _sql_files == ["agentservice.bicep", "archive.bicep", "intake.bicep", "roles.bicep"] and _dc_files == ["agentservice.bicep", "archive.bicep", "roles.bicep"]
      and _cosmos_scopes(mod("agentservice.bicep")) == ["/dbs/enterprise_memory"]
@@ -1089,7 +1089,7 @@ u24g = [
     ("24b G docs: bcdr.md's Cosmos DB row says what stops a delete (the role, the delete lock, the alert, continuous backup, the archive); "
      "ADR-007's amendment line; the README's roles table and parameters",
      all(x in _cos_row for x in ("MNAR Ledger Append-Only", "delete lock", "`eventStoreDeleteAlert`", "continuous backup", "the archive"))
-     and ((not _ADR7) or ("**Amendment — 21 October 2026 (unit 24b, part G)" in adr7_g and "MNAR Ledger Append-Only" in adr7_g))
+     and ((not _ADR7) or ("**Amendment — 21 October 2026" in adr7_g and "MNAR Ledger Append-Only" in adr7_g))
      and sum(1 for ln in readme_lines if ln.startswith(("| agents | MNAR Ledger Append-Only", "| workbench | MNAR Ledger Append-Only", "| saga | MNAR Ledger Append-Only"))) == 3
      and any("`eventStoreDeleteAlert`" in ln for ln in readme_lines)),
 ]
@@ -1208,7 +1208,7 @@ u57 = [
      and "modelsUrls: aiGatewayOn ? aiGatewayUrls : {}" in _m57 and re.search(r"^param agentDeleteConversations = true$", _p57, re.M) is not None
      and "param agentDeleteConversations bool = false" in _c57 and "MUSEUM_AIGW_STAFF_KEY" in _p57),
     ("57 the README: the new module, the parameters, the portal step, the roles, the API versions, the [to confirm] items",
-     "| `agentservice.bicep` (unit 57, 21 Oct 2026) |" in _r57 and "`aiGatewayVisitorTokensPerMinute`" in _r57 and "`aiGatewayUrls`" in _r57
+     "| `agentservice.bicep` |" in _r57 and "`aiGatewayVisitorTokensPerMinute`" in _r57 and "`aiGatewayUrls`" in _r57
      and "2025-04-01-preview" in _r57 and "privatelink.azure-api.net" in _r57 and "[to confirm]" in _r57 and "<!-- unit 57 BEGIN -->" in _r57 and "<!-- unit 57 END -->" in _r57),
     ("57 nothing region-specific in the new module", not FRENCH.search(_s57) and not re.search(r"(?i)france|sweden|\bsdc\b", re.sub(r"//.*", "", _s57))),
 ]
@@ -1297,7 +1297,7 @@ u77 = [
      and "voiceAlert: voiceUsed == 'on'" in _al77 and "visitorAppName: names.caVisitor" in _al77),
     ("77 the README says it (the table's two columns, the parameter, the alert); nothing region-specific in the new template lines",
      "<!-- unit 77 BEGIN -->" in _rd77 and "<!-- unit 77 END -->" in _rd77 and "`visitorVoiceFastTranscription`" in _rd77 and "`alert-voice-degraded`" in _rd77
-     and not FRENCH.search(_vd77) and not FRENCH.search(_m77[_m77.index("// ---- unit 77 (27 Oct 2026)"):_m77.index("// ---- END")])),
+     and not FRENCH.search(_vd77) and not FRENCH.search(_m77[_m77.index("// ---- BEGIN: the voice where the region allows it"):_m77.index("// ---- END")])),
 ]
 for name, cond, *det in u77: check(name, cond, *det)
 # END

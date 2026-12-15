@@ -52,10 +52,12 @@ VISION_ENDPOINT = os.environ.get("VISION_ENDPOINT", "")          # fallback rout
 MAX_IMAGE_BYTES = 4_000_000
 DEPLOYMENT = os.environ.get("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME", "gpt-5.4")
 PROMPT_VERSION = "folio-v0.9.0-2026-10-20"   # a photograph gives only what is written or marked on the object - the inscriptions, to confirm (rule 11); every value is read in the passage of a source it names, nothing added (rules 1, 5, 6, 12, 17)
-# v0.8.1 line kept: PROMPT_VERSION = "folio-v0.8.1-2026-10-16"   # v0.8.1 (unit 17, M7 - Folio under 20 s): shorter answers (each reason one short sentence, the gap texts no longer written twice - the code takes them from the reason), no tool call for what the lookups already gave; the two network lookups side by side; the parts of the time recorded (data["timings"]); two settings to try in M2: FOLIO_REASONING_EFFORT and FOLIO_MODEL_TOOLS
-# v0.8.0 line kept: PROMPT_VERSION = "folio-v0.8.0-2026-10-16"   # v0.1: English rationale, bilingual flags · v0.2: credential + gateway · v0.2.1: direct fallback · v0.3: tools (authority, dating, comparable objects), the corrected record, a person's feedback · v0.4: the photograph (off until FOLIO_READ_IMAGES=1) · v0.4.1: any refusal of the picture message falls back to text · v0.4.2: Message + Content.from_text/from_data (probed on the dev box) · v0.4.3: comparable-objects search fixed (index fields); failures in plain words · v0.5: every record field from a source, the national catalogue as a tool, gap rows, an English rendering of the French text · v0.5.1: a fresh message on the gateway fallback; the log says what was sent · v0.5.2: the record and tool results inside the instructions too · v0.5.3: a fruitless search reads 'no record found under this title' with the near names looked at (never 'no record of this object') · v0.5.4: several national records of one title and maker = ambiguous - nothing proposed, the candidates listed, the museum's own date/dimensions as the tie-break (6 Oct: the Louvre's sketch of the Radeau had been proposed at 100 % for the painting) · v0.5.5: 'Use this record' - a person's choice among the listed candidates (AssistantsRequested national_ref) is read as the match, cited, and named · v0.6.0: the registered agent in the Foundry project (folio_agent.py, option B of ADR-005) is tried first when FOLIO_AGENT_ID is set - same instructions, same tools, called by id; the direct call otherwise and as the fallback; the proposal says which runtime produced it · v0.7.0 (16 Oct 2026, design note m1-bar-v2-2026-10-16.md 1b.12, P2): each field in Bar v2's form, the national catalogue's - a 3-5 sentence description with the visible condition, the subject indexed, the technique normalised, the school only from a source, the author in the museum's form with life dates (rules 5, 9 and 15); in code, after the model: the period worked out from the record's date, the author's preferred form and life dates from the authority entry or the register line, an empty or placeholder value a gap with its reason; rules 11 and 12 unchanged · v0.8.0 (16 Oct 2026, decisions page item F - Alex 10:46 "inscriptions yes, with the guards as recommended"; log 03:58; design note m1-bar-v2-2026-10-16.md 1b.6, P1): Folio transcribes the inscriptions and marks it SEES on the photograph - each with its place, unreadable characters [...] never guessed, the uncertain ones shown to the review (rule 11 widened only for this, rule 12, new rule 16); in code, after the model: only placed readings are kept, a restoration becomes [...], nothing is taken from a photograph that was not read or does not match the record, and a signature or an inscribed date never sets the author, the date or the title (nor the period, the school, the dimensions); the original photograph is read before the 480-px thumbnail
-CODE_VERSION = "folio-v0.9.0-2026-10-20"   # v0.9.0 (unit 49): the photograph's guard on every field but the inscriptions; the source check (held_by_sources) - a value its sources do not hold is rebuilt from them or left a gap, a wrong citation corrected
-# v0.8.2 line kept: CODE_VERSION = "folio-v0.8.2-2026-10-19"   # v0.8.2 (unit 29, M7): the lookups get a time limit - code only; the prompt (PROMPT_VERSION) is unchanged
+# Earlier version lines, kept because some tests check this history.
+# v0.8.1 line kept: PROMPT_VERSION = "folio-v0.8.1-2026-10-16"
+# v0.8.0 line kept: PROMPT_VERSION = "folio-v0.8.0-2026-10-16"
+CODE_VERSION = "folio-v0.9.0-2026-10-20"   # v0.9.0: the photograph's guard on every field but the inscriptions; the source check (held_by_sources) - a value its sources do not hold is rebuilt from them or left a gap, a wrong citation corrected
+# Earlier version lines, kept because some tests check this history.
+# v0.8.2 line kept: CODE_VERSION = "folio-v0.8.2-2026-10-19"
 AGENT_ID = "folio"
 LOOKUP_TIMES: dict = {}                 # seconds per lookup in the last lookups_for - propose puts them in data["timings"]
 RUNTIME = {"name": "direct"}            # what produced the last proposal - "direct" | "gateway" | "foundry-agent:<id>" (the event carries it)
@@ -235,8 +237,8 @@ KNOWN_DATA_QUALITY = ["M1111160020167", "000PE018865", "000PE018833", "000PE0188
 
 # ---------------------------------------------------------------- the agent
 def build_agent(use_gateway: bool = True, agent_tools: list | None = None, context: str = "", hosted: bool = False):
-    """Agent Framework's client names changed in the September 2026 preview: one OpenAI client family, Azure selected
-    by azure_endpoint (OpenAIChatCompletionClient). Older previews exposed agent_framework.azure.AzureOpenAIChatClient.
+    """Agent Framework's client names changed preview: one OpenAI client family, Azure selected by azure_endpoint
+    (OpenAIChatCompletionClient). Older previews exposed agent_framework.azure.AzureOpenAIChatClient.
     Try the current API first, fall back to the older one, so the script runs on either."""
     # one credential that works everywhere - on Container Apps DefaultAzureCredential picks the user-assigned identity
     # named by AZURE_CLIENT_ID (id-agents); on a workstation it falls through to the az login. Through the GATEWAY when
@@ -296,7 +298,7 @@ def parse_json(text):
 
 def _summary(tool: str, query: str, out: dict) -> dict:
     """One short line per lookup, both languages - what the Workbench shows under the proposal ("Folio looked up: …").
-    v0.8.2 (unit 29): a lookup that ran out of time says "not answered in time", with its limit (status "timeout")."""
+    a lookup that ran out of time says "not answered in time", with its limit (status "timeout")."""
     if isinstance(out, dict) and out.get("timed_out"):
         lim = f"{float(out.get('limit_s') or 0):g}"
         extra = {"status": "timeout", "limit_s": out.get("limit_s")}
@@ -356,7 +358,7 @@ def _summary(tool: str, query: str, out: dict) -> dict:
                     "fr": "catalogue national → non consulté cette fois (la source n'a pas répondu) ; rien n'en est proposé"}
         n = out.get("candidates") or 0
         near = "; ".join(f"{c.get('title') or '?'} — {(c.get('author') or '?').split('(')[0].strip()}, {c.get('holder') or '?'}" for c in (out.get("near") or [])[:3])
-        # v0.5.3: a search that found nothing is said as such - "no record found under this title" - never as knowledge about the object
+        # a search that found nothing is said as such - "no record found under this title" - never as knowledge about the object
         return {"en": (f"national catalogue → no record found under this title ({n} near names looked at, none the same work: {near})" if n else
                        "national catalogue → no record found under this title (searched by title; the maker's name decides a match)"),
                 "fr": (f"catalogue national → aucune notice trouvée sous ce titre ({n} titres voisins examinés, aucun n'est la même œuvre : {near})" if n else
@@ -388,9 +390,9 @@ def image_for(ref: str) -> bytes | None:
 
 def _image_message(prompt: str, image: bytes | None):
     """A multimodal message when there is a picture, else the plain prompt.
-    v0.4.2 (5 Oct 2026): built in the framework's own unified types, confirmed on the dev box with probe_framework.py
-    (agent_framework 1.19/1.20): Message(role="user", contents=[Content.from_text(text), Content.from_data(data, media_type)]).
-    The list-of-parts form (v0.4) and the older ChatMessage/TextContent/DataContent names (v0.4.1) do not exist in this build.
+    built in the framework's own unified types, confirmed on a workstation with probe_framework.py (agent_framework 1.19/1.20):
+    Message(role="user", contents=[Content.from_text(text), Content.from_data(data, media_type)]).
+    The list-of-parts form and the older ChatMessage/TextContent/DataContent names do not exist in this build.
     If the import or the build fails, the list form is returned and propose() falls back to text-only - the object is always answered."""
     if not image:
         return prompt
@@ -404,8 +406,8 @@ def _image_message(prompt: str, image: bytes | None):
 
 
 def _describe(message) -> str:
-    """One log line about the message about to be sent: its form, its text length, its picture size - the 5 Oct 13:36 run came
-    back 'no record fields, no photograph in this message' and the log could not say what had been sent."""
+    """One log line about the message about to be sent: its form, its text length, its picture size - the run came back 'no record
+    fields, no photograph in this message' and the log could not say what had been sent."""
     try:
         if isinstance(message, str):
             return f"plain text, {len(message)} chars"
@@ -439,7 +441,7 @@ LOOKUP_MARGIN_S = 0.2                   # a lookup's own requests stop this much
 
 
 def _not_in_time(kind: str, limit_s: float, **ctx) -> dict:
-    """v0.8.2: what a lookup that ran out of time gives the prompt - nothing found, nothing to propose from, and why."""
+    """what a lookup that ran out of time gives the prompt - nothing found, nothing to propose from, and why."""
     base = {"note": tools.NOT_IN_TIME, "timed_out": True, "limit_s": round(limit_s, 1)}
     if kind == "similar":
         return {"query": ctx.get("q"), "results": [], **base}
@@ -450,7 +452,7 @@ def _not_in_time(kind: str, limit_s: float, **ctx) -> dict:
 
 
 def lookups_for(notice: dict, national_ref: str | None = None, chosen_by: str = "") -> tuple[dict, list]:
-    """v0.3 - the lookups every proposal needs, done before the model is called (cheap, deterministic, always relevant):
+    """the lookups every proposal needs, done before the model is called (cheap, deterministic, always relevant):
     the author in the museum's authority list, the dating normalised, comparable objects from the RESEARCH index.
     Returns (results for the prompt, tools_used entries for the event).
     authority list, the dating) are done; each has its own limit (FOLIO_LOOKUP_TIMEOUT_S, default 4 s) and all of them together a total
@@ -466,9 +468,9 @@ def lookups_for(notice: dict, national_ref: str | None = None, chosen_by: str = 
     if author:
         q = (tools.parse_author(author)["name"].split()[0] if tools.parse_author(author)["name"] else "") + " " + q
     q = q.strip()
-    # v0.8.1 (unit 17, M7): the two lookups that leave the machine - the comparable objects (the research index) and the national
-    # catalogue - run side by side; what they return and the order it is written in are unchanged. Each is timed.
-    # v0.8.2: each runs with its deadline (tools.lookup_deadline() in its thread), so its requests and retries stop in time.
+    # the two lookups that leave the machine - the comparable objects (the research index) and the national catalogue - run side
+    # by side; what they return and the order it is written in are unchanged. Each is timed.
+    # each runs with its deadline (tools.lookup_deadline in its thread), so its requests and retries stop in time.
     def similar(deadline):
         t = time.perf_counter()
         tools.set_lookup_deadline(deadline - LOOKUP_MARGIN_S)
@@ -500,7 +502,7 @@ def lookups_for(notice: dict, national_ref: str | None = None, chosen_by: str = 
         finally:
             tools.set_lookup_deadline(None)
         return nat, round(time.perf_counter() - t, 3)
-    # v0.5: the national catalogue, when the record lacks what a catalogue record carries (date, technique, dimensions) and has a title
+    # the national catalogue, when the record lacks what a catalogue record carries (date, technique, dimensions) and has a title
     want_national = bool(national_ref) or bool(notice.get("title") and not all(notice.get(k) for k in ("date", "technique", "dimensions")))
     jobs, sim, nat = {}, None, None
     pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="folio-lookup") if (q or want_national) else None
@@ -604,7 +606,7 @@ _BC_DATE = re.compile(r"\bav(?:ant|\.)?\s*(?:J\.?\s*-?\s*C\b|J[ée]sus)|si[èe]c
 
 def blank(value) -> bool:
     """No value: None, empty, or a placeholder with no letter or digit (« — », « - », « … »). A placeholder is never a field's value - the
-    stopwatch's store check (v1.3) counts it empty too."""
+    stopwatch's store check counts it empty too."""
     if value is None:
         return True
     if isinstance(value, (list, tuple)):
@@ -867,7 +869,7 @@ def photo_never_sets(data: dict, notice: dict, calls: list | None = None, result
     reason. An authority entry the model looked up under a name it read (and the notice does not give) is no source either. What the sources in hand
     give is the notice's own: the author's authority entry when the lookup of the notice's author is unambiguous, the dating's range, a national record
     that matched. Runs on the model's own readings, before inscriptions_read. Returns {field: why}; the proposal is changed in place.
-    v0.9.0 (unit 49): every field but the inscriptions (NEVER_FROM_PHOTO) - a value whose only source was the photograph is a gap with its field's
+    v0.9.0: every field but the inscriptions (NEVER_FROM_PHOTO) - a value whose only source was the photograph is a gap with its field's
     reason (PHOTO_REASONS); one that also names another source loses the photograph, and held_by_sources then checks it against that source."""
     prop = data.get("proposal") or {}
     ins = prop.get("inscription") if isinstance(prop.get("inscription"), dict) else {}
@@ -915,7 +917,7 @@ def photo_never_sets(data: dict, notice: dict, calls: list | None = None, result
 
 
 def inscriptions_read(data: dict, notice: dict, photograph_read: bool) -> dict:
-    """v0.8.0 - rule 16 in code (the section's head says what). Changes data['proposal']['inscription'] in place; returns what it did."""
+    """rule 16 in code (the section's head says what). Changes data['proposal']['inscription'] in place; returns what it did."""
     spec = (data.get("proposal") or {}).get("inscription")
     if not isinstance(spec, dict):
         return {}
@@ -1226,7 +1228,7 @@ def _subject_rebuilt(text: str, pools: dict) -> tuple:
 
 
 def held_by_sources(data: dict, notice: dict, results: dict, outs=()) -> dict:
-    """v0.9.0 - rules 1 and 17 in code (the section's head says what). Changes data['proposal'] in place; returns {field: what was done}."""
+    """rules 1 and 17 in code (the section's head says what). Changes data['proposal'] in place; returns {field: what was done}."""
     prop = data.get("proposal") or {}
     passages = source_passages(notice, results or {}, outs)
     pools = {s: _pool(t) for s, t in passages.items()}
@@ -1341,20 +1343,20 @@ REASONING_EFFORTS = ("minimal", "low", "medium", "high")
 
 
 def reasoning_effort():
-    """v0.8.1 (unit 17): FOLIO_REASONING_EFFORT - minimal | low | medium | high; unset (or anything else) leaves the model's own default."""
+    """FOLIO_REASONING_EFFORT - minimal | low | medium | high; unset (or anything else) leaves the model's own default."""
     v = os.environ.get("FOLIO_REASONING_EFFORT", "").strip().lower()
     return v if v in REASONING_EFFORTS else None
 
 
 def model_tools_setting() -> str:
-    """v0.8.1 (unit 17): FOLIO_MODEL_TOOLS - "all" (default: the model may call the tools again) or "none" (the lookups already in the
-    prompt only - no round trip). The Foundry agent keeps its tools either way: its registered definition carries them."""
+    """FOLIO_MODEL_TOOLS - "all" (default: the model may call the tools again) or "none" (the lookups already in the prompt only - no round
+    trip). The Foundry agent keeps its tools either way: its registered definition carries them."""
     return "none" if os.environ.get("FOLIO_MODEL_TOOLS", "").strip().lower() in ("none", "off", "0", "false", "no") else "all"
 
 
 async def _run(agent, message, effort):
-    """v0.8.1: one model run. With a reasoning effort set it travels as the framework's run options (options=, or additional_properties=
-    in older previews); a build or a service that refuses it is said in one line and the run goes ahead without it."""
+    """one model run. With a reasoning effort set it travels as the framework's run options (options=, or additional_properties= in older
+    previews); a build or a service that refuses it is said in one line and the run goes ahead without it."""
     if not effort:
         return await agent.run(message)
     for kw in ({"options": {"reasoning_effort": effort}}, {"additional_properties": {"reasoning_effort": effort}}):
@@ -1407,7 +1409,7 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
             tools_here = agent_tools if (model_tools == "all" or label == "hosted") else None   # FOLIO_MODEL_TOOLS=none - no round trip
             agent = build_agent(agent_tools=tools_here, context=context, **opts)
             if label == "hosted" and image is not None and folio_agent.photograph_on() and hasattr(agent, "picture"):
-                agent.picture = image                              # unit 18: the Foundry agent gets the photograph itself (FOLIO_AGENT_PHOTOGRAPH)
+                agent.picture = image                              # the Foundry agent gets the photograph itself (FOLIO_AGENT_PHOTOGRAPH)
                 message = prompt
                 print(f"  Folio: calling the model ({label}) with the request and the photograph ({len(image) // 1024} KB)", flush=True)
             else:
@@ -1423,7 +1425,7 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
                 image = None; message = prompt
                 result = await _run(agent, message, effort)
             if label == "hosted" and getattr(agent, "picture_refused", False):
-                image = None                                       # unit 18: the service refused it - the run went text only, so nothing came from the photograph
+                image = None                                       # the service refused it - the run went text only, so nothing came from the photograph
             RUNTIME["name"] = f"foundry-agent:{folio_agent.AGENT_ID}" if label == "hosted" else label
             if label == "hosted" and folio_agent.LAST_PATH and not RUNTIME.get("said"):
                 print(f"  Folio: hosted agent {folio_agent.AGENT_ID} ({folio_agent.LAST_PATH})", flush=True); RUNTIME["said"] = True
@@ -1485,7 +1487,7 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
                   else "le catalogue national n'a pas répondu à temps : une personne fournit ce champ, ou demande une nouvelle proposition" if nat.get("timed_out")
                   else "aucune notice du catalogue national ne correspond : une personne devra fournir ce champ")
         why_en = (f"{len(nat['ambiguous'])} national-catalogue records carry this title and this maker: a person must say which one is this object" if nat.get("ambiguous")
-                  else "the national catalogue did not answer in time: a person supplies this field, or asks for a new proposal" if nat.get("timed_out")   # v0.8.2
+                  else "the national catalogue did not answer in time: a person supplies this field, or asks for a new proposal" if nat.get("timed_out")
                   else "no national-catalogue record matches: a person supplies this field")
         for f in FIELDS_OUT:
             spec = data["proposal"].get(f)

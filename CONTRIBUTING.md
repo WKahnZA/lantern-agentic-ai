@@ -19,7 +19,7 @@ python -m pip install -r .github/requirements-ci.txt
 python .github/scripts/run_offline_suites.py
 ```
 
-On Windows, `run-tests.ps1` runs the same suites. [docs/getting-started.md](docs/getting-started.md) shows how to see the apps running.
+On Windows, `run-tests.ps1` runs the same suites. `python run-local.py --check` starts both apps on the sample museum and opens every page, as the build does on every push. [docs/getting-started.md](docs/getting-started.md) shows how to see the apps running.
 
 ## The rules the code keeps
 
@@ -36,7 +36,7 @@ On Windows, `run-tests.ps1` runs the same suites. [docs/getting-started.md](docs
 2. Keep the change focused, and add or update the tests that cover it.
 3. Run the offline suites. Every suite must pass.
 4. Update the documentation the change affects: the README, `docs/`, or the script's own help.
-5. Open a pull request and fill in the template. The checks (lint, tests and the template build) must be green.
+5. Open a pull request and fill in the template. The checks (lint, tests, the apps check and the template build) must be green.
 
 ## Style
 

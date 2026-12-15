@@ -40,8 +40,8 @@ def norm(s: str) -> str:
 
 
 def depositor_of(rec: dict) -> str:
-    """The owner as the rule's credit names it (v0.5.2: « Dépôt de l'Etat », « Dépôt du musée du Louvre 1937 ») - not the deposit
-    field, which names a place; then the decision's basis.deposit, then the legal status."""
+    """The owner as the rule's credit names it - not the deposit field, which names a place; then the decision's basis.deposit, then the
+    legal status."""
     r = rec.get("record") or {}
     rights = rec.get("rights") or {}
     basis = rights.get("basis") if isinstance(rights, dict) else None
@@ -51,9 +51,9 @@ def depositor_of(rec: dict) -> str:
 
 
 def is_deposit(rec: dict) -> bool:
-    """A deposit RECEIVED by the record's own words - cachet_core.deposit_clause itself (v0.5.2): the legal status states it, or the
-    Lieu de dépôt is the museum itself on another owner's work. A donor's « interdiction de prêt et de dépôt » is no deposit, a Lieu
-    de dépôt elsewhere is the museum's own work placed there, and the old BLOCKED_DEPOT status no longer counts."""
+    """A deposit RECEIVED by the record's own words - cachet_core.deposit_clause itself: the legal status states it, or the Lieu de dépôt
+    is the museum itself on another owner's work. A donor's « interdiction de prêt et de dépôt » is no deposit, a Lieu de dépôt
+    elsewhere is the museum's own work placed there, and the old BLOCKED_DEPOT status no longer counts."""
     return deposit_clause(rec.get("record") or {}) is not None
 
 

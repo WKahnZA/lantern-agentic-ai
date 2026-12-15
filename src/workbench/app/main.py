@@ -81,7 +81,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from . import i18n
 from . import content_check as CC  # the content check at intake
 from . import bulk_intake as BULK   # the bulk intake engine - the Import page and the intake job
-from . import agreements as AG      # v5.41.3 (unit 48): the signed agreement - the PDF's rules, its fingerprint, where it is kept, how it is served
+from . import agreements as AG      # the signed agreement - the PDF's rules, its fingerprint, where it is kept, how it is served
 from . import local_store as LS     # EVENT_STORE=local: events and pictures in a folder, to try Lantern without Azure
 try:                                # the request traces - src/agents/app_telemetry.py, copied into the image by deploy-workbench.ps1
     from . import app_telemetry as telemetry
@@ -103,7 +103,7 @@ COSMOS_DATABASE = os.environ.get("COSMOS_DATABASE", "museum")
 COSMOS_CONTAINER = os.environ.get("COSMOS_CONTAINER", "events")
 IMAGES_ACCOUNT_URL = os.environ.get("IMAGES_ACCOUNT_URL", "https://stmuseumdemo002.blob.core.windows.net")  # private endpoint inside the VNet
 IMAGES_CONTAINER = os.environ.get("IMAGES_CONTAINER", "images")   # filled by data/mirror_images.py; id-agents = Storage Blob Data Reader
-DOCUMENTS_ACCOUNT_URL = os.environ.get("DOCUMENTS_ACCOUNT_URL", "").strip() or IMAGES_ACCOUNT_URL   # v5.41.3 (unit 48): the signed agreements' account
+DOCUMENTS_ACCOUNT_URL = os.environ.get("DOCUMENTS_ACCOUNT_URL", "").strip() or IMAGES_ACCOUNT_URL   # the signed agreements' account
 DOCUMENTS_CONTAINER = os.environ.get("DOCUMENTS_CONTAINER", "").strip() or AG.CONTAINER             # 'documents': private, never public, never indexed
 ROLES = ["Curator", "HeadOfCollections", "RightsOfficer", "DocumentationOfficer", "Admin"]
 PERSONAS = {  # fallback only (AUTH_MODE=persona) — the three demo users that exist in the tenant
@@ -281,9 +281,9 @@ _cosmos = None
 
 
 def _credential():
-    """ONE credential for the whole process (v5.2). azure-identity caches tokens per credential instance, so creating a new
-    one per request — as v5 did for every thumbnail — meant a sign-in per image and a clogged app. AZURE_CLIENT_ID in the
-    environment selects the user-assigned identity id-agents on Container Apps; on a dev box it falls through to az login."""
+    """ONE credential for the whole process. azure-identity caches tokens per credential instance, so creating a new one per request
+    — as before did for every thumbnail — meant a sign-in per image and a clogged app. AZURE_CLIENT_ID in the environment
+    selects the user-assigned identity id-agents on Container Apps; on a workstation it falls through to az login."""
     global _cred
     if _cred is None:
         from azure.identity import DefaultAzureCredential
@@ -742,10 +742,10 @@ def board_links() -> dict:
 
 
 def boards(view: dict, per_obj: dict, counts: dict, u: dict | None = None) -> dict:
-    """v5.13 — the two boards (D-31, measurement plan): the MUSEUM view (the brief's own measures, in the museum's words) and the
-    OPERATOR view (what the platform is doing). Everything here is derived from the event store; the numbers the store cannot
-    know (request latency, errors, tokens against quota) live in the Application Insights workbook and the operator view says so.
-    Pure function over the folded view: no I/O, testable offline. v5.34: every number a tile links from is the length - or the
+    """the two boards: the MUSEUM view and the OPERATOR view (what the platform is doing). Everything here is derived from the event
+    store; the numbers the store cannot know (request latency, errors, tokens against quota) live in the Application Insights
+    workbook and the operator view says so.
+    Pure function over the folded view: no I/O, testable offline. every number a tile links from is the length - or the
     percentage, median or sum - of a BOARD_SETS set's rows, the rows its list shows."""
     import statistics
     u = u or board_universe(view, per_obj, counts)
@@ -1046,9 +1046,9 @@ def board_set_title(key: str, b: dict, lang: str) -> str:
 
 
 def board_list(which: str, key: str, view: dict, per_obj: dict, counts: dict, lang: str, page: int = 1) -> dict | None:
-    """v5.34 - the context of /boards/{which}/{key}: the tile's title, number and shown value, one sentence saying what the list holds,
-    the columns and every row of the set (BOARD_LIST_PAGE a page) - the rows boards() counted, from the same read model. None: no such
-    set on that view."""
+    """the context of /boards/{which}/{key}: the tile's title, number and shown value, one sentence saying what the list holds, the columns
+    and every row of the set (BOARD_LIST_PAGE a page) - the rows boards counted, from the same read model. None: no such set on that
+    view."""
     spec = BOARD_SETS.get(key)
     if not spec or spec["view"] != which:
         return None
@@ -1138,9 +1138,9 @@ def lanes_of(rec: dict) -> dict:
 
 
 def loan_requests(rec: dict) -> list[dict]:
-    """v5.22: the loan register of one object - each request with the decision (if any). v5.40 (unit 42): an agreed request also carries
-    the latest terms recorded on it (LoanTermsRecorded: the money, the partner, the period, the signed agreement) and the partnership
-    that lists it (the latest PartnershipRecorded on this object: every version is written on each object it lists or listed)."""
+    """the loan register of one object - each request with the decision (if any). an agreed request also carries the latest terms recorded on
+    it (LoanTermsRecorded: the money, the partner, the period, the signed agreement) and the partnership that lists it (the latest
+    PartnershipRecorded on this object: every version is written on each object it lists or listed)."""
     evs = (rec.get("loans") or {}).get("events") or []
     decided = {int(e.get("request_seq") or 0): e for e in evs if e["type"] in ("LoanAgreed", "LoanDeclined")}
     terms: dict = {}
@@ -1222,7 +1222,7 @@ def photo_policy(environ=None) -> str:
 
 
 def studio_credit(environ=None) -> str:
-    """MUSEUM_STUDIO_CREDIT: the credit line the museum's studio signs with (recognises a photograph attached before v5.40)."""
+    """MUSEUM_STUDIO_CREDIT: the credit line the museum's studio signs with (recognises a photograph attached)."""
     return str((environ if environ is not None else os.environ).get("MUSEUM_STUDIO_CREDIT") or "").strip()
 
 
@@ -1255,9 +1255,9 @@ def media_of(rec: dict):
 
 
 def rights_ready(rec: dict) -> bool:
-    """v5.40 (unit 42): the museum may license this work once it holds a cleared photograph of it - the rights decision in force is
-    public domain and the work is not a deposit (a paid licence on a deposit is the owner's). Rights-ready and not licensable =
-    waiting for a museum photograph (the board's tile, the licensing report's line and its photograph-next list)."""
+    """the museum may license this work once it holds a cleared photograph of it - the rights decision in force is public domain and the
+    work is not a deposit (a paid licence on a deposit is the owner's). Rights-ready and not licensable = waiting for a museum
+    photograph (the board's tile, the licensing report's line and its photograph-next list)."""
     rd = rec.get("rights_decision") or {}
     return rd.get("rights_status") == "PUBLIC_DOMAIN" and not (rd.get("basis") or {}).get("deposit")
 
@@ -1395,7 +1395,7 @@ def invoices_of(rec: dict, today: str | None = None) -> list[dict]:
 
 def _with_invoices(rec: dict, rows: list[dict]) -> list[dict]:
     """The licence register's rows with what invoicing needs: the fee, whether the licence is a paid one a person signed, its invoice,
-    whether it still needs one (signed before v5.36, or the invoice could not be written), and whether signing it asks for billing."""
+    whether it still needs one (signed, or the invoice could not be written), and whether signing it asks for billing."""
     invs = {i["licence_id"]: i for i in invoices_of(rec)} if rec.get("invoice_events") else {}
     for q in rows:
         a, d = q.get("assessment") or {}, q.get("decision") or {}
@@ -1416,7 +1416,7 @@ def _invoice_rows(u: dict) -> list[dict]:
 
 
 def rate_card() -> dict:
-    """The museum's rate card: beside the app in the image (deploy-workbench.ps1 copies it there since v5.36) or in the repository
+    """The museum's rate card: beside the app in the image (deploy-workbench.ps1 copies it there) or in the repository
     (data/fixtures/licence-rate-card.json). {} when neither can be read - then no paid licence is signed: its invoice needs the card's terms."""
     global _rate_card
     if _rate_card is None:
@@ -1433,8 +1433,7 @@ def rate_card() -> dict:
 
 
 def invoice_settings() -> dict | None:
-    """The rate card's invoicing terms (series, VAT rate and status, payment terms, the museum's identity and bank - fictional placeholders,
-    decisions page 10b), or None when the card or a term the invoice needs is missing."""
+    """The rate card's invoicing terms, or None when the card or a term the invoice needs is missing."""
     s = rate_card().get("invoicing") or {}
     ok = (s.get("series") and (s.get("vat") or {}).get("rate") not in (None, "") and (s.get("seller") or {}).get("name") and s.get("payment_days")
           and s.get("late_rate") and s.get("recovery_fee") and (s.get("bank") or {}).get("iban"))
@@ -1447,8 +1446,8 @@ def vat_confirmed(inv: dict) -> bool:
 
 def licensee_from(form) -> tuple[dict, str | None]:
     """The licensee's billing details from the sign or invoice form (fields lic_*), tidied, and the first problem as an i18n key (None:
-    all good). Only a licensee in France is invoiced for now (decisions page 10d: refused at signing, and said so); then the name, the
-    address, a five-digit postcode and the city are required; the SIREN (nine digits) and a French VAT number are optional."""
+    all good). Only a licensee in France is invoiced for now; then the name, the address, a five-digit postcode and the city are
+    required; the SIREN (nine digits) and a French VAT number are optional."""
     g = lambda k: re.sub(r"\s+", " ", str(form.get("lic_" + k) or "")).strip()
     country = g("country") or "FR"
     b = {"name": g("name"), "kind": "company", "address": g("address"), "postcode": g("postcode"), "city": g("city"),
@@ -1563,9 +1562,9 @@ def _refresh_in_background() -> None:
 
 
 def read_model(force: bool = False) -> dict:
-    """Stale-while-revalidate (v5.1): the first request on a fresh replica builds the model (unavoidable once); after that
-    a request never waits for Cosmos — when the copy is older than CACHE_SECONDS it is served as is and refreshed behind
-    the scenes. Startup also warms the model, so on Container Apps the first visitor usually finds it ready."""
+    """Stale-while-revalidate: the first request on a fresh replica builds the model (unavoidable once); after that a request
+    never waits for Cosmos — when the copy is older than CACHE_SECONDS it is served as is and refreshed behind the scenes.
+    Startup also warms the model, so on Container Apps the first visitor usually finds it ready."""
     if force or not _cache["view"]:
         _refresh_model()
         return _cache
@@ -1591,8 +1590,8 @@ def last_seq(events: list | None) -> int:
 
 def open_run(rec: dict | None, events: list | None) -> dict | None:
     """The request the assistants (or the research) have not finished on this object, or None: the working box is open (closed by the
-    proposal, v5.17.1), the research box is open, or the latest AssistantsRequested has no AssistantsCompleted after it yet (the host
-    writes the proposal, the check, the rights decision and the research one after another, then AssistantsCompleted)."""
+    proposal), the research box is open, or the latest AssistantsRequested has no AssistantsCompleted after it yet (the host writes
+    the proposal, the check, the rights decision and the research one after another, then AssistantsCompleted)."""
     asks = [e for e in events or [] if e.get("type") == "AssistantsRequested"]
     if not asks:
         return None
@@ -1645,7 +1644,7 @@ def fresh_object(ref: str) -> tuple[dict | None, list[dict]]:
 
 
 def title_of(rec: dict, lang: str = "fr") -> str:
-    """v5.18.1: a practical-information entry is shown in the Workbench's language - its English title when the reader works in English."""
+    """a practical-information entry is shown in the Workbench's language - its English title when the reader works in English."""
     r = rec.get("record") or {}
     if lang == "en" and str(r.get("record_type") or "").lower() == "info" and r.get("title_en"):
         return str(r["title_en"]).strip()
@@ -1689,7 +1688,7 @@ def _period_error(p_from: str, p_to: str) -> str | None:
 def loan_terms_from_form(form: dict, q: dict, has_file: bool = False) -> tuple[dict | None, str | None]:
     """The terms of an agreed loan as the head of collections types them from the signed agreement: (payload, None), or (None, the i18n key
     of what is wrong). The partner and the period default to the request's; a loan at no charge records 0.00 (a recorded zero, not a blank).
-    v5.41.3 (unit 48): the signed agreement is its PDF (has_file: uploaded now, or on record), its link, or both - never neither."""
+    the signed agreement is its PDF (has_file: uploaded now, or on record), its link, or both - never neither."""
     g = lambda k: str(form.get(k) or "").strip()
     basis = g("basis")
     if basis not in LOAN_BASES:
@@ -1781,7 +1780,7 @@ def partnership_from_form(form: dict, picked, agreed: list[dict], known: dict, s
     """A partnership as the head of collections records it from the signed agreement: a name, the partner, the period, the income for that
     period (excl. VAT; 0.00 is a recorded zero) and the agreement's link, grouping agreed loans ('REF:SEQ'). A loan is in one partnership at
     most. An existing id records the next version. Returns (payload, None) or (None, the i18n key of what is wrong).
-    v5.41.3 (unit 48): the signed agreement is its PDF (has_file), its link, or both - never neither."""
+    the signed agreement is its PDF (has_file), its link, or both - never neither."""
     g = lambda k: str(form.get(k) or "").strip()
     pid = g("partnership_id")
     if pid and pid not in known:
@@ -1993,7 +1992,7 @@ def objects(request: Request, status: str | None = None, q: str | None = None, r
 
 @app.get("/boards", response_class=HTMLResponse)
 def boards_page(request: Request, which: str = "museum"):
-    """v5.13 — the two boards (D-31): ?which=museum (default) · ?which=operator."""
+    """the two boards:?which=museum (default) ·?which=operator."""
     require_user(request)
     m = read_model()
     b = boards(m["view"], m["events"], m["counts"])
@@ -2006,15 +2005,15 @@ def boards_page(request: Request, which: str = "museum"):
 
 
 def model_asof(m: dict) -> str | None:
-    """v5.34: the moment the read model was folded (UTC, to the second) - the board and its lists say which copy they were computed from."""
+    """the moment the read model was folded (UTC, to the second) - the board and its lists say which copy they were computed from."""
     at = m.get("at")
     return datetime.datetime.fromtimestamp(at, datetime.timezone.utc).isoformat(timespec="seconds") if at else None
 
 
 @app.get("/boards/{which}/{key}", response_class=HTMLResponse)
 def board_list_page(request: Request, which: str, key: str, page: int = 1):
-    """v5.34 - a tile's list (Alex, 14 Oct: "clicking on it should give me what 7 works and where are they"): the rows of BOARD_SETS[key],
-    the very rows the board counted, from the same read model. The same check as /boards: signed in, whatever the role."""
+    """a tile's list: the rows of BOARD_SETS[key], the very rows the board counted, from the same read model. The same check as /boards: signed
+    in, whatever the role."""
     require_user(request)
     m = read_model()
     lang = lang_of(request)
@@ -2100,10 +2099,10 @@ async def loan_decide(request: Request, ref: str, req_seq: int, action: str = Fo
 
 @app.post("/objects/{ref}/loan/{req_seq}/terms")
 async def loan_terms_submit(request: Request, ref: str, req_seq: int):
-    """v5.40 (unit 42): the money on an agreed loan - basis, amount, partner, period, the signed agreement's link - recorded by the person who
-    signs for loans. A later record replaces the earlier one on the page and in every count; the ledger keeps both.
-    v5.41.3 (unit 48): the signed agreement's PDF may be uploaded with the terms (or instead of the link); without a new upload, the file
-    on record carries forward."""
+    """the money on an agreed loan - basis, amount, partner, period, the signed agreement's link - recorded by the person who signs for loans. A
+    later record replaces the earlier one on the page and in every count; the ledger keeps both.
+    the signed agreement's PDF may be uploaded with the terms (or instead of the link); without a new upload, the file on record carries
+    forward."""
     user = require_user(request)
     if AG.too_long(request.headers.get("content-length")):     # more than one agreement and its form - refused unread
         request.session["flash_error"] = i18n.t(lang_of(request), "agreement.err.size"); return RedirectResponse(f"/objects/{ref}#lane-loan", status_code=303)
@@ -2133,8 +2132,8 @@ async def loan_terms_submit(request: Request, ref: str, req_seq: int):
 
 @app.get("/partnerships", response_class=HTMLResponse)
 def partnerships_page(request: Request, id: str = ""):
-    """v5.40 (unit 42): the partnerships - each groups agreed loans (an exhibition, or several loans to one partner) and records its income,
-    from the signed agreement. Read by everyone signed in; recorded by the person who signs for loans."""
+    """the partnerships - each groups agreed loans (an exhibition, or several loans to one partner) and records its income, from the signed
+    agreement. Read by everyone signed in; recorded by the person who signs for loans."""
     user = require_user(request)
     lang = lang_of(request)
     m = read_model(); recs = list(m["view"].values())
@@ -2156,8 +2155,8 @@ def partnerships_page(request: Request, id: str = ""):
 
 @app.post("/partnerships")
 async def partnerships_submit(request: Request):
-    """v5.40 (unit 42): record a partnership, or its next version. The record is written whole on every object whose loan it lists and on
-    those it no longer lists (one event each, in one batch); the board and the report read the highest version, so the income counts once."""
+    """record a partnership, or its next version. The record is written whole on every object whose loan it lists and on those it no longer lists
+    (one event each, in one batch); the board and the report read the highest version, so the income counts once."""
     import urllib.parse
     user = require_user(request)
     lang = lang_of(request)
@@ -2191,9 +2190,9 @@ async def partnerships_submit(request: Request):
     return RedirectResponse(f"/partnerships#{pid}", status_code=303)
 
 
-# ----------------------------------------------------------------------------- v5.41.3 BEGIN (20 Oct 2026, unit 48) - the signed agreement's PDF
-# Alex, 20 Oct 2026, 17:40: "Upload, or link". The PDF goes to the private 'documents' container (identity only, never public, never
-# indexed); the event names it with its SHA-256; staff in the loan roles download it as an attachment. The rules are in agreements.py.
+# ----------------------------------------------------------------------------- BEGIN - the signed agreement's PDF
+# "Upload, or link". The PDF goes to the private 'documents' container (identity only, never public, never indexed); the event names it with its
+# SHA-256; staff in the loan roles download it as an attachment. The rules are in agreements.py.
 _doc_store = None
 _AG_STATE: dict = {}                                       # path -> (when checked, state): the page asks storage once in 10 minutes
 
@@ -2278,7 +2277,7 @@ def _agreement_response(request: Request, user: dict, files: list[dict], v: int,
 
 @app.get("/objects/{ref}/loan/{req_seq}/agreement")
 def loan_agreement(request: Request, ref: str, req_seq: int, v: int = 0):
-    """The signed agreement of a loan's terms - the newest version, or ?v=N. Staff in the loan roles only: no session 404, another role 403."""
+    """The signed agreement of a loan's terms"""
     user = current_user(request)
     deny = AG.access(user, can(user, "loan_doc"))
     if deny:
@@ -2297,10 +2296,10 @@ def partnership_agreement(request: Request, pid: str, v: int = 0):
 # ----------------------------------------------------------------------------- END
 
 
-# ----------------------------------------------------------------------------- v5.42.0 BEGIN (21 Oct 2026, unit 53): Maquette groups by meaning (MAQUETTE_MODEL)
+# ----------------------------------------------------------------------------- v5.42.0 BEGIN: Maquette groups by meaning (MAQUETTE_MODEL)
 def maquette_meaning(maquette, theme: str, recs: list, period, domain, lang: str, destination: str):
-    """None while MAQUETTE_MODEL is off - the page is v5.41's. On: the groups by meaning (maquette_model.py, within 15 s), or why the
-    page keeps v0.3.0's word grouping. Read-only, like the rest of the planner: nothing is written."""
+    """None while MAQUETTE_MODEL is off - the page is 's. On: the groups by meaning (maquette_model.py, within 15 s), or why the page keeps
+    's word grouping. Read-only, like the rest of the planner: nothing is written."""
     try: from . import maquette_model
     except (ImportError, KeyError): import maquette_model
     if not maquette_model.on():
@@ -2320,11 +2319,11 @@ def plan_rows(maquette, works: str, theme: str, recs: list, destination: str, k:
 
 @app.get("/plan", response_class=HTMLResponse)
 def plan_page(request: Request, theme: str = "", destination: str = "eu", k: int = 10, domain: str = "", year_from: str = "", year_to: str = "", works: str = ""):
-    """v5.20 - Maquette v0 (E-13b): plan an exhibition or answer a loan request. Read-only: a theme (and a destination) in, a ranked
-    shortlist with a feasibility flag and the reasons out. Writes nothing - L1 assist. Curators and the head of collections.
-    v5.23 (8 Oct): after the shortlist, the DOSSIER - the paperwork each work's conditions call for and the cost at the museum's own
-    tariff, the insurance premium on the agreed value the curator types (v_<ref> in the query; the assistant never values a work) -
-    and the loans half of the tab: requests to decide, loans agreed, works out today."""
+    """Maquette: plan an exhibition or answer a loan request. Read-only: a theme (and a destination) in, a ranked shortlist with a
+    feasibility flag and the reasons out. Writes nothing - L1 assist. Curators and the head of collections.
+    after the shortlist, the DOSSIER - the paperwork each work's conditions call for and the cost at the museum's own tariff, the
+    insurance premium on the agreed value the curator types (v_<ref> in the query; the assistant never values a work) - and the
+    loans half of the tab: requests to decide, loans agreed, works out today."""
     user = require_user(request)
     if not can(user, "plan"):
         raise HTTPException(403, i18n.t(lang_of(request), "err.role"))
@@ -2363,10 +2362,10 @@ def plan_page(request: Request, theme: str = "", destination: str = "eu", k: int
 
 @app.post("/plan/loan")
 async def plan_loan_submit(request: Request):
-    """v5.25 (12 Oct 2026; Alex: "when registering the loan request it should contain the pieces identified in the previous step as well
-    as costs total"): ONE request for the selection. The server re-runs the shortlist and the dossier from the same inputs (it never takes a
-    cost from the browser) and writes a LoanRequested on every work that travels - each carrying the whole dossier (the works, their
-    paperwork, the costs at the museum's tariff, the totals) and its own line. The head of collections still decides work by work."""
+    """"when registering the loan request it should contain the pieces identified in the previous step as well as costs total"): ONE request for
+    the selection. The server re-runs the shortlist and the dossier from the same inputs (it never takes a cost from the browser) and writes
+    a LoanRequested on every work that travels - each carrying the whole dossier (the works, their paperwork, the costs at the museum's
+    tariff, the totals) and its own line. The head of collections still decides work by work."""
     user = require_user(request)
     form = await request.form()
     _check(request, user, "loan_request", form.get("csrf", ""))
@@ -2535,9 +2534,9 @@ NO_STORE = {"Cache-Control": "no-store"}
 
 @app.get("/api/objects/{ref}/working")
 def object_working(request: Request, ref: str):
-    """v5.33 - what the object page asks every 3 s while the assistants (or the research) work on it: the object's latest event number
-    and whether a run is still open, from that object's own events read now (one small query) - never the shared 30-s copy. The fresh
-    events are laid over the shared copy, so the reload that follows shows the answer at once. Signed-in people only, as the page."""
+    """what the object page asks every 3 s while the assistants (or the research) work on it: the object's latest event number and whether a
+    run is still open, from that object's own events read now (one small query) - never the shared 30-s copy. The fresh events are
+    laid over the shared copy, so the reload that follows shows the answer at once. Signed-in people only, as the page."""
     require_user(request)
     try:
         rec, evs = fresh_object(ref)
@@ -2570,7 +2569,7 @@ LANE_ROLES = {"info": {"VisitorServices", "Curator", "HeadOfCollections", "Admin
               "plan": {"Curator", "HeadOfCollections", "Admin"},                  # plan an exhibition / assess a loan (Maquette, read-only)
               "loan": {"Curator", "HeadOfCollections", "Admin"},                  # agree or decline a loan (the head of collections; the curator in the demonstration)
               "loan_request": {"Curator", "HeadOfCollections", "VisitorServices", "Admin"},   # register a partner's request (the loans office types it)
-              "loan_doc": {"Curator", "HeadOfCollections", "VisitorServices", "Admin"},       # v5.41.3 (unit 48) — open a signed agreement's PDF (those who agree or register loans)
+              "loan_doc": {"Curator", "HeadOfCollections", "VisitorServices", "Admin"},       # open a signed agreement's PDF (those who agree or register loans)
               "src_add": {"Curator", "HeadOfCollections"},                         # add and test a research source (source_kinds.ADD_ROLES)
               "src_trust": {"HeadOfCollections"}}                                  # trust a source or switch it off (source_kinds.TRUST_ROLES)
 # an object is never deleted. When it is sold (after déclassement), destroyed, stolen, restituted or not found at the
@@ -2600,20 +2599,20 @@ RS_URI = {"PUBLIC_DOMAIN": "https://creativecommons.org/publicdomain/mark/1.0/",
 
 
 def _fold(text) -> str:
-    """v5.30 (13 Oct 2026) - cachet_core._fold: for the tests only - spaces collapsed, accents folded, lower-case."""
+    """cachet_core._fold: for the tests only - spaces collapsed, accents folded, lower-case."""
     s = unicodedata.normalize("NFKD", " ".join(str(text or "").split()))
     return s.encode("ascii", "ignore").decode("ascii").lower()
 
 
 def states_deposit(clause) -> bool:
-    """v5.30 (13 Oct 2026) - cachet_core.states_deposit, line for line (rule v0.5.1): a clause states a deposit when it BEGINS with
-    'dépôt'/'depot' or says 'en dépôt'; a clause that states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
+    """cachet_core.states_deposit, line for line: a clause states a deposit when it BEGINS with 'dépôt'/'depot' or says 'en dépôt'; a clause that
+    states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)
 
 
 def _clauses(record: dict) -> list[str]:
-    """v5.30 - cachet_core._clauses: the clauses of legal_status and of the deposit field, split on ';', spaces collapsed."""
+    """cachet_core._clauses: the clauses of legal_status and of the deposit field, split on ';', spaces collapsed."""
     return [" ".join(x.split()) for k in ("legal_status", "deposit") for x in str(record.get(k) or "").split(";")]
 
 
@@ -2682,9 +2681,9 @@ def _names_depositor(clause: str) -> bool:
 
 
 def deposit_clause(record: dict) -> str | None:
-    """v5.28 (13 Oct 2026) - cachet_core.deposit_clause, line for line: the deposit as the documentation names it; None when the record
-    names no deposit (v5.30: the one test, states_deposit). v5.32 (rule v0.5.2): a deposit RECEIVED only - a work the Lieu de dépôt
-    places elsewhere is the museum's own (placed_at). The render test holds the two in step."""
+    """cachet_core.deposit_clause, line for line: the deposit as the documentation names it; None when the record names no deposit (the one
+    test, states_deposit). a deposit RECEIVED only - a work the Lieu de dépôt places elsewhere is the museum's own (placed_at). The
+    render test holds the two in step."""
     if not deposit_received(record):
         return None
     legal, dep = _field(record, "legal_status"), _field(record, "deposit")
@@ -2695,8 +2694,8 @@ def deposit_clause(record: dict) -> str | None:
 
 
 def placed_at(record: dict) -> str | None:
-    """v5.32 (13 Oct 2026) - cachet_core.placed_at, line for line: where the work is deposited when that is not the museum itself
-    (« chambre de commerce, Toulouse »); None: no place, or the museum itself."""
+    """cachet_core.placed_at, line for line: where the work is deposited when that is not the museum itself (« chambre de commerce,
+    Toulouse »); None: no place, or the museum itself."""
     place = deposit_place(record)
     if not place or _names_one_of(place, holding_museum(record)):
         return None
@@ -2704,17 +2703,17 @@ def placed_at(record: dict) -> str | None:
 
 
 def loan_ban_clause(record: dict) -> str | None:
-    """v5.30 (13 Oct 2026) - cachet_core.loan_ban_clause, line for line: the donor's loan ban (« interdiction de prêt … ») in its own
-    words, first letter upper-case; None when the record states none."""
+    """cachet_core.loan_ban_clause, line for line: the donor's loan ban (« interdiction de prêt … ») in its own words, first letter
+    upper-case; None when the record states none."""
     clause = next((x for x in _clauses(record) if "interdiction de pret" in _fold(x)), None)
     return clause[:1].upper() + clause[1:] if clause else None
 
 
 def keep_deposit(payload: dict, record: dict) -> dict:
-    """v5.28 (13 Oct 2026) - a person's rights decision on a deposited work keeps what Cachet v0.5 keeps (cachet_core.decide): the clause
-    in basis.deposit and the deposit note; licence_codes then sets EXHIBIT_NEEDS_DEPOSITOR. v5.30 (rule v0.5.1): a donor's loan ban is
-    kept the same way (basis.loan_prohibited and its note; licence_codes sets EXHIBIT_PROHIBITED). v5.32 (rule v0.5.2): a work the
-    Lieu de dépôt places elsewhere keeps basis.placed_at and its note; its travel permission stays the copyright one (licence_codes).
+    """a person's rights decision on a deposited work keeps what Cachet keeps (cachet_core.decide): the clause in basis.deposit and the deposit
+    note; licence_codes then sets EXHIBIT_NEEDS_DEPOSITOR. a donor's loan ban is kept the same way (basis.loan_prohibited and its note;
+    licence_codes sets EXHIBIT_PROHIBITED). a work the Lieu de dépôt places elsewhere keeps basis.placed_at and its note; its travel
+    permission stays the copyright one (licence_codes).
     The render test holds the two in step."""
     clause = deposit_clause(record)
     if clause:
@@ -2741,10 +2740,10 @@ def keep_deposit(payload: dict, record: dict) -> dict:
 
 
 def licence_codes(payload: dict, record: dict) -> dict:
-    """v5.29 (13 Oct 2026) - cachet_core.licences for a person's decision: the record text's code, the photograph's (a third party's
-    photograph and the museum's own text included), the rights statement and the travel permission, from the status, the record and
-    the deposit (v5.30: and a donor's loan ban - EXHIBIT_PROHIBITED) - one rule for the rule's decisions and a person's. The render
-    test compares them with Cachet's for every status."""
+    """cachet_core.licences for a person's decision: the record text's code, the photograph's (a third party's photograph and the museum's
+    own text included), the rights statement and the travel permission, from the status, the record and the deposit (and a donor's
+    loan ban - EXHIBIT_PROHIBITED) - one rule for the rule's decisions and a person's. The render test compares them with Cachet's
+    for every status."""
     status = payload["rights_status"]
     comments = " ".join(str(record.get(k) or "") for k in ("comments", "description")).lower()
     third_party_photo = "photograph" in comments and any(k in comments for k in ("sous droits", "studio", "agence", "©"))
@@ -2826,8 +2825,8 @@ def write_event(ref: str, etype: str, payload: dict, user: dict, refresh: bool =
 
 
 def write_many(items: list, user: dict, workers: int = 8) -> int:
-    """v5.25 (12 Oct 2026): several objects' events at once - each object's events in order, the objects in parallel, and ONE read-model
-    refresh at the end (it used to re-read the whole ledger after every event). Returns the number of events written."""
+    """several objects' events at once - each object's events in order, the objects in parallel, and ONE read-model refresh at the end (it used
+    to re-read the whole ledger after every event). Returns the number of events written."""
     from concurrent.futures import ThreadPoolExecutor
     by_ref: dict = {}
     for ref, etype, payload in items:
@@ -2872,8 +2871,8 @@ def merged_record(record: dict, proposal: dict, edits: dict | None = None) -> di
 
 
 def box_edits(proposal: dict, form) -> tuple[dict, dict]:
-    """v5.35.2 - the review boxes (f_<field>) as the person left them: (every box's value, only the boxes the person changed). A box is
-    compared with what it showed (i18n.box_text): a declared gap shows an empty box, so leaving it empty is no edit and never writes « — »;
+    """the review boxes (f_<field>) as the person left them: (every box's value, only the boxes the person changed). A box is compared with what
+    it showed (i18n.box_text): a declared gap shows an empty box, so leaving it empty is no edit and never writes « — »;
     keywords compare as their list; spaces are tidied. A field whose box the form does not carry is not an edit."""
     values, changed = {}, {}
     for f, spec in (proposal or {}).items():
@@ -2902,7 +2901,7 @@ def _proposal(rec: dict, seq: int) -> dict:
 
 @app.post("/objects/{ref}/validate-information")
 async def validate_information(request: Request, ref: str, csrf: str = Form("")):
-    """v5.16 - practical information (record_type info) has no assistant's proposal: the curator validates the text as written.
+    """practical information (record_type info) has no assistant's proposal: the curator validates the text as written.
     One RecordValidated in the person's name (decision validated_as_imported, the record as the record_after); the publishing
     sequence takes it from there like any record. Objects proper keep the proposal path."""
     user = require_user(request)
@@ -2993,7 +2992,7 @@ async def edit_submit(request: Request, ref: str, proposal_seq: int):
 
 @app.get("/objects/{ref}/correct", response_class=HTMLResponse)
 def correct_form(request: Request, ref: str):
-    """v5.9 — correct a validated or published record: the same edit form, pre-filled with the CURRENT record (not a proposal);
+    """correct a validated or published record: the same edit form, pre-filled with the CURRENT record (not a proposal);
     a reason is required; saving writes RecordEdited {correction} + a new RecordValidated — a new signed decision, never an edit
     in place. Curators and the Head of Collections only (gate 1 belongs to them)."""
     user = require_user(request)
@@ -3048,7 +3047,7 @@ async def correct_submit(request: Request, ref: str):
 # RecordValidated in the person's name (decision catalogued_by_hand). Only where there is nothing to review: no proposal, nothing validated,
 # not practical information, still in the collection, the assistants not at work. A field left empty may carry its reason (the bar: nothing
 # invented - a field no source gives stays empty and is noted). Design note docs/design-notes/m1-no-record-test-2026-10-15.md, section 4.
-# v5.35.1 (16 Oct 2026) - Bar v2, the basic catalogue record (design note m1-bar-v2-2026-10-16.md, 1b.3 and 1b.8): the hand form's fields are
+# v5.35.1 - Bar v2, the basic catalogue record (design note m1-bar-v2-2026-10-16.md, 1b.3 and 1b.8): the hand form's fields are
 # Folio's eleven (folio_core.FIELDS_OUT), in its order, under the record's own names (i18n.PROPOSAL_TO_RECORD; keywords keep their own name) -
 # the keys merged_record writes for the assisted half, so both halves' record_after carry the same fields. The POST reads the form through
 # HAND_FIELDS, so it takes all eleven; its logic is unchanged. had the protocol's seven (title... keywords, no period, school, subject or
@@ -3067,8 +3066,8 @@ def hand_ready(rec: dict | None) -> bool:
 
 
 def hand_record(record: dict, form) -> tuple[dict, dict, dict]:
-    """The form's fields (v5.35.1: Bar v2's eleven) and their reasons -> (the record after, the fields written, the gaps noted). Keywords as the Workbench
-    writes them (' ; ' between); an empty field never overwrites the record's value; a reason is kept only for a field left empty."""
+    """The form's fields and their reasons -> (the record after, the fields written, the gaps noted). Keywords as the Workbench writes them ('; ' between); an
+    empty field never overwrites the record's value; a reason is kept only for a field left empty."""
     fields, gaps = {}, {}
     for k in HAND_FIELDS:
         raw = str(form.get(f"f_{k}") or "").strip()
@@ -3153,8 +3152,8 @@ _vc_cache: dict = {"at": 0.0, "value": None}
 
 def visitor_counts_from(resp: dict, days: int = 7) -> dict | None:
     """The one row the query returns -> the boxes' numbers (museum board and operator tab); None when there is nothing to show.
-    v5.27: also the slow end (p95), the refusals by reason and the questions by language - the Log Analytics API returns a
-    dynamic column as JSON text, so both shapes are read."""
+    also the slow end (p95), the refusals by reason and the questions by language - the Log Analytics API returns a dynamic
+    column as JSON text, so both shapes are read."""
     tables = (resp or {}).get("tables") or []
     if not tables or not tables[0].get("rows"):
         return None
@@ -3263,10 +3262,10 @@ async def decide_provenance(request: Request, ref: str, action: str = Form(...),
 
 @app.post("/objects/{ref}/content/clear")
 async def clear_content_flag(request: Request, ref: str, reason: str = Form(""), csrf: str = Form("")):
-    """v5.38 (E-20): a curator has read the content check's flag and clears it, with a reason - a person decides. Clearing does not
-    publish anything: the record still needs its validation and its rights; it only lifts publishing rule 4.
-    v5.39.1 (unit 28): when the intake held the assistants (no AssistantsRequested on the record yet), the clear also asks them -
-    AssistantsRequested {assistants: folio, cachet, trace; after: content_cleared}, in the curator's name, right after ContentCleared.
+    """a curator has read the content check's flag and clears it, with a reason - a person decides. Clearing does not publish anything: the
+    record still needs its validation and its rights; it only lifts publishing rule 4.
+    when the intake held the assistants (no AssistantsRequested on the record yet), the clear also asks them - AssistantsRequested
+    {assistants: folio, cachet, trace; after: content_cleared}, in the curator's name, right after ContentCleared.
     A record that already has a request (the intake asked, or someone asked again) gets none. A Trace-only research request does not
     count: Folio and Cachet have not run."""
     user = require_user(request)
@@ -3294,10 +3293,10 @@ async def clear_content_flag(request: Request, ref: str, reason: str = Form(""),
 
 @app.post("/objects/{ref}/withdrawal/noted")
 async def note_withdrawal(request: Request, ref: str, note: str = Form(""), csrf: str = Form("")):
-    """v5.39 (E-11): the rights officer is told of every withdrawal - the work waits in their in-tray - and notes here that they have
-    read it and checked what follows from it (licences granted on the work, images in circulation). Noting changes nothing in the
-    publication: the publishing sequence has already removed the public copy. It only takes the work out of the in-tray, in the
-    officer's name. A later withdrawal step (the sequence's Unpublished after a revocation) asks again, so the officer sees it done."""
+    """the rights officer is told of every withdrawal - the work waits in their in-tray - and notes here that they have read it and checked
+    what follows from it (licences granted on the work, images in circulation). Noting changes nothing in the publication: the
+    publishing sequence has already removed the public copy. It only takes the work out of the in-tray, in the officer's name. A later
+    withdrawal step (the sequence's Unpublished after a revocation) asks again, so the officer sees it done."""
     user = require_user(request)
     _check(request, user, "rights", csrf)
     m = read_model(); rec = m["view"].get(ref)
@@ -3317,9 +3316,9 @@ async def note_withdrawal(request: Request, ref: str, note: str = Form(""), csrf
 
 @app.post("/objects/{ref}/assistants")
 async def ask_assistants_again(request: Request, ref: str, reason: str = Form(""), csrf: str = Form(""), national_ref: str = Form("")):
-    """v5.12 — ask the assistants to look again (after a correction, a new photograph, or simply doubt). One AssistantsRequested
-    event in the person's name, with the reason; the agent host answers within seconds with a fresh proposal, check and (unless a
-    person has already decided the rights) a fresh rights decision. Nothing is deleted: the earlier proposal stays in the register."""
+    """ask the assistants to look again (after a correction, a new photograph, or simply doubt). One AssistantsRequested event in the
+    person's name, with the reason; the agent host answers within seconds with a fresh proposal, check and (unless a person has
+    already decided the rights) a fresh rights decision. Nothing is deleted: the earlier proposal stays in the register."""
     user = require_user(request)
     _check(request, user, "cat", csrf)
     m = read_model(); rec = m["view"].get(ref)
@@ -3339,9 +3338,9 @@ async def ask_assistants_again(request: Request, ref: str, reason: str = Form(""
 
 @app.post("/objects/{ref}/research")
 async def ask_research_again(request: Request, ref: str, reason: str = Form(""), csrf: str = Form("")):
-    """v5.15 — the curator asks Trace to try the provenance research again (after the source came back, a corrected history,
-    or simply doubt). One AssistantsRequested {for: trace} in the person's name; the host runs Trace alone (host v0.6) and
-    the chain appears in the lane. Nothing is deleted: every earlier assessment stays in the register."""
+    """the curator asks Trace to try the provenance research again (after the source came back, a corrected history, or simply
+    doubt). One AssistantsRequested {for: trace} in the person's name; the host runs Trace alone and the chain appears in
+    the lane. Nothing is deleted: every earlier assessment stays in the register."""
     user = require_user(request)
     _check(request, user, "prov", csrf)
     m = read_model(); rec = m["view"].get(ref)
@@ -3360,9 +3359,9 @@ async def ask_research_again(request: Request, ref: str, reason: str = Form(""),
 async def change_object_status(request: Request, ref: str, collection_status: str = Form(...), reason: str = Form(""), reference: str = Form(""),
                                keep_public: str = Form(""), csrf: str = Form(""),
                                borrower: str = Form(""), venue: str = Form(""), city: str = Form(""), country: str = Form(""), loan_from: str = Form(""), until: str = Form(""), agreement: str = Form("")):
-    """v5.11 — the object left the collection (or came back). One signed event with the status, the reason and the reference to
-    the act, decision or police report. Nothing is deleted: the record stays with its history, the object leaves the work queues,
-    and a published copy is withdrawn by the publishing sequence (a stolen object may stay public, marked, to help recovery)."""
+    """the object left the collection (or came back). One signed event with the status, the reason and the reference to the act,
+    decision or police report. Nothing is deleted: the record stays with its history, the object leaves the work queues, and a
+    published copy is withdrawn by the publishing sequence (a stolen object may stay public, marked, to help recovery)."""
     user = require_user(request)
     _check(request, user, "collection", csrf)
     m = read_model(); rec = m["view"].get(ref)
@@ -3423,7 +3422,7 @@ def _intake_kept(form, values: dict) -> dict:
 
 
 def intake_duplicate(view: dict, inventory: str, lang: str = "fr") -> dict | None:
-    """v5.42.7 (unit 61; Alex, 23 Oct 10:10: "what happens if a duplicate object is uploaded either manually or via the bulk upload?").
+    """"what happens if a duplicate object is uploaded either manually or via the bulk upload?").
     The record that already holds this inventory number, or None. Numbers are compared as the import compares them (bulk_intake.inv_key:
     letter case and repeated spaces ignored), on the import's own map (bulk_registered), so the two ways in agree. An inventory number
     names one object: New object refuses it; nothing overrides that (a change to the existing record is a correction, on its page)."""
@@ -3435,8 +3434,8 @@ def intake_duplicate(view: dict, inventory: str, lang: str = "fr") -> dict | Non
 
 
 def _intake_screen(record: dict, archive_note: str, photo_bytes: bytes | None, endpoint: str | None = None, post=None, credential=None) -> tuple:
-    """v5.38 (E-20): screen a record at intake. Returns (result, flag_payload or None, hold_assistants). The record is registered as
-    typed whatever the result; a hit, or a check that could not run, becomes a ContentFlagged event (fails closed)."""
+    """screen a record at intake. Returns (result, flag_payload or None, hold_assistants). The record is registered as typed whatever the
+    result; a hit, or a check that could not run, becomes a ContentFlagged event (fails closed)."""
     res = CC.screen(record, archive_note, photo_bytes or None, endpoint=endpoint, post=post, credential=credential)
     flag = None
     if CC.needs_flag(res):
@@ -3544,7 +3543,7 @@ async def intake_submit(request: Request):
     return RedirectResponse(f"/objects/{ref}?done=registered", status_code=303)
 
 
-# ----------------------------------------------------------------------------- v5.41 (20 Oct 2026, unit 46): the Import page - the museum's own export
+# ----------------------------------------------------------------------------- v5.41: the Import page - the museum's own export
 # The engine (app/bulk_intake.py) is also the intake job's: the same mapping, dry run, content check and events as "New object".
 # The page takes BULK_PAGE_MAX_ROWS rows at most; larger batches go through the intake container and the job (docs/bulk-intake.md).
 INTAKE_ACCOUNT_URL = os.environ.get("INTAKE_ACCOUNT_URL", "").strip()
@@ -3794,7 +3793,7 @@ R0_RULE_VERSION = "cachet-policy-v0.6-2026-10-19"   # mirrors src/agents/cachet_
 
 
 def info_languages(v: dict) -> list[str]:
-    """Which languages the form filled completely (title and text). v5.18.1: at least one is required, either one will do."""
+    """Which languages the form filled completely (title and text). at least one is required, either one will do."""
     out = []
     if (v.get("title_fr") or v.get("title") or "").strip() and (v.get("text_fr") or "").strip():
         out.append("fr")
@@ -3804,10 +3803,10 @@ def info_languages(v: dict) -> list[str]:
 
 
 def info_record(ref: str, v: dict, today: str, lang: str = "fr") -> dict:
-    """The same record shape data/load_info.py writes (record_of) - one shape for the loader and the form. v5.18.1: the entry is
-    written in ONE language (the Workbench's); `title`/`description` carry the French text when there is one, else the English
-    text, and `lang` says which; `title_en`/`description_en` carry the English text when there is one. The visitor guide searches in
-    French and English and answers in the visitor's language, so a single-language entry is found and used all the same."""
+    """The same record shape data/load_info.py writes (record_of) - one shape for the loader and the form. the entry is written in ONE
+    language (the Workbench's); `title`/`description` carry the French text when there is one, else the English text, and `lang`
+    says which; `title_en`/`description_en` carry the English text when there is one. The visitor guide searches in French and
+    English and answers in the visitor's language, so a single-language entry is found and used all the same."""
     title_fr = (v.get("title_fr") or v.get("title") or "").strip() or None
     text_fr = (v.get("text_fr") or "").strip() or None
     title_en = (v.get("title_en") or "").strip() or None
@@ -3841,7 +3840,7 @@ def info_display(record: dict, lang: str) -> tuple[dict, str | None]:
 def r0_rights_payload(record: dict, decided_by: str) -> dict:
     """Rule R0 of the rights engine, as the Workbench writes it for an information entry: the museum's own text, publishable under
     the museum's licence, no judgement. Field by field the same as cachet_core.licences(cachet_core.decide(record), record, True, None)
-    - the render test asserts it, so the two cannot drift (6 Oct 2026 lesson: a copied builder drifted once already)."""
+    - the render test asserts it, so the two cannot drift (lesson: a copied builder drifted once already)."""
     return {"rights_status": "LICENSED_PUBLIC", "rule": "R0",
             "basis": {"institutional_text": True, "category": record.get("category"), "last_updated": record.get("date") or record.get("last_updated")},
             "needs_human": False, "escalate_to": None,
@@ -3871,9 +3870,9 @@ def information_form(request: Request):
 
 @app.post("/information/new")
 async def information_submit(request: Request):
-    """v5.18 - practical information has a front door. The visitor-services officer types the entry; the Workbench writes the same
-    three events the loader wrote (registered, imported, R0 rights decision) in HER name; the entry lands in her in-tray; she
-    validates it as written; the publishing sequence makes it public within the minute; the visitor guide answers from it."""
+    """practical information has a front door. The visitor-services officer types the entry; the Workbench writes the same three events
+    the loader wrote (registered, imported, R0 rights decision) in HER name; the entry lands in her in-tray; she validates it as
+    written; the publishing sequence makes it public within the minute; the visitor guide answers from it."""
     user = require_user(request)
     form = await request.form()
     _check(request, user, "info", form.get("csrf", ""))
@@ -4009,9 +4008,9 @@ def _back_to_form(request: Request, ref: str, req_seq: int, form, key: str) -> R
 
 
 async def _sign_paid(request: Request, user: dict, ref: str, req_seq: int, note: str) -> RedirectResponse:
-    """The rights officer signs a paid rate-card licence: LicenceIssued, now with the licensee's billing details, then InvoiceIssued -
-    one request, the number read from the store under the lock. A post without billing details (the object page's one-click button)
-    goes to the billing form first; a licensee outside France is refused for now (decisions page 10d); nothing is written on a refusal."""
+    """The rights officer signs a paid rate-card licence: LicenceIssued, now with the licensee's billing details, then InvoiceIssued - one
+    request, the number read from the store under the lock. A post without billing details (the object page's one-click button) goes to
+    the billing form first; a licensee outside France is refused for now; nothing is written on a refusal."""
     form = await request.form()
     if not any(str(form.get(k) or "").strip() for k in SIGN_FIELDS[:4]):
         return RedirectResponse(f"/objects/{ref}/licence/{req_seq}/sign", status_code=303)
@@ -4071,8 +4070,8 @@ def licence_sign_form(request: Request, ref: str, req_seq: int):
 
 @app.post("/objects/{ref}/licence/{req_seq}/invoice")
 async def invoice_issue(request: Request, ref: str, req_seq: int):
-    """'Issue the invoice' for a paid licence that has none - signed before v5.36, or its invoice could not be written: the same numbering
-    under the same lock; the licence itself is not touched. Decisions page 10e: the demonstration's older paid licences are left as they are."""
+    """'Issue the invoice' for a paid licence that has none - signed, or its invoice could not be written: the same numbering under the same lock; the
+    licence itself is not touched. Decisions page 10e: the demonstration's older paid licences are left as they are."""
     user = require_user(request)
     form = await request.form()
     _check(request, user, "lic", str(form.get("csrf") or ""))
@@ -4102,9 +4101,9 @@ async def invoice_issue(request: Request, ref: str, req_seq: int):
 
 @app.get("/objects/{ref}/invoice/{invoice_no}", response_class=HTMLResponse)
 def invoice_page(request: Request, ref: str, invoice_no: str):
-    """One invoice as it was issued, ready to print: in French with English beside it (invoices must be in French), from its InvoiceIssued
-    event alone - an invoice never changes once issued - with its payments and what is still due; the staff warning while the VAT rate is
-    to be confirmed (decisions page 10a). Signed-in staff."""
+    """One invoice as it was issued, ready to print: in French with English beside it (invoices must be in French), from its InvoiceIssued event
+    alone - an invoice never changes once issued - with its payments and what is still due; the staff warning while the VAT rate is to be
+    confirmed. Signed-in staff."""
     user = require_user(request)
     rec = read_model()["view"].get(ref)
     find = lambda r: next((e for e in (r or {}).get("invoice_events") or [] if e["type"] == "InvoiceIssued" and e.get("invoice_no") == invoice_no), None)
@@ -4166,7 +4165,7 @@ def refresh(request: Request):
     return {"objects": len(m["view"]), "events": sum(m["counts"].values()), "by_type": m["counts"]}
 
 
-# ----------------------------------------------------------------------------- v5.37 (16 Oct 2026, unit 14): the Sources page
+# ----------------------------------------------------------------------------- v5.37: the Sources page
 # Alex (16 Oct 14:26): adding a research source must be "UI-driven and as easy as possible". A curator adds a website's search link or an
 # uploaded list, tests it on a work, saves it ON TRIAL; Trace uses it at once ("Ask the assistants again"); only the head of collections
 # trusts it or switches it off. Every step is an event in the event store's own `sources` container (same account, same identity and
@@ -4346,7 +4345,7 @@ def allowed_sites_json():
                         headers={"Cache-Control": "max-age=30"})
 
 
-# ----------------------------------------------------------------------------- v5.41.4 BEGIN (21 Oct 2026, unit 48) - the request traces
+# ----------------------------------------------------------------------------- v5.41.4 BEGIN - the request traces
 # Alex, 21 Oct 2026, 07:50: "add traces" (the response-time alert alert-p95-workbench had nothing to read). The shared module's rules
 # hold here too: per request the route TEMPLATE FastAPI matched (only the templates registered at start-up), the method, the status
 # and the duration - never the path (it carries object references), never the signed-in person. Off without the connection string.

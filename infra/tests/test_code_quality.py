@@ -2,9 +2,9 @@
 1. Every Python file in the repository parses.
 2. No secret-like literal anywhere in the code (account keys, SAS signatures, private keys, long api-key values).
 3. No bare `except:` in the applications (src/).
-4. The files tidied on 16 Oct keep no unused import - and no other module imported the removed names from them, which is what made
-   each removal safe (the suites that load these files ran green before and after: docs/code-quality-report-2026-10-16.md).
-    """
+4. The files tidied keep no unused import - and no other module imported the removed names from them, which is what made each
+   removal safe (the suites that load these files ran green before and after: docs/code-quality-report-.md).
+"""
 import importlib.util, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -48,7 +48,7 @@ _good24 = ('$vals = @(az monitor metrics list --resource $id --query "value[0].t
            'Write-Host "  dev box:  az monitor metrics list --query sum(x) -o tsv"\n'
            'az containerapp update -n ("ca-" + $x) --output none 2>&1\n# az monitor metrics list --query "sum(x)"\n')
 check([[k for k, *_ in cq.scan_az_args(s)] for s in _bad24] == [["ps-cmd-paren"]] * 3 and cq.scan_az_args(_good24) == [],
-      "PowerShell lint (unit 24b): an az argument with a parenthesis and no space is found (a literal, a variable, a continued line); "
+      "PowerShell lint: an az argument with a parenthesis and no space is found (a literal, a variable, a continued line); "
       "a quoted argument with a space, a printed command, an expression argument and a comment are not")
 _paren24 = [f for f in findings if f[1] == "ps-cmd-paren"]
 check(not _paren24, "no PowerShell file hands az a parenthesis cmd.exe would see unquoted: " + "; ".join(f"{f[0]}:{f[2]}" for f in _paren24))

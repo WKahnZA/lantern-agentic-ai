@@ -1,4 +1,4 @@
-"""test_bulk_intake.py - Workbench v5.41 (unit 46, 20 Oct 2026): bulk intake - the museum's own export through one engine
+"""test_bulk_intake.py - Workbench v5.41: bulk intake - the museum's own export through one engine
 (app/bulk_intake.py) with two ways in: the Import page (a few hundred rows) and the intake job (BULK_BATCH_ROWS = X a run).
 Offline: an export made here, a store, an images container and the content check's service are stand-ins; any socket is refused.
 Run from the repository root:  python src/workbench/tests/test_bulk_intake.py"""
@@ -355,7 +355,7 @@ check("main.py: the 'import' lane - documentation officer, head of collections, 
 routes = ('@app.get("/import"', '@app.post("/import")', '@app.get("/import/{name}"', '@app.get("/import/{name}/{kind}.csv")',
           '@app.post("/import/{name}/load")', '@app.post("/import/proposals")')
 check("main.py: the routes - the form, the dry run, the report, its CSVs, the confirmed load, the proposals", all(r in SRC for r in routes))
-imp = SRC.split("# ----------------------------------------------------------------------------- v5.41 (20 Oct 2026, unit 46)")[1].split("# -----------------------------------------------------------------------------")[0]
+imp = SRC.split("# ----------------------------------------------------------------------------- v5.41")[1].split("# -----------------------------------------------------------------------------")[0]
 check("every write needs the lane and the form's token; the load needs the number of records the person saw",
       imp.count('_check(request, user, "import", form.get("csrf", ""))') == 3 and 'str(form.get("confirm_rows") or "") != str(n)' in imp
       and "BULK.dry_run_current(batch)" in imp and "n > BULK.PAGE_MAX_ROWS" in imp)

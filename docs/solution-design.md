@@ -41,7 +41,7 @@ Against the museum's four outcomes, and the one thing that must never happen, my
 | Cataloguing throughput | 5 times | 12.5 times less person-time per record | Estimate: the 0.4-minute review is measured; 2 minutes to complete a record and 30 minutes by hand are assumptions |
 | Provenance research time | 60% less | 87% less of a person's time | Estimate: about 15 minutes to check the assistant's chain, against two hours by hand; both are assumptions |
 | Visitor satisfaction, through multilingual guidance | Higher | Twelve languages: 49 of 49 answerable questions answered, and 11 of 11 questions about things outside the collection refused | Measured, 26 October 2026; satisfaction is surveyed once the guide opens to visitors |
-| New licensing revenue | New income | A paid licence from request to signed invoice; about €102,000 to €164,000 a year in gross licensing revenue from the works licensable today, with touring exhibitions and partnerships on top | Measured in my trial (26 October 2026); the revenue is an estimate on published yields |
+| New licensing revenue | New income | A paid licence from request to signed invoice; about €102,000 to €164,000 a year in gross licensing revenue from the works licensable today, with touring exhibitions and partnerships on top | Measured in my trial; the revenue is an estimate on published yields |
 | No invented art history | Never | Nothing invented on the frozen test sets for cataloguing and provenance, and nothing public without a curator's signature | Measured, 21 to 23 October 2026 |
 
 Lantern costs about €3,100 a month to run in production (an estimate of €3,129) and €1,846 a month for a six-month pilot with the guide for staff only (an estimate).
@@ -180,7 +180,7 @@ One status ladder is folded from each record's events: Registered, Imported, Pro
 
 The publishing sequence publishes an object only when five conditions hold: a named curator has signed the record; the rights decision clears its text; no provenance or content flag is open, so any chain touching 1933 to 1945 has been read by a person; the object is still in the collection; and no person has withdrawn it since the last validation (ADR-004).
 
-To publish, the sequence writes the public copy and then the Published event, and it removes the copy if the event cannot be written. To withdraw, it removes the copy and then records why. Copies are written by key and each object has one run at a time, so a repeated run or a duplicate event changes nothing. When a condition stops holding, such as a rights change, the copy comes down with nobody at a keyboard. In my trial, five withdrawals out of five completed within 60 seconds, with a median of 18.2 seconds (20 October 2026).
+To publish, the sequence writes the public copy and then the Published event, and it removes the copy if the event cannot be written. To withdraw, it removes the copy and then records why. Copies are written by key and each object has one run at a time, so a repeated run or a duplicate event changes nothing. When a condition stops holding, such as a rights change, the copy comes down with nobody at a keyboard. In my trial, five withdrawals out of five completed within 60 seconds, with a median of 18.2 seconds.
 
 ### 3.4 Who can read and write what
 
@@ -217,7 +217,7 @@ Trace reads the museum's archive notes and the national catalogue, Joconde, as i
 | Models | Tokens a minute | Visitors 150,000 and staff 50,000, within gpt-5.4's 200,000 | Raise the quota per deployment |
 | Answer cache | Repeated questions | Balanced B1, high availability | A larger cache |
 
-The visitors' allowance is separate from the staff's, so a crowd of visitors can never use up the curators' share. At about 1,480 tokens an answer, the visitors' 150,000 tokens a minute carry about 101 questions a minute, and repeats come from the cache without spending tokens; I estimate that 40% of visitors' questions are repeats. With twenty visitors asking at once, 95% of answers arrived within 5.97 seconds, with no errors, against a target of 8 seconds (23 October 2026). That test set the visitors' cap.
+The visitors' allowance is separate from the staff's, so a crowd of visitors can never use up the curators' share. At about 1,480 tokens an answer, the visitors' 150,000 tokens a minute carry about 101 questions a minute, and repeats come from the cache without spending tokens; I estimate that 40% of visitors' questions are repeats. With twenty visitors asking at once, 95% of answers arrived within 5.97 seconds, with no errors, against a target of 8 seconds. That test set the visitors' cap.
 
 For the backlog, the assistants take seconds a record, so people set the pace: nothing publishes until a curator signs. The scale step adds model quota to clear the backlog.
 
@@ -271,15 +271,15 @@ I wrote a threat model of thirteen threats against six assets: the museum's auth
 |---|---|---|
 | T1 | Instructions planted in a record steer an assistant | Assistants can only propose; rights come from a rule table; the host refuses any event outside an assistant's own types; content is screened at intake |
 | T2 | A visitor tries to make the guide leak or invent | Prompt Shields on every question; the guide reads only the public index and checks every answer against its citations. Off-collection questions refused: 11 of 11, with no leak |
-| T3 | Research text leaks to the public | Two separate search services, and only the publishing sequence writes the public one. No leak in 453 public documents (20 October 2026) |
-| T4 | Something is published that should not be | The five-condition gate, and withdrawal within a minute of any change: five of five within 60 seconds (20 October 2026) |
+| T3 | Research text leaks to the public | Two separate search services, and only the publishing sequence writes the public one. No leak in 453 public documents |
+| T4 | Something is published that should not be | The five-condition gate, and withdrawal within a minute of any change: five of five within 60 seconds |
 | T5 | A leaked secret or excessive privilege | Managed identities, role-based access, keys off, Key Vault, and role assignments defined in the templates |
 | T6 | Personal data processed outside its frame | EU regions, private endpoints, a salted hash instead of question text, and no visitor text in logs |
 | T7 | Runaway model spend | A token cap per caller, ten questions a minute per visitor session, and budget alerts |
 | T8 | Quality drifts after a release | Frozen test sets and release gates on leaks, accuracy, the AI notice and withdrawal |
-| T9 | Hostile content arrives with a record | Content Safety and Prompt Shields at intake; a flagged record waits until a curator clears it. A planted instruction was stopped in a live test (19 October 2026) |
+| T9 | Hostile content arrives with a record | Content Safety and Prompt Shields at intake; a flagged record waits until a curator clears it. A planted instruction was stopped in a live test |
 | T10 | The history of decisions is rewritten | The append-only role, delete locks and the write-once archive in a second region |
-| T11 | A crowd overwhelms the guide | Autoscale, a separate visitor cap and a hand-off to a person. Twenty at once: 5.97 seconds at the 95th percentile, no errors (23 October 2026) |
+| T11 | A crowd overwhelms the guide | Autoscale, a separate visitor cap and a hand-off to a person. Twenty at once: 5.97 seconds at the 95th percentile, no errors |
 | T12 | A stale or poisoned cached answer | Only checked, cited answers are stored; every cited record is confirmed public and unchanged before reuse; 24 hours at most |
 | T13 | The provenance research's outside lookups are used to reach other addresses | An allow-list of sources, failing closed |
 
@@ -305,7 +305,7 @@ One risk sits with people rather than the system: a review that takes seconds ma
 | Code civil, art. 9 | Consent for images of identifiable people | Rule R1b lets the record publish and holds the image until consent |
 | GDPR, art. 6(1)(e) and data minimisation | A lawful basis and minimal data | The museum's public task; anonymous visitors; a salted hash instead of text; a 30-day log; the archive's retention set with the DPO; an impact assessment drafted for go-live |
 | AI Act, art. 50(1) and 50(2) | Tell people they are dealing with an AI, and mark generated content in a machine-readable way | The AI notice on every answer, and the IPTC mark in the markup and audio |
-| Directive (EU) 2016/2102 | An accessible public-sector web channel | A plain web page with text and voice, twelve languages and Arabic right to left; an automated accessibility audit scored 100 (20 October 2026) |
+| Directive (EU) 2016/2102 | An accessible public-sector web channel | A plain web page with text and voice, twelve languages and Arabic right to left; an automated accessibility audit scored 100 |
 
 ## 6. AI design, evaluation and orchestration
 
@@ -315,13 +315,13 @@ Each task gets the model that measures best on the museum's records, never one c
 
 | **Task** | **Model** | **Why** | **Measured** |
 |---|---|---|---|
-| Cataloguing (Folio) | gpt-5.4 | Image input, tool calling and twelve languages in one model; the most accurate on the museum's records | 86.0% of 143 compared fields accepted unchanged, 5 of 5 planted date errors flagged, nothing invented, US$0.0334 a record (21 October 2026) |
-| Cataloguing on gpt-5.4-mini | Measured and not taken | Cheaper, at US$0.0131 a record | Flagged only 1 of the 5 date errors, and invented a value in another run (21 October 2026) |
-| Checking, provenance reading, groupings, translation | gpt-5.4 | Tool calling and the twelve languages in one model | Provenance links: a model judge found 31 of 31 supported (23 October 2026) |
-| Visitor answers (Echo) | gpt-5.4; gpt-5.4-mini in the production estimate | The cheaper model takes over when it scores as well on the frozen visitor question set | 49 of 49 answered, groundedness 4.91 of 5, half of answers within 2.5 seconds (26 October 2026) |
+| Cataloguing (Folio) | gpt-5.4 | Image input, tool calling and twelve languages in one model; the most accurate on the museum's records | 86.0% of 143 compared fields accepted unchanged, 5 of 5 planted date errors flagged, nothing invented, US$0.0334 a record |
+| Cataloguing on gpt-5.4-mini | Measured and not taken | Cheaper, at US$0.0131 a record | Flagged only 1 of the 5 date errors, and invented a value in another run |
+| Checking, provenance reading, groupings, translation | gpt-5.4 | Tool calling and the twelve languages in one model | Provenance links: a model judge found 31 of 31 supported |
+| Visitor answers (Echo) | gpt-5.4; gpt-5.4-mini in the production estimate | The cheaper model takes over when it scores as well on the frozen visitor question set | 49 of 49 answered, groundedness 4.91 of 5, half of answers within 2.5 seconds |
 | Retrieval | text-embedding-3-large | The best multilingual retrieval of the three OpenAI embedding models (MIRACL 54.9) | Serves both search services |
-| Rights (Cachet) | No model | A legal decision must give the same answer every time | 66 of 501 works left for a person's judgement, 13.17% (22 October 2026) |
-| Voice | Azure AI Speech | Recognition and read-aloud in twelve languages, with no audio kept | 23 of 24 spoken questions recognised; first sound of the answer a median 4.03 seconds after the question (27 October 2026) |
+| Rights (Cachet) | No model | A legal decision must give the same answer every time | 66 of 501 works left for a person's judgement, 13.17% |
+| Voice | Azure AI Speech | Recognition and read-aloud in twelve languages, with no audio kept | 23 of 24 spoken questions recognised; first sound of the answer a median 4.03 seconds after the question |
 
 All models run as Data Zone Standard deployments. A European model is adopted when one offers Data Zone Standard with tool calling and image input and matches on the museum's records at equal or lower cost. Fine-tuning was set aside because model weights cannot cite a source, be withdrawn when rights change, or refuse.
 
@@ -331,13 +331,13 @@ Every test set was frozen before its first run, every target was dated before it
 
 | **Test set** | **What it covers** | **Targets** | **Latest result** |
 |---|---|---|---|
-| Cataloguing: 20 records, frozen | Folio's proposals against reference records | At least 70% accepted unchanged, at most 10% rejected, nothing invented, 5 of 5 planted date errors flagged, 20 seconds at the 95th percentile, at most US$0.10 a record | 86.0% accepted unchanged and 4.2% rejected, nothing invented, 5 of 5 flagged, 16.6 seconds, US$0.0334 (21 October 2026) |
-| Visitor questions: 60 in twelve languages | 49 answerable questions and 11 about things outside the collection | Faithful citations, every off-collection question refused, answers without a hand-off, the AI notice on every page, at most US$0.02 an answer | 49 of 49 answered, 11 of 11 refused, none refused wrongly, citations faithful in 100%, the notice on 60 of 60, groundedness 4.91 of 5 (26 October 2026) |
-| Provenance: five objects with known histories, frozen 16 October 2026 | Trace's chains of owners: 25 known links | Known links found, no invented link, 1933 to 1945 flags raised, at least 90% of links supported by their sources | 23 of 25 found, none invented, 4 of 4 flags raised (22 October 2026); 31 of 31 links supported (23 October 2026) |
-| Rights: the full collection of 501 records and the pinned rule tests | Cachet's decisions | At most 15% left for a person | 66 of 501, 13.17% (22 October 2026) |
-| Publication boundary | Every public document against a Published event; withdrawals | No leak; withdrawal within 60 seconds | No leak in 453 documents; five of five within 60 seconds, median 18.2 seconds (20 October 2026) |
-| Load | Twenty visitors asking at once | 8 seconds at the 95th percentile, no errors | 5.97 seconds, no errors (23 October 2026) |
-| Voice | Twelve languages, two rounds each | Recognition, language detection, time to first sound | 23 of 24 recognised, 22 of 24 languages detected, median 4.03 seconds (27 October 2026) |
+| Cataloguing: 20 records, frozen | Folio's proposals against reference records | At least 70% accepted unchanged, at most 10% rejected, nothing invented, 5 of 5 planted date errors flagged, 20 seconds at the 95th percentile, at most US$0.10 a record | 86.0% accepted unchanged and 4.2% rejected, nothing invented, 5 of 5 flagged, 16.6 seconds, US$0.0334 |
+| Visitor questions: 60 in twelve languages | 49 answerable questions and 11 about things outside the collection | Faithful citations, every off-collection question refused, answers without a hand-off, the AI notice on every page, at most US$0.02 an answer | 49 of 49 answered, 11 of 11 refused, none refused wrongly, citations faithful in 100%, the notice on 60 of 60, groundedness 4.91 of 5 |
+| Provenance: five objects with known histories, frozen 16 October 2026 | Trace's chains of owners: 25 known links | Known links found, no invented link, 1933 to 1945 flags raised, at least 90% of links supported by their sources | 23 of 25 found, none invented, 4 of 4 flags raised; 31 of 31 links supported |
+| Rights: the full collection of 501 records and the pinned rule tests | Cachet's decisions | At most 15% left for a person | 66 of 501, 13.17% |
+| Publication boundary | Every public document against a Published event; withdrawals | No leak; withdrawal within 60 seconds | No leak in 453 documents; five of five within 60 seconds, median 18.2 seconds |
+| Load | Twenty visitors asking at once | 8 seconds at the 95th percentile, no errors | 5.97 seconds, no errors |
+| Voice | Twelve languages, two rounds each | Recognition, language detection, time to first sound | 23 of 24 recognised, 22 of 24 languages detected, median 4.03 seconds |
 
 Three kinds of evaluator read the results. Foundry's evaluators score groundedness, relevance and coherence: all 48 visitor answers they could check scored 4 or more out of 5. A model judge reads what each of Folio's values and Trace's links claims against its source, which is stricter than the test sets. A rules-only citation check confirmed 43 of the 49 answers, and the other 6 were correct when I read them.
 
@@ -346,12 +346,12 @@ Three kinds of evaluator read the results. Foundry's evaluators score groundedne
 | **What went wrong** | **How it was found** | **What I changed** | **Result** |
 |---|---|---|---|
 | Cataloguing took 30.4 seconds at the 95th percentile, against a target of 20 | The timed test-set runs | Gave each outside lookup its own time limit | 18.4 seconds at the next run, with accuracy held, and 16.6 seconds on 21 October 2026 |
-| A model judge found 10 of 275 live fields holding values that none of the sources held | The judge, reading live drafts | Folio's values are checked against the passages they cite, and the photograph is used only for inscriptions to confirm | 3 of 275 (21 October 2026); the checker and the curator's signature stand before any of them could reach the public |
-| gpt-5.4-mini flagged only 1 of 5 date errors and invented a value | The cataloguing test set | Cataloguing stays on gpt-5.4 | 5 of 5 flagged and nothing invented (21 October 2026) |
-| Provenance links with the wrong role, such as a place where a work was kept read as its owner; a check that only matched names passed all four | A model judge reading what each link claims | A closed list of roles, and a clearer statement of each link's role | 31 of 31 links supported (23 October 2026) |
-| A rights rule keyed on the word dépôt read a donor's ban on lending as a deposit, across hundreds of works | Reading a sample of real records | The deposit field is now read as a place, and a lending ban makes the loan planner answer no | 13.17% of works left for a person's judgement, within the 15% target (22 October 2026) |
-| The guide refused 4 answerable questions | The visitor question set | Corrected the rules behind each wrong refusal | None refused wrongly; 49 of 49 answered (26 October 2026) |
-| At 100,000 tokens a minute, twenty visitors at once hit the cap | The load test | Separate caps from the test: 150,000 a minute for visitors and 50,000 for staff | 5.97 seconds at the 95th percentile, no errors (23 October 2026) |
+| A model judge found 10 of 275 live fields holding values that none of the sources held | The judge, reading live drafts | Folio's values are checked against the passages they cite, and the photograph is used only for inscriptions to confirm | 3 of 275; the checker and the curator's signature stand before any of them could reach the public |
+| gpt-5.4-mini flagged only 1 of 5 date errors and invented a value | The cataloguing test set | Cataloguing stays on gpt-5.4 | 5 of 5 flagged and nothing invented |
+| Provenance links with the wrong role, such as a place where a work was kept read as its owner; a check that only matched names passed all four | A model judge reading what each link claims | A closed list of roles, and a clearer statement of each link's role | 31 of 31 links supported |
+| A rights rule keyed on the word dépôt read a donor's ban on lending as a deposit, across hundreds of works | Reading a sample of real records | The deposit field is now read as a place, and a lending ban makes the loan planner answer no | 13.17% of works left for a person's judgement, within the 15% target |
+| The guide refused 4 answerable questions | The visitor question set | Corrected the rules behind each wrong refusal | None refused wrongly; 49 of 49 answered |
+| At 100,000 tokens a minute, twenty visitors at once hit the cap | The load test | Separate caps from the test: 150,000 a minute for visitors and 50,000 for staff | 5.97 seconds at the 95th percentile, no errors |
 
 ### 6.4 How the assistants are orchestrated
 
@@ -392,14 +392,14 @@ Logs and traces go to Application Insights and one Log Analytics workspace, with
 
 | **Measure** | **Target** | **Measured** |
 |---|---|---|
-| Cataloguing draft time, 95th percentile | 20 seconds or less | 16.6 seconds (21 October 2026) |
-| Twenty visitors asking at once, 95th percentile | 8 seconds or less, no errors | 5.97 seconds, no errors (23 October 2026) |
-| Withdrawal after a rights change | Within 60 seconds | Five of five, median 18.2 seconds (20 October 2026) |
-| Research text in the public index | None | None in 453 documents (20 October 2026) |
+| Cataloguing draft time, 95th percentile | 20 seconds or less | 16.6 seconds |
+| Twenty visitors asking at once, 95th percentile | 8 seconds or less, no errors | 5.97 seconds, no errors |
+| Withdrawal after a rights change | Within 60 seconds | Five of five, median 18.2 seconds |
+| Research text in the public index | None | None in 453 documents |
 | AI notice on answers | Every answer | 1,105 of 1,105 (seven days to 20 October 2026) |
-| Off-collection questions refused | Every one | 11 of 11 (26 October 2026) |
-| Rights left for a person | 15% or less | 13.17% (22 October 2026) |
-| Model cost of a catalogue draft | US$0.10 or less | US$0.0227 (22 October 2026) |
+| Off-collection questions refused | Every one | 11 of 11 |
+| Rights left for a person | 15% or less | 13.17% |
+| Model cost of a catalogue draft | US$0.10 or less | US$0.0227 |
 | Model cost of a typed visitor answer | US$0.02 or less | US$0.0086 (20 to 22 October 2026) |
 
 ### 7.3 Resilience patterns
@@ -496,7 +496,7 @@ Every push runs lint checks, the offline test suites twice with the network bloc
 
 ### 9.4 Tests
 
-The repository holds 80 offline test suites (23 November 2026), which run without Azure, a model or a network, using fakes. They cover the assistants' tools and rules, each writer's allowed event types, the rights rules, the publishing rule and its compensation, the guide's checks in each language, and the templates' parameters. The evaluation runs in section 6.2 sit on top of them.
+The repository holds 80 offline test suites, which run without Azure, a model or a network, using fakes. They cover the assistants' tools and rules, each writer's allowed event types, the rights rules, the publishing rule and its compensation, the guide's checks in each language, and the templates' parameters. The evaluation runs in section 6.2 sit on top of them.
 
 ## 10. Coverage of the museum's requirements
 
@@ -504,19 +504,19 @@ The repository holds 80 offline test suites (23 November 2026), which run withou
 
 | **The museum's requirement** | **How Lantern meets it** | **Evidence** |
 |---|---|---|
-| A cataloguing assistant that proposes metadata from images and archives and links authorities, recommending to curators | Folio reads the photograph and the record, proposes each field from a cited source, links makers to the museum's authority list and consults the national catalogue; a curator decides | 86.0% accepted unchanged, nothing invented, 5 of 5 date errors flagged (21 October 2026) |
-| A provenance research assistant that traces ownership chains across archives and databases, recommending | Trace reads the archive notes and the national catalogue, cites and grades each link, and flags gaps touching 1933 to 1945 for a person to read before publication | 23 of 25 known links, none invented, 4 of 4 flags (22 October 2026) |
-| A rights and licensing assistant that decides publishable rights per object and manages licences, acting within policy | Cachet's rule table decides text and photograph rights per object and issues open-access licences; the rights officer signs paid licences and owns the exceptions | 501 works decided, 13.17% left for a person; a paid licence from request to signed invoice (26 October 2026) |
-| A visitor guide that answers from validated data in 12 languages and refuses beyond it | Echo answers only from the public index, checks each answer against its citations and refuses beyond the collection, typed or spoken | 49 of 49 answered, 11 of 11 refused, groundedness 4.91 of 5 (26 October 2026) |
-| An exhibition planning assistant that suggests groupings and loan feasibility, assisting | Maquette groups works by meaning and rates each loan GO, CONDITIONAL or NO with its reasons, and writes nothing | Groupings shown live (21 October 2026) |
+| A cataloguing assistant that proposes metadata from images and archives and links authorities, recommending to curators | Folio reads the photograph and the record, proposes each field from a cited source, links makers to the museum's authority list and consults the national catalogue; a curator decides | 86.0% accepted unchanged, nothing invented, 5 of 5 date errors flagged |
+| A provenance research assistant that traces ownership chains across archives and databases, recommending | Trace reads the archive notes and the national catalogue, cites and grades each link, and flags gaps touching 1933 to 1945 for a person to read before publication | 23 of 25 known links, none invented, 4 of 4 flags |
+| A rights and licensing assistant that decides publishable rights per object and manages licences, acting within policy | Cachet's rule table decides text and photograph rights per object and issues open-access licences; the rights officer signs paid licences and owns the exceptions | 501 works decided, 13.17% left for a person; a paid licence from request to signed invoice |
+| A visitor guide that answers from validated data in 12 languages and refuses beyond it | Echo answers only from the public index, checks each answer against its citations and refuses beyond the collection, typed or spoken | 49 of 49 answered, 11 of 11 refused, groundedness 4.91 of 5 |
+| An exhibition planning assistant that suggests groupings and loan feasibility, assisting | Maquette groups works by meaning and rates each loan GO, CONDITIONAL or NO with its reasons, and writes nothing | Groupings shown live |
 | A curatorial workbench for validation | The Workbench: queue, in-trays, three lanes per record and decision forms, in French and English | Used for every decision in my trial |
-| A visitor agent constrained to the validated corpus, with refusal | Two search services, and a guide identity that reads only the public one | No role on research or the event store; no leak in 453 documents (20 October 2026) |
-| A rights engine in the loop for every published asset | Nothing publishes without Cachet's clearance, and a rights change withdraws the copy | Five of five withdrawals within 60 seconds (20 October 2026) |
+| A visitor agent constrained to the validated corpus, with refusal | Two search services, and a guide identity that reads only the public one | No role on research or the event store; no leak in 453 documents |
+| A rights engine in the loop for every published asset | Nothing publishes without Cachet's clearance, and a rights change withdraws the copy | Five of five withdrawals within 60 seconds |
 | Curator sign-off for all metadata | Only a named curator moves a record past Proposed, and only the publishing sequence publishes | Assistants are refused every person's event, pinned by tests |
 | Strict grounding and hallucination testing | Frozen test sets, Foundry's evaluators, model judges and release gates | Section 6.2 |
-| Copyright checks per asset | Per asset, text and photograph apart, with the rule named in every decision | 501 works decided (22 October 2026) |
-| Accessibility for the visitor channel | A plain web page with text and voice, twelve languages and Arabic right to left | Automated accessibility audit: 100 (20 October 2026) |
-| GDPR for visitor interactions | Anonymous visitors, a salted hash instead of text, a 30-day log and EU residency | Impact assessment drafted (28 October 2026) |
+| Copyright checks per asset | Per asset, text and photograph apart, with the rule named in every decision | 501 works decided |
+| Accessibility for the visitor channel | A plain web page with text and voice, twelve languages and Arabic right to left | Automated accessibility audit: 100 |
+| GDPR for visitor interactions | Anonymous visitors, a salted hash instead of text, a 30-day log and EU residency | Impact assessment drafted |
 
 ### 10.2 What the pilot adds
 

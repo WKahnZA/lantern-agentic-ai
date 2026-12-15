@@ -117,8 +117,7 @@ def open_licence_refs() -> set[str]:
 
 # ----------------------------------------------------------------------------- choosing
 def eligible(ref: str, st: dict, open_refs: set[str]) -> tuple[int, str]:
-    """0 = not eligible (reason) · 1 = open-licence photograph (show it on stage) · 2 = photograph with reserved rights (staff
-    consultation copy: fine for a rehearsal, not for the object opened in front of the judges or in the deck).
+    """0 = not eligible (reason) · 1 = open-licence photograph (show it on stage) · 2 = photograph with reserved rights.
     Completeness is what Folio needs, not a full record: a title, and at least two of author / date / description-or-history
     — a missing description is a good demonstration (the assistant drafts one from the fields and says so)."""
     rec = st["record"]
@@ -240,8 +239,8 @@ def restore(container, dry_run: bool) -> None:
     Every object whose Folio proposal was written for the pool (MetadataProposed with payload.demo_pool) comes back, dated
     by that proposal. Entries of the current file that the register knows are kept (an --add of an object that was already
     proposed leaves no mark); entries the register does not know (test fixtures) are dropped. Writes nothing to the register.
-    Added 12 Oct 2026: a test had written its fixture over data/demo/demo-set.json, so --prepare saw no ready object and
-    looked for fresh ones - and every eligible object had already been proposed."""
+    Added: a test had written its fixture over data/demo/demo-set.json, so --prepare saw no ready object and looked for fresh
+    ones - and every eligible object had already been proposed."""
     by_obj = all_events(container)
     open_refs = open_licence_refs()
     pool = load_pool()

@@ -1,4 +1,4 @@
-﻿# visitor-voice.ps1 (26 Oct 2026, unit 69): the guide's voice on the visitor page - on or off, in one command.
+﻿# visitor-voice.ps1: the guide's voice on the visitor page - on or off, in one command.
 #   -State on   VOICE=on, and the two Speech settings the page needs: SPEECH_ENDPOINT (the Foundry resource's own address, from its
 #               custom subdomain) and SPEECH_RESOURCE_ID (its id - the Entra token's form names it). The page calls Speech with its
 #               own identity: run role-assignments.ps1 first.

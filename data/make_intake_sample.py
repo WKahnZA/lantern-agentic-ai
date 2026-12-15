@@ -1,8 +1,8 @@
-"""make_intake_sample.py - unit 46 (20 Oct 2026): the input for the bulk intake's acceptance check on the Import page.
+"""make_intake_sample.py: the input for the bulk intake's acceptance check on the Import page.
 
-Real records from the Joconde open data (the dev box's working copy, data/data/raw/joconde.parquet - joconde_curate.py downloads it),
-written exactly as the open export is published: ';' separators, UTF-8 with a BOM, the open-data column labels. A few of them get
-their photographs from POP, named by inventory number ('2019.3.1.jpg', '2019.3.1_2.jpg'), in photos.zip. Nothing here is made up:
+Real records from the Joconde open data (a workstation's working copy, data/data/raw/joconde.parquet - joconde_curate.py downloads
+it), written exactly as the open export is published: ';' separators, UTF-8 with a BOM, the open-data column labels. A few of them
+get their photographs from POP, named by inventory number ('2019.3.1.jpg', '2019.3.1_2.jpg'), in photos.zip. Nothing here is made up:
 every value is the record's own; a record is picked at random (a fixed seed) among those with an inventory number and a title.
 
     python data/make_intake_sample.py                       -> data/data/intake-sample/export.csv (+ photos.zip)

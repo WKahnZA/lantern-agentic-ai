@@ -1,18 +1,17 @@
-"""m3_sample_count.py - Lantern (sample museum: MNAR) - rights rule v0.5.3 counted offline on the real records read
-(16 October 2026)
+"""m3_sample_count.py - Lantern (sample museum: MNAR) - rights rule counted offline on the real records read
 
-What it counts: the 69 of the 155 works that rule v0.5.2 sends to a person (UNDETERMINED, R6) whose national-catalogue notices
-were read on 13 and 14 Oct (docs/rights-155-sample-2026-10-13.md; docs/design-notes/m3-judgement-sample-2026-10-14.md). The
+What it counts: the 69 of the 155 works that rule sends to a person (UNDETERMINED, R6) whose national-catalogue notices
+were read on 13. The
 records are data/fixtures/rights_155_sample.json: author and date verbatim from the curation sheet, « Précisions sur l'auteur »
-and « Période de création » as the two notes quote them. Each record is decided twice by the repo's own rule - v0.5.2's reading
-(cachet_core.READ_AGAIN = False) and v0.5.3's - and the count is printed: how many v0.5.3 decides, how, and why each other one
+and « Période de création » as the two notes quote them. Each record is decided twice by the repo's own rule - 's reading
+(cachet_core.READ_AGAIN = False) and 's - and the count is printed: how many decides, how, and why each other one
 stays with a person.
 
-This is a SAMPLE count, not M3. M3 is measured on the loaded records by the dev box's read-only dry run
+This is a SAMPLE count, not M3. M3 is measured on the loaded records by a workstation's read-only dry run
 (python data\\redecide_rights.py - its M3 line). The notes' own readings (note_verdict) are shown beside the rule's, never counted.
 
 Repo root, offline (standard library + the rule; no Azure, no network):
-    python data\\m3_sample_count.py              the 69, one line each, then the count ("hold": decisions page 3b)
+    python data\\m3_sample_count.py              the 69, one line each, then the count
     python data\\m3_sample_count.py --flag       the same with the 1926-1955 deaths decided public domain and flagged
     python data\\m3_sample_count.py --selftest   offline checks
 """
@@ -40,7 +39,7 @@ def record(r: dict) -> dict:
 
 
 def decide_both(r: dict, today: datetime.date, mpf: str = "hold") -> tuple[cachet_core.Decision, cachet_core.Decision]:
-    """(v0.5.2's decision, v0.5.3's) on the record - the module switches are put back whatever happens."""
+    """On the record - the module switches are put back whatever happens."""
     old = cachet_core.READ_AGAIN, cachet_core.MORT_POUR_LA_FRANCE
     try:
         cachet_core.READ_AGAIN = False

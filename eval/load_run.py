@@ -28,7 +28,7 @@ CACHE = "bypass"
 
 
 def headers_for(worker: int, cache: str | None = None) -> dict:
-    """v1.1: one User-Agent per worker (separate visitors); the cache bypass unless --cache use."""
+    """one User-Agent per worker (separate visitors); the cache bypass unless --cache use."""
     h = {"User-Agent": f"echo-load/1.0 visitor-{worker}"}
     if (cache or CACHE) == "bypass":
         h["X-Echo-Cache"] = "bypass"

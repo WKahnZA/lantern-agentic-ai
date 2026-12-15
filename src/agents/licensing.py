@@ -1,9 +1,7 @@
-"""licensing.py - Lantern (sample museum: MNAR) - Cachet v1: the licence tiers, as rules (tracker E-05b; design note
-docs/design-notes/revenue-path-licences-loans.md section 2).
+"""licensing.py - Lantern (sample museum: MNAR) - Cachet: the licence tiers, as rules.
 
-The brief's line for the Rights & Licensing agent has two verbs: it *determines* rights (cachet_core.decide - the rules R0-R6) and it
-*manages licences*. This module is the second verb: given a request to use an image of an object, and the rights decision the agent
-already took for that object, it answers by rule which TIER the request falls in, what the licence would say, and who acts:
+The rules R0-R6) and it *manages licences*. This module is the second verb: given a request to use an image of an object, and the rights decision
+the agent already took for that object, it answers by rule which TIER the request falls in, what the licence would say, and who acts:
 
     OPEN_ACCESS        public-domain work + a photograph the museum may give away (open-licence list, or its own photograph cleared)
                        + a non-commercial use  ->  free, with the credit line; THE ASSISTANT ISSUES IT (L3 - acts within policy: the
@@ -13,18 +11,17 @@ already took for that object, it answers by rule which TIER the request falls in
     REFERRED           an in-copyright work  ->  no licence from the museum; the requester is referred to the rights holder's society
                        (ADAGP for most French artists); the record text may still be quoted (Licence Ouverte)
     NEEDS_DEPOSITOR    a deposited work, any use but open access  ->  reproduction licences are the owner's to grant under the deposit
-                       agreement; the request is referred to the owner (v0.2, 13 Oct 2026: open access is unaffected by a deposit)
+                       agreement; the request is referred to the owner (open access is unaffected by a deposit)
     NEEDS_CONSENT      an identifiable person in the photograph  ->  blocked until that person's consent
     NOT_LICENSABLE     no rights decision yet, an undetermined status, a photograph whose own rights are not cleared (a third party's,
                        or the museum's reserved staff copy) - with the reason; the record text stays free under Licence Ouverte
 
-v0.3 (19 Oct 2026, unit 42): WHO HOLDS EACH PHOTOGRAPH'S RIGHTS. A photograph attached to a record (MediaAttached) states its
-rights holder - the museum's own studio, an open licence, a third party, or unknown - and the museum's photography policy, a
-setting the museum supplies (MUSEUM_PHOTO_POLICY: "studio-owned" = photographs by our studio are museum-owned; "case-by-case",
-the default = each photograph is cleared by a person). photo_rights() reads the two; Cachet records the result on its rights
-decision (media_rights_holder, media_cleared), so every reader below keeps one test. A museum-owned photograph of a PUBLIC-DOMAIN
-work is licensable as an image service: a faithful reproduction of a public-domain work of visual art carries no new copyright
-(Directive (EU) 2019/790, art. 14), so what the museum supplies is its file and its terms. In copyright, a deposit and a person's
+WHO HOLDS EACH PHOTOGRAPH'S RIGHTS. A photograph attached to a record (MediaAttached) states its rights holder - the museum's own studio, an open
+licence, a third party, or unknown - and the museum's photography policy, a setting the museum supplies (MUSEUM_PHOTO_POLICY: "studio-owned" =
+photographs by our studio are museum-owned; "case-by-case", the default = each photograph is cleared by a person). photo_rights reads the two;
+Cachet records the result on its rights decision (media_rights_holder, media_cleared), so every reader below keeps one test. A museum-owned
+photograph of a PUBLIC-DOMAIN work is licensable as an image service: a faithful reproduction of a public-domain work of visual art carries no new
+copyright (Directive (EU) 2019/790, art. 14), so what the museum supplies is its file and its terms. In copyright, a deposit and a person's
 consent keep their tiers.
 
 Pure functions, no Azure, no model: tested offline (src/agents/tests/test_licensing.py). The money is the museum's own rate card
@@ -45,7 +42,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 RATE_CARD_FILE = os.path.join(REPO_ROOT, "data", "fixtures", "licence-rate-card.json")
 RULE_VERSION = "licensing-policy-v0.3-2026-10-19"   # v0.3 (19 Oct, with Cachet v0.6): the photograph's rights holder (photo_rights); museum-owned photographs as an image service
-# v0.2 line kept: RULE_VERSION = "licensing-policy-v0.2-2026-10-13"   # v0.2 (13 Oct, with Cachet v0.5): a deposit is read from the rights decision (basis.deposit, or an old BLOCKED_DEPOT); open access is unaffected by it, any other use goes to the owner
+# Earlier version lines, kept because some tests check this history.
+# v0.2 line kept: RULE_VERSION = "licensing-policy-v0.2-2026-10-13"
 AGENT_ID = "cachet"
 ACTOR = {"type": "agent", "id": AGENT_ID, "display": "Cachet - assistant droits et licences (niveau 3)"}
 CREDIT_LINE = "Musée National des Arts Réunis"
@@ -123,8 +121,8 @@ def names_open_licence(text) -> bool:
 def photo_rights(media: dict | None, policy: str = "case-by-case", studio: str = "") -> dict:
     """Who holds one photograph's rights, and is it cleared for the museum to give or license? `media`: the latest MediaAttached
     payload (None = no photograph). holder: museum | open_licence | third_party | unknown | none. The holder the intake recorded
-    wins; a photograph attached before v0.3 is read from its licence (an open one named) or its credit (the studio's). An "open
-    licence" that names none is unknown. Cleared: an open licence always; the museum's own studio only under "studio-owned"."""
+    wins; a photograph attached is read from its licence (an open one named) or its credit (the studio's). An "open licence"
+    that names none is unknown. Cleared: an open licence always; the museum's own studio only under "studio-owned"."""
     if not media:
         return {"holder": "none", "cleared": False, "licence": "", "credit": "", "why": "no photograph attached"}
     lic, credit = str(media.get("licence") or "").strip(), str(media.get("credit") or "").strip()

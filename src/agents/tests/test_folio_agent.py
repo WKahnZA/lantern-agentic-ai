@@ -1,4 +1,4 @@
-"""Offline tests for Folio in Foundry Agent Service (src/agents/folio_agent.py + folio_core v0.6.0) - no Azure, no model, no network.
+"""Offline tests for Folio in Foundry Agent Service (src/agents/folio_agent.py + folio_core) - no Azure, no model, no network.
 Run: python src/agents/tests/test_folio_agent.py
 
 Pins what option B promises:
@@ -9,9 +9,9 @@ Pins what option B promises:
   4. a hosted agent that cannot be built - or fails at run time - never stops a proposal: the direct route answers and the
      proposal says `runtime: direct`; when the hosted route answers, the proposal says `runtime: foundry-agent:<id>`;
   5. the registration dry run prints the definition and touches nothing;
-  6. (13 Oct 2026 night) the LIVE host can take the agent route: its image installs azure-ai-projects, pinned inside the range
-     the Agent Framework accepts, and infra/register-agents.ps1 puts on the host the names folio_agent.py reads
-     (FOLIO_AGENT_NAME - 2.x agents by name - and FOUNDRY_PROJECT_ENDPOINT). An image without the library still answers (direct).
+  6. The LIVE host can take the agent route: its image installs azure-ai-projects, pinned inside the range the Agent Framework
+     accepts, and infra/register-agents.ps1 puts on the host the names folio_agent.py reads (FOLIO_AGENT_NAME - 2.x agents by name -
+     and FOUNDRY_PROJECT_ENDPOINT). An image without the library still answers (direct).
 Fake modules stand in for agent_framework and azure.identity (sys.modules), as test_echo does for the search SDK.
 """
 import asyncio, io, json, os, sys, types, contextlib
@@ -204,24 +204,24 @@ _fo = FakeOpenAI(_replies())
 _hr = fa.HostedRun(fv.INSTRUCTIONS + "\n\n=== DONNÉES DE CETTE NOTICE (fournies par le système) ===\nNotice brute (JSON) : {}", _tools, client_factory=lambda: _fo)
 _res = asyncio.run(_hr.run("Propose la notice améliorée pour l'objet T-0001."))
 _ref = {"agent_reference": {"name": "Folio", "type": "agent_reference"}}
-check("v0.3 hosted() is on with FOLIO_AGENT_NAME and the runtime names the agent", fa.hosted() is True and fa.AGENT_ID == "Folio")
-check("v0.3 the run: the agent is referenced by name on every call, on one conversation; the first message carries this notice's data and the request (not the standing text)",
+check("hosted is on with FOLIO_AGENT_NAME and the runtime names the agent", fa.hosted() is True and fa.AGENT_ID == "Folio")
+check("the run: the agent is referenced by name on every call, on one conversation; the first message carries this notice's data and the request (not the standing text)",
       len(_fo.created) == 2 and all(c["extra_body"] == _ref and c["conversation"] == "conv_1" for c in _fo.created)
       and "DONNÉES DE CETTE NOTICE" in _fo.created[0]["input"] and "T-0001" in _fo.created[0]["input"] and fv.INSTRUCTIONS[:200] not in _fo.created[0]["input"])
 _out = _fo.created[1]["input"]
-check("v0.3 a function_call is run HERE with the code's own tool (recorded for the Workbench) and returned on the same conversation",
+check("a function_call is run HERE with the code's own tool (recorded for the Workbench) and returned on the same conversation",
       isinstance(_out, list) and _out[0]["type"] == "function_call_output" and _out[0]["call_id"] == "call_1"
       and json.loads(_out[0]["output"]) == json.loads(json.dumps(fa.tools.normalise_date("vers 1650"), default=str)) and len(_calls) == 1 and _calls[0]["tool"] == "normalise_date")
-check("v0.3 the answer comes back as .text; the conversation is kept (the portal's evidence)", _res.text == ANSWER and _fo.convs == ["conv_1"])
+check("the answer comes back as .text; the conversation is kept (the portal's evidence)", _res.text == ANSWER and _fo.convs == ["conv_1"])
 _fo.replies.append(_Obj(output=[], output_text=ANSWER))
 _res2 = asyncio.run(_hr.run("Ta réponse n'était pas un JSON valide."))
-check("v0.3 the JSON retry continues the same conversation without repeating the data", _res2.text == ANSWER and _fo.created[2]["conversation"] == "conv_1"
+check("the JSON retry continues the same conversation without repeating the data", _res2.text == ANSWER and _fo.created[2]["conversation"] == "conv_1"
       and _fo.created[2]["input"] == "Ta réponse n'était pas un JSON valide.")
 try:
     asyncio.run(_hr.run(object())); _pic = False
 except TypeError:
     _pic = True
-check("v0.3 a picture message is refused (text only) - folio_core retries the same route with text", _pic)
+check("a picture message is refused (text only) - folio_core retries the same route with text", _pic)
 # the whole route through propose(): a fake azure.ai.projects whose client is the fake OpenAI client
 _fo2 = FakeOpenAI(_replies())
 _proj = types.ModuleType("azure.ai.projects")
@@ -234,7 +234,7 @@ log = install_fakes(); fa, fv = fresh_modules()
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     data, _, _ = asyncio.run(fv.propose(dict(NOTICE)))
-check("v0.3 through propose(): the hosted route answers by name and the proposal says runtime foundry-agent:Folio; no framework client was built",
+check("through propose: the hosted route answers by name and the proposal says runtime foundry-agent:Folio; no framework client was built",
       data["runtime"] == "foundry-agent:Folio" and len(_fo2.created) == 2 and all(lbl != "foundry" for lbl, _ in log["clients"])
       and "Responses + agent_reference 'Folio'" in buf.getvalue())
 sys.modules["azure.ai.projects"] = None                       # an image built without the library (requirements-host.txt names it)
@@ -242,7 +242,7 @@ log = install_fakes(); fa, fv = fresh_modules()
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     data, _, _ = asyncio.run(fv.propose(dict(NOTICE)))
-check("v0.3 without azure-ai-projects (an image built without it): one line says so and the direct route answers",
+check("without azure-ai-projects (an image built without it): one line says so and the direct route answers",
       data["runtime"] == "direct" and "azure-ai-projects is not installed here" in buf.getvalue())
 sys.modules.pop("azure.ai.projects", None); os.environ.pop("FOLIO_AGENT_NAME", None)
 
@@ -272,16 +272,16 @@ try:
     _defn, _cls, _kind, _used = fa._agent_definition(fa.definition()); _err = None
 except Exception as e:
     _defn, _cls, _kind, _used, _err = None, None, None, None, e
-check("v0.4 the definition builds with the 2.x models (the dev box's 13 Oct failure)", _err is None and _cls == "PromptAgentDefinition")
-check("v0.4 tools are FunctionTool - name, description, parameters at the top level, strict off (optional fields stay optional)",
+check("the definition builds with the 2.x models (a workstation's failure)", _err is None and _cls == "PromptAgentDefinition")
+check("tools are FunctionTool - name, description, parameters at the top level, strict off (optional fields stay optional)",
       _err is None and _kind == "FunctionTool" and len(_defn.tools) == 4 and all(isinstance(x, FunctionTool) and x.strict is False for x in _defn.tools)
       and [x.name for x in _defn.tools] == [f.__name__ for f in fa.tools.TOOLS])
-check("v0.4 the definition carries model, instructions and tools only - name and description go to the version",
+check("the definition carries model, instructions and tools only - name and description go to the version",
       _err is None and _used == ["instructions", "model", "tools"] and _defn.model == fa.definition()["model"])
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     fa.register(dry_run=True)
-check("v0.4 the dry run reports the definition class and touches nothing", "definition class PromptAgentDefinition" in buf.getvalue() and "could not be built" not in buf.getvalue())
+check("the dry run reports the definition class and touches nothing", "definition class PromptAgentDefinition" in buf.getvalue() and "could not be built" not in buf.getvalue())
 for _k in ("azure.ai.projects", "azure.ai.projects.models"):
     sys.modules.pop(_k, None)
 
@@ -313,7 +313,7 @@ if _ra:
           and "FOLIO_AGENT_NAME=" in _ra and "FOUNDRY_PROJECT_ENDPOINT=" in _ra and "--remove-env-vars" in _ra)
 os.environ.pop("FOLIO_AGENT_ID", None); os.environ["FOLIO_AGENT_NAME"] = "Folio"
 install_fakes(); fa, fv = fresh_modules()
-check("FOLIO_AGENT_NAME=Folio alone (what register-agents.ps1 v2 leaves on the host): the route is on and a proposal's runtime reads foundry-agent:Folio",
+check("FOLIO_AGENT_NAME=Folio alone: the route is on and a proposal's runtime reads foundry-agent:Folio",
       fa.hosted() is True and f"foundry-agent:{fa.AGENT_ID}" == "foundry-agent:Folio")
 os.environ.pop("FOLIO_AGENT_NAME", None)
 

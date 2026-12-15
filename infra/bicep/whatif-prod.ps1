@@ -163,7 +163,7 @@ $env:MUSEUM_WORKBENCH_CLIENT_ID = $WorkbenchClientId
 $env:MUSEUM_MONTHLY_BUDGET = "$Budget"
 $env:MUSEUM_BUDGET_START = (Get-Date -Day 1).ToString("yyyy-MM-01")
 $env:MUSEUM_DEPLOY_APPS = "false"
-$env:MUSEUM_HUB_VNET_ID = ""   # unit 55: no hub in the what-if (the Workbench's private zone is linked to the solution VNet only)
+$env:MUSEUM_HUB_VNET_ID = ""   # no hub in the what-if (the Workbench's private zone is linked to the solution VNet only)
 # the AI Gateway's project URLs and keys come from the Foundry portal after the deployment - empty in the what-if (before the portal step)
 $env:MUSEUM_AIGW_VISITOR_URL = ""
 $env:MUSEUM_AIGW_STAFF_URL = ""

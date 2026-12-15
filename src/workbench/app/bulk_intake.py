@@ -1,4 +1,4 @@
-"""bulk_intake.py - unit 46 (20 Oct 2026): bulk intake, the museum's own export in, as the one-object intake would write it.
+"""bulk_intake.py: bulk intake, the museum's own export in, as the one-object intake would write it.
 
 One engine, two ways in (docs/bulk-intake.md):
     the Workbench's Import page (small batches, up to BULK_PAGE_MAX_ROWS rows): upload, dry run, confirm, load;

@@ -3,8 +3,8 @@
 // per caller (the budget proof; sized by the crowd test; since each key its own cap, the caps together within the
 // model deployment). Each caller has its own subscription; its key is written
 // straight into Key Vault by the deployment (never an output, never a file). Logs go to Log Analytics.
-// The research-sources facade (unit 14: allowed sites only) is added by infra/add-source-facade.ps1 as a deployment step.
-// Unit 57 (21 Oct 2026): this instance is also Foundry's AI Gateway, enabled in the Foundry portal after the deployment (no Bicep or CLI
+// The research-sources facade (allowed sites only) is added by infra/add-source-facade.ps1 as a deployment step.
+// this instance is also Foundry's AI Gateway, enabled in the Foundry portal after the deployment (no Bicep or CLI
 // step is documented). Hence an inbound private endpoint (the Foundry resource has no public access); the logging rule on every API,
 // the one the AI Gateway creates included; and, once the gateway is in force, the per-key subscriptions suspended - the projects'
 // limits take their place - with Key Vault's gateway keys holding the projects' keys.
@@ -15,7 +15,7 @@ param publisherName string
 param publisherEmail string
 param subnetId string
 param openAiEndpoint string
-@description('Tokens a minute for the visitor guide\'s key (caller-visitor), its own counter (unit 24b).')
+@description('Tokens a minute for the visitor guide\'s key (caller-visitor), its own counter.')
 param visitorTokensPerMinute int
 @description('Tokens a minute for every other key together (caller-agents), one shared counter.')
 param staffTokensPerMinute int
@@ -28,15 +28,15 @@ param keyVaultName string
 @minValue(1)
 param units int = 1
 // BEGIN
-@description('Unit 57: an inbound private endpoint - the AI Gateway needs API Management privately reachable when the Foundry resource has no public access (Microsoft Learn). On by default (main.bicep: gatewayPrivateEndpoint).')
+@description('An inbound private endpoint - the AI Gateway needs API Management privately reachable when the Foundry resource has no public access (Microsoft Learn). On by default (main.bicep: gatewayPrivateEndpoint).')
 param privateEndpoint bool = true
 param peSubnetId string
 @description('The private DNS zone privatelink.azure-api.net (network.bicep).')
 param dnsZoneId string
-@description('Unit 57: the AI Gateway is in force (main.bicep: aiGatewayUrls and aiGatewayKeys set) - the per-key subscriptions are suspended and Key Vault\'s gateway keys hold the projects\' keys.')
+@description('The AI Gateway is in force (main.bicep: aiGatewayUrls and aiGatewayKeys set) - the per-key subscriptions are suspended and Key Vault\'s gateway keys hold the projects\' keys.')
 param projectsInForce bool = false
 @secure()
-@description('Unit 57: the projects\' AI Gateway keys { visitor, staff } from the Foundry portal; written into Key Vault as the apps\' gateway keys while projectsInForce. Never an output.')
+@description('The projects\' AI Gateway keys { visitor, staff } from the Foundry portal; written into Key Vault as the apps\' gateway keys while projectsInForce. Never an output.')
 param projectKeys object = {}
 // END
 

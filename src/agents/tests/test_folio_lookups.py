@@ -1,4 +1,4 @@
-"""Offline tests for Folio v0.8.2 (unit 29, 19 Oct 2026; M7: Folio p95 <= 20 s - measured 30.4 s, of which the lookups 15.1 s at p95):
+"""Offline tests for Folio:
 each lookup that leaves the machine has its own limit (FOLIO_LOOKUP_TIMEOUT_S, default 4 s) and all of them a total (FOLIO_LOOKUPS_BUDGET_S,
 default 6 s); no request or retry runs past it; a lookup that runs out of time says "not answered in time" and the fields it would have
 fed follow Folio's gap rules.
@@ -105,14 +105,14 @@ MODE["kind"] = "fast"; CALLS.clear(); ts.JocondeSource._seen.clear()
 (res, used), log = quiet(fv.lookups_for, dict(NOTICE))
 nat = res.get("catalogue_national") or {}
 check("fast: the national catalogue finds its one record, with its citation", (nat.get("match") or {}).get("ref") == "000PE000001" and bool((nat["match"].get("citation") or {}).get("url")))
-check("fast: the lines are v0.8.1's - found, with the holder; no time-limit wording, no status",
+check("fast: the lines are 's - found, with the holder; no time-limit wording, no status",
       line(used, "search_national_catalogue").get("en", "").startswith("national catalogue → found: « Portrait de jeune femme », musée A")
       and "status" not in line(used, "search_national_catalogue") and "not answered in time" not in json.dumps(used, ensure_ascii=False))
-check("fast: the lines in v0.8.1's order - authority, dating, comparable objects, national catalogue",
+check("fast: the lines in 's order - authority, dating, comparable objects, national catalogue",
       [u["tool"] for u in used] == ["lookup_authority", "normalise_date", "find_similar_objects", "search_national_catalogue"])
 check("fast: nothing timed out; each lookup timed", fv.LOOKUPS_TIMED_OUT == [] and {"authority_and_date", "similar", "national"} <= set(fv.LOOKUP_TIMES))
 check("fast: one search, no retry (the record is read from the search's own row)", searches() == 1)
-check("fast: every request of the national catalogue is given at most 6 s (as since 5 Oct) and at most the time left",
+check("fast: every request of the national catalogue is given at most 6 s and at most the time left",
       bool(CALLS) and all(0 < c[1] <= 4.0 for c in CALLS))
 check("fast: the research index is asked within the time left (the whole call and each request)",
       bool(SEARCH_KW) and all(0 < SEARCH_KW[-1].get(k, 0) <= 4.0 for k in ("timeout", "connection_timeout", "read_timeout")))
@@ -159,7 +159,7 @@ try:
     limits(4.0, 6.0); MODE["kind"] = "down"; CALLS.clear(); ts.JocondeSource._seen.clear()
     (res, used), _ = quiet(fv.lookups_for, dict(NOTICE))
     check("down, time enough: the one retry is made", searches() == 2)
-    check("down, time enough: said as v0.8.1 said it - not consulted this time, not 'not answered in time'",
+    check("down, time enough: said as before said it - not consulted this time, not 'not answered in time'",
           line(used, "search_national_catalogue").get("en") == "national catalogue → not consulted this time (the source did not answer); nothing proposed from it")
     ft.RETRY_AFTER_S, ft.MIN_ATTEMPT_S = (2.0,), 1.0
     limits(2.0, 3.0); CALLS.clear()
@@ -216,7 +216,7 @@ check("proposal: a gap the model gave no reason for keeps its field's own reason
       P["technique"].get("gap") is True and (P["technique"]["gap_fr"], P["technique"]["gap_en"]) == fv.GAP_REASONS["technique"])
 check("proposal: a field with its own source is untouched", P["title_display"]["value"] == "Portrait de jeune femme")
 T = data.get("timings") or {}
-check('proposal: the timings say which lookup ran out of time, and the limits; the code and the prompt are v0.9.0',
+check('proposal: the timings say which lookup ran out of time, and the limits; the code and the prompt are',
       T.get("lookups_timed_out") == ["national"] and T.get("lookup_limits") == {"each_s": 1.0, "total_s": 1.5} and T.get("code") == "folio-v0.9.0-2026-10-20"
       and fv.PROMPT_VERSION == "folio-v0.9.0-2026-10-20" and T.get("lookups_s", 9) <= 1.55)
 check("proposal: the model is told the national catalogue did not answer in time (in the lookups' results it reads)",

@@ -1,5 +1,10 @@
 # Lantern: agentic AI for records and provenance on Azure
 
+[![ci](https://github.com/WKahnZA/lantern-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/WKahnZA/lantern-agentic-ai/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/WKahnZA/lantern-agentic-ai)](https://github.com/WKahnZA/lantern-agentic-ai/releases)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/WKahnZA/lantern-agentic-ai)
+
 Lantern is for organisations whose experts must describe, prove and explain what they hold. AI assistants draft each record and build its history from cited evidence, an accountable person signs before anything goes out, and a guide explains the signed records to the public. People keep the final say: an assistant only proposes.
 
 This repository is the reference implementation behind the white paper [Lantern: agentic AI for records and provenance on Azure](https://techcommunity.microsoft.com/blog/AzureArchitectureBlog/lantern-agentic-ai-for-records-and-provenance-on-azure/4572947). It implements Lantern for a museum, where it was built and measured. The worked example is the Musée National des Arts Réunis (MNAR), a fictional French national museum whose records are real entries from the French national catalogue, Joconde.
@@ -83,6 +88,8 @@ python run-local.py
 ```
 
 It installs what the apps need (the first time only), loads a sample museum of 16 objects, and opens the Workbench at http://localhost:8001 with a simulated sign-in. The visitor guide runs at http://localhost:8002 with placeholder answers. The sample already holds the assistants' drafts: running the assistants themselves needs Azure.
+
+**Or try it in your browser.** Open it in GitHub Codespaces (the button at the top). The codespace installs everything and starts both apps, and the Workbench opens in a new tab.
 
 **Run the tests.** Every suite is offline: no Azure, no model, no network.
 

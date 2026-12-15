@@ -1,9 +1,9 @@
 """test_licence_time.py: the licence time tile tells the two paths apart.
-E-05b walked live (26 Oct 12:57): the Dashboards' Licensing section read "0.0 h from request to licence (median)" over two licences - the
-open-access one the assistant issued at once (0.0 h) and the rate-card one a person signed (requested 21 Oct 15:24, signed 23 Oct, about
-46.5 h). boards()' pct(xs, 0.5) takes the value at rank int(round(0.5 x (n - 1))), and with two values that is the lower one, so the tile
-read as if every licence were immediate. Offline, with the code as written (main.py's fold, boards, BOARD_SETS and board_list; boards.html
-and board_list.html; i18n.py; eval/licensing_report.py's median), in French and in English:
+Walked live: the Dashboards' Licensing section read "0.0 h from request to licence (median)" over two licences - the open-access one the
+assistant issued at once (0.0 h) and the rate-card one a person signed (requested, signed, about 46.5 h). boards' pct(xs, 0.5) takes the
+value at rank int(round(0.5 x (n - 1))), and with two values that is the lower one, so the tile read as if every licence were immediate.
+Offline, with the code as written (main.py's fold, boards, BOARD_SETS and board_list; boards.html and board_list.html; i18n.py;
+eval/licensing_report.py's median), in French and in English:
   1. two licences (0.0 h by the assistant, 46.5 h by a person) give 0.0 h for the assistant and 46.5 h for a person, each with its count,
      and no figure over both paths;
   2. each tile's list shows its own licences, and its value is that list's median;
@@ -159,7 +159,7 @@ check("the licensing report states the same figure by the same rule: its median_
 check("only this figure changes here: the operator view's other medians keep pct(.., 0.5) (listed for review)",
       '"total_p50_s": pct(runs, 0.5)' in src and '"folio_p50_s": pct(folio_s, 0.5)' in src and "def pct(xs, q):" in src)
 ver = re.search(r'^VERSION = "([^"]+)"', src, re.M).group(1)
-check('the version line: v5.42.10 leads, in French with its no-break spaces, then v5.42.9 unchanged',
+check('the version line: leads, in French with its no-break spaces, then unchanged',
       (ver.startswith("v5.42.10 · 26 Oct 2026 · les licences (unité 70)\u00a0: ")
        or (ver.startswith("v5.42.11 · 26 Oct 2026 · ") and " · v5.42.10 · 26 Oct 2026 · les licences (unité 70)\u00a0: " in ver)) and "«\u00a00,0\u00a0h\u00a0»" in ver.split(" · v5.42.9 · ")[0]
       and ver.index(" · v5.42.9 · 26 Oct 2026 · les licences (unité 68)") < ver.index(" · v5.42.8 · "))

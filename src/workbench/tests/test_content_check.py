@@ -1,4 +1,4 @@
-"""test_content_check.py - Workbench v5.38: the content check at intake.
+"""test_content_check.py - Workbench: the content check at intake.
 Offline: the service is a stand-in transport (no network, no identity). Run from the repository root:
     python src/workbench/tests/test_content_check.py
 """

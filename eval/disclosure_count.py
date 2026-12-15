@@ -1,7 +1,7 @@
-r"""disclosure_count.py - the AI-disclosure count from the guide's own log (tracker L-12; measure M6) - v1.0, 14 Oct 2026 (night, staged).
+r"""disclosure_count.py - the AI-disclosure count from the guide's own log - (night, staged).
 
     python eval\disclosure_count.py                                   the last 24 hours (--since 24h; also 90m, 7d)
-    python eval\disclosure_count.py --from 2026-10-26 --to 2026-10-30   whole days in UTC, both days included
+    python eval\disclosure_count.py -- --to    whole days in UTC, both days included
     python eval\disclosure_count.py --dry-run                         print the query and the az command; ask nothing, write nothing
 
 M6: every answer carries the AI disclosure in the answer's language (EU AI Act art. 50 transparency duty; target 100 %).
@@ -17,7 +17,7 @@ ask(), in the language its log lines name; the answer card prints result.disclos
 in-place fragment show the card for every result; the page's own fall-back carries the disclosure in its hand-off's language.
 An answer the check cannot cover is "not proven" - never counted as disclosed. The evaluation runner's page check (the disclosure
 seen on real pages, eval\echo_score.json) is printed beside it when this machine has a run.
-How: az monitor log-analytics query (checked on Microsoft Learn, 14 Oct 2026: --workspace/-w the workspace GUID, --analytics-query,
+How: az monitor log-analytics query (checked on Microsoft Learn: --workspace/-w the workspace GUID, --analytics-query,
 --timespan ISO 8601; the command comes from the az extension "log-analytics"). The query is written to disclosure_count.kql next
 to the results and passed as @file - never on the command line.
 The workspace: --workspace, else VISITOR_LOG_WORKSPACE_ID, else resolved by name (az monitor log-analytics workspace show -g
@@ -57,7 +57,7 @@ class NotMeasured(Exception):
 
 # ----------------------------------------------------------------------------- the window
 def _utc(text: str, end_of_day: bool) -> datetime.datetime:
-    """'2026-10-26' -> that day 00:00 UTC (with end_of_day, the next day 00:00); '2026-10-26T09:30[:00][Z]' -> that instant, UTC.
+    """'' -> that day 00:00 UTC (with end_of_day, the next day 00:00); '2026-10-26T09:30[:00][Z]' -> that instant, UTC.
     Never the machine's own time zone."""
     t = (text or "").strip().rstrip("Zz")
     for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"):
@@ -101,8 +101,8 @@ def window(since: str | None = None, start: str | None = None, end: str | None =
 
 # ----------------------------------------------------------------------------- the query
 def build_query(window_kql: str, app: str = APP) -> str:
-    """The guide's journal lines (the workbook's own parsing, live since 12 Oct), the page's fall-back lines (the alert's predicate)
-    and the page's tracebacks; one row per kind of answer. A line written twice is counted once (distinct on the event id).
+    """The guide's journal lines (the workbook's own parsing, live), the page's fall-back lines (the alert's predicate) and the page's
+    tracebacks; one row per kind of answer. A line written twice is counted once (distinct on the event id).
     Returns no text of any line - only codes, languages, versions and counts."""
     if not _NAME.fullmatch(app or ""):
         raise ValueError(f"not a container app name: {app!r}")
@@ -537,7 +537,7 @@ def count(rows: list, built: dict) -> dict:
 
 
 def runner_check(path: str) -> dict | None:
-    """The evaluation runner's page check (v1.4+): the disclosure seen on each page, in the language the guide answered in."""
+    """The evaluation runner's page check: the disclosure seen on each page, in the language the guide answered in."""
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)

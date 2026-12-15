@@ -83,7 +83,7 @@ def ins(**kw):
 I = fv.INSTRUCTIONS
 r11, r12, r16 = I[I.index("11. Si une photographie"):I.index("12. Les autres")], I[I.index("12. Les autres"):I.index("13. Catalogue")], I[I.index('16. "inscription"'):I.index("Réponds UNIQUEMENT")]
 defn = folio_agent.definition()
-check('v0.8.0, now v0.9.0: the prompt version is folio-v0.9.0-2026-10-20 and the Foundry definition registered from the code carries these instructions and that version; rule 11 lets the photograph give the inscription under rule 16 and nothing else - never the description, the keywords, the subject, the technique, the dimensions, the period or the school, and never the author, the date or the title; a signature or a date read is transcribed and only a person, the curator, may use it; rule 12: the inscription from the photograph under rule 16, nothing else from it',
+check('now the prompt version is folio-- and the Foundry definition registered from the code carries these instructions and that version; rule 11 lets the photograph give the inscription under rule 16 and nothing else - never the description, the keywords, the subject, the technique, the dimensions, the period or the school, and never the author, the date or the title; a signature or a date read is transcribed and only a person, the curator, may use it; rule 12: the inscription from the photograph under rule 16, nothing else from it',
       fv.PROMPT_VERSION == "folio-v0.9.0-2026-10-20" and defn["instructions"] == I and defn["metadata"]["prompt_version"] == fv.PROMPT_VERSION
       and 'UNIQUEMENT pour "inscription", selon la règle 16' in r11 and "jamais pour la description,\n   les mots-clés, le sujet, la technique, les matériaux, les dimensions, la période ni l'école" in r11
       and "l'auteur, la date ou le titre, qu'une photographie ne peut pas prouver" in r11
@@ -214,7 +214,7 @@ check("an inscription never gives the title (« MADAME RÉCAMIER » on the carto
 # ---------------------------------------------------------------- none visible; the declared gap's reason; the original photograph first
 nv = run_folio(notice_b, answer(**BASE, inscription=S("aucune inscription visible", ["photograph"], 0.8, readings=[])), PICTURE)[0]["proposal"]["inscription"]
 dg = run_folio(notice_b, answer(**BASE, inscription=dict(GAP)), PICTURE)[0]["proposal"]["inscription"]
-check("a photograph with no inscription seen: « aucune inscription visible » (Bar v2's value - the photograph shows one face), « no inscription visible » in English, confidence "
+check("a photograph with no inscription seen: « aucune inscription visible », « no inscription visible » in English, confidence"
       "0.5 at most and to be checked; a gap Folio gave no reason for while the photograph was read says no placed reading - never 'no photograph was read'",
       (nv["value"], nv["value_en"], nv["none_seen"], nv["to_confirm"], nv["confidence"], nv["readings"]) == ("aucune inscription visible", "no inscription visible", True, True, 0.5, [])
       and "une autre face" in nv["rationale"]
@@ -233,7 +233,7 @@ spec_gs = importlib.util.spec_from_file_location("golden_set_run_for_inscription
 gs = importlib.util.module_from_spec(spec_gs); spec_gs.loader.exec_module(gs)
 avail = gs.available_sources(notice_b, True, gs.tool_results(prompt), data.get("tools_used") or [])
 v080, v060 = gs.photo_fields("folio-v0.8.0-2026-10-16"), gs.photo_fields("folio-v0.6.0-2026-10-08")
-check("M2's scorer (eval/golden_set_run.py v1.1 and later): with the photograph sent, a v0.8.0 inscription read on it is held, not invented, and nothing in the Boilly proposal is; "
+check("M2's scorer (eval/golden_set_run.py and later): with the photograph sent, a inscription read on it is held, not invented, and nothing in the Boilly proposal is;"
       "a v0.6.0 run is still scored under its own rules (there it is invented), and with no photograph sent it is invented under either; an author from a photograph stays invented",
       gs.VERSION in ("golden-set-run-v1.1-2026-10-16", "golden-set-run-v1.2-2026-10-16", "golden-set-run-v1.3-2026-10-16", "golden-set-run-v1.4-2026-10-20") and "inscription" in v080 and "inscription" not in v060 and v060 == gs.PHOTO_FIELDS
       and not any(gs.invented(f, pr[f], avail, v080)["invented"] for f in fv.FIELDS_OUT)
@@ -246,7 +246,7 @@ run = {"folio": {"prompt_version": fv.PROMPT_VERSION}, "plan": [{"ref": "MNAR-20
        "results": {"m": {"MNAR-2026.40.1": {"data": data, "sources_available": avail, "source_numbers": [], "seconds": 1.0}}}}
 s_new = gs.summarise(run, ["m"], {"models": {}}); s_old = gs.summarise(dict(run, folio={"prompt_version": "folio-v0.6.0-2026-10-08"}), ["m"], {"models": {}})
 row_new = [r for r in s_new["rows"] if r["field"] == "inscription"][0]
-check("M2's summary takes the rules from the run's own prompt version: a v0.8.0 run counts 0 invented and the read inscription accepted against the curator's "
+check("M2's summary takes the rules from the run's own prompt version: a run counts 0 invented and the read inscription accepted against the curator's"
       "« L. Boilly 1807 »; the same answers filed as v0.6.0 count 1 invented",
       s_new["summary"]["m"]["invented"] == 0 and row_new["verdict"] == "accepted" and not row_new["invented"]
       and s_old["summary"]["m"]["invented"] == 1 and s_old["summary"]["m"]["invented_list"][0]["field"] == "inscription")

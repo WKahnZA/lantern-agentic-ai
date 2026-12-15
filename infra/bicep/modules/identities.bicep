@@ -2,11 +2,11 @@
 // Workbench gets its own identity instead of borrowing the agent host's, so "a person decides" is also enforced by permission.
 param location string
 param tags object
-@description('Names keyed by the kind of work: agents, workbench, visitor, saga; archiver and archiveLock (unit 43); intake (unit 46).')
+@description('Names keyed by the kind of work: agents, workbench, visitor, saga; archiver and archiveLock; intake.')
 param names object
-@description('The event archive (main.bicep: eventArchive): the archiver gets its own identity (unit 43).')
+@description('The event archive (main.bicep: eventArchive): the archiver gets its own identity.')
 param archiver bool = false
-@description('The archive\'s lock (main.bicep: archiveLockPolicy): a separate identity runs it once (unit 43).')
+@description('The archive\'s lock (main.bicep: archiveLockPolicy): a separate identity runs it once.')
 param archiveLock bool = false
 
 resource agents 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {

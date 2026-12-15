@@ -1,6 +1,5 @@
-"""test_echo_titles.py - unit 24b part H (21 Oct 2026): the guide finds a published work named by its title without quotation marks
-(echo v0.1.27). Live 21 Oct, 09:45 UTC: "where is Les bucherons" was refused (off_corpus) while « Les bucherons » (00000057346) is on
-display - Paintings Wing, Room 10.
+"""test_echo_titles.py: the guide finds a published work named by its title without quotation marks. Live UTC: "where is Les bucherons"
+was refused (off_corpus) while « Les bucherons » (00000057346) is on display - Paintings Wing, Room 10.
 Offline, with recorded search answers: the whole-question searches answer as they did then (nothing above the floor); the title field
 answers from the catalogue's own titles (the 462 public records of data/curation_sheet_prescreened_v2.csv, 418 titles); the practical
 entries are data/fixtures/museum-info.json's. The model is a stand-in that writes only what the guide's record context gives it.
@@ -163,11 +162,11 @@ check("a label's question (pinned to its work) is answered as before - no title 
       r_pin["outcome"] == "answered" and not [c for c in calls["search"] if c["fields"]] and [s["objectId"] for s in r_pin["sources"]] == [BUCH])
 reset()
 r_prac = ask("Can I buy tickets online for Les bucherons?")
-check("a practical question keeps its entries first and runs no title search (its topics lead, as in v0.1.26)",
+check("a practical question keeps its entries first and runs no title search (its topics lead, as before)",
       E.practical_topics("Can I buy tickets online for Les bucherons?") != [] and not [c for c in calls["search"] if c["fields"]])
 reset()
 r_caps = ask("where is LES BUCHERONS")
-check("a title in capitals is found by the title's own search, as before (v0.1.22), and the title field is not searched again",
+check("a title in capitals is found by the title's own search, as before, and the title field is not searched again",
       r_caps["outcome"] == "answered" and [s["objectId"] for s in r_caps["sources"]] == [BUCH] and not [c for c in calls["search"] if c["fields"]]
       and any(c["text"] == "LES BUCHERONS" for c in calls["search"]))
 

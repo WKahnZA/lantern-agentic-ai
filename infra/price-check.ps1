@@ -655,8 +655,8 @@ foreach ($r in $Rows.Values) {
 
 # ------------------------------------------------------------------------------------------------ the Cosmos DB read copy
 # prod.bicepparam can switch on a read copy of the event store in the partner region (cosmosReadCopy = true). Each extra region
-# bills the provisioned throughput and the storage again (Learn, "Optimize multi-region cost in Azure Cosmos DB", 27 Apr 2026),
-# so the Cosmos DB line - all three of its parts - counts twice. Read from the file; nothing else changes.
+# bills the provisioned throughput and the storage again, so the Cosmos DB line - all three of its parts - counts twice. Read
+# from the file; nothing else changes.
 $ParamFileGiven = [bool]$ParamFile
 if (-not $ParamFile) { $ParamFile = Join-Path $PSScriptRoot 'bicep\prod.bicepparam' }
 $ReadCopyOn = $false
@@ -769,7 +769,7 @@ if (-not $NoWrite) {
     $md.Add('| **All** | **Total per month (EUR)** | | | **' + (Fmt-Eur $Tp[0]) + '** | **' + (Fmt-Eur $Tp[1]) + '** | **' + (Fmt-Eur $Tp[2]) + '** | | Azure list prices, ' + $AsOf + ' |')
     # the event archive's meters, noted under the table (not priced here; the docs part wrote this note, the script now keeps it)
     $md.Add('')
-    $md.Add('**Not in the table: the event archive (unit 43, 20 Oct 2026).** The production templates add the archive (`eventArchive`, on in `prod.bicepparam`). Its meters are small and are not priced in the table, so the total above and the deck figure stay:')
+    $md.Add('**Not in the table: the event archive.** The production templates add the archive (`eventArchive`, on in `prod.bicepparam`). Its meters are small and are not priced in the table, so the total above and the deck figure stay:')
     $md.Add('- **archive storage:** append blobs in the recovery account. The recovery copy''s Cool price above may not apply, because append blobs have no access tier: to move them to a cooler tier, "you must first convert them to block blobs" (Microsoft Learn, *Best practices for using blob access tiers*) [to confirm: the meter];')
     $md.Add('- **write operations:** one append for each batch of events and each day it touches [to confirm: the price per 10,000 and the batches a month];')
     $md.Add('- **change-feed reads:** request units inside the event store''s shared autoscale (the database''s throughput, which the lease container `leases` shares too), so there is no new meter. The reads may raise the hours billed above the 10 % floor [to confirm];')

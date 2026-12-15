@@ -4,7 +4,7 @@ Run: python src/agents/tests/test_host.py
 Pins the three things the architecture promises about the host:
   1. the agent-side allow-list - an assistant can write proposals, checks, rights decisions and the completion marker,
      and can NEVER write a person's event (RecordValidated, Published, ProvenanceReviewed, RecordEdited, Withdrawn, ...);
-  2. Loupe v0 - the deterministic checker flags what a second pair of eyes would, and stays quiet when there is nothing;
+  2. Loupe - the deterministic checker flags what a second pair of eyes would, and stays quiet when there is nothing;
   3. the queue - an object is "waiting" only while its latest AssistantsRequested is newer than the last proposal / completion.
 """
 import os, sys
@@ -124,12 +124,12 @@ prop = {"seq": 3, "payload": {"proposal": {"author_display": {"value": "Antoine 
                                            "date_normalised": {"value": "1835", "confidence": 0.9, "source_fields": ["date"]}}}}
 events2 = [{"type": "MetadataImported", "seq": 2, "payload": {"record": {"title": "Lion", "author": "BARYE Antoine-Louis (1795-1875)", "date": "1835"}}}]
 chk = host.run_loupe(fc, "T1", events2, prop)
-check("Loupe v0.1: author in the authority form -> no mismatch flag; date inside life -> clear", chk["payload"]["verdict"] == "clear")
+check("Loupe: author in the authority form -> no mismatch flag; date inside life -> clear", chk["payload"]["verdict"] == "clear")
 prop2 = {"seq": 3, "payload": {"proposal": {"author_display": {"value": "Rodin Auguste", "confidence": 0.9, "source_fields": ["author"], "authority": {"preferred": "BARYE Antoine-Louis", "born": 1795, "died": 1875}},
                                             "date_normalised": {"value": "1700", "confidence": 0.9, "source_fields": ["date"]}}}}
 chk2 = host.run_loupe(fc, "T1", events2, prop2)
 codes = {f["code"] for f in chk2["payload"]["flags"]}
-check("Loupe v0.1: wrong author form and impossible date -> authority_mismatch + date_outside_author_life, needs attention",
+check("Loupe: wrong author form and impossible date -> authority_mismatch + date_outside_author_life, needs attention",
       codes == {"authority_mismatch", "date_outside_author_life"} and chk2["payload"]["verdict"] == "needs_attention")
 
 
@@ -143,7 +143,7 @@ check("photograph: the instructions confine it to description and keywords, neve
 prop3 = {"seq": 3, "payload": {"proposal": {"title_display": {"value": "Lion", "confidence": 0.9, "source_fields": ["title"]}},
                                 "data_quality_flags": [{"code": "image_mismatch", "fr": "la photographie montre un bronze, la notice une peinture", "en": "the photograph shows a bronze, the record a painting"}]}}
 chk3 = host.run_loupe(FakeContainer(), "T1", [{"type": "MetadataImported", "seq": 2, "payload": {"record": {"title": "Lion"}}}], prop3)
-check("Loupe v0.3: Folio's image_mismatch becomes a checker flag -> needs attention", any(f["code"] == "image_mismatch" and f["field"] == "photograph" for f in chk3["payload"]["flags"]) and chk3["payload"]["verdict"] == "needs_attention")
+check("Loupe: Folio's image_mismatch becomes a checker flag -> needs attention", any(f["code"] == "image_mismatch" and f["field"] == "photograph" for f in chk3["payload"]["flags"]) and chk3["payload"]["verdict"] == "needs_attention")
 
 
 # ---- every field from a source; the national catalogue; gaps; the English rendering
@@ -154,14 +154,14 @@ def _transport_ok(url, headers, timeout): return (200, _json.dumps(_NOTICE)) if 
 def _transport_down(url, headers, timeout): return 503, "down"
 _ts.JocondeSource.transport = staticmethod(_transport_ok)
 nat = tools.search_national_catalogue("Lion au serpent", "Antoine-Louis Barye")
-check("v0.5 national catalogue: same title + maker -> a match with the record's date, technique, dimensions and a citation", (nat.get("match") or {}).get("ref") == "M0500" and nat["match"]["record"]["dimensions"] == "H. 138 ; L. 178 cm" and nat["match"]["citation"]["url"].endswith("/notice/joconde/M0500") and "Licence Ouverte" in nat["match"]["citation"]["licence"])
+check("national catalogue: same title + maker -> a match with the record's date, technique, dimensions and a citation", (nat.get("match") or {}).get("ref") == "M0500" and nat["match"]["record"]["dimensions"] == "H. 138 ; L. 178 cm" and nat["match"]["citation"]["url"].endswith("/notice/joconde/M0500") and "Licence Ouverte" in nat["match"]["citation"]["licence"])
 nat2 = tools.search_national_catalogue("Lion au serpent", "Rodin")
-check("v0.5 national catalogue: another maker's record of the same title is NOT a match (a near miss is a gap, never a guess)", nat2.get("match") is None and nat2.get("candidates") == 1)
+check("national catalogue: another maker's record of the same title is NOT a match (a near miss is a gap, never a guess)", nat2.get("match") is None and nat2.get("candidates") == 1)
 nat3 = tools.search_national_catalogue("The Fighting Temeraire", "Turner")
-check("v0.5 national catalogue: a foreign work -> no match, consulted ok", nat3.get("match") is None and nat3["consulted"][0]["status"] == "ok")
+check("national catalogue: a foreign work -> no match, consulted ok", nat3.get("match") is None and nat3["consulted"][0]["status"] == "ok")
 _ts.JocondeSource.transport = staticmethod(_transport_down)
 nat4 = tools.search_national_catalogue("Lion au serpent", "")
-check("v0.5 national catalogue unavailable -> consulted says so, nothing proposed; the summary line is plain words", nat4["consulted"][0]["status"] == "unavailable" and nat4.get("match") is None and "not consulted this time" in folio._summary("search_national_catalogue", "Lion au serpent", nat4)["en"])
+check("national catalogue unavailable -> consulted says so, nothing proposed; the summary line is plain words", nat4["consulted"][0]["status"] == "unavailable" and nat4.get("match") is None and "not consulted this time" in folio._summary("search_national_catalogue", "Lion au serpent", nat4)["en"])
 _ts.JocondeSource.transport = None
 _TWO = {"data": [{"Reference": "M0700", "Titre": "Le Radeau de la Méduse", "Auteur": "Géricault Théodore (1791-1824)", "Millesime_de_creation": "1819", "Mesures": "H. 491 ; L. 716", "Nom_officiel_musee": "musée du Louvre", "Denomination": "tableau"},
                  {"Reference": "M0701", "Titre": "Le Radeau de la Méduse", "Auteur": "Géricault Théodore (1791-1824)", "Millesime_de_creation": "1818", "Mesures": "H. 65, l. 83", "Nom_officiel_musee": "musée du Louvre", "Denomination": "esquisse"}]}
@@ -169,22 +169,22 @@ def _transport_two(url, headers, timeout): return (200, '{"profile": {"header": 
 _ts.JocondeSource._title_column = None; _ts.JocondeSource.transport = staticmethod(_transport_two)
 nat_two = tools.search_national_catalogue("Le Radeau de la Méduse", "Géricault")
 nat_one = tools.search_national_catalogue("Le Radeau de la Méduse", "Géricault", dimensions="H. 65, l. 83")
-check("v0.5.4 (6 Oct): the painting and its sketch -> ambiguous, no match, both listed with their figures; the museum's own dimensions single out the sketch",
+check("the painting and its sketch -> ambiguous, no match, both listed with their figures; the museum's own dimensions single out the sketch",
       nat_two.get("match") is None and [c["ref"] for c in nat_two["ambiguous"]] == ["M0700", "M0701"] and nat_two["ambiguous"][1]["dimensions"] == "H. 65, l. 83" and (nat_one.get("match") or {}).get("ref") == "M0701")
-check("v0.5.4 the lookup line says so in plain words, with each record's figures", "2 records carry this title and this maker" in folio._summary("search_national_catalogue", "Le Radeau de la Méduse", nat_two)["en"] and "musée du Louvre M0701 (1818 · H. 65, l. 83 · esquisse)" in folio._summary("search_national_catalogue", "Le Radeau de la Méduse", nat_two)["en"] and "a person must say which one" in folio._summary("search_national_catalogue", "Le Radeau de la Méduse", nat_two)["en"])
-check("v0.5.4 the instructions tell the model: 'ambiguous' -> nothing from the national catalogue", '"ambiguous"' in folio.INSTRUCTIONS and "une personne doit dire laquelle" in folio.INSTRUCTIONS)
+check("the lookup line says so in plain words, with each record's figures", "2 records carry this title and this maker" in folio._summary("search_national_catalogue", "Le Radeau de la Méduse", nat_two)["en"] and "musée du Louvre M0701 (1818 · H. 65, l. 83 · esquisse)" in folio._summary("search_national_catalogue", "Le Radeau de la Méduse", nat_two)["en"] and "a person must say which one" in folio._summary("search_national_catalogue", "Le Radeau de la Méduse", nat_two)["en"])
+check("the instructions tell the model: 'ambiguous' -> nothing from the national catalogue", '"ambiguous"' in folio.INSTRUCTIONS and "une personne doit dire laquelle" in folio.INSTRUCTIONS)
 _ts.JocondeSource._title_column = None
 def _transport_chosen(url, headers, timeout): return (200, _json.dumps({"data": [_TWO["data"][0]]})) if "Reference__exact=M0700" in url else ((200, '{"profile": {"header": ["Reference", "Titre"]}}') if "/profile/" in url else (404, ""))
 _ts.JocondeSource.transport = staticmethod(_transport_chosen)
 chosen = tools.national_record("M0700", "Margaux Delaunay")
-check("v0.5.5 'Use this record': the chosen national record is read by its reference and returned as the match, with the person's name; the lookup line says who chose",
+check("'Use this record': the chosen national record is read by its reference and returned as the match, with the person's name; the lookup line says who chose",
       (chosen.get("match") or {}).get("ref") == "M0700" and chosen["match"]["record"]["dimensions"] == "H. 491 ; L. 716" and chosen["match"]["chosen_by"] == "Margaux Delaunay"
       and "record M0700 chosen by Margaux Delaunay (musée du Louvre)" in folio._summary("national_record", "M0700", chosen)["en"] and "choisie par Margaux Delaunay" in folio._summary("national_record", "M0700", chosen)["fr"])
 res_c, used_c = folio.lookups_for({"title": "Le Radeau de la Méduse", "author": "Géricault"}, national_ref="M0700", chosen_by="Margaux Delaunay")
-check("v0.5.5 the pre-call takes the chosen record instead of searching; the tool record says by: person", (res_c.get("catalogue_national") or {}).get("match", {}).get("ref") == "M0700" and any(u.get("tool") == "national_record" and u.get("by") == "person" for u in used_c))
+check("the pre-call takes the chosen record instead of searching; the tool record says by: person", (res_c.get("catalogue_national") or {}).get("match", {}).get("ref") == "M0700" and any(u.get("tool") == "national_record" and u.get("by") == "person" for u in used_c))
 _ts.JocondeSource._title_column = None; _ts.JocondeSource.transport = staticmethod(_transport_ok)
-check("v0.5 summary lines: found / not found in plain words with the holder and the reference", "found: « Lion au serpent », musée X (M0500)" in folio._summary("search_national_catalogue", "Lion au serpent", nat)["en"] and "no record found under this title (1 near names looked at" in folio._summary("search_national_catalogue", "Lion au serpent", nat2)["en"] and "Lion au serpent — " in folio._summary("search_national_catalogue", "Lion au serpent", nat2)["en"] and "no record found under this title" in folio._summary("search_national_catalogue", "Lion au serpent", nat3)["en"] and "no record of this object" not in folio._summary("search_national_catalogue", "Lion au serpent", nat3)["en"])
-check("v0.5 the instructions: every record field, dimensions never from a picture, the national catalogue only on a match, the English rendering", all(k in folio.FIELDS_OUT for k in ("technique", "dimensions", "period", "school", "subject", "inscription")) and "DIMENSIONS ne viennent JAMAIS" in folio.INSTRUCTIONS and "search_national_catalogue" in folio.INSTRUCTIONS and '"value_en"' in folio.INSTRUCTIONS and '"gap": true' in folio.INSTRUCTIONS)
+check("summary lines: found / not found in plain words with the holder and the reference", "found: « Lion au serpent », musée X (M0500)" in folio._summary("search_national_catalogue", "Lion au serpent", nat)["en"] and "no record found under this title (1 near names looked at" in folio._summary("search_national_catalogue", "Lion au serpent", nat2)["en"] and "Lion au serpent — " in folio._summary("search_national_catalogue", "Lion au serpent", nat2)["en"] and "no record found under this title" in folio._summary("search_national_catalogue", "Lion au serpent", nat3)["en"] and "no record of this object" not in folio._summary("search_national_catalogue", "Lion au serpent", nat3)["en"])
+check("the instructions: every record field, dimensions never from a picture, the national catalogue only on a match, the English rendering", all(k in folio.FIELDS_OUT for k in ("technique", "dimensions", "period", "school", "subject", "inscription")) and "DIMENSIONS ne viennent JAMAIS" in folio.INSTRUCTIONS and "search_national_catalogue" in folio.INSTRUCTIONS and '"value_en"' in folio.INSTRUCTIONS and '"gap": true' in folio.INSTRUCTIONS)
 # Loupe passes a declared gap, flags an unsourced value
 prop5 = {"seq": 3, "payload": {"proposal": {"title_display": {"value": "Lion", "confidence": 0.9, "source_fields": ["title"]},
                                             "dimensions": {"value": None, "gap": True, "gap_en": "not found", "confidence": 0.0, "source_fields": []},
@@ -192,7 +192,7 @@ prop5 = {"seq": 3, "payload": {"proposal": {"title_display": {"value": "Lion", "
                                             "school": {"value": "France", "confidence": 0.7, "source_fields": []}}, "data_quality_flags": []}}
 chk5 = host.run_loupe(FakeContainer(), "T5", [{"type": "MetadataImported", "seq": 2, "payload": {"record": {"title": "Lion"}}}], prop5)
 codes5 = [(f["code"], f["field"]) for f in chk5["payload"]["flags"]]
-check("v0.5 Loupe: a declared gap is not a fault; a value without a source still is", ("no_source", "dimensions") not in codes5 and ("no_source", "school") in codes5 and ("no_source", "technique") not in codes5)
+check("Loupe: a declared gap is not a fault; a value without a source still is", ("no_source", "dimensions") not in codes5 and ("no_source", "school") in codes5 and ("no_source", "technique") not in codes5)
 
 
 # ---- Trace in the host - off by default; on: ProvenanceAssessed always, ProvenanceDeferred when the source was unavailable
@@ -232,12 +232,12 @@ _req_rows = list(_rows) + [{"objectId": "T9", "seq": 3, "type": "MetadataPropose
 _ts.JocondeSource.transport = staticmethod(_transport_ok)
 fc6 = FakeContainer(rows=_req_rows)
 done6 = host.process(fc6, "T9", quiet=True)
-check("v0.6 research asked again: a request {for: trace} runs Trace alone - ProvenanceAssessed then AssistantsCompleted {ran: [trace], for: trace}, no proposal, no rights decision",
+check("research asked again: a request {for: trace} runs Trace alone - ProvenanceAssessed then AssistantsCompleted {ran: [trace], for: trace}, no proposal, no rights decision",
       [e["type"] for e in fc6.items] == ["ProvenanceAssessed", "AssistantsCompleted"] and done6["payload"]["ran"] == ["trace"] and done6["payload"]["for"] == "trace" and fc6.items[0]["payload"]["image_used"] is True)
 host.TRACE_ENABLED = False
 fc7 = FakeContainer(rows=_req_rows)
 done7 = host.process(fc7, "T9", quiet=True)
-check("v0.6 research asked again while Trace is off: the request is closed (AssistantsCompleted, nothing ran, a note) so it never waits for ever", [e["type"] for e in fc7.items] == ["AssistantsCompleted"] and done7["payload"]["ran"] == [] and "switched off" in done7["payload"]["note"])
+check("research asked again while Trace is off: the request is closed (AssistantsCompleted, nothing ran, a note) so it never waits for ever", [e["type"] for e in fc7.items] == ["AssistantsCompleted"] and done7["payload"]["ran"] == [] and "switched off" in done7["payload"]["note"])
 host.TRACE_ENABLED = True
 _orig = (host.run_trace, host.run_folio, host.run_loupe, host.run_cachet)
 def _boom(*a, **k): raise ModuleNotFoundError("No module named 'trace_core'")
@@ -251,11 +251,11 @@ try:
 except Exception as ex:
     ok8 = False; print("   ", type(ex).__name__, ex)
 host.run_trace, host.run_folio, host.run_loupe, host.run_cachet = _orig; host.TRACE_ENABLED = False
-check("v0.6.1 Trace failing (6 Oct: module missing from the image) does not take the pass down: AssistantsCompleted written with trace_error, Folio's answer stands", ok8)
+check("Trace failing (module missing from the image) does not take the pass down: AssistantsCompleted written with trace_error, Folio's answer stands", ok8)
 _seen_q = {}
 def _consult_spy(q, title=None): _seen_q.update(q=q, title=title); return {"candidates": [], "consulted": [{"source": "joconde", "status": "ok"}]}
 _tr.assess({"title": "Le Radeau de la Méduse", "author": "Géricault Théodore"}, "a raft at sea", consult=_consult_spy, best_match=lambda t, a, c: None)
-check("Trace v0.1: the national catalogue is searched on the title alone (the maker and the picture stay in the query, not in the title search)", _seen_q.get("title") == "Le Radeau de la Méduse" and "Géricault" in _seen_q.get("q", ""))
+check("Trace: the national catalogue is searched on the title alone (the maker and the picture stay in the query, not in the title search)", _seen_q.get("title") == "Le Radeau de la Méduse" and "Géricault" in _seen_q.get("q", ""))
 _ts.JocondeSource.transport = None
 
 # ---------------------------------------------------------------- Z2: the ledger is append-only - every writer CREATES, none replaces
@@ -289,9 +289,9 @@ import importlib, io as _io, contextlib as _cl
 import folio_agent as _fa
 _saved_env = {k: os.environ.pop(k, None) for k in ("FOLIO_AGENT_NAME", "FOLIO_AGENT_ID")}
 importlib.reload(_fa)
-check("v0.7.3 start-up line: no agent setting on the host -> 'direct call'", host.cataloguing_route() == "direct call")
+check("start-up line: no agent setting on the host -> 'direct call'", host.cataloguing_route() == "direct call")
 os.environ["FOLIO_AGENT_NAME"] = "Folio"; importlib.reload(_fa)
-check("v0.7.3 start-up line: FOLIO_AGENT_NAME=Folio (register-agents.ps1 v2) -> 'hosted in the Foundry project (Folio)' - v0.7.2 read only FOLIO_AGENT_ID and said 'direct call'",
+check("start-up line: FOLIO_AGENT_NAME=Folio -> 'hosted in the Foundry project (Folio)' - read only FOLIO_AGENT_ID and said 'direct call'",
       host.cataloguing_route() == "hosted in the Foundry project (Folio)")
 for _k, _v in _saved_env.items():
     os.environ.pop(_k, None)
@@ -311,9 +311,9 @@ def _folio_line(runtime):
     with _cl.redirect_stdout(buf):
         host.process(FakeContainer(rows=list(_rows) + [{"objectId": "T9", "seq": 3, "type": "AssistantsRequested", "payload": {}}]), "T9")
     return next((l for l in buf.getvalue().splitlines() if l.lstrip().startswith("Folio ")), "")
-check("v0.7.3 a proposal by the agent: its Folio log line ends 'runtime foundry-agent:Folio' (register-agents.ps1 -Runtime reads it)",
+check("a proposal by the agent: its Folio log line ends 'runtime foundry-agent:Folio' (register-agents.ps1 -Runtime reads it)",
       _folio_line("foundry-agent:Folio").rstrip().endswith("· runtime foundry-agent:Folio"))
-check("v0.7.3 a proposal with no runtime recorded: the line says 'runtime direct' (the event writer's own default)",
+check("a proposal with no runtime recorded: the line says 'runtime direct' (the event writer's own default)",
       _folio_line(None).rstrip().endswith("· runtime direct"))
 host.run_folio, host.run_loupe, host.run_cachet, host.TRACE_ENABLED = _orig
 
@@ -323,9 +323,9 @@ host.run_folio, host.run_loupe, host.run_cachet, host.TRACE_ENABLED = _orig
 # string is set. What the host WOULD hand to OpenTelemetry is read through app_telemetry.capture() (the module's own output; no library here).
 import app_telemetry as _tel
 _tel_env = os.environ.pop("APPLICATIONINSIGHTS_CONNECTION_STRING", None)
-check('v0.7.6 HOST_VERSION is host-v0.7.6 - or a later host that keeps its line',
+check('HOST_VERSION is host-- or a later host that keeps its line',
       host.HOST_VERSION.startswith("host-v0.7.6-") or (host.HOST_VERSION.startswith("host-v0.8.") and '# v0.7.6 line kept: HOST_VERSION = "host-v0.7.6-2026-10-16"' in open(host.__file__, encoding="utf-8").read()))
-check("v0.7.4 the host uses the shared module, and with no connection string it is off ('off (no connection string)')",
+check("the host uses the shared module, and with no connection string it is off ('off (no connection string)')",
       host.telemetry is _tel and _tel.enabled() is False and _tel.start("agent-host", host.HOST_VERSION) == "off (no connection string)")
 _orig = (host.run_trace, host.run_folio, host.run_loupe, host.run_cachet, host.TRACE_ENABLED)
 host.run_folio = lambda c, ref, ev: {"id": f"{ref}:0003", "payload": {"proposal": {}, "data_quality_flags": []}}
@@ -341,16 +341,16 @@ try:
     _done9 = host.process(FakeContainer(rows=_rows9), "T9", quiet=True)
 finally:
     _tel.capture(None)
-check("v0.7.4 one pass -> four runs traced in order: Folio ok, Loupe ok with its verdict, Cachet skipped (a person's decision stands), Trace error - and the pass completes as in v0.6.1",
+check("one pass -> four runs traced in order: Folio ok, Loupe ok with its verdict, Cachet skipped (a person's decision stands), Trace error - and the pass completes as before",
       [(r["name"], r["attributes"]) for r in _sink] == [("Folio", {"assistant.name": "Folio", "assistant.outcome": "ok"}),
                                                         ("Loupe", {"assistant.name": "Loupe", "assistant.outcome": "ok", "loupe.verdict": "needs_attention"}),
                                                         ("Cachet", {"assistant.name": "Cachet", "assistant.outcome": "skipped"}),
                                                         ("Trace", {"assistant.name": "Trace", "assistant.outcome": "error"})]
       and _done9["type"] == "AssistantsCompleted" and _done9["payload"].get("trace_error", "").startswith("ModuleNotFoundError"))
-check("v0.7.4 each run's duration is its own (>= 0, under a second with the stand-ins); a Trace error is marked an error, the others are not",
+check("each run's duration is its own (>= 0, under a second with the stand-ins); a Trace error is marked an error, the others are not",
       all(0 <= r["duration_ns"] < 1_000_000_000 for r in _sink) and [r["error"] for r in _sink] == [False, False, False, True])
 _blob = repr(_sink)
-check("v0.7.4 nothing traced carries the object's reference, its title, Loupe's flag text or the error's message",
+check("nothing traced carries the object's reference, its title, Loupe's flag text or the error's message",
       not [w for w in ("T9", "Vache", "abreuve", "trace_core", "ModuleNotFoundError", "proposé", "no_source") if w in _blob])
 host.run_folio = lambda c, ref, ev: (_ for _ in ()).throw(RuntimeError("model unavailable for T9"))
 _sink = []; _tel.capture(_sink)
@@ -360,7 +360,7 @@ except RuntimeError as ex:
     _raised = str(ex)
 finally:
     _tel.capture(None)
-check("v0.7.4 Folio failing: traced as 'error', the exception goes on exactly as before (the listener prints it) and nothing else runs",
+check("Folio failing: traced as 'error', the exception goes on exactly as before (the listener prints it) and nothing else runs",
       _raised == "model unavailable for T9" and [(r["name"], r["attributes"]["assistant.outcome"]) for r in _sink] == [("Folio", "error")])
 host.run_cachet = lambda c, ref, ev: {"id": f"{ref}:0005", "type": "RightsDetermined", "payload": {"rights_status": "PUBLIC_DOMAIN", "rule": "R1"}}
 _sink = []; _tel.capture(_sink)
@@ -368,7 +368,7 @@ try:
     host.process(FakeContainer(rows=list(_rows) + [{"objectId": "T9", "seq": 3, "type": "AssistantsRequested", "payload": {"for": "cachet"}}]), "T9", quiet=True)
 finally:
     _tel.capture(None)
-check("v0.7.4 a consent recorded ({for: cachet}): the rights rule alone -> one run traced, Cachet ok",
+check("a consent recorded ({for: cachet}): the rights rule alone -> one run traced, Cachet ok",
       [(r["name"], r["attributes"]) for r in _sink] == [("Cachet", {"assistant.name": "Cachet", "assistant.outcome": "ok"})])
 host.run_folio = lambda c, ref, ev: {"id": f"{ref}:0003", "payload": {"proposal": {}, "data_quality_flags": []}}
 host.run_trace = lambda c, ref, ev, prop=None: None
@@ -376,7 +376,7 @@ host.TRACE_ENABLED = False
 _buf = _io.StringIO()
 with _cl.redirect_stdout(_buf):
     _done_off = host.process(FakeContainer(rows=_rows9), "T9")
-check("v0.7.4 telemetry off (no connection string, nothing capturing): the pass is v0.7.3's - same events, same lines - and the module counts nothing",
+check("telemetry off (no connection string, nothing capturing): the pass is 's - same events, same lines - and the module counts nothing",
       _done_off["payload"]["ran"] == ["folio", "loupe", "cachet"] and "Folio " in _buf.getvalue() and dict(_tel.status()) == _stats0)
 _mod = host.telemetry; host.telemetry = None
 try:
@@ -384,12 +384,12 @@ try:
 except Exception as ex:
     _ok_none = False; print("   ", type(ex).__name__, ex)
 host.telemetry = _mod
-check("v0.7.4 an image without app_telemetry.py: the host runs exactly as v0.7.3 (the import is optional)", _ok_none)
+check("an image without app_telemetry.py: the host runs exactly as before (the import is optional)", _ok_none)
 _src = open(host.__file__, encoding="utf-8").read()
-check("v0.7.4 the start-up line ends with the telemetry state, from app_telemetry.start('agent-host', HOST_VERSION) - register-agents.ps1 still finds 'cataloguing agent' in it",
+check("the start-up line ends with the telemetry state, from app_telemetry.start('agent-host', HOST_VERSION) - register-agents.ps1 still finds 'cataloguing agent' in it",
       'traces = telemetry.start("agent-host", HOST_VERSION)' in _src and 'cataloguing agent {cataloguing_route()} · telemetry {traces}"' in _src)
 _df = os.path.join(AGENTS, "Dockerfile")
-check("v0.7.4 the host image carries app_telemetry.py (src/agents/Dockerfile copies it beside host.py - the 6 Oct lesson: a module left out crashed the host)",
+check("the host image carries app_telemetry.py (src/agents/Dockerfile copies it beside host.py - the lesson: a module left out crashed the host)",
       not os.path.exists(_df) or "src/agents/app_telemetry.py" in open(_df, encoding="utf-8").read())
 host.run_trace, host.run_folio, host.run_loupe, host.run_cachet, host.TRACE_ENABLED = _orig
 if _tel_env is not None:

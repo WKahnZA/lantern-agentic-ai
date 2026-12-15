@@ -1,17 +1,17 @@
-r"""m1_review_list.py - the works validated in seconds during the two void M1 runs of 15 Oct 2026 (tracker F-28). Read-only.
+r"""m1_review_list.py - the works validated in seconds during the two void M1 runs of. Read-only.
 
-On 15 Oct the two first timed runs were void (the "by hand" works were already catalogued, so each took 12-24 seconds), but the
+On the two first timed runs were void (the "by hand" works were already catalogued, so each took 12-24 seconds), but the
 validations they wrote are real: each one is now the record of that work, and the publishing sequence may have put it online.
 This lists every work in those runs - what the validation changed, who did it and when, and whether the work is public now -
 so a curator can re-read each one and confirm it, or correct it through the Workbench's correction form.
 
-  python m1_review_list.py                     both 15 Oct plans (eval\sessions\M1-plan-2026-10-15*.json) and timings files
-                                               (M1-2026-10-15*.csv), plus every other validation a person made that day, from the store
-  python m1_review_list.py --plans a.json b.json --day 2026-10-15      other plans or another day (bare names find eval\sessions)
+  python m1_review_list.py                     both  plans and timings files
+                                               Plus every other validation a person made that day, from the store
+  python m1_review_list.py --plans a.json b.json --day       other plans or another day (bare names find eval\sessions)
   python m1_review_list.py --selftest          offline checks (no store, no network, no settings read)
 
 Prints the list (public works with changes first) and writes a tick list beside the plans: eval\sessions\M1-review-<day>.md.
-Nothing is written to the store. Roles: your own account (Cosmos data plane read) - the dev box has it.
+Nothing is written to the store. Roles: your own account (Cosmos data plane read) - a workstation has it.
 """
 from __future__ import annotations
 import argparse, csv, datetime, glob, json, os, sys

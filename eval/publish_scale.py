@@ -1,4 +1,4 @@
-r"""publish_scale.py - publishing at scale: the withdrawal time five times and at volume, then the boundary test (tracker L-09, 19-23 Oct 2026).
+r"""publish_scale.py - publishing at scale: the withdrawal time five times and at volume, then the boundary test.
 
   M8  a decision that takes a work out of the public set -> its public copy is gone from the public index: <= 60 s, 5 of 5 runs.
   M9  afterwards no work is public without a Published event justified by today's gate: 0 leaks (public_index_check.py --verify's rule).
@@ -63,9 +63,9 @@ def _seq(e: dict | None) -> int:
 
 # ----------------------------------------------------------------------------- the decision, as the Workbench's Decide again writes it
 def decide_again(prev_ev: dict | None, status: str, reason: str, record: dict, actor: dict = JULIEN) -> dict:
-    """The payload of the Workbench's Decide again (main.decide_rights, action override, v5.29+): the decision it replaces read as the
-    Workbench reads it, then keep_deposit (the deposit clause, the place, the donor's loan ban and their notes) and licence_codes (the
-    codes and the statement, here from cachet_core.licences - "one rule for the rule's decisions and a person's").
+    """The payload of the Workbench's Decide again (main.decide_rights, action override, +): the decision it replaces read as the Workbench
+    reads it, then keep_deposit (the deposit clause, the place, the donor's loan ban and their notes) and licence_codes (the codes and
+    the statement, here from cachet_core.licences - "one rule for the rule's decisions and a person's").
     tests/test_publish_scale.py compares it, field by field, with the Workbench's own code."""
     if status not in cachet.RS:
         raise ValueError(f"Decide again to {status} cannot be written here (no statement in cachet_core.RS)")
@@ -108,7 +108,7 @@ def decide_again(prev_ev: dict | None, status: str, reason: str, record: dict, a
 
 
 def media_of(evs: list[dict]):
-    """v1.0.1 (unit 42): the latest MediaAttached payload (None = no photograph) - what the Workbench's media_of and Cachet's latest_record read."""
+    """the latest MediaAttached payload (None = no photograph) - what the Workbench's media_of and Cachet's latest_record read."""
     media = [e for e in evs if e.get("type") == "MediaAttached"]
     return dict(max(media, key=lambda e: int(e.get("seq") or 0)).get("payload") or {}) if media else None
 

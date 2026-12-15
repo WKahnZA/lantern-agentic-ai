@@ -363,9 +363,9 @@ def find_similar_objects(query: str, top: int = 5) -> dict:
 
 
 def national_record(ref: str, chosen_by: str = "") -> dict:
-    """A person has said WHICH national record is this object (the 'Use this record' button, 6 Oct 2026): read that record and
-    return it in the same shape as a found match, marked as a person's choice. No search, no guess - the reference came from the
-    candidates the museum's own card listed. None-shaped (match None, note) when the record cannot be read."""
+    """A person has said WHICH national record is this object (the 'Use this record' button): read that record and return it in the
+    same shape as a found match, marked as a person's choice. No search, no guess - the reference came from the candidates the
+    museum's own card listed. None-shaped (match None, note) when the record cannot be read."""
     if withheld(ref):                                                      # a held-back record is never read
         _held_back("the chosen national record", 1)
         return {"ref": ref, "chosen_by": chosen_by or None, "consulted": [], "candidates": 0, "match": None, "note": "not available"}

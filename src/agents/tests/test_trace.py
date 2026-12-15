@@ -46,16 +46,16 @@ check("no link without a source sentence: every link carries text and a source",
 p4 = T.assess({"title": "Ruines à Grandcamp", "author": "SEURAT Georges", "date": "1885 (vers)", "inventory": "MNR 1006",
                "history": "Le tableau figure dans l'atelier de Seurat à la mort du peintre en 1891. Il figure à la vente Fénéon, Paris, Hôtel Drouot, le 4 décembre 1941, et est adjugé à Martin Fabiani. Il est revendu peu après l'achat."},
               None, consult=consult_none, best_match=bm, fetch=fetch_ok)
-check("v0.4 a passage dated in 1933-1945 is flagged even with no watch word and no gap (the Fénéon sale, Drouot, 1941)",
+check("a passage dated in 1933-1945 is flagged even with no watch word and no gap (the Fénéon sale, Drouot, 1941)",
       "daté 1941 (1933-1945)" in p4["watch"] and "A gap, a watch term or a date touches 1933-1945" in p4["note"]["en"])
-check("v0.4 an inventory of the recovered-works series is a 1933-1945 question by definition (MNR 1006; OAR, RFR too)",
+check("an inventory of the recovered-works series is a 1933-1945 question by definition (MNR 1006; OAR, RFR too)",
       "inventaire MNR" in p4["watch"] and "inventaire OAR" in T.assess({"title": "X", "author": "Y", "inventory": "OAR 145", "history": "Sans date connue"}, None, consult=consult_none, best_match=bm, fetch=fetch_ok)["watch"])
 p5 = T.assess({"title": "La Joconde", "author": "ALEXANDRE Léon", "date": "1871", "inventory": "2008.5.1 ; 742 ; D 1872.5.1 ; PFH-388",
                "history": "Copie partielle, commandée par l'Etat, d'après l'original du Louvre (Inv 779)",
                "former_owners": "Fonds National d'Art Contemporain (PFH-388) avec dépôt en 1872 au musée de Vendôme", "acquisition": "2008"},
               None, consult=consult_none, best_match=bm, fetch=fetch_ok)
-check("v0.4 a holding in deposit is continuous custody, not a gap: deposited 1872, next change 2008 - no gap touches 1933-1945, no flag",
+check("a holding in deposit is continuous custody, not a gap: deposited 1872, next change 2008 - no gap touches 1933-1945, no flag",
       not any(g.get("touches_1933_1945") for g in p5["gaps"]) and p5["watch"] == [] and "touches 1933-1945" not in p5["note"]["en"])
-check("v0.4 a gap after a link that is not a deposit is still a gap (Commande 1835 -> dépôt 1902: 67 years)", clean["gaps"] and clean["gaps"][0]["years"] == 67)
+check("a gap after a link that is not a deposit is still a gap (Commande 1835 -> dépôt 1902: 67 years)", clean["gaps"] and clean["gaps"][0]["years"] == 67)
 
 print(f"\n{ok} ok, {fail} failed"); sys.exit(1 if fail else 0)

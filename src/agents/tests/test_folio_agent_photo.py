@@ -1,4 +1,4 @@
-"""Offline tests for unit 18 (16 Oct 2026): the inscriptions on a live "Ask the assistants" - the Foundry agent takes the photograph.
+"""Offline tests for: the inscriptions on a live "Ask the assistants" - the Foundry agent takes the photograph.
 Before: the hosted run took text only, so the live route (the agents' host, FOLIO_AGENT_NAME set) dropped the photograph and the
 inscription stayed a gap. Now, with FOLIO_AGENT_PHOTOGRAPH on, the first Responses call carries the photograph as an input_image part
 (a base64 data URL, detail high) beside the notice's data and the request; a refusal goes on text only, on the same conversation, and

@@ -16,7 +16,7 @@ resource lockCosmos 'Microsoft.Authorization/locks@2020-05-01' = {
   scope: cosmosAcc
   properties: {
     level: 'CanNotDelete'
-    notes: 'The event store: the record of every decision (unit 43). Remove this lock before deleting the account on purpose.'
+    notes: 'The event store: the record of every decision. Remove this lock before deleting the account on purpose.'
   }
 }
 
@@ -25,7 +25,7 @@ resource lockImages 'Microsoft.Authorization/locks@2020-05-01' = {
   scope: images
   properties: {
     level: 'CanNotDelete'
-    notes: 'The photographs and their versions (unit 43). Remove this lock before deleting the account on purpose.'
+    notes: 'The photographs and their versions. Remove this lock before deleting the account on purpose.'
   }
 }
 
@@ -34,6 +34,6 @@ resource lockBackup 'Microsoft.Authorization/locks@2020-05-01' = {
   scope: backup
   properties: {
     level: 'CanNotDelete'
-    notes: 'The recovery copy and the write-once event archive (unit 43). Remove this lock before deleting the account on purpose.'
+    notes: 'The recovery copy and the write-once event archive. Remove this lock before deleting the account on purpose.'
   }
 }

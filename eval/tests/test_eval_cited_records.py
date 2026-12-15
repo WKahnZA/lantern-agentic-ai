@@ -1,7 +1,7 @@
-"""test_eval_cited_records.py - unit 65 (23 Oct 2026): evaluate_answers.py v0.4, the evaluator reads every record the answer cites.
-Run 9 in the Foundry project (23 Oct): groundedness 13 of 49 answers below 4, 8 of them « Fruits ; Nature morte » - four works share
-that title, the guide answers with all four, and v0.3 gave the evaluators ONE record (the question's). Offline and hermetic: the public
-copy, the Foundry client and the SDK's evaluators are stand-ins; no network, no Azure, no key. Run: python eval/tests/test_eval_cited_records.py
+"""test_eval_cited_records.py: evaluate_answers.py, the evaluator reads every record the answer cites.
+Run 9 in the Foundry project: groundedness 13 of 49 answers below 4, 8 of them « Fruits ; Nature morte » - four works share that title, the
+guide answers with all four, and gave the evaluators ONE record (the question's). Offline and hermetic: the public copy, the Foundry client and
+the SDK's evaluators are stand-ins; no network, no Azure, no key. Run: python eval/tests/test_eval_cited_records.py
 
 The run file's sources are made here the way they are made live: the guide's source entries, rendered by the visitor page's own
 template block (src/visitor/app/templates/answer.html, core.source_entries), read back by the runner's own reader
@@ -245,18 +245,18 @@ check("the answer naming a fourth work it does not cite gets the three it cites 
       items["a03"]["context"] == "\n\n".join(r["text"] for r in FRUITS[:3]) and FRUITS[3]["text"] not in items["a03"]["context"])
 DAY_FR = ("Today is Friday 23 October 2026 and tomorrow is Saturday 24 October 2026 (museum time, Paris). "   # 72: run_at 11:40 UTC, 13:40 in Paris
           "(fr: vendredi 23 octobre 2026 · samedi 24 octobre 2026)")
-check('each record at most 8,000 characters (as v0.3 gave one); a practical entry and a work together; an entry the copy does not hold sent as the page wrote it; an answer with no source not sent (kept here)',
+check('each record at most 8,000 characters (as before gave one); a practical entry and a work together; an entry the copy does not hold sent as the page wrote it; an answer with no source not sent (kept here)',
       all(len(x) <= 8000 for it in items.values() for x in it["context"].split("\n\n")) and items["a07"]["context"] == DAY_FR + "\n\n" + HOUR["text"] + "\n\n" + COINGS["text"]
       and items["a08"]["context"] == RESULTS[7]["sources"][0] and "a09" not in items and len(items) == 8)
-check("only the context changed: the evaluators, their data mapping, the pass mark of 4 and the citation rule's check are v0.3's",
+check("only the context changed: the evaluators, their data mapping, the pass mark of 4 and the citation rule's check are 's",
       cl.criteria == fe.guide_criteria("gpt-5.4", 4) and fe.CONTEXT_CHARS == 8000 and set(items["a01"]) == set(fe.GUIDE_SCHEMA["properties"]))
-check("the evaluation is named for its context, beside v0.3's of the same file; its metadata says, the context and the day",
+check("the evaluation is named for its context, beside 's of the same file; its metadata says, the context and the day",
       cl.names == ["MNAR guide - echo_score_24d.json (2026-10-23T11:40) - every cited record"] and cl.meta[0]["unit"] == "72"
       and cl.meta[0]["context"] == "every cited record" and cl.meta[0]["runner"].startswith("echo-evaluate-answers-v0.5-")
       and cl.meta[0]["answered_on"] == "2026-10-23")
 R = {x["question"]: x for x in doc_f["answers"]}
 long_reason = "groundedness for a03: " + "the response names a fourth work the context does not hold; " * 30
-check("the reasons are kept whole in the file (v0.3 cut them at 300 characters)", R[RESULTS[2]["question"]]["groundedness_reason"] == long_reason
+check("the reasons are kept whole in the file (cut them at 300 characters)", R[RESULTS[2]["question"]]["groundedness_reason"] == long_reason
       and len(long_reason) > 1500 and all(len(x["relevance_reason"]) > 300 for x in doc_f["answers"] if x.get("relevance_reason")))
 check("the estimate counts the larger contexts: four records' text for the four-work answers",
       doc_f["foundry"]["estimate"]["tokens_in"] == fe.estimate_guide(list(items.values()), "gpt-5.4")["tokens_in"]
@@ -287,7 +287,7 @@ json.dump(V03, open(v03, "w", encoding="utf-8"), ensure_ascii=False)
 before = open(v03, "rb").read()
 called = []
 code_v, o_v = run_ea(["--run", run_path, "--out", v03, "--rules-only"], public=lambda: called.append(1) or COPY)
-check("out naming v0.3's file: NOT STARTED before anything is read or sent, the file unchanged - its figures stand as measured",
+check("out naming 's file: NOT STARTED before anything is read or sent, the file unchanged - its figures stand as measured",
       code_v == 2 and "NOT STARTED: echo_eval_63.json holds echo-evaluate-answers-v0.3-2026-10-23's figures" in o_v and open(v03, "rb").read() == before
       and not called and "--out echo_eval_24d.json" in o_v)
 code_e, o_e = run_ea(["--run", run_path, "--out", v03, "--foundry", "--estimate"], client=None)
@@ -299,7 +299,7 @@ with contextlib.redirect_stdout(buf):
     code_l = ea.main(["--low", out_f, v03])
 o_l = buf.getvalue()
 lines = o_l.splitlines()
-check("low: both files' figures side by side, each with the context it used (v0.5: every cited record; v0.3: the question's record)",
+check("low: both files' figures side by side, each with the context it used (every cited record; the question's record)",
       code_l == 0 and any(l.startswith("echo_eval_65.json") and "v0.5" in l and "every cited record" in l and "4.75 (1 below 4)" in l for l in lines)
       and any(l.startswith("echo_eval_63.json") and "v0.3" in l and "the question's record" in l and "3.5 (1 below 4)" in l and "1 of 2" in l for l in lines))
 check("--low: the new file's row below 4 in full - the question, the answer, the records cited, the reason whole, the citation rule, the "
@@ -311,7 +311,7 @@ buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
     code_l3 = ea.main(["--low", v03])
 o_l3 = buf.getvalue()
-check("--low on v0.3's file: its context named, its row with the question's record, its reason as v0.3 kept it (300 characters)",
+check("low on 's file: its context named, its row with the question's record, its reason as before kept it (300 characters)",
       code_l3 == 0 and "context: the question's record; the reasons as that version kept them (300 characters at most)" in o_l3
       and "context: the question's record (05620010133)" in o_l3 and "citation rule: MISS (not in the context: 16, 17, 19)" in o_l3)
 buf = io.StringIO()

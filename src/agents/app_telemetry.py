@@ -1,7 +1,7 @@
-"""app_telemetry.py - Lantern (sample museum: MNAR) - request traces (decision 9i, option b; 16 Oct 2026)
+"""app_telemetry.py - Lantern (sample museum: MNAR) - request traces
 
-One shared module for the visitor page (src/visitor/app/main.py, v0.6.11), the agent host (src/agents/host.py, v0.7.4) and, since
-v1.1.0 (21 Oct 2026), the Workbench (src/workbench/app/main.py, v5.41.4; infra/deploy-workbench.ps1 copies this file into its image):
+One shared module for the visitor page, the agent host, the Workbench (src/workbench/app/main.py, infra/deploy-workbench.ps1 copies this file into
+its image):
 timings to Application Insights, and nothing else.
 
 OFF unless APPLICATIONINSIGHTS_CONNECTION_STRING is set (infra/app-telemetry.ps1 sets it on both container apps as a Key Vault
@@ -17,7 +17,7 @@ What may leave - the whole list (ALLOWED below; nothing else is ever put on a sp
   page, per question  "question"      the time to answer, the answer's language (one of the page's twelve), the answer cache's
                                       state and the outcome
   host, per run       "Folio" ...     the assistant's name, its outcome, its duration and Loupe's verdict
-  page and host, per event-store call  "cosmosdb create" ...  (v1.2.0) the operation (create, upsert, read ...), its outcome and its
+  page and host, per event-store call "cosmosdb create"... the operation (create, upsert, read...), its outcome and its
                                       duration - never the container, the item, its id or its contents
 Every value is a closed list or a bounded number - no field can hold free text - so a visitor's words, an answer, a cookie, an
 address, an object's reference or an error message has nowhere to go. A field that is not on the list is never put on a span;
@@ -31,18 +31,16 @@ Package (when on): azure-monitor-opentelemetry==1.8.11 - it brings the Azure Mon
 those two are used (configure_azure_monitor is NOT called: it would set the process-wide provider and instrument libraries).
 If the package is missing, start() says so in one line and the app runs as before, telemetry off.
 
-v1.2.0 (21 Oct 2026, unit 24b - tracker F-01, F-14): one visitor question in one trace. v1.1.0 started every span as a trace of its
-own. Now the ids are chosen when a request or a run BEGINS (begin, child: random W3C ids, nothing else in them) and the span is
-written with them when it ends, so the question span is nested under the page's request span and an assistant's event-store calls
-under its run. While a span is current (within), calls to the gateway carry the W3C traceparent header - only to the gateway's own
-host (APIM_GATEWAY_URL), only through httpx (the model clients'), never overwriting a header - so the gateway continues the trace
-instead of starting its own; the hook is installed by start() when telemetry is on (trace_header() says its state). An event-store
-call is a client span of its own (store; traced_store wraps a container's item calls): db.system "cosmosdb", the operation and its
-outcome. Off, all of it does nothing: no ids, no header, the container returned as it is.
+one visitor question in one trace. started every span as a trace of its own. Now the ids are chosen when a request or a run BEGINS (begin, child:
+random W3C ids, nothing else in them) and the span is written with them when it ends, so the question span is nested under the page's request span
+and an assistant's event-store calls under its run. While a span is current (within), calls to the gateway carry the W3C traceparent header - only
+to the gateway's own host (APIM_GATEWAY_URL), only through httpx (the model clients'), never overwriting a header - so the gateway continues the
+trace instead of starting its own; the hook is installed by start when telemetry is on (trace_header says its state). An event-store call is a
+client span of its own (store; traced_store wraps a container's item calls): db.system "cosmosdb", the operation and its outcome. Off, all of it
+does nothing: no ids, no header, the container returned as it is.
 
-v1.2.1:
-the header also goes on urllib calls to the gateway (urllib.request.urlopen: the answer cache's embeddings, the judge's and
-Maquette's model calls), and to APIM_MODELS_URL's host when it is set (unit 57's AI Gateway URL) as well as APIM_GATEWAY_URL's;
+the header also goes on urllib calls to the gateway (urllib.request.urlopen: the answer cache's embeddings, the judge's and Maquette's model
+calls), and to APIM_MODELS_URL's host when it is set ('s AI Gateway URL) as well as APIM_GATEWAY_URL's;
 the hook's state is said where it can be read: in the start-up line start() returns ("on · trace header on (traceparent to
 <host>)") and in status() (the page's /health) while telemetry is on.
 
@@ -65,26 +63,27 @@ task; never a header, an address or a body - for the probe's --local and the tes
     telemetry.question(1.8, "fr", "miss", "answered")
     telemetry.assistant("Loupe", "ok", 0.01, verdict="clear")
     telemetry.status()                                         # {"state": "on", "sent": n, "dropped": n, "failed": n, "trace_header": "on (...)"}
-    ids = telemetry.begin()                                    # v1.2.0: a request or a run - its span's ids, chosen at the start
+    ids = telemetry.begin                                    # a request or a run - its span's ids, chosen at the start
     with telemetry.within(telemetry.child(ids)) as q:          # the question, nested; the gateway calls inside carry traceparent
         ...; telemetry.question(1.8, "fr", "miss", "answered", ids=q)
     telemetry.request("POST", "/ask", 200, 2.1, ids=ids)
     container = telemetry.traced_store(container)              # each item call an event-store span under the current one
-    ids = telemetry.current()                                  # v1.2.2: a model call - the span read on the caller's thread, then
+    ids = telemetry.current                                  # a model call - the span read on the caller's thread
     with telemetry.within(ids):                                # set inside the coroutine that calls the model
         state, headers = telemetry.prepare_model_call(client, url, ids)   # the event hook on its HTTP client; the header per request
 
-Offline tests (src/agents/tests/test_app_telemetry.py) read what WOULD be handed to OpenTelemetry through capture(), the
-module's own output before the library; the library side runs only where the package is installed (the dev box).
+Offline tests (src/agents/tests/test_app_telemetry.py) read what WOULD be handed to OpenTelemetry through capture, the module's own output before
+the library; the library side runs only where the package is installed.
 """
 import contextvars, math, os, re, threading, time, urllib.parse
 from collections import namedtuple
 
 VERSION = "app-telemetry-v1.2.2-2026-10-22"   # v1.2.2 (22 Oct 2026, unit 24d - F-01 live after 24c: the guide's model calls went without the header; the probe's --local: "traceparent NOT sent: None"): the header at the model client's own HTTP client (attach_trace_header: an httpx request event hook) and per request (span_headers; prepare_model_call does both), and the hooks' decisions watched for the probe (watch)
-# v1.2.1 line kept: VERSION = "app-telemetry-v1.2.1-2026-10-22"   # v1.2.1 (22 Oct 2026, unit 24c): the traceparent header on urllib calls to the gateway too, and to APIM_MODELS_URL's host; the hook's state in the start-up line and in status()
-# v1.2.0 line kept: VERSION = "app-telemetry-v1.2.0-2026-10-21"   # v1.2.0 (21 Oct 2026, unit 24b): one question in one trace - ids chosen at the start (begin, child, within), the traceparent header to the gateway, the event-store span (store, traced_store)
-# v1.1.0 line kept: VERSION = "app-telemetry-v1.1.0-2026-10-21"   # v1.1.0 (21 Oct 2026, unit 48): the Workbench's route templates (register_routes, request_route)
-# v1.0.1 line kept: VERSION = "app-telemetry-v1.0.1-2026-10-20"   # (20 Oct 2026): the exporter's resource metric switched off - see RESOURCE_METRIC_ENV
+# Earlier version lines, kept because some tests check this history.
+# v1.2.1 line kept: VERSION = "app-telemetry-v1.2.1-2026-10-22"
+# v1.2.0 line kept: VERSION = "app-telemetry-v1.2.0-2026-10-21"
+# v1.1.0 line kept: VERSION = "app-telemetry-v1.1.0-2026-10-21"
+# v1.0.1 line kept: VERSION = "app-telemetry-v1.0.1-2026-10-20"
 CONNECTION_ENV = "APPLICATIONINSIGHTS_CONNECTION_STRING"
 GATEWAY_ENV = "APIM_GATEWAY_URL"                                # the one host the traceparent header is sent to
 MODELS_ENV = "APIM_MODELS_URL"                                  # 's AI Gateway URL, taken whole when set - its host gets the header too
@@ -130,8 +129,8 @@ _TEMPLATE = re.compile(r"/[A-Za-z0-9_./{}-]{0,200}")
 
 
 def register_routes(templates) -> int:
-    """v1.1.0: the route TEMPLATES an app declares - "/objects/{ref}", never a path - kept as a closed list beside PAGE_ROUTES. A
-    value that is not template-shaped (a query string, a space, not a string) is left out. Returns how many are registered."""
+    """the route TEMPLATES an app declares - "/objects/{ref}", never a path - kept as a closed list beside PAGE_ROUTES. A value that is
+    not template-shaped (a query string, a space, not a string) is left out. Returns how many are registered."""
     global _EXTRA_ROUTES
     _EXTRA_ROUTES = tuple(sorted({t for t in (templates or []) if isinstance(t, str) and _TEMPLATE.fullmatch(t)}))
     return len(_EXTRA_ROUTES)
@@ -244,7 +243,7 @@ def _count(key: str, n: int = 1) -> None:
 
 
 def status() -> dict:
-    """The state and the counts; v1.2.1: with the header hook's state while telemetry is on (the page's /health shows it)."""
+    """The state and the counts; with the header hook's state while telemetry is on (the page's /health shows it)."""
     with _lock:
         out = {"state": _state["value"], **_stats}
         if _state["tracer"] is not None:
@@ -253,8 +252,8 @@ def status() -> dict:
 
 
 def _line() -> str:
-    """v1.2.1: the state for a start-up line - "on · trace header on (traceparent to <host>)" (or "... · trace header off (why)"),
-    else "off (<why>)" as before. The header hook's state was said nowhere until v1.2.1 (F-01 live, 22 Oct)."""
+    """the state for a start-up line - "on · trace header on (traceparent to <host>)" (or "... · trace header off (why)"), else "off
+    (<why>)" as before. The header hook's state was said nowhere."""
     return _state["value"] + (f" · trace header {_hook['state']}" if _state["value"] == "on" else "")
 
 
@@ -265,11 +264,11 @@ def capture(sink: list | None) -> None:
 
 
 def start(service: str, version: str, exporter=None) -> str:
-    """Once per process, at start-up. Returns the state for the start-up line: "on", or "off (<why>)" - the connection string
-    absent, unusable, the package missing, or the start failing (its type only, never a message). `exporter` (the dev box's
-    real-library test) replaces the Azure Monitor exporter, still behind the last check. v1.2.1: "on" is followed by the header
-    hook's state - "on · trace header on (traceparent to <host>)" - so the page's, the host's and the Workbench's start-up lines
-    say it (status()["state"] stays "on")."""
+    """Once per process, at start-up. Returns the state for the start-up line: "on", or "off (<why>)" - the connection string absent,
+    unusable, the package missing, or the start failing (its type only, never a message). `exporter` (a workstation's
+    real-library test) replaces the Azure Monitor exporter, still behind the last check. "on" is followed by the header hook's
+    state - "on · trace header on (traceparent to <host>)" - so the page's, the host's and the Workbench's start-up lines say it
+    (status["state"] stays "on")."""
     with _lock:
         if _state["tracer"] is not None:
             return _line()
@@ -312,8 +311,8 @@ def _pipeline(cs: str, service: str, version: str, exporter=None):
     from opentelemetry.sdk.trace.id_generator import IdGenerator, RandomIdGenerator
 
     class PresetIds(IdGenerator):
-        """v1.2.0: the ids chosen when the request or the run began (begin, child), so a span written at its end is the one the
-        nested spans and the gateway's traceparent already name; random when none was chosen."""
+        """the ids chosen when the request or the run began (begin, child), so a span written at its end is the one the nested spans and
+        the gateway's traceparent already name; random when none was chosen."""
         def __init__(self):
             self._random = RandomIdGenerator()
 
@@ -421,8 +420,8 @@ def _gateway_host() -> str:
 
 
 def _gateway_hosts() -> tuple:
-    """v1.2.1: the hosts the header goes to - APIM_GATEWAY_URL's, and APIM_MODELS_URL's when it is set and another (unit 57: the
-    guide's, Folio's and the judge's model calls go to APIM_MODELS_URL taken whole). Lower case; none without APIM_GATEWAY_URL."""
+    """the hosts the header goes to - APIM_GATEWAY_URL's, and APIM_MODELS_URL's when it is set and another (the guide's, Folio's and the
+    judge's model calls go to APIM_MODELS_URL taken whole). Lower case; none without APIM_GATEWAY_URL."""
     first = _gateway_host()
     if not first:
         return ()
@@ -438,7 +437,7 @@ _watch = {"sink": None}                                         # watch - the ho
 
 
 def watch(sink: list | None) -> None:
-    """v1.2.2: each decision of the header hooks is appended to `sink` - {"route", "client", "span", "outcome", "thread", "task"}:
+    """each decision of the header hooks is appended to `sink` - {"route", "client", "span", "outcome", "thread", "task"}:
     the hook (httpx send, event hook, urllib), the client's class, whether a span was current, what it did (added, there already,
     no span, another host, unreadable), the thread's name and the asyncio task's (None outside one). Never a header, an address or
     a body. For eval/gateway_trace_probe.py --local and the tests; None stops it. Nothing is recorded otherwise."""
@@ -471,7 +470,7 @@ def _note(route: str, who, outcome: str) -> None:
 
 def _add_traceparent(request, hosts) -> str:
     """An httpx request: the header while a span is current, to the gateway's hosts only (any case), never over one already there.
-    v1.2.2: says what it did - "added", "there already", "no span", "another host" or "unreadable" (watch() records it)."""
+    says what it did - "added", "there already", "no span", "another host" or "unreadable" (watch records it)."""
     try:
         if str(getattr(getattr(request, "url", None), "host", "") or "").lower() not in _as_hosts(hosts):
             return "another host"
@@ -487,9 +486,9 @@ def _add_traceparent(request, hosts) -> str:
 
 
 def _add_traceparent_urllib(url, hosts, request_cls):
-    """v1.2.1: a urllib call (a Request, or an address as text) - the same rule; an address becomes a Request with the header,
-    its data still given to urlopen as before. Anything the hook cannot read goes on unchanged. v1.2.2: returns (what urlopen is
-    given, what the hook did)."""
+    """a urllib call (a Request, or an address as text) - the same rule; an address becomes a Request with the header, its data still
+    given to urlopen as before. Anything the hook cannot read goes on unchanged. returns (what urlopen is given, what the hook
+    did)."""
     try:
         ids = _current.get()
         if ids is None:
@@ -532,9 +531,9 @@ def _wrap_urlopen(orig, request_cls):
 
 def install_trace_header(httpx_module=None, urllib_module=None) -> str:
     """The traceparent header on every call to the gateway's hosts made while a span is current: through httpx (the guide's and the
-    assistants' model clients) and, v1.2.1, through urllib.request.urlopen (the answer cache's embeddings, the judge's and
-    Maquette's model calls). Installed once by start() when telemetry is on; returns its state. `urllib_module` defaults to the
-    standard library's urllib.request (a stand-in in the tests)."""
+    assistants' model clients), through urllib.request.urlopen (the answer cache's embeddings, the judge's and Maquette's model
+    calls). Installed once by start when telemetry is on; returns its state. `urllib_module` defaults to the standard library's
+    urllib.request (a stand-in in the tests)."""
     hosts = _gateway_hosts()
     _hook["hosts"] = hosts                                        # every hook installed in this process reads these at each call
     if not hosts:
@@ -559,7 +558,7 @@ def install_trace_header(httpx_module=None, urllib_module=None) -> str:
 
 
 def trace_header() -> str:
-    """The header hook's state, for a start-up line: 'on (traceparent to <host>)' or 'off (why)' - v1.2.1: start() and status() say it."""
+    """The header hook's state, for a start-up line: 'on (traceparent to <host>)' or 'off (why)' - start and status say it."""
     return _hook["state"]
 
 
@@ -667,9 +666,9 @@ def attach_trace_header(client) -> str:
 
 
 def span_headers(url: str | None = None, ids: SpanIds | None = None) -> dict:
-    """v1.2.2: {"traceparent": ...} for a call to `url` - one of the gateway's hosts - made inside `ids` (else the current span): the
-    header carried per request (the framework's run options, openai's extra_headers), whichever task sends the request. {} while
-    telemetry or the header hook is off, with no span, or for another host."""
+    """{"traceparent"...} for a call to `url` - one of the gateway's hosts - made inside `ids` (else the current span): the header carried
+    per request (the framework's run options, openai's extra_headers), whichever task sends the request. {} while telemetry or the
+    header hook is off, with no span, or for another host."""
     try:
         ids = ids or _current.get()
         if ids is None or not _on() or _host_of(url or "") not in _hook["hosts"]:
@@ -680,10 +679,10 @@ def span_headers(url: str | None = None, ids: SpanIds | None = None) -> dict:
 
 
 def prepare_model_call(client, url: str | None, ids: SpanIds | None = None) -> tuple:
-    """v1.2.2: before a model call made inside `ids` (else the current span) to `url`: the event hook on the client's own HTTP client
+    """before a model call made inside `ids` (else the current span) to `url`: the event hook on the client's own HTTP client
     (attach_trace_header) and the header to carry per request (span_headers) - both, so the call carries the span whichever task
-    sends it (a worker the framework owns sees no span; the per-request header goes with the request) and whatever its HTTP client
-    is (a client whose send is not httpx's still runs its event hooks). Returns (state, headers): headers is {} or
+    sends it (a worker the framework owns sees no span; the per-request header goes with the request) and whatever its HTTP client is
+    (a client whose send is not httpx's still runs its event hooks). Returns (state, headers): headers is {}
     {"traceparent": ...}. Nothing at all while telemetry is off."""
     if not _on():
         return "off (telemetry off)", {}
@@ -766,7 +765,7 @@ def _emit(kind: str, fields: dict, seconds, ids: SpanIds | None = None) -> bool:
 
 def request(method, path, status_code, seconds, ids: SpanIds | None = None) -> bool:
     """The visitor page, per request: the route template of `path` (never the path), the method, the status and the duration.
-    v1.2.0: `ids` - the request's span as begun (begin()); without them, a trace of its own as in v1.1.0."""
+    `ids` - the request's span as begun (begin); without them, a trace of its own as before."""
     if _state["tracer"] is None and _state["capture"] is None:
         return False
     return _emit("request", {"http.request.method": str(method or "").upper(), "http.route": route_template(path),
@@ -774,8 +773,8 @@ def request(method, path, status_code, seconds, ids: SpanIds | None = None) -> b
 
 
 def request_route(method, template, status_code, seconds) -> bool:
-    """v1.1.0 (the Workbench), per request: the route template the framework matched - kept only if registered, else "(other)" -
-    the method, the status and the duration. The path is never passed, so it cannot leave."""
+    """(the Workbench), per request: the route template the framework matched - kept only if registered, else "(other)" - the method,
+    the status and the duration. The path is never passed, so it cannot leave."""
     if _state["tracer"] is None and _state["capture"] is None:
         return False
     route = template if isinstance(template, str) and template in _EXTRA_ROUTES else "(other)"
@@ -785,13 +784,13 @@ def request_route(method, template, status_code, seconds) -> bool:
 
 def question(seconds, lang, cache, outcome, ids: SpanIds | None = None) -> bool:
     """The visitor page, per question: the time to answer, the language, the cache state ("none" without a cache), the outcome.
-    v1.2.0: `ids` - the question's span (child() of the page's request), so the question is nested under its request."""
+    `ids` - the question's span (child of the page's request), so the question is nested under its request."""
     return _emit("question", {"visitor.lang": lang, "echo.cache": cache or "none", "echo.outcome": outcome}, seconds, ids)
 
 
 def assistant(name, outcome, seconds, verdict=None, ids: SpanIds | None = None) -> bool:
     """The agent host, per assistant run: its name, outcome (ok, error, skipped), duration and - for Loupe - the verdict.
-    v1.2.0: `ids` - the run's span as begun, so its event-store calls and its gateway calls are in its trace."""
+    `ids` - the run's span as begun, so its event-store calls and its gateway calls are in its trace."""
     fields = {"assistant.name": name, "assistant.outcome": outcome}
     if verdict is not None:
         fields["loupe.verdict"] = verdict
@@ -799,8 +798,8 @@ def assistant(name, outcome, seconds, verdict=None, ids: SpanIds | None = None) 
 
 
 def store(operation, seconds, ok: bool = True, ids: SpanIds | None = None) -> bool:
-    """v1.2.0, per event-store call: the operation (create, upsert, replace, patch, delete, read), its outcome and its duration - a
-    client span under the current span (child()) unless `ids` are given. Never the container, the item, its id or its contents."""
+    """per event-store call: the operation (create, upsert, replace, patch, delete, read), its outcome and its duration - a client span
+    under the current span (child) unless `ids` are given. Never the container, the item, its id or its contents."""
     if not _on():
         return False
     return _emit("store", {"db.system": "cosmosdb", "db.operation": operation, "store.outcome": "ok" if ok else "error"}, seconds,

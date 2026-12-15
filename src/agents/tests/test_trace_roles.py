@@ -61,7 +61,7 @@ def link(sid, holder, role, quote, date=None, how=None):
 
 
 # ---------------------------------------------------------------- R  the closed list
-check("R1 the version is Trace v1.2 (trace-v1.2-2026-10-22), the prompt v1.2; the v1.1 lines kept "
+check("R1 the version is Trace, the prompt; the lines kept"
       "[52d: rewritten on purpose - Trace v1.2.1 and the prompt v1.2.1 lead (a holder written with its article), the v1.2 lines kept] "
       "[52e: rewritten on purpose - Trace v1.2.2 and the prompt v1.2.2 lead (a deposit and a restitution say which side), the v1.2.1 lines kept]",
       T.VERSION == "trace-v1.2.2-2026-10-22" and TM.PROMPT_VERSION == "trace-prompt-v1.2.2-2026-10-22"
@@ -71,7 +71,7 @@ check("R1 the version is Trace v1.2 (trace-v1.2-2026-10-22), the prompt v1.2; th
       and '# v1.2 line kept: PROMPT_VERSION = "trace-prompt-v1.2-2026-10-22"' in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read()
       and '# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
       and '# v1.1 line kept: PROMPT_VERSION = "trace-prompt-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read())
-check("R2 the closed list keeps v1.0's eight roles first and in order (the page and the judge read them), then adds seller, buyer, "
+check("R2 the closed list keeps 's eight roles first and in order (the page and the judge read them), then adds seller, buyer,"
       "inheritance, MNR attribution, location, recovery, maker and commission - 16 in all, each once [52e: rewritten on purpose - deposit "
       "and restitution each become their two sides, in their places: received_on_deposit and deposited, returned and received_back; 18 in all]",
       TM.ROLES[:10] == ("owner", "dealer", "sale", "gift", "bequest", "received_on_deposit", "deposited", "seizure", "returned", "received_back")
@@ -95,7 +95,7 @@ check("R5 an old or other name is mapped onto the list (custody -> deposit), not
       and m2["role_model"] is None and m2["role"] == "received_on_deposit" and a2["dropped_why"] == {"role not on the list": 1}
       and m3["role_model"] is None and a3["dropped"] == 0)
 import judge_trace as jt            # noqa: E402
-check("R6 the judge (judge-trace v1.2) lists every role of Trace's list, read from it, each of Trace's four sides with the line Trace's "
+check("R6 the judge lists every role of Trace's list, read from it, each of Trace's four sides with the line Trace's"
       "prompt gives it; it keeps v1.1's deposit and restitution for older files and says a null role is not stated - never a failure on its "
       "own; the roles of its four cases are glossed [52f: rewritten on purpose - the judge reads Trace's list (brief 52f, item 1); 52e's R6 "
       "pinned judge-trace v1.1 and its own 16 roles: those 16 are kept, in the same order, as ROLES_V11]",
@@ -197,7 +197,7 @@ m, a = link("P3", "Friedrich Welz", "owner",
 m_b, a_b = link("P3", "Friedrich Welz", "owner",
                 "Le tableau est acheté 4 500 RM à Rudolf Holzapfel, de Paris, le 15 octobre 1941, par Friedrich Welz (numéro 406) (1) ; celui-ci le revend à "
                 "la Landesgalerie de Salzbourg (inv. 406) ; il est transporté dans la villa de Friedrich Welz à Sankt Gilgen en 1943 (2)", "le 15 octobre 1941")
-check("N6 one quote, two events for one holder: the link's date picks the clause - 1943, Welz's villa (location); 15 October 1941, Welz bought",
+check("N6 one quote, two events for one holder: the link's date picks the clause - 1943, Welz's villa (location); Welz bought",
       m["role"] == "location" and m_b["role"] == "buyer")
 check("N7 never a role the quote does not support: across every case above, a role kept is one the quote's own cue gives",
       all(x[0]["role"] is None or x[0]["role_cue"] for x in res_c + res_n) and all(g[0]["role_cue"] for g in got))
@@ -259,7 +259,7 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 mr = (doc.get("summary") or {}).get("model") or {}
-check("S8 trace_eval v1.3 (--offline --model, the recorded answers) prints the ROLES line, and its counts are the links' own "
+check("S8 trace_eval (--offline --model, the recorded answers) prints the ROLES line, and its counts are the links' own"
       "[52d: rewritten on purpose - trace_eval v1.4 (the READING line counts holder_article_dropped), its v1.3 line kept] "
       "[52e: rewritten on purpose - trace_eval v1.5 (the SIDES line), its v1.4 line kept; the two ways of counting now in brackets, so the "
       "version and the lines are checked too]",
@@ -269,7 +269,7 @@ check("S8 trace_eval v1.3 (--offline --model, the recorded answers) prints the R
       and ((mr.get("roles") or {}).get("checked") == sum(len((r.get("payload") or {}).get("model_links") or []) for r in doc.get("rows") or []
                                                         if isinstance(r, dict)) or (mr.get("roles") or {}).get("checked") == sum(
           int((r.get("roles") or {}).get("checked") or 0) for r in doc.get("rows") or [] if isinstance(r, dict))))
-check("S9 the F-16 never-fails still hold on the recorded answers with the role check: invented 0, flagged 4 of 4, false flags 0 of 1",
+check("S9 the never-fails still hold on the recorded answers with the role check: invented 0, flagged 4 of 4, false flags 0 of 1",
       (doc.get("summary") or {}).get("flagged_where_applies") == "4 of 4" and (doc.get("summary") or {}).get("false_flags") == "0 of 1"
       and mr.get("invented") == 0)
 
@@ -327,7 +327,7 @@ m, a = link("X2", "musée du Louvre", "deposited", X2[10], "en 1937")
 check("E5 never a side the quote does not say: « Dépôt du musée du Louvre » names no side for the Louvre - role not stated in the quote "
       "(the reader's deposited is not kept); « confiées par X » still no role (N3)",
       m is not None and m["role"] is None and m["role_model"] == "deposited" and m["role_check"] == "not_stated")
-check("E6 the prompt v1.2.2: each side defined in one line in plain words, the two sides said, and INPUTS.md's three cases as the examples, "
+check("E6 the prompt each side defined in one line in plain words, the two sides said, and INPUTS.md's three cases as the examples,"
       "each quote as the source writes it",
       TM.ROLE_LINES["received_on_deposit"].startswith("received the work on deposit") and TM.ROLE_LINES["deposited"].startswith("deposited the work")
       and TM.ROLE_LINES["returned"].startswith("returned the work") and TM.ROLE_LINES["received_back"].startswith("received the work back")
@@ -354,7 +354,7 @@ _items_e = jt.items_of([_doc_e])
 _v11_e = jt.SYSTEM.replace(", received_on_deposit, deposited, returned, received_back; or null", "; or null", 1)
 for _r in ("received_on_deposit", "deposited", "returned", "received_back"):
     _v11_e = _v11_e.replace(f"; {_r}: {TM.ROLE_LINES[_r]}", "", 1)
-check("E8 the judge v1.2 (brief 52f): its instructions are v1.1's with Trace's four sides and their lines added - less those, v1.1's text "
+check("E8 the judge (brief 52f): its instructions are 's with Trace's four sides and their lines added - less those, 's text"
       "byte for byte; the whole, byte for byte, until Trace's lines change - its failure modes and its control links built as before (one "
       "where a chain allows it: P4's; P2's two holders share one quote), then the two side controls in a call of their own; it reads the new "
       "names as Trace writes them - each link's role goes into its input unchanged [52f: rewritten on purpose - 52e's E8 pinned judge-trace "
@@ -399,7 +399,7 @@ finally:
     shutil.rmtree(_tmp_e, ignore_errors=True)
 _me = (_de.get("summary") or {}).get("model") or {}
 _sides_e = [ln.strip() for ln in _txt_e.splitlines() if ln.startswith("      side: ")]
-check("E10 trace_eval v1.5, offline, INPUTS.md's links replayed through the new rule: a side line for each (Führerbau and the musée de Vendôme "
+check("E10 trace_eval, offline, INPUTS.md's links replayed through the new rule: a side line for each (Führerbau and the musée de Vendôme"
       "received_on_deposit, Heinrich Hoffmann deposited, the République Fédérale d'Allemagne returned), the SIDES line counts them; invented 0",
       _rc_e == 0 and te.SIDE_ROLES == ("received_on_deposit", "deposited", "returned", "received_back") and set(te.SIDE_ROLES) <= set(TM.ROLES)
       and sorted(_sides_e) == sorted(["side: Führerbau - received_on_deposit (déposé … au)", "side: Heinrich Hoffmann - deposited (déposé par)",

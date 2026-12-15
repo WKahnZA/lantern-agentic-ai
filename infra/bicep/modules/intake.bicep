@@ -32,7 +32,7 @@ param registryName string
 param roleIds object
 @description('Names: intake and proposals (each under 32 characters, as Container Apps requires).')
 param jobNames object
-@description('cosmos, images and contentSafety endpoints.')
+@description('Cosmos, images and contentSafety endpoints.')
 param endpoints object
 param appInsightsConnectionString string
 @minValue(1)

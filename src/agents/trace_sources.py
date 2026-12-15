@@ -1,9 +1,9 @@
-"""trace_sources.py - the external sources Trace may consult, as plug-ins (Alex, 4 Oct 2026: "simple to add a source").
+"""trace_sources.py - the external sources Trace may consult, as plug-ins.
 
-Adding a source = ONE class below (search / fetch / cite) + ONE line in SOURCES + one façade operation on the gateway
-(infra; Trace design note §2a, §2c) + a role or Key Vault line only if the source needs a credential. Everything else is shared
-and does not change: the quick retries and the deferrals (§2b), the citation written into every chain link, the search log,
-the Workbench display. With Joconde alone wired, the mechanism is complete; a second source is an afternoon, not a design.
+Adding a source = ONE class below (search / fetch / cite) + ONE line in SOURCES + one façade operation on the gateway + a role or Key Vault
+line only if the source needs a credential. Everything else is shared and does not change: the quick retries and the deferrals (§2b), the
+citation written into every chain link, the search log, the Workbench display. With Joconde alone wired, the mechanism is complete; a
+second source is an afternoon, not a design.
 
 52b: every source's time on a work is written in its line of the search log (`s`, and `read_s` for its record read) and in Trace's line in
 the host's log. Each source has a time limit on a work, as
@@ -18,16 +18,16 @@ Every source answers three questions in one shape:
     fetch(ref)     -> dict | None         the full record behind a candidate
     cite(record)   -> Citation            reference, address, holder, licence line - what every chain link carries
 and declares: name, label (fr/en), licence, the public API address, and a path on the gateway façade.
-Calls go through the gateway when APIM_GATEWAY_URL is set ({gateway}/sources/<name>/..., same identity and key as the model
-calls - the façade logs every query), straight to the public API otherwise (dev box). `TRACE_SOURCES` (comma list, default
-"joconde") says which sources are on. `consult()` is what Trace calls: it runs every enabled source with the §2b quick
-retries and returns the candidates plus a `consulted` list - one entry per source with status ok | unavailable |
-not_connected and the time. Unavailable is never "not found": the caller records a deferral (§2b), it never writes a gap.
+Calls go through the gateway when APIM_GATEWAY_URL is set ({gateway}/sources/<name>/... same identity and key as the model calls - the
+façade logs every query), straight to the public API otherwise. `TRACE_SOURCES` (comma list, default "joconde") says which sources are on.
+`consult` is what Trace calls: it runs every enabled source with the §2b quick retries and returns the candidates plus a `consulted` list -
+one entry per source with status ok | unavailable | not_connected and the time. Unavailable is never "not found": the caller records a
+deferral (§2b), it never writes a gap.
 No third-party HTTP library: urllib from the standard library, so the host image needs nothing new.
 
 a curator adds a source on the Workbench's
 Sources page - a website's search link or an uploaded list - with no code and no redeploy. Those definitions live in the event store's
-`sources` container; the host hands them in through STORE (host.py v0.7.5), and enabled_sources() returns the built-ins of TRACE_SOURCES
+`sources` container; the host hands them in through STORE, and enabled_sources returns the built-ins of TRACE_SOURCES
 PLUS the stored sources on trial or trusted. StoredSource runs one through source_kinds.py - the SAME file the Workbench's Test button runs
 (src/workbench/app/source_kinds.py; the host image carries a copy). A stored source is fetched through the gateway's one generic fetch
 operation ({gateway}/sources/fetch/?source=…&url=…, which enforces the allowed-sites list) when SOURCES_FETCH_VIA_GATEWAY=1, else straight
@@ -133,8 +133,8 @@ class ExternalSource:
 
     @staticmethod
     def via_gateway() -> bool:
-        """The façade operations on the gateway (/sources/<name>/...) are added by infra (design note §2c, backlog item 10). Until
-        they exist, calls go straight to the public API even when APIM_GATEWAY_URL is set - switch with SOURCES_VIA_GATEWAY=1."""
+        """The façade operations on the gateway (/sources/<name>/...) are added by infra. Until they exist, calls go straight to the public
+        API even when APIM_GATEWAY_URL is set - switch with SOURCES_VIA_GATEWAY=1."""
         return bool(os.environ.get("APIM_GATEWAY_URL")) and os.environ.get("SOURCES_VIA_GATEWAY", "").strip().lower() in ("1", "true", "yes")
 
     def base_url(self):
@@ -199,9 +199,9 @@ class JocondeSource(ExternalSource):
     Search, in order: POP's own search service (api.pop.culture.gouv.fr/search/joconde - Elasticsearch, ranked), then
     data.gouv.fr's tabular API over the weekly open-data extract (resource 7e3307c2…, refreshed every Wednesday 06:00).
     The Ministry's former Opendatasoft portal (data.culture.gouv.fr) answers with a web page since autumn 2026 - its successor
-    culture.data.gouv.fr is a data.gouv.fr variant, so the tabular API is the open-data door now (5 Oct 2026).
-    Fetch: POP's own notice API - the route mirror_images.py has used since 29 Sept 2026.
-    On the dev box:  python trace_sources.py --probe  prints what every route answers (status, first characters)."""
+    culture.data.gouv.fr is a data.gouv.fr variant, so the tabular API is the open-data door now.
+    Fetch: POP's own notice API - the route mirror_images.py has used.
+    On a workstation: python trace_sources.py --probe prints what every route answers (status, first characters)."""
     name = "joconde"; label = {"fr": "Joconde — catalogue collectif des musées de France", "en": "Joconde — the national catalogue of the musées de France"}
     licence = "Metadata: Licence Ouverte / Open Licence 2.0 (Ministère de la Culture). Photographs: each carries its own rights."
     public_base = "https://www.pop.culture.gouv.fr"
@@ -773,15 +773,15 @@ def discriminate(record: dict, found: list) -> list:
 
 
 def best_match(title: str, author: str | None, candidates: list, threshold: float = 0.72, record: dict | None = None) -> dict | None:
-    """The ONE candidate that is 'the same object' - None when nothing qualifies AND when several do: a national catalogue holds
-    the painting, its sketch, its replicas and its reductions under one title and one maker (6 Oct 2026: the Louvre's sketch of
-    the Radeau, 65 x 83 cm, was proposed at 100 % for the painting). The museum's own date or dimensions, when it has them,
-    narrow the field (discriminate); otherwise the caller shows the candidates and a person says which - a guess is never made.
-    Folio v0.5 / Trace v0 share this rule so both agents agree on what 'found' means."""
+    """The ONE candidate that is 'the same object' - None when nothing qualifies AND when several do: a national catalogue holds the
+    painting, its sketch, its replicas and its reductions under one title and one maker (the Louvre's sketch of the Radeau, 65 x
+    83 cm, was proposed at 100 % for the painting). The museum's own date or dimensions, when it has them, narrow the field
+    (discriminate); otherwise the caller shows the candidates and a person says which - a guess is never made.
+    Folio / Trace share this rule so both agents agree on what 'found' means."""
     found = discriminate(record or {}, matches(title, author, candidates, threshold))
     return found[0] if len(found) == 1 else None
 def enabled_sources():
-    """The built-ins TRACE_SOURCES switches on, then (unit 14) the sources added on the Sources page that are on trial or trusted."""
+    """The built-ins TRACE_SOURCES switches on, then the sources added on the Sources page that are on trial or trusted."""
     out = [cls() for cls in SOURCES.values() if cls().enabled]
     stored = stored_sources()
     allowed = SK.allowed_sites(stored)

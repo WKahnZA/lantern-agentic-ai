@@ -1,16 +1,17 @@
-"""test_one_trace.py - unit 24b (21 Oct 2026), part B: one visitor question in one trace, one assistant run in one trace (tracker
-F-01, F-14) - src/agents/app_telemetry.py v1.2.0 and the agent host's _run. Offline and hermetic: no Azure, no network, no library.
+"""test_one_trace.py, part B: one visitor question in one trace, one assistant run in one trace - src/agents/app_telemetry.py and the
+agent host's _run. Offline and hermetic: no Azure, no network, no library.
 Run: python src/agents/tests/test_one_trace.py
 
 Part 1 (every machine, standard library only): the ids chosen at the start of a request or a run (begin, child, within), the W3C
 traceparent header on httpx calls to the gateway's host only (a stand-in httpx), the event-store span (store, traced_store) and the
 host's _run - read through capture(), the module's own output before any library.
-Part 2 (only where the package is installed - the dev box): the same through the REAL OpenTelemetry SDK into its in-memory exporter:
+Part 2 (only where the package is installed - a workstation): the same through the REAL OpenTelemetry SDK into its in-memory
+exporter:
 the spans carry the ids chosen at the start, the question's parent is the request, the event store is a CLIENT span, and the
 module's last check lets them through. Where the package is missing, part 2 prints "NOT RUN HERE" with its count.
-Unit 24c (22 Oct 2026, app telemetry v1.2.1 - F-01 live: the gateway and the model were in other traces): the header on urllib calls
-too (the answer cache's embeddings call through echo_core.default_embed), to APIM_MODELS_URL's host as well, the guide's model loop
-reached from a page worker thread (echo_core.run_on_model_loop), and the hook's state in the start-up line and in status().
+The header on urllib calls too (the answer cache's embeddings call through echo_core.default_embed), to APIM_MODELS_URL's host as
+well, the guide's model loop reached from a page worker thread (echo_core.run_on_model_loop), and the hook's state in the start-up
+line and in status.
 """
 import asyncio, concurrent.futures, importlib.util, json, os, re, sys, threading, types
 
@@ -212,7 +213,7 @@ store_ = Store()
 out = host._run("Folio", _folio, store_, "T9", [{"seq": 2, "type": "MetadataImported"}])
 run = [x for x in sink if x["name"] == "Folio"]
 wr = [x for x in sink if x["name"] == "cosmosdb create"]
-check("the host's run in one trace (F-14): the run's span begun before it starts; its event-store write a span under it; its gateway call "
+check("the host's run in one trace: the run's span begun before it starts; its event-store write a span under it; its gateway call"
       "carries the run's traceparent; the run itself the root",
       len(run) == 1 and len(wr) == 1 and wr[0]["trace_id"] == run[0]["trace_id"] and wr[0]["parent_id"] == run[0]["span_id"] and run[0]["parent_id"] is None
       and SENT == [(GW, {"traceparent": f"00-{run[0]['trace_id']}-{run[0]['span_id']}-01"})] and out["type"] == "MetadataProposed" and len(store_.items) == 1)
@@ -240,7 +241,7 @@ for _v in re.findall(r"\$(?!env:)(\w+)", re.sub(r"(?m)^\s*#.*$", "", _gl)):
     _vars.setdefault(_v.lower(), set()).add(_v)
 _drive = [v.group(0) for ln in _gl.split("\n") if not ln.lstrip().startswith("#") for qq in re.findall(r'"([^"]*)"', re.sub(r"'[^']*'", "''", ln))
           for v in re.finditer(r"\$(?!env:|script:|global:|local:|private:|using:)[A-Za-z_]\w*:(?!:)", qq)]
-check("the gateway continues the trace only with W3C correlation: gateway-logging.ps1 v1.1's read-only check shows each diagnostic's trace "
+check("the gateway continues the trace only with W3C correlation: gateway-logging.ps1 's read-only check shows each diagnostic's trace"
       "headers and says when the setting in force is not W3C; -Apply writes W3C on the models API (BOM, CRLF and the PowerShell 5.1 rules kept)",
       "v1.1 (21 Oct 2026, unit 24b" in _gl and "trace headers {7}\" -f $where, $d.name, $lg, $pct, \"$($p.alwaysLog)\", \"$($p.metrics)\", $b, $corr)" in _gl
       and '$corrIn = "$($eff.properties.httpCorrelationProtocol)"' in _gl and "trace headers on that setting:  W3C - the gateway continues the caller's trace" in _gl
@@ -433,7 +434,7 @@ finally:
         urllib.request.urlopen = urllib.request.urlopen.__wrapped__
     urllib.request.urlopen = _real_urlopen12
     T.capture(None)
-check("24c gateway_trace_probe.py --local: the page's half measured on this machine - the hook installed as start installs it, a question's span taken as the page takes it, the guide's calls against a stand-in gateway on 127.0.0.1: each carried the question span's traceparent (the real model client where it is installed - the dev box); its settings put back",
+check("24c gateway_trace_probe.py --local: the page's half measured on this machine - the hook installed as start installs it, a question's span taken as the page takes it, the guide's calls against a stand-in gateway on 127.0.0.1: each carried the question span's traceparent (the real model client where it is installed - a workstation); its settings put back",
       any(l.startswith("app telemetry app-telemetry-v1.2.2-2026-10-22 · the header hook: on (traceparent to 127.0.0.1)") for l in lines12)
       and any(l.startswith("the answer cache's embeddings call (echo_core.default_embed: urllib): 1 call(s) - traceparent sent") for l in lines12)
       and any(l.startswith("the guide's model client (echo_core.default_ask: ") and ("the guide echo-v0.1.29" in l or "the guide echo-v0.1.30" in l or "the guide echo-v0.1.31" in l or "the guide echo-v0.1.32" in l or "the guide echo-v0.1.33" in l) for l in lines12)
@@ -445,7 +446,7 @@ check("24c gateway_trace_probe.py --local: the page's half measured on this mach
       and lines12[-1].startswith("the page's half holds")
       and any(l == "    the request's body: carries extra_headers - the header went into the body, not the headers: do not deploy" for l in lines13)
       and lines13[-1].startswith("the page's half is a cause: ") and "or put it in its body" in lines13[-1] and "APIM_GATEWAY_URL" not in os.environ and "APIM_SUBSCRIPTION_KEY" not in os.environ)
-check("24c gateway-logging.ps1 v1.2: -Apply also sets W3C on the All APIs diagnostic when one exists and says otherwise - only its "
+check("24c gateway-logging.ps1 -Apply also sets W3C on the All APIs diagnostic when one exists and says otherwise - only its"
       "trace headers change, the rest written back as read (If-Match), then read back; the read-only check says the All APIs setting "
       "and names the probe (BOM, CRLF and the PowerShell 5.1 rules kept)",
       "v1.2 (22 Oct 2026, unit 24c" in _gl and '$sUrl = "$svc/diagnostics/$diagName" + "?" + $v' in _gl

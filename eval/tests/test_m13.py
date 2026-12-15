@@ -1,5 +1,5 @@
-"""Offline checks for M13 option B, assisted only (16 Oct 2026): eval/m13_intake.py, eval/m13_score.py, the stopwatch running the
-M13 plan as it is (timed_sessions.py run, unchanged), and data/make_discovery_pool.py v0.2 (an M13 work is never redrawn).
+"""Offline checks for M13 option B, assisted only: eval/m13_intake.py, eval/m13_score.py, the stopwatch running the M13 plan as it
+is (timed_sessions.py run, unchanged), and data/make_discovery_pool.py (an M13 work is never redrawn).
 Run: python eval/tests/test_m13.py
 No Azure, no network, no store, no settings: sockets are blocked and every attempt is counted (the last lines say how many).
 Every file it writes is in a temporary folder under eval/tests, removed at the end.
@@ -116,7 +116,7 @@ try:
     finally:
         ts.SESSIONS = keep_sessions
     rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
-    check("stopwatch (timed_sessions.py run, as it is): the M13 plan runs - 8 rows, all with Trace, the sealed pool and set on each row, v1.2's columns first, in order (v1.3 adds bar and design after them)",
+    check("stopwatch (timed_sessions.py run, as it is): the M13 plan runs - 8 rows, all with Trace, the sealed pool and set on each row, 's columns first, in order (adds bar and design after them)",
           code == 0 and len(rows) == 8 and {r["mode"] for r in rows} == {"assisted"} and {r["pool"] for r in rows} == {mi.POOL}
           and {r["set"] for r in rows} == {st["set"]} and list(rows[0].keys()) == ts.FIELDS
           and ts.FIELDS[:len(ms.FIELDS)] == ms.FIELDS)
@@ -168,7 +168,7 @@ try:
     sw = json.loads(json.dumps(st)); mi.swap_object(sw, "1")
     json.dump(sw, open(os.path.join(m13dir, "M13-intake-2026-10-22.json"), "w", encoding="utf-8"), ensure_ascii=False)
     m13_refs = {o["sealed"]["ref"] for o in sw["objects"]} | {x["out"] for x in sw["swapped"]}
-    check("pool v0.2: references read from a record list, a bare list, December's answers and an M13 set (13 works after one swap + the one swapped out)",
+    check("pool references read from a record list, a bare list, December's answers and an M13 set (13 works after one swap + the one swapped out)",
           mdp.refs_in_file(corpus) == {"FAKE0001", "FAKE0002"} and mdp.refs_in_file(extra1) == {"FAKE0003"} and mdp.refs_in_file(extra2) == {"FAKE0004"}
           and mdp.refs_in_file(os.path.join(m13dir, "M13-intake-2026-10-22.json")) == m13_refs and len(m13_refs) == 14)
     keep_c, keep_s = mdp.CORPUS, mdp.M13_SESSIONS
@@ -190,11 +190,11 @@ try:
     finally:
         sys.argv = keep_argv
         mdp.CORPUS, mdp.M13_SESSIONS = keep_c, keep_s
-    check("pool v0.2: --exclude twice, the corpus always, and every M13 sealed set - none of them drawn; the counts said",
+    check("pool --exclude twice, the corpus always, and every M13 sealed set - none of them drawn; the counts said",
           drawn and not (drawn & ({"FAKE0001", "FAKE0002", "FAKE0003", "FAKE0004"} | m13_refs))
           and "M13 sealed sets left out: 1 set(s), 14 work(s)" in said and "references excluded (x1.json): 1" in said and "references excluded (corpus.json): 2" in said)
-    check("pool v0.2: without --exclude the corpus and the M13 sets are still left out", drawn_default and not (drawn_default & ({"FAKE0001", "FAKE0002"} | m13_refs)))
-    check("pool v0.2: the M13 draw still uses the pool's own rules (eligible, group_of) unchanged",
+    check("pool without --exclude the corpus and the M13 sets are still left out", drawn_default and not (drawn_default & ({"FAKE0001", "FAKE0002"} | m13_refs)))
+    check("pool the M13 draw still uses the pool's own rules (eligible, group_of) unchanged",
           mdp.eligible(recs[0], set())[0] in (True, False) and mdp.group_of("peinture") == "peinture" and mdp.eligible({"ref": "X"}, {"X"}) == (False, "in corpus or no ref"))
 finally:
     shutil.rmtree(TMP, ignore_errors=True)

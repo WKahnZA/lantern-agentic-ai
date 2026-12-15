@@ -1,21 +1,20 @@
 /* voice_flow_test.js - unit 71 (26 Oct 2026, visitor page v0.7.1): the voice part of visitor.js, run in Node with a stand-in browser.
-   Unit 73 (visitor page v0.7.2): the microphone inside the question box, swapped with the send arrow as the visitor types; listening
-   shown in the box with a live level; the page's language sent as the fallback and the detected one used for the question; the
-   words heard, tapped, back in the box. 71's checks kept; those the new page changes are rewritten on purpose, each saying so.
-   Unit 75 (visitor page v0.7.3): both ways to ask, always - the microphone and the send arrow both in the box (the microphone first,
-   the arrow the form's default button), the arrow inactive (aria-disabled) while the box is empty; Enter sends a typed question (the
-   browser's implicit submission, played here by b.enter: a click on the form's first submit button); a tap on the inactive arrow puts
-   the cursor in the box. 73's checks that swapped the controls are rewritten on purpose, each saying so.
-   The real file's voice part (from its "v0.7.3 (26 Oct 2026, unit 75)" comment to the end) runs against a fake page (the question card,
-   the answer card), a fake microphone fed with simulated levels, a fake audio context, a fake audio element and a fake fetch; virtual
-   time. Nothing reaches the network. One JSON line per check ({"name", "ok", "detail"}); test_voice.py runs it where Node.js is
-   installed and counts each line as a check.
+   The microphone inside the question box, swapped with the send arrow as the visitor types; listening shown in the box with a live
+   level; the page's language sent as the fallback and the detected one used for the question; the words heard, tapped, back in the box.
+   71's checks kept; those the new page changes are rewritten on purpose, each saying so.
+   Both ways to ask, always - the microphone and the send arrow both in the box (the microphone first, the arrow the form's default
+   button), the arrow inactive (aria-disabled) while the box is empty; Enter sends a typed question (the browser's implicit submission,
+   played here by b.enter: a click on the form's first submit button); a tap on the inactive arrow puts the cursor in the box. 73's
+   checks that swapped the controls are rewritten on purpose, each saying so.
+   The real file's voice part runs against a fake page (the question card, the answer card), a fake microphone fed with simulated
+   levels, a fake audio context, a fake audio element and a fake fetch; virtual time. Nothing reaches the network. One JSON line per
+   check ({"name", "ok", "detail"}); test_voice.py runs it where Node.js is installed and counts each line as a check.
        node voice_flow_test.js [path to visitor.js]                                                                                  */
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const FILE = process.argv[2] || path.join(__dirname, '..', 'app', 'static', 'visitor.js');
 const SRC = fs.readFileSync(FILE, 'utf8');
-const MARK = '/* v0.7.3 (26 Oct 2026, unit 75)';
+const MARK = '/* v0.7.3: both ways to ask';
 const VOICE = SRC.indexOf(MARK) >= 0 ? SRC.slice(SRC.indexOf(MARK)) : '';
 const results = [];
 function check(name, ok, detail) { results.push({ name: name, ok: !!ok, detail: ok ? '' : String(detail === undefined ? '' : detail).slice(0, 400) }); }

@@ -9,7 +9,7 @@ param storageAccountName string
 param subnetId string
 param identityId string
 param identityClientId string
-@description('Further user-assigned identities on the app, as { <resource id>: {} } (unit 43: the event archiver, with eventArchive). Each trigger or client names the one it uses.')
+@description('Further user-assigned identities on the app, as { <resource id>: {} } (the event archiver, with eventArchive). Each trigger or client names the one it uses.')
 param extraIdentities object = {}
 param appInsightsConnectionString string
 param maximumInstanceCount int

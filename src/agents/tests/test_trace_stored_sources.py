@@ -155,7 +155,7 @@ check("the gateway's own refusal (403: the site is not on its list) is a refusal
 for _k in ("APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY", "SOURCES_FETCH_VIA_GATEWAY"):
     os.environ.pop(_k, None)
 d = ts.source_for("SRC-aic")
-check("without the gateway (the dev box) the direct fetcher holds the same list: the data's allowed sites", isinstance(d.fetcher(), SK.Fetcher) and not isinstance(d.fetcher(), ts.GatewayFetcher)
+check("without the gateway the direct fetcher holds the same list: the data's allowed sites", isinstance(d.fetcher(), SK.Fetcher) and not isinstance(d.fetcher(), ts.GatewayFetcher)
       and d.fetcher().allowed == set(SK.allowed_sites(ts.stored_sources())) == {"api.artic.edu", "base.example.org"} and "old.example.org" not in d.fetcher().allowed)
 
 # ---- 7 Trace: each added source matched on its own; the national match unchanged
@@ -171,7 +171,7 @@ def fetch_both(cand):
     return {"ref": "row-1", "record": {"history": "vente Drouot, Paris, 1941"}, "citation": {"source": "SRC-ventes", "ref": "row-1", "label": "Registre des ventes 1938-1946", "trial": True, "url": ""}, "holder": "Registre des ventes 1938-1946"}
 p = tr.assess(NOTICE, None, consult=consult_both, best_match=ts.best_match, fetch=fetch_both)
 ext = [l for l in p["chain"] if l["source"]["kind"] == "external_source"]
-check("Trace v0.3: the national match is the national record's, unchanged (the added source's candidate never makes it ambiguous)", p["national_match"]["ref"] == "M0500" and tr.VERSION.startswith("trace-v1.2"))
+check("Trace: the national match is the national record's, unchanged (the added source's candidate never makes it ambiguous)", p["national_match"]["ref"] == "M0500" and tr.VERSION.startswith("trace-v1.2"))
 check("the added source's match is its own finding: source_matches names it, on trial, and its passage joins the chain as a 'probable' link of kind external_source, marked trial",
       p["source_matches"] == [{"ref": "row-1", "holder": "Registre des ventes 1938-1946", "citation": fetch_both(OTH)["citation"], "source": "SRC-ventes", "label": "Registre des ventes 1938-1946", "trial": True}]
       and len(ext) == 1 and ext[0]["text"] == "vente Drouot, Paris, 1941" and ext[0]["grade"] == "probable" and ext[0]["source"]["trial"] is True and ext[0]["source"]["label"] == "Registre des ventes 1938-1946")
@@ -188,7 +188,7 @@ pc = tr.assess(NOTICE, None, consult=lambda q, title=None: {"candidates": [CAST]
 check("a same-title record whose year contradicts the museum's (1832 against « vers 1710 »: another cast or copy of the model) is not a match", pc["source_matches"] == [] and tr.years_agree(NOTICE, {"date": "1710"})
       and not tr.years_agree(NOTICE, {"date": "1832"}) and tr.years_agree(NOTICE, {"date": ""}))
 p0 = tr.assess(NOTICE, None, consult=lambda q, title=None: {"candidates": [NAT], "consulted": [{"source": "joconde", "status": "ok", "n": 1}]}, best_match=ts.best_match, fetch=fetch_both)
-check("with no added source the assessment is v0.2's: the same chain, grade and national match, and source_matches is empty",
+check("with no added source the assessment is 's: the same chain, grade and national match, and source_matches is empty",
       p0["source_matches"] == [] and p0["national_match"]["ref"] == "M0500" and not any(l["source"]["kind"] == "external_source" for l in p0["chain"]) and p0["external_status"] == "ok")
 
 # ---- 8 the host and its image

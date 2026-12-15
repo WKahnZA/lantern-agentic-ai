@@ -1,6 +1,6 @@
-"""compile_stub.py - unit 23 (16 Oct 2026). Writes roles.resolved.json with PLACEHOLDER ids so `bicep build` can compile in CI,
-where there is no Azure sign-in. COMPILE ONLY: a deployment needs resolve-roles.ps1 (the real ids, resolved by name). Refuses to
-overwrite a file that resolve-roles.ps1 wrote.
+"""compile_stub.py. Writes roles.resolved.json with PLACEHOLDER ids so `bicep build` can compile in CI, where there is no Azure
+sign-in. COMPILE ONLY: a deployment needs resolve-roles.ps1 (the real ids, resolved by name). Refuses to overwrite a file that
+resolve-roles.ps1 wrote.
 
     python compile_stub.py            writes the stub (or keeps a real file)
     python compile_stub.py --check    exit 1 if roles.resolved.json is a stub (the what-if/deploy guard)

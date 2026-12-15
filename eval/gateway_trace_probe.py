@@ -44,7 +44,8 @@ import disclosure_count as dc                      # noqa: E402  az, the workspa
 import telemetry_names as tn                       # noqa: E402  every name from the repository
 
 VERSION = "gateway-trace-probe-v1.1-2026-10-22"   # local says why - the guide's model client as before (the class hook alone) and with the fix, each with what the hooks did (app telemetry 's watch: the hooked send, its client class, a span current, the thread and the task) and the request body checked for a header field
-# v1.0 line kept: VERSION = "gateway-trace-probe-v1.0-2026-10-22"   # v1.0 (22 Oct 2026, unit 24c): the gateway's half of F-01 as a fact; --hook, the page's half
+# Earlier version lines, kept because some tests check this history.
+# v1.0 line kept: VERSION = "gateway-trace-probe-v1.0-2026-10-22"
 MGMT_API = "2022-08-01"                            # the subscription keys' listSecrets, as infra\deploy-visitor.ps1 calls it
 DEPLOYMENT = "gpt-5.4"                             # the guide's (AZURE_OPENAI_CHAT_DEPLOYMENT_NAME on the visitor app)
 API_VERSION = "2024-10-21"                         # the guide's cache calls' (echo_core.AOAI_API_VERSION)
@@ -195,7 +196,7 @@ def read_settings(app: str, rg: str, run=None, which=None) -> dict:
 
 
 def expected_hook(settings: dict) -> str:
-    """What app telemetry v1.2.1 installs from these settings (by the code - not a measurement)."""
+    """What app telemetry installs from these settings (by the code - not a measurement)."""
     if settings.get("APPLICATIONINSIGHTS_CONNECTION_STRING") != "set":
         return "telemetry off (no connection string): no spans, so no header"
     gw = settings.get("APIM_GATEWAY_URL", "not set")
@@ -358,7 +359,7 @@ def _version_of(*dists) -> str:
 
 def stand_in_gateway():
     """A stand-in gateway on 127.0.0.1 (any free port): it records each POST's path and its traceparent header (nothing else) and
-    answers as the model would. v1.1: and whether the body's top-level fields include a header field (extra_headers, headers or
+    answers as the model would. and whether the body's top-level fields include a header field (extra_headers, headers or
     traceparent) - the names only, never a value."""
     import http.server, threading
     got = []
@@ -389,7 +390,7 @@ def stand_in_gateway():
 
 
 def _why(obs: list) -> str:
-    """v1.1: what the header hooks did for one call (app telemetry's watch), the gateway's calls only."""
+    """what the header hooks did for one call (app telemetry's watch), the gateway's calls only."""
     mine = [o for o in obs if o.get("outcome") != "another host"]
     if not mine:
         return ("no hook ran for it - httpx's hooked send never saw this request: the model client does not send through "
@@ -399,10 +400,10 @@ def _why(obs: list) -> str:
 
 
 def local_check(ask=None, embed=None, before=None) -> list:
-    """The page's half of F-01, measured on this machine: app_telemetry's hook installed as start() installs it, a question's span
-    taken the way the page takes it (the request's context handed to a worker thread, then child()), and inside it the guide's own
-    calls - echo_core.default_ask (the real model client on the guide's model loop) and echo_core.default_embed (urllib) - against a
-    client first as before (`before`: the guide v0.1.28's way, TRACE_CARRY off - the class hook alone), then with the fix (`ask`);
+    """The page's half of, measured on this machine: app_telemetry's hook installed as start installs it, a question's span taken the way
+    the page takes it (the request's context handed to a worker thread, then child), and inside it the guide's own calls -
+    echo_core.default_ask (the real model client on the guide's model loop) and echo_core.default_embed (urllib) - against a client
+    first as before (`before`: the guide 's way, TRACE_CARRY off - the class hook alone), then with the fix (`ask`);
     for each, what the hooks did (app telemetry's watch) and whether the body carries a header field. The verdict reads the fix."""
     import concurrent.futures, contextvars
     agents = os.path.join(os.path.dirname(HERE), "src", "agents")

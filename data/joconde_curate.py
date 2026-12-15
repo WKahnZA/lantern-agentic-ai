@@ -13,10 +13,10 @@ Source of record: base-joconde-extrait.csv on data.gouv.fr (Licence Ouverte 2.0)
 The Parquet file is the platform-generated derivative of that CSV, used here only
 because it loads in seconds instead of minutes. The manifest records both.
 
-Column names were confirmed against the live file on 15 September 2026. Step 2
-still prints the column names it finds. If a needed column is missing, the script stops
-and tells you which name to add to COLUMN_CANDIDATES below (the field codes are in
-the Joconde nomenclature file: liste_champs_joconde_etiquettes_vdef_20241220.ods).
+Column names were confirmed against the live file. Step 2 still prints the column names it finds. If
+a needed column is missing, the script stops and tells you which name to add to COLUMN_CANDIDATES
+below (the field codes are in the Joconde nomenclature file:
+liste_champs_joconde_etiquettes_vdef_20241220.ods).
 """
 
 from __future__ import annotations

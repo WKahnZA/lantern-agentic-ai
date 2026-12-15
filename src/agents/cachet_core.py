@@ -35,7 +35,7 @@ Rules, in order (the first that matches decides; R1 only records):
     R5a PUBLIC_DOMAIN anonymous work whose latest possible date is more than 70 years ago (CPI L. 123-3: term from publication) -
                       unless the object carries a signature or mark (an author exists: orphan-work candidate -> R6)
     R6 UNDETERMINED   everything else                                -> UNDETERMINED      (escalate; diligent search; nothing publishes)
-                      v0.5.3 (16 Oct 2026): before R6 is final the record is READ AGAIN where v0.5.2 never looks, then the same rules
+                      v0.5.3: before R6 is final the record is READ AGAIN where v0.5.2 never looks, then the same rules
                       decide - (a) the death year in « Précisions sur l'auteur » (author_note), only when the author field has none, given
                       to the right person (a « Nom : » prefix, or the one person the author field names; a copyist's dates never decide a
                       copy; co-authors need every death, CPI L. 123-2); (b) the date fields in full - « 712 av JC », a part of a century
@@ -43,7 +43,7 @@ Rules, in order (the first that matches decides; R1 only records):
                       today's « mort pour la France » window (1926-1955 in 2026: CPI L. 123-10 adds 30 years, only the death certificate
                       says so) stays with a person (decisions page 3b: hold). What stays with a person says why (basis.reason, the note).
                       Every decision v0.5.2 did not send to a person is unchanged, field by field (READ_AGAIN = False gives v0.5.2).
-v0.6 (19 Oct 2026, unit 42): the photograph's licence reads WHO HOLDS ITS RIGHTS. The latest MediaAttached states it (the museum's
+v0.6: the photograph's licence reads WHO HOLDS ITS RIGHTS. The latest MediaAttached states it (the museum's
                   own studio, an open licence, a third party, or unknown) and the museum's photography policy decides the
                   museum's own (MUSEUM_PHOTO_POLICY, licensing.photo_rights). On a public-domain work: an open licence or a
                   museum-owned photograph under "studio-owned" is cleared (media_cleared, MEDIA_SEPARATE as before, so every reader
@@ -72,7 +72,8 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "data"))
 AGENT_ID = "cachet"
 ACTOR = {"type": "agent", "id": AGENT_ID, "display": "Cachet - assistant droits et licences (niveau 3)"}
 RULE_VERSION = "cachet-policy-v0.6-2026-10-19"   # the photograph's rights holder (MediaAttached + the museum's policy) - media_rights_holder, media_cleared
-# v0.5.3 line kept: RULE_VERSION = "cachet-policy-v0.5.3-2026-10-16"   # v0.5.3 (16 Oct; built 15 Oct 19:41, rebuilt 16 Oct - decisions page 3: "3 yes, hold, target after count"): a work v0.5.2 sends to a person is read again - the death year in « Précisions sur l'auteur » and the date fields in full (« av JC », part of a century) - then the same rules decide; a death in 1926-1955 is held with a person (« mort pour la France », CPI L. 123-10); what stays with a person says why; every other decision unchanged · v0.5.2 (13 Oct): the deposit field is a PLACE (Joconde's Lieu de dépôt) - 7 of the 8 Augustins "deposits" are the museum's own works placed elsewhere (basis.placed_at; loans and licences by copyright, the museum decides), 1 is the State's work deposited at the museum (credit « Dépôt de l'Etat »); image-rights and out-of-commerce decisions say In Copyright (InC), not the EU orphan-work statement · v0.5.1 (13 Oct): one deposit test - a clause states a deposit when it begins with "dépôt"/"depot" or says "en dépôt", never when it states a prohibition (the musée Condé's « interdiction de prêt et de dépôt » read as a deposit: 362 "deposits", 72 %); a donor's loan ban is recorded (basis.loan_prohibited, EXHIBIT_PROHIBITED) and blocks neither publication nor licences · v0.5 (13 Oct, Alex's decision: deposits as a live museum handles them - nothing invented): a deposit no longer blocks anything - the copyright rules decide as for any work; the decision records the deposit clause and its note; a loan needs the owner's agreement (EXHIBIT_NEEDS_DEPOSITOR); a consent letter on file changes no decision · v0.4 (9 Oct, withdrawn by v0.5): an invented gate - R1 blocked every deposit until a depositor's consent letter was on file · v0.3: the exhibition/travel permission on every decision (the loans piece of the brief's licensing agent)
+# Earlier version lines, kept because some tests check this history.
+# v0.5.3 line kept: RULE_VERSION = "cachet-policy-v0.5.3-2026-10-16"
 # The third permission on every decision (design note revenue-path-licences-loans.md section 2): may the work leave and be shown
 # elsewhere? Public exhibition is an act of representation (CPI L. 122-2 - counsel confirms the reading); a deposit travels only with
 # the depositor's consent; an identifiable person's portrait is shown only with that person's consent (Code civil art. 9).
@@ -114,8 +115,8 @@ class Decision:
     media_cleared: bool = False        # the photograph may be given or licensed by the museum (an open licence, or its own under its policy)
     exhibition_code: str = ""          # may the WORK travel and be shown elsewhere? EXHIBIT_FREE | EXHIBIT_NEEDS_RIGHTS_HOLDER |
                                        # EXHIBIT_NEEDS_DEPOSITOR | EXHIBIT_NEEDS_CONSENT | EXHIBIT_UNDETERMINED | EXHIBIT_NA (information) - what a loan reads
-                                       # v0.5.1: EXHIBIT_PROHIBITED - the donor's conditions forbid any loan (never replaces EXHIBIT_NA)
-                                       # v0.5.2: a work placed elsewhere (basis.placed_at) keeps the copyright code - the museum owns it; it is recalled before a loan
+                                       # EXHIBIT_PROHIBITED - the donor's conditions forbid any loan (never replaces EXHIBIT_NA) a work placed elsewhere
+                                       # (basis.placed_at) keeps the copyright code - the museum owns it; it is recalled before a loan
 
 
 # ----------------------------------------------------------------------------- reading the record
@@ -206,9 +207,9 @@ def _fold(text) -> str:
 
 
 def states_deposit(clause) -> bool:
-    """v0.5.1 (13 Oct 2026) - the one deposit test: a clause states a deposit when, trimmed, it BEGINS with 'dépôt'/'depot' (any
-    case, accented or not) or says 'en dépôt' / 'mis en dépôt'. A clause that states a prohibition never does: « interdiction de
-    prêt et de dépôt » (musée Condé) is the condition of the duc d'Aumale's gift - those works may never be lent or deposited."""
+    """the one deposit test: a clause states a deposit when, trimmed, it BEGINS with 'dépôt'/'depot' (any case, accented or not) or says
+    'en dépôt' / 'mis en dépôt'. A clause that states a prohibition never does: « interdiction de prêt et de dépôt » (musée
+    Condé) is the condition of the duc d'Aumale's gift - those works may never be lent or deposited."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)
 
@@ -219,17 +220,17 @@ def _clauses(record: dict) -> list[str]:
 
 
 def _field(record: dict, field: str) -> list[str]:
-    """v0.5.2: one field's ';' clauses, spaces collapsed, empty ones dropped - the record's own words."""
+    """one field's ';' clauses, spaces collapsed, empty ones dropped - the record's own words."""
     return [c for c in (" ".join(x.split()) for x in str(record.get(field) or "").split(";")) if c]
 
 
 def _key(text) -> str:
-    """v0.5.2: a name as a key - accents folded, lower-case, punctuation to spaces ('Musée des Augustins.' -> 'musee des augustins')."""
+    """a name as a key - accents folded, lower-case, punctuation to spaces ('Musée des Augustins.' -> 'musee des augustins')."""
     return " ".join(re.sub(r"[^a-z0-9]+", " ", _fold(text)).split())
 
 
 def holding_museum(record: dict) -> set[str]:
-    """v0.5.2 (13 Oct 2026): the museum that holds the record, as keys - its museum_name (MNAR, which stands in for the three
+    """v0.5.2: the museum that holds the record, as keys - its museum_name (MNAR, which stands in for the three
     source museums in this demo) and its source museum (the real holder the stand-in moved aside: « musée des Augustins »);
     the name part of the two '<name> — <city>' keys too."""
     names = (str(record.get(k) or "").split(" — ")[0] for k in ("museum_name", "source_museum", "museum_key", "source_museum_key"))
@@ -237,8 +238,8 @@ def holding_museum(record: dict) -> set[str]:
 
 
 def _names_one_of(clauses: list[str], names: set[str]) -> bool:
-    """v0.5.2: a clause IS one of the names - equal as keys, or the head of a longer official name, or the name followed by more
-    words; a one-word clause (a city) must be equal."""
+    """a clause IS one of the names - equal as keys, or the head of a longer official name, or the name followed by more words; a
+    one-word clause (a city) must be equal."""
     for p in map(_key, clauses):
         if any(p == n or (" " in p and n.startswith(p + " ")) or (" " in n and p.startswith(n + " ")) for n in names):
             return True
@@ -246,7 +247,7 @@ def _names_one_of(clauses: list[str], names: set[str]) -> bool:
 
 
 def deposit_place(record: dict) -> list[str] | None:
-    """v0.5.2 (13 Oct 2026): the place the deposit field names, institution first. The field is Joconde's « Lieu de dépôt » (DEPO):
+    """v0.5.2: the place the deposit field names, institution first. The field is Joconde's « Lieu de dépôt » (DEPO):
     WHERE the work is deposited - « dépôt ; Toulouse ; chambre de commerce » -> ['chambre de commerce', 'Toulouse']: the words after
     « dépôt à / au / aux » in the clause that states the deposit, then the clauses after it (up to the next), last first. None: the
     field states no deposit, or names no place (« dépôt du musée X » names a depositor, not a place)."""
@@ -261,7 +262,7 @@ def deposit_place(record: dict) -> list[str] | None:
 
 
 def deposit_received(record: dict) -> bool:
-    """v0.5.2 (13 Oct 2026): the museum holds the work on deposit for another owner - (1) the legal status states the deposit
+    """v0.5.2: the museum holds the work on deposit for another owner - (1) the legal status states the deposit
     (« dépôt de l'Etat », « propriété de l'Etat ; dépôt du musée du Louvre »), or (2) the Lieu de dépôt is the museum itself and the
     legal status does not name the museum as the work's own (notice 00000083429: « propriété de l'Etat ; achat », Lieu de dépôt
     « dépôt ; Toulouse ; musée des Augustins »). A Lieu de dépôt anywhere else is the museum's own work placed elsewhere (placed_at)."""
@@ -283,8 +284,8 @@ def _owner_credit(legal: list[str]) -> str | None:
 
 
 def _names_depositor(clause: str) -> bool:
-    """v0.5.2: a deposit-field clause that names whose deposit it is (« dépôt du Musée départemental … », fixture SYN-0004) - not a
-    bare « dépôt » and not a place (« dépôt à … »)."""
+    """a deposit-field clause that names whose deposit it is (« dépôt du Musée départemental … », fixture SYN-0004) - not a bare « dépôt »
+    and not a place (« dépôt à … »)."""
     return states_deposit(clause) and re.match(r"(?:mis )?(?:en )?depots? (?:(?:de|du|des)\b|d')", _fold(clause)) is not None
 
 
@@ -305,7 +306,7 @@ def deposit_clause(record: dict) -> str | None:
 
 
 def placed_at(record: dict) -> str | None:
-    """v0.5.2 (13 Oct 2026): where the work is deposited when that is not the museum itself - the place the Lieu de dépôt names,
+    """v0.5.2: where the work is deposited when that is not the museum itself - the place the Lieu de dépôt names,
     institution first: « dépôt ; Toulouse ; chambre de commerce » -> « chambre de commerce, Toulouse » (7 of the musée des
     Augustins' works, read on POP 13 Oct). None: no place, or the place is the museum itself. The public record's location line
     uses the same words (src/functions/public_doc.placed_mention) - test_cachet_policy compares them."""
@@ -316,17 +317,16 @@ def placed_at(record: dict) -> str | None:
 
 
 def loan_ban_clause(record: dict) -> str | None:
-    """v0.5.1 (13 Oct 2026): the donor's loan ban - the first clause that says « interdiction de prêt » (« interdiction de prêt et
-    de dépôt », « … ou de dépôt »), in its own words, first letter upper-case. None: the record states no ban."""
+    """the donor's loan ban - the first clause that says « interdiction de prêt » (« interdiction de prêt et de dépôt », « … ou de dépôt
+    »), in its own words, first letter upper-case. None: the record states no ban."""
     clause = next((x for x in _clauses(record) if "interdiction de pret" in _fold(x)), None)
     return clause[:1].upper() + clause[1:] if clause else None
 
 
-# ----------------------------------------------------------------------------- v0.5.3: reading the record again
-# The forms below are the ones read on the national catalogue (POP) on 13-14 Oct (docs/rights-155-sample-2026-10-13.md,
-# docs/design-notes/m3-judgement-sample-2026-10-14.md): « La Roche-sur-Yon,1828 ; Paris,1886 », « ?, 1793 ; ?, 1855 ; un des meilleurs
-# graveurs… », « PUECH : Gavernac, 03/12/1854 ; Rodez, 12/1942 ; nationalité : Française », « Paris, 1820 ; ?, après 1893 »; dates
-# « 712 av JC-332 av JC (?),332 av JC-31 av JC (?) », « 1ère moitié 19e siècle », « 1859 avant », « 1835 vers,? ».
+# ----------------------------------------------------------------------------- reading the record again
+# The forms below are the ones read on the national catalogue (POP): « La Roche-sur-Yon,1828 ; Paris,1886 », « ?, 1793 ; ?, 1855 ; un
+# des meilleurs graveurs… », « PUECH : Gavernac, 03/12/1854 ; Rodez, 12/1942 ; nationalité : Française », « Paris, 1820 ; ?, après
+# 1893 »; dates « 712 av JC-332 av JC (?),332 av JC-31 av JC (?) », « 1ère moitié 19e siècle », « 1859 avant », « 1835 vers,? ».
 READ_AGAIN = True            # False gives 's decisions exactly - the tests switch it off to prove that nothing else changes
 MORT_POUR_LA_FRANCE = "hold"
                               # in 2026) keeps the work with a person - "flag" decides it public domain and asks a person to check instead
@@ -383,8 +383,8 @@ def _kind(name: str, roles: list[str]) -> str:
 
 
 def author_parts(author) -> list[dict]:
-    """v0.5.3: the author field's names (Joconde separates them with ';'), each with its roles and kind; « (d'après) » marks the original's
-    author of a copy - « MENGIN Charles Auguste;BAUDRY Paul (d'après) » is Mengin's copy after Baudry."""
+    """the author field's names (Joconde separates them with ';'), each with its roles and kind; « (d'après) » marks the original's author of a
+    copy - « MENGIN Charles Auguste;BAUDRY Paul (d'après) » is Mengin's copy after Baudry."""
     out = []
     for raw in _split(author):
         roles = re.findall(r"\(([^()]*)\)", raw)
@@ -408,9 +408,9 @@ def _life_clause(clause: str) -> tuple[str, int | None]:
 
 
 def life_segments(note) -> list[dict]:
-    """v0.5.3: « Précisions sur l'auteur » as one segment per person - {name (the « Nom : » prefix, or None), state: ok | open | unreadable,
-    death_year, text}. The first two clauses are birth and death; anything after them is ignored (« femme », « nationalité : Française »,
-    a sentence). A second « Nom : » starts the next person (« BOYVIN : … ; PENNI : … »)."""
+    """« Précisions sur l'auteur » as one segment per person - {name (the « Nom : » prefix, or None), state: ok | open | unreadable, death_year,
+    text}. The first two clauses are birth and death; anything after them is ignored (« femme », « nationalité : Française », a sentence). A
+    second « Nom : » starts the next person (« BOYVIN : … ; PENNI : … »)."""
     segs: list[dict] = []
     for clause in _split(note):
         m = _PREFIX.match(clause)
@@ -442,7 +442,7 @@ def _same_person(prefix: str, name: str) -> bool:
 
 
 def life_reading(record: dict) -> dict:
-    """v0.5.3 (a): the year of death « Précisions sur l'auteur » gives, and to whom - read only when the author field gives none.
+    """(a): the year of death « Précisions sur l'auteur » gives, and to whom - read only when the author field gives none.
     Returns {death_year, attributed, guard, problem, text, copyist_death}: death_year is handed to the rules (the latest death when several
     authors are dated - CPI L. 123-2); guard 'copy' / 'firm' asks read_again for the work's own date first; problem says why nothing is
     handed: author_field · absent · no_person · unreadable · open · unassigned · coauthors · copy."""
@@ -487,9 +487,9 @@ def life_reading(record: dict) -> dict:
 
 
 def date_bound(text) -> tuple[int | None, str | None]:
-    """v0.5.3 (b): the LATEST year a date field allows - (year, None); (None, 'open') when it has no upper bound (« après 1893 », an
-    alternative « ? »); (None, 'unreadable') when it holds no date. Years before Christ are negative (« 332 av JC » -> -332); a century counts
-    to its last year and a part of it to the part's last year (« 1er quart 19e siècle » -> 1825, « 1ère moitié 19e siècle » -> 1850);
+    """(b): the LATEST year a date field allows - (year, None); (None, 'open') when it has no upper bound (« après 1893 », an alternative « ? »);
+    (None, 'unreadable') when it holds no date. Years before Christ are negative (« 332 av JC » -> -332); a century counts to its last year
+    and a part of it to the part's last year (« 1er quart 19e siècle » -> 1825, « 1ère moitié 19e siècle » -> 1850);
     « vers » and « (?) » keep their year, « avant 1859 » is 1859, of several dates or alternatives the latest counts."""
     t = _fold(text)
     if not t:
@@ -512,8 +512,8 @@ def date_bound(text) -> tuple[int | None, str | None]:
 
 
 def date_reading(record: dict) -> tuple[int | None, str | None, list[tuple[str, str]]]:
-    """v0.5.3 (b): the work's latest possible year from the date (« Millésime de création ») and the period (« Période de création »)
-    read in full - the later of the two (when they disagree, the later is the safe one); (None, 'open', …) when one is open-ended."""
+    """(b): the work's latest possible year from the date (« Millésime de création ») and the period (« Période de création ») read in full
+    - the later of the two (when they disagree, the later is the safe one); (None, 'open', …) when one is open-ended."""
     bounds, problem, read = [], None, []
     for k, label in DATE_FIELDS:
         text = " ".join(str(record.get(k) or "").split())
@@ -528,9 +528,9 @@ def date_reading(record: dict) -> tuple[int | None, str | None, list[tuple[str, 
 
 
 def mpf_window(today: datetime.date) -> tuple[int, int]:
-    """The years of death for which « mort pour la France » (CPI L. 123-10: 30 more years, shown only by the death certificate) can still
-    matter today: died Y, free on 1 January Y + 71, or Y + 101 if « mort pour la France » - 1926-1955 in 2026. Deaths before are free on
-    any reading; deaths after are in copyright anyway (R3)."""
+    """The years of death for which « mort pour la France » (CPI L. 123-10: 30 more years, shown only by the death certificate) can still matter
+    today: died Y, free Y + 71, or Y + 101 if « mort pour la France » - 1926-1955 in 2026. Deaths before are free on any reading; deaths
+    after are in copyright anyway (R3)."""
     return today.year - (TERM_YEARS + 30), today.year - (TERM_YEARS + 1)
 
 
@@ -539,7 +539,7 @@ def _quote(pairs) -> str:
 
 
 def read_again(record: dict, today: datetime.date, first: Decision) -> Decision:
-    """v0.5.3: v0.5.2 sent the work to a person (R6, `first`). Read the record where v0.5.2 never looks - (a) life_reading, (b) date_reading
+    """sent the work to a person (R6, `first`). Read the record where never looks - (a) life_reading, (b) date_reading
     - and let the same rules decide (_rules with the readings). A death year in today's « mort pour la France » window is held with a person
     (MORT_POUR_LA_FRANCE = "hold") or decided and flagged ("flag"); whatever stays with a person says why (_why)."""
     life, (latest, date_problem, dates_read) = life_reading(record), date_reading(record)
@@ -577,8 +577,8 @@ _LEAD = ("Dates d'auteur inconnues ou attribution incertaine : recherche diligen
 
 
 def _why(record: dict, today: datetime.date, first: Decision, life: dict, latest, date_problem, held: int | None = None) -> Decision:
-    """v0.5.3: the work stays with a person (R6, the same codes as v0.5.2's decision) and says why - basis.reason and a note that names
-    the field read and what it lacked (design note m3-judgement-sample §7.3: "make the R6 note true")."""
+    """the work stays with a person (R6, the same codes as before's decision) and says why - basis.reason and a note that names the field read
+    and what it lacked."""
     parts = author_parts(record.get("author"))
     kinds = {p["kind"] for p in parts}
     note = life["text"]
@@ -676,13 +676,13 @@ def _why(record: dict, today: datetime.date, first: Decision, life: dict, latest
 
 # ----------------------------------------------------------------------------- the policy (pure function)
 def decide(record: dict, today: datetime.date | None = None) -> Decision:
-    """v0.5 (13 Oct 2026): a deposit is not a rights status. The copyright rules decide a deposited work as any other (_decide),
-    needs_human included; R1 then records the deposit on the decision - the clause the documentation quotes, in the public record's
-    words (deposit_clause), and that an onward loan and commercial reproduction licences need the owner's agreement (Code du
-    patrimoine L. 451-9 ff.). v0.5.1: a donor's loan ban is recorded the same way (basis.loan_prohibited, the clause in its own
-    words, and its note); it blocks neither publication nor licences - the condition is about lending, not reproduction.
-    v0.5.2: a deposit is one RECEIVED (deposit_clause); a work the Lieu de dépôt places elsewhere is recorded as such
-    (basis.placed_at and its note) - the museum's own work: the copyright rules decide loans and licences, it is recalled first."""
+    """a deposit is not a rights status. The copyright rules decide a deposited work as any other (_decide), needs_human included; R1 then
+    records the deposit on the decision - the clause the documentation quotes, in the public record's words (deposit_clause), and
+    that an onward loan and commercial reproduction licences need the owner's agreement (Code du patrimoine L. 451-9 ff.). a
+    donor's loan ban is recorded the same way (basis.loan_prohibited, the clause in its own words, and its note); it blocks neither
+    publication nor licences - the condition is about lending, not reproduction.
+    a deposit is one RECEIVED (deposit_clause); a work the Lieu de dépôt places elsewhere is recorded as such (basis.placed_at and
+    its note) - the museum's own work: the copyright rules decide loans and licences, it is recalled first."""
     d = _decide(record, today)
     clause = deposit_clause(record)
     if clause:
@@ -709,16 +709,16 @@ def decide(record: dict, today: datetime.date | None = None) -> Decision:
 
 
 def _decide(record: dict, today: datetime.date | None = None) -> Decision:
-    """The copyright rules on the record (decide() then records the deposit and the loan ban). v0.5.3: when the rules send the work to a
-    person (R6), the record is read again (read_again) and the same rules decide on what that reading finds."""
+    """The copyright rules on the record (decide then records the deposit and the loan ban). when the rules send the work to a person (R6), the
+    record is read again (read_again) and the same rules decide on what that reading finds."""
     today = today or datetime.date.today()
     d = _rules(record, today)
     return read_again(record, today, d) if READ_AGAIN and d.rule == "R6" else d
 
 
 def _rules(record: dict, today: datetime.date | None = None, reading: dict | None = None) -> Decision:
-    """The rules R0-R6 (v0.5.2). v0.5.3: `reading` hands them what read_again found - death_year, work_year, work_year_latest,
-    attributed; without it every value is read as v0.5.2 reads it."""
+    """The rules R0-R6. `reading` hands them what read_again found - death_year, work_year, work_year_latest, attributed; without it
+    every value is read as before reads it."""
     today = today or datetime.date.today()
     pd_cutoff = today.year - (TERM_YEARS + 1)      # died in or before this year -> 70 full years elapsed
     author = record.get("author")

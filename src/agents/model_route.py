@@ -1,8 +1,8 @@
-"""model_route.py - one model call for a model step in the agent host (unit 53, 21 Oct 2026: Loupe's judge).
+"""model_route.py - one model call for a model step in the agent host.
 
 The route is the host's own (folio_core.build_agent, ADR-005): through the gateway when APIM_GATEWAY_URL and APIM_SUBSCRIPTION_KEY are
-set - the staff key, so API Management counts, caps and logs the call - and direct to the model deployment by the host's identity
-only as the fallback (or when no gateway is set, as on the dev box). The wire format is the one the gateway's API already serves:
+set - the staff key, so API Management counts, caps and logs the call - and direct to the model deployment by the host's identity only as
+the fallback (or when no gateway is set, as on a workstation). The wire format is the one the gateway's API already serves:
 POST {gateway}/models/openai/deployments/<name>/chat/completions?api-version=... with the header api-key (apim.bicep), or the same
 path on AZURE_OPENAI_ENDPOINT with an Entra token.
 
@@ -13,15 +13,15 @@ then keeps the rules' result as today and records why the model step did not cou
 Tested offline with recorded answers (src/agents/tests/test_loupe_judge.py): `post` and `bearer` are module
 functions a test replaces; nothing here opens a socket at import.
 
-v1.1 (21 Oct 2026, unit 57 - the production design, Alex 18:55: "C: production only"): APIM_MODELS_URL, when set, is the gateway's
-models URL taken whole - in production the staff project's AI Gateway URL from the Foundry portal, with that project's key in
-APIM_SUBSCRIPTION_KEY - instead of {APIM_GATEWAY_URL}/models. Loupe's judge stays a direct call (one judgement, no tools): through the AI
-Gateway in the staff project, not a hosted agent. Unset (the demo): exactly v1.0.
+APIM_MODELS_URL, when set, is the gateway's models URL taken whole - in production the staff project's AI Gateway URL from the Foundry
+portal, with that project's key in APIM_SUBSCRIPTION_KEY - instead of {APIM_GATEWAY_URL}/models. Loupe's judge stays a direct call (one
+judgement, no tools): through the AI Gateway in the staff project, not a hosted agent. Unset (the demo): exactly.
 """
 from __future__ import annotations
 import json, os, socket, time, urllib.error, urllib.request
 
 VERSION = "model-route-v1.1-2026-10-21"   # APIM_MODELS_URL - the project's AI Gateway URL taken whole; unset =
+# Earlier version lines, kept because some tests check this history.
 # v1.0 line kept: VERSION = "model-route-v1.0-2026-10-21"
 API_VERSION = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
 AOAI_ENDPOINT = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://aif-museum-demo.openai.azure.com/")
@@ -50,7 +50,7 @@ _cred = None
 
 
 def bearer() -> str:
-    """An Entra token for the model endpoint, by the host's identity (id-agents on Container Apps; az login on the dev box)."""
+    """An Entra token for the model endpoint, by the host's identity (id-agents on Container Apps; az login on a workstation)."""
     global _cred
     if _cred is None:
         from azure.identity import DefaultAzureCredential
@@ -65,7 +65,7 @@ def post(url: str, headers: dict, body: dict, timeout: float) -> dict:
 
 
 def models_base() -> str:
-    """v1.1 (unit 57): the gateway's models URL - APIM_MODELS_URL taken whole when set (the project's AI Gateway), else {APIM_GATEWAY_URL}/models."""
+    """the gateway's models URL - APIM_MODELS_URL taken whole when set (the project's AI Gateway), else {APIM_GATEWAY_URL}/models."""
     return os.environ.get("APIM_MODELS_URL", "").strip().rstrip("/") or (os.environ["APIM_GATEWAY_URL"].strip().rstrip("/") + "/models")
 
 
