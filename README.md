@@ -85,10 +85,10 @@ On Windows you can also run `powershell -ExecutionPolicy Bypass -File run-tests.
 
 To build it on Azure, follow [docs/getting-started.md](docs/getting-started.md). It covers the production templates, the demonstration environment, loading the sample collection and running the evaluations.
 
-## Before you use it on your own collection
+## Before you use it with your own records
 
 - Replace the sample names and identifiers in [docs/environment.md](docs/environment.md) and in the scripts with your own.
-- Review the rights rules (`src/agents/cachet_v0.py`) against your country's law and your museum's policy.
+- Review the rights rules (`src/agents/cachet_v0.py`) against your country's law and your organisation's policy.
 - Run the evaluations in [`eval`](eval) on your own records before anyone relies on the results.
 - Have a native speaker check each language before it opens to visitors.
 

@@ -18,4 +18,4 @@ The assistant portraits in `docs/images/assistants` are generated art, made for 
 
 ## Azure prices
 
-`data/raw/price-list.json.gz` is a snapshot of the public Azure Retail Prices API, used by `infra/price-check.ps1` and its tests.
+`infra/price-check.ps1` reads prices from the public Azure Retail Prices API. Its test uses a recorded response kept in the test itself.
