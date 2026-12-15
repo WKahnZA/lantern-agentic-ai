@@ -4,7 +4,7 @@
 # 0.115 pin cannot share an image with it, so FastAPI and uvicorn follow the framework's range here.
 --pre
 agent-framework==1.20.0
-azure-identity==1.19.*
+azure-identity==1.27.*
 azure-search-documents>=11.4,<13
 fastapi>=0.121,<0.142
 uvicorn[standard]>=0.30,<1
