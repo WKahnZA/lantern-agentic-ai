@@ -1,7 +1,7 @@
 """main.py - the visitor page (E-08): one screen, one question, one answer. FastAPI + Jinja, form posts that work without JavaScript (RGAA);
 v0.6.7: /static/visitor.js, when it runs, sends the same forms by fetch and puts the answer in place (progressive enhancement).
 Routes: GET / (the page) · POST /ask (the question) · GET /ask?ref=<inventory> (a label's QR code pre-fills the object) ·
-POST /useful (M14b, one click, no identity) · GET /health. The agent (src/agents/echo_v0.py) runs in this same process so the
+POST /useful (M14b, one click, no identity) · GET /health. The agent (src/agents/echo_core.py) runs in this same process so the
 identity retrieving from the PUBLIC index is the identity serving the visitor (id-visitor; design note visitor-page.md §1).
 Session: a random cookie that dies with the browser; it holds nothing but the rate limit (10 questions a minute).
 v0.6.6: the guide's answer cache (Echo v0.1.19, ADR-014) is off until ECHO_CACHE_ENDPOINT is set; a request carrying the header
@@ -64,7 +64,7 @@ v0.7.5 (27 Oct 2026, unit 77; the voice check of 27 Oct 13:24 with the settings 
 those settings (the detection 8 s, the window 8 s, the second request off); VOICE_FAST_TRANSCRIPTION=off uses the real-time recognition
 alone, in the page's language. When the guide's events go to the event store (COSMOS_ENDPOINT, production), each voice step's types
 also go to the log as one line (voice.log_line: no id, no words), so the production alert can count failures and fallbacks.
-Settings: see echo_v0.py; VISITOR_STUB=1 renders the page with a stub answer (step 1 of the build order) when no index is reachable.
+Settings: see echo_core.py; VISITOR_STUB=1 renders the page with a stub answer (step 1 of the build order) when no index is reachable.
 """
 import contextlib, os, re, secrets, sys, threading, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -80,12 +80,12 @@ for cand in (os.path.join(HERE, "agents"), os.path.join(os.path.dirname(os.path.
 import core  # noqa: E402
 import voice  # noqa: E402 - v0.7.0: the guide's voice, off unless VOICE=on
 try:
-    import echo_v0 as echo  # noqa: E402
+    import echo_core as echo  # noqa: E402
 except ImportError:          # the page alone (step 1 of the build order)
     echo = None
-try:                         # v0.6.11: request traces - off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set
+try:                         # request traces - off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set
     import app_telemetry as telemetry  # noqa: E402
-except ImportError:          # an image without the module: the page runs exactly as v0.6.10
+except ImportError:          # an image without the module: the page runs exactly as before
     telemetry = None
 
 app = FastAPI(title="MNAR visitor guide", docs_url=None, redoc_url=None, openapi_url=None)
@@ -98,7 +98,7 @@ STUB = os.environ.get("VISITOR_STUB", "").strip().lower() in ("1", "true", "yes"
 def _warm():
     """v0.3.6 (8 Oct 2026): the first-time costs - the identity's first token, the search client, the model client, the hours record -
     are paid when the container starts, in the background, not by the first visitor of the day."""
-    if telemetry is not None:                                    # v0.6.11: one line - "on", or "off (why)"
+    if telemetry is not None:                                    # one line - "on", or "off (why)"
         print(f"visitor: telemetry {telemetry.start('visitor-page', core.VERSION)}", flush=True)
     if STUB or echo is None:
         return
@@ -115,7 +115,7 @@ def _warm():
     threading.Thread(target=go, daemon=True).start()
 
 
-FRONTDOOR_ID = os.environ.get("FRONTDOOR_ID", "").strip()   # v0.5 (8 Oct 2026): set by infra/front-door.ps1 - when present, only requests that came through the edge are served
+FRONTDOOR_ID = os.environ.get("FRONTDOOR_ID", "").strip()   # set by infra/front-door.ps1 - when present, only requests that came through the edge are served
 
 
 @app.middleware("http")
@@ -186,7 +186,7 @@ def _emit_event(event: dict) -> None:
 _rate: dict[str, list[float]] = {}
 _hours = {"at": 0.0, "value": None}
 _explore = {"at": 0.0, "value": []}
-CACHE_TTL_S = 30   # v0.6.4: the front-door tiles and the photograph permissions are re-read every 30 s (were 10 min) - a withdrawn work leaves the page about as fast as it leaves the public copy
+CACHE_TTL_S = 30   # the front-door tiles and the photograph permissions are re-read every 30 s (were 10 min) - a withdrawn work leaves the page about as fast as it leaves the public copy
 
 
 def _explore_hits():
@@ -195,11 +195,11 @@ def _explore_hits():
     if STUB or echo is None: return []
     if time.time() - _explore["at"] > CACHE_TTL_S:
         try:
-            # v0.5.1: works whose photograph is open first (a second, filtered search), then the rest; rotated by the day (core.pick_explore)
+            # works whose photograph is open first (a second, filtered search), then the rest; rotated by the day (core.pick_explore)
             pictured = echo.default_search("*", echo.visitor_filter() + " and record_type eq 'object' and has_image eq true", 24) or []
             others = echo.default_search("*", echo.visitor_filter() + " and record_type eq 'object'", 24) or []
             hits = core.pick_explore(pictured, others, 6)
-            for h in hits:                                   # v0.4.3: a tile shows a photograph only when this process already holds it - never a broken image
+            for h in hits:                                   # a tile shows a photograph only when this process already holds it - never a broken image
                 h["thumb_ready"] = bool(h.get("has_image")) and _thumb_bytes(str(h.get("objectId") or "")) is not None
             _explore["value"] = hits
         except Exception as ex:
@@ -248,7 +248,7 @@ def _ref_title(ref: str | None):
     return (_ref_work(ref) or {}).get("title")
 
 
-FRAGMENT_HEADER = "x-visitor-fragment"                         # v0.6.7: visitor.js asks for the answer's fragment, not the page
+FRAGMENT_HEADER = "x-visitor-fragment"                         # visitor.js asks for the answer's fragment, not the page
 
 
 def _wants_fragment(request: Request) -> bool:
@@ -293,11 +293,11 @@ def health(ask: int = 0):
     """ask=1 (v0.5): also run one real search through the guide's own path - the deploy's health step uses it, so a guide that
     answers /health but freezes on its first search (8 Oct 2026, 12:55) can never again pass as healthy."""
     out = {"ok": True, "version": core.VERSION, "agent": getattr(echo, "VERSION", None), "stub": STUB, "edge_locked": bool(FRONTDOOR_ID)}
-    if echo is not None and hasattr(echo, "cache_status"):          # v0.6.6: the answer cache - "not configured" until ECHO_CACHE_ENDPOINT is set
+    if echo is not None and hasattr(echo, "cache_status"):          # the answer cache - "not configured" until ECHO_CACHE_ENDPOINT is set
         try: out["cache"] = echo.cache_status()
         except Exception as ex: out["cache"] = {"state": f"error: {type(ex).__name__}"}
-    out["telemetry"] = telemetry.status() if telemetry is not None else {"state": "off (app_telemetry.py not in the image)"}   # v0.6.11: the request traces
-    out["voice"] = voice.status(_speech() if voice.is_on() else None)   # v0.7.0: the switch, the endpoint's kind, the token's form, the last failure (type)
+    out["telemetry"] = telemetry.status() if telemetry is not None else {"state": "off (app_telemetry.py not in the image)"}   # the request traces
+    out["voice"] = voice.status(_speech() if voice.is_on() else None)   # the switch, the endpoint's kind, the token's form, the last failure (type)
     if ask and not STUB and echo is not None:
         t0 = time.perf_counter()
         try:
@@ -314,19 +314,19 @@ def page(request: Request, ref: str | None = None, ui: str | None = None, lang: 
     sid = _session(request)
     ref = _clean_ref(ref)                                        # v0.6.7: the language menu keeps the work - a clean one
     lang_, browser = _langs(request, lang)
-    ui_ = core.pick_ui(ui, request.cookies.get("ui"), lang if lang and lang != "auto" else None)   # v0.6.8: every language of the menu switches the page
+    ui_ = core.pick_ui(ui, request.cookies.get("ui"), lang if lang and lang != "auto" else None)   # every language of the menu switches the page
     notice = core.t(ui_, "not_ready") if (STUB or echo is None) else None
     work = _ref_work(ref)
-    if work is not None:                                         # v0.6.15: the label's work is featured - its picture only when the page may show it
+    if work is not None:                                         # the label's work is featured - its picture only when the page may show it
         work["thumb_ready"] = (bool(work.get("has_image")) and str(work.get("rights_status") or "") != "QUARANTINE_IMAGE_RIGHTS"
                                and _thumb_bytes(str(work.get("objectId") or ref)) is not None)
     ctx = core.build_context(ui_, lang_, None, (q or "")[: core.MAX_CHARS], ref, (work or {}).get("title"), _hours_record(), notice, feedback_done=bool(thanks), browser=browser,
                              explore=_explore_hits(), hero_pool=_hero_pool(), thanks_page=bool(thanks), ref_work=work)
-    _voice_ctx(ctx, ui_, lang_, browser, None)                   # v0.7.0: the microphone beside the box (VOICE=on)
+    _voice_ctx(ctx, ui_, lang_, browser, None)                   # the microphone beside the box (VOICE=on)
     hero = ctx.get("hero")
-    if hero and hero.get("ref") and hero.get("pic", True):                                 # v0.6.3: the hero shows the picture full-width only when the picture is big enough
-        w, h = (hero["large_w"], hero["large_h"]) if hero.get("large_w") else _large_dims(hero["ref"])   # v0.6.8: a work from the pool was measured already
-        hero["large_w"] = w; hero["large_h"] = h; hero["full"] = w >= HERO_MIN_W   # v0.6.7: the real proportions on the img (a phone shows the work at its own ratio)
+    if hero and hero.get("ref") and hero.get("pic", True):                                 # the hero shows the picture full-width only when the picture is big enough
+        w, h = (hero["large_w"], hero["large_h"]) if hero.get("large_w") else _large_dims(hero["ref"])   # a work from the pool was measured already
+        hero["large_w"] = w; hero["large_h"] = h; hero["full"] = w >= HERO_MIN_W   # the real proportions on the img (a phone shows the work at its own ratio)
     _translations_for(ctx)
     return _render(request, ctx, sid, ui_, lang_)
 
@@ -337,44 +337,44 @@ def ask(request: Request, q: str = Form(""), lang: str = Form("auto"), ref: str 
     ui_ = core.pick_ui(None, request.cookies.get("ui")); lang_, browser = _langs(request, lang, use_cookie=False)
     ref_ = _clean_ref(ref)
     q = (q or "").strip()[: core.MAX_CHARS]
-    qids = telemetry.child() if telemetry is not None else None   # v0.6.16: the question's span, nested under the request's
+    qids = telemetry.child() if telemetry is not None else None   # the question's span, nested under the request's
     if not _allowed(sid):
-        _trace_question(0.0, lang_ or browser, None, "rate_limited", qids)   # v0.6.11
+        _trace_question(0.0, lang_ or browser, None, "rate_limited", qids)
         ctx = core.build_context(ui_, lang_, None, q, ref_, _ref_title(ref_), _hours_record(), core.t(ui_, "too_many"), browser=browser)
         _voice_ctx(ctx, ui_, lang_, browser, None)
         return _fragment(request, ctx) if _wants_fragment(request) else _render(request, ctx, sid, ui_, lang_)
     # the language of the ANSWER: the explicit choice if any, else the question's own script or words, else the browser's language
     shown = lang_ or (echo.detect_language(q, None, browser) if echo is not None else browser)
-    t_q = time.perf_counter()                                    # v0.6.11: the time to answer, for the traces
+    t_q = time.perf_counter()                                    # the time to answer, for the traces
     if STUB or echo is None:
         result = {"outcome": "refused", "reason": "stub", "answer": core.t(ui_, "not_ready"), "disclosure": core.t(ui_, "ai_notice"), "sources": [], "answer_id": "stub", "lang": shown,
-                  "ai": False}                                   # v0.7.6: the page's own words - no AI mark
+                  "ai": False}                                   # the page's own words - no AI mark
         outcome = "stub"
     else:
         try:
-            with _within(qids):                                  # v0.6.16: the guide's gateway calls carry the question's trace
+            with _within(qids):                                  # the guide's gateway calls carry the question's trace
                 result = echo.ask(q, lang_, ref_, session=sid, default_lang=browser,
-                                  use_cache=not core.cache_bypass(request.headers.get("x-echo-cache")), emit_fn=_emit_event)   # v0.6.6: the evaluation runner bypasses the cache
+                                  use_cache=not core.cache_bypass(request.headers.get("x-echo-cache")), emit_fn=_emit_event)   # the evaluation runner bypasses the cache
             outcome = result.get("outcome")
         except Exception as ex:                                  # the guide is down: the visitor still gets a sentence and a person
-            print(f"visitor: echo failed ({type(ex).__name__})", flush=True)   # v0.6.10 (decision 8): the type only - a message can quote the visitor's words
+            print(f"visitor: echo failed ({type(ex).__name__})", flush=True)   # the type only - a message can quote the visitor's words
             result = {"outcome": "refused", "reason": "error", "answer": echo.HANDOFF.get(shown, echo.HANDOFF["en"]), "disclosure": echo.DISCLOSURE.get(shown, echo.DISCLOSURE["en"]), "sources": [], "answer_id": "error", "ai": False, "lang": shown}
             outcome = "error"
     _trace_question(time.perf_counter() - t_q, result.get("lang") or shown, result.get("cache"), outcome, qids)
-    if result.get("outcome") == "answered":                       # v0.5: the work's picture beside its answer, when its rights are clear and the page holds it
+    if result.get("outcome") == "answered":                       # the work's picture beside its answer, when its rights are clear and the page holds it
         for s0 in result.get("sources") or []:
             if (s0.get("kind") or "object") == "object" and s0.get("objectId") and _thumb_bytes(str(s0["objectId"])) is not None:
                 result["picture"] = {"ref": s0["objectId"], "title": s0.get("title"), "author": s0.get("author"), "date": s0.get("date") or ""}; break
     ctx = core.build_context(ui_, lang_, result, q, ref_, _ref_title(ref_), _hours_record(), None, browser=browser, explore=_explore_hits())
-    _voice_ctx(ctx, ui_, lang_, browser, result, via == "voice")   # v0.7.0: the answer's Listen button and its ticket (VOICE=on); v0.7.1: a voice question's words
+    _voice_ctx(ctx, ui_, lang_, browser, result, via == "voice")   # the answer's Listen button and its ticket (VOICE=on); a voice question's words
     _translations_for(ctx)
     resp = _fragment(request, ctx) if _wants_fragment(request) else _render(request, ctx, sid, ui_, lang_)
-    if ctx.get("ai_mark"):                                       # v0.7.6 (unit 81): the AI Act's machine-readable mark, in the response too
+    if ctx.get("ai_mark"):                                       # the AI Act's machine-readable mark, in the response too
         resp.headers[core.AI_MARK["header"]] = core.AI_MARK["header_value"]
     return resp
 
 
-# ----------------------------------------------------------------------------- v0.7.0: the guide's voice
+# ----------------------------------------------------------------------------- the guide's voice
 _speech_obj: dict = {}
 
 
@@ -406,7 +406,7 @@ def _voice_event(kind: str, ref: str, payload: dict) -> None:
     try:
         ev = voice.event(kind, ref, payload, getattr(echo, "ACTOR", None), core.VERSION, echo.now_iso)
         _emit_event(ev)
-        if os.environ.get("COSMOS_ENDPOINT", ""):                # v0.7.5 (unit 77): the event went to the event store - its types on the
+        if os.environ.get("COSMOS_ENDPOINT", ""):                # the event went to the event store - its types on the
             print(voice.log_line(ev), flush=True)                # log as well, for the production alert (the demo's log has the event)
     except Exception as ex:
         print(f"visitor: voice event not written ({type(ex).__name__})", flush=True)
@@ -429,21 +429,21 @@ def voice_text(request: Request, audio: str = Form(""), lang: str = Form("")):
     if not _allowed("vt:" + sid):
         return JSONResponse({"ok": False, "reason": "rate", "message": core.t(ui_, "too_many")}, status_code=429,
                             headers={"Cache-Control": "no-store", "Retry-After": _retry_after("vt:" + sid)})
-    r = voice.recognise(audio or "", lang_, _speech(), browser=voice.browser_first(request.headers.get("accept-language")))   # v0.7.3
+    r = voice.recognise(audio or "", lang_, _speech(), browser=voice.browser_first(request.headers.get("accept-language")))
     vid = secrets.token_hex(6)
     _voice_event("VoiceQuestion", vid, {"lang": r["lang"], "outcome": r["outcome"], "kind": r["kind"], "seconds": r["seconds"], "audio_s": r["audio_s"],
-                                        "detected": r["detected"], "differed": bool(r["detected"]) and r["lang"] != lang_, "stt": r["stt"],   # v0.7.2
-                                        "lang_from": r["lang_from"], "fast_s": r["fast_s"], "short_s": r["short_s"],   # v0.7.3
-                                        "asked_twice": r["asked_twice"], "fast_by": r["fast_by"], "fast2_s": r["fast2_s"]})   # v0.7.4
-    hdr = {"Cache-Control": "no-store", "X-Voice-Stt": r["stt"],    # v0.7.3: which recognition was used and why (the voice check)
-           "X-Voice-Asked": str(r["fast_asked"]), "X-Voice-Detect": r["fast_by"]}   # v0.7.4: detection requests sent, which answered
+                                        "detected": r["detected"], "differed": bool(r["detected"]) and r["lang"] != lang_, "stt": r["stt"],
+                                        "lang_from": r["lang_from"], "fast_s": r["fast_s"], "short_s": r["short_s"],
+                                        "asked_twice": r["asked_twice"], "fast_by": r["fast_by"], "fast2_s": r["fast2_s"]})
+    hdr = {"Cache-Control": "no-store", "X-Voice-Stt": r["stt"],    # which recognition was used and why (the voice check)
+           "X-Voice-Asked": str(r["fast_asked"]), "X-Voice-Detect": r["fast_by"]}   # detection requests sent, which answered
     if r["outcome"] == "ok":
         return JSONResponse({"ok": True, "text": r["text"][: core.MAX_CHARS], "lang": r["lang"], "detected": r["detected"]}, headers=hdr)
     key = {"too_long": "voice_too_long", "no_speech": "voice_no_speech", "empty": "voice_no_speech"}.get(r["outcome"], "voice_rec_none")
     return JSONResponse({"ok": False, "reason": r["outcome"], "message": core.t(ui_, key)}, headers=hdr)
 
 
-VOICE_SPEAK_PER_MINUTE = 3 * core.RATE_PER_MINUTE   # v0.7.1: an answer is read in two parts, and Listen may read it again
+VOICE_SPEAK_PER_MINUTE = 3 * core.RATE_PER_MINUTE   # an answer is read in two parts, and Listen may read it again
 
 
 @app.post("/voice/speak")
@@ -465,7 +465,7 @@ def voice_speak(request: Request, text: str = Form(""), lang: str = Form(""), ex
     if not _allowed("vs:" + sid, VOICE_SPEAK_PER_MINUTE):
         return Response(status_code=429, headers={"Cache-Control": "no-store", "Retry-After": _retry_after("vs:" + sid)})
     part_ = part if part in voice.PARTS else "all"
-    r = voice.speak(text, lang, _speech(), fmt_, part_, fresh=core.cache_bypass(request.headers.get("x-voice-cache")))   # v0.7.3: the voice check's fresh clip
+    r = voice.speak(text, lang, _speech(), fmt_, part_, fresh=core.cache_bypass(request.headers.get("x-voice-cache")))   # the voice check's fresh clip
     if r["outcome"] == "none":                                  # the rest of a one-sentence answer: nothing to read
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
     _voice_event("VoiceAnswer", ref, {"lang": lang, "outcome": r["outcome"], "kind": r["kind"], "seconds": r["seconds"], "chars": r["chars"],
@@ -474,7 +474,7 @@ def voice_speak(request: Request, text: str = Form(""), lang: str = Form(""), ex
         return Response(status_code=503, headers={"Cache-Control": "no-store"})
     return Response(r["audio"], media_type=r["mime"], headers={"Cache-Control": "no-store", "X-Voice-Chars": str(r["chars"]),
                                                               "X-Voice-Cached": "1" if r["cached"] else "0",
-                                                              core.AI_MARK["header"]: core.AI_MARK["header_value"]})   # v0.7.6: AI speech
+                                                              core.AI_MARK["header"]: core.AI_MARK["header_value"]})   # AI speech
 
 
 @app.post("/useful")
@@ -489,13 +489,13 @@ def useful(request: Request, answer_id: str = Form(...), useful: str = Form(...)
                                "payload": {"useful": useful == "yes", "lang": lang}, "writtenBy": echo.VERSION})
         except Exception:
             pass
-    if _wants_fragment(request):                                 # v0.6.7: visitor.js says "Thank you." in place - the visitor stays on the answer
+    if _wants_fragment(request):                                 # visitor.js says "Thank you." in place - the visitor stays on the answer
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
     ref_ = _clean_ref(ref)
     return RedirectResponse(url="/ask?" + urllib.parse.urlencode(([("ref", ref_)] if ref_ else []) + [("thanks", "1")]), status_code=303)
 
 
-# ----------------------------------------------------------------------------- v0.6.8 (14 Oct 2026): a new work at every visit, titles in the visitor's language
+# ----------------------------------------------------------------------------- a new work at every visit, titles in the visitor's language
 _hero = {"at": 0.0, "pool": []}
 _hero_measured: dict[str, tuple[int, int, bool]] = {}           # ref -> (rendition width, height, thumbnail held)
 _measuring = threading.Lock()
@@ -612,7 +612,7 @@ def titles(lang: str = "", refs: str = "", hours: int = 0):
     return JSONResponse(out, headers={"Cache-Control": "no-store"})
 
 
-# ----------------------------------------------------------------------------- v0.4.1 (8 Oct 2026): the photograph on a tile
+# ----------------------------------------------------------------------------- the photograph on a tile
 IMAGES_ACCOUNT_URL = os.environ.get("IMAGES_ACCOUNT_URL", "https://stmuseumdemo002.blob.core.windows.net")   # the museum's own container (the Workbench reads the same one)
 IMAGES_CONTAINER = os.environ.get("IMAGES_CONTAINER", "images")
 _img_cache: dict[str, bytes] = {}
@@ -750,6 +750,6 @@ def image_thumb(ref: str):
 
 @app.exception_handler(404)
 def not_found(request: Request, exc):
-    if request.url.path.startswith(("/images/", "/voice/")):     # v0.7.0: a voice route is never a page
+    if request.url.path.startswith(("/images/", "/voice/")):     # a voice route is never a page
         return Response(status_code=404)
     return RedirectResponse(url="/", status_code=303)

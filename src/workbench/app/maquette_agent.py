@@ -1,25 +1,25 @@
-"""maquette_agent.py - Maquette's definition in Azure AI Foundry Agent Service (v1.0, 21 Oct 2026, unit 57 - the production design,
-ADR-005, amendment). Workbench v5.42.4 (24b part K takes v5.42.3).
+"""maquette_agent.py - Maquette's definition in Azure AI Foundry Agent Service (- the production design,
+ADR-005, amendment). Workbench.
 
-What this is. Maquette's model step (maquette_model.py, unit 53) proposes up to 4 groups of works for a theme from the candidates the
+What this is. Maquette's model step proposes up to 4 groups of works for a theme from the candidates the
 research index gives; the rules then keep, cut and judge feasibility. In production that step runs as a Foundry agent in the STAFF
 project, the same pattern as Folio's and Trace's: one standing text (maquette_model.INSTRUCTIONS, verbatim), no tools (the candidates
 travel in the message), the model registered as '<connection>/<deployment>' so Agent Service routes its calls through API Management.
-The embeddings, the index and every rule stay in the Workbench, exactly as unit 53 built them.
+The embeddings, the index and every rule stay in the Workbench, exactly as built them.
 
-Settings (Workbench) - all unset in the demo, where the step calls the model through the gateway (unit 53's route), exactly as before:
+Settings (Workbench) - all unset in the demo, where the step calls the model through the gateway, exactly as before:
   MAQUETTE_AGENT_NAME         the registered agent's NAME - when set (and MAQUETTE_MODEL on), the groups come from the agent first, then
                               the model through the gateway, then direct; the page's runtime says foundry-agent:<name>
   FOUNDRY_PROJECT_ENDPOINT    the project (production: the staff project - main.bicep sets it)
   AGENT_DELETE_CONVERSATIONS  on (production): each run's response and conversation are deleted after the answer, in the background,
                               so the curator's click never waits for it
-At registration (the dev box; infra\\register-agents.ps1 -Assistant Maquette -Register):
+At registration (a workstation; infra\\register-agents.ps1 -Assistant Maquette -Register):
   FOUNDRY_MODEL_CONNECTION    the staff project's ApiManagement connection (production: models-gateway, agentservice.bicep)
 
 The run path, with the standard library only (the Workbench image carries no azure-ai-projects; no new package): the project's
 OpenAI-compatible surface - the one azure-ai-projects' get_openai_client() targets, {project}/openai/v1 with an Entra token for
 https://ai.azure.com - POST conversations, then POST responses with agent_reference {name, type: agent_reference}, as folio_agent.py's
-HostedRun sends it. [to confirm] The REST shape on the first run (STEPS): the SDK path is the documented one, this is its wire form.
+HostedRun sends it. [to confirm] The REST shape on the first run: the SDK path is the documented one, this is its wire form.
 Time budget: the click's own (15 s, MAQUETTE_BUDGET_S): the call never waits past it. Tested offline (tests/test_maquette_agent.py):
 `request` and `bearer` are module functions a test replaces; nothing here opens a socket at import.
 
@@ -197,7 +197,7 @@ def run(message: str, deadline: float, background: bool = True) -> tuple[str, di
                 _gone()
 
 
-# ----------------------------------------------------------------------------- registration (dev box, one time) - Folio's helpers
+# ----------------------------------------------------------------------------- registration (workstation, one time) - Folio's helpers
 def _folio_agent():
     sys.path.insert(0, os.path.join(REPO_ROOT, "src", "agents"))
     import folio_agent as FA

@@ -1,5 +1,5 @@
-"""Offline checks for unit 53 on the Workbench's pages (v5.42.0, 21 Oct 2026): the judge's mark beside each field of a proposal and
-Maquette's groups by meaning - and, with every switch off, pages as v5.41.4 renders them. (Cachet's part was dropped, 21 Oct 13:23.)
+"""Offline checks for on the Workbench's pages: the judge's mark beside each field of a proposal
+Maquette's groups by meaning, with every switch off, pages as before renders them. (Cachet's part was dropped.)
 Run from the repo root:  python src\\workbench\\tests\\test_model_steps_pages.py   (needs jinja2 only; no network; nothing written)
 The read model is main.py's own fold(), loaded as render_test.py loads it (the source between its markers, without FastAPI).
 """
@@ -24,7 +24,7 @@ part += '\n' + src[src.index('def intray_lane('):src.index('def _safe_next(')]
 part += '\n' + src[src.index('WORKBENCH_EVENTS = ('):src.index('def csrf_token(')] + '\n' + src[src.index('def merged_record('):src.index('def _proposal(')]
 part += '\n' + src[src.index('WATCH_TERMS = ('):src.index('def _thumb(')]
 part += '\n' + src[src.index('INFO_CATEGORIES = ('):src.index('@app.get("/information/new"')]
-part += '\n' + src[src.index('# ----------------------------------------------------------------------------- v5.26 (12 Oct 2026 night): the visitor box'):src.index('@app.post("/objects/{ref}/rights")')]
+part += '\n' + src[src.index('# ----------------------------------------------------------------------------- the visitor box'):src.index('@app.post("/objects/{ref}/rights")')]
 ns = {'__builtins__': __builtins__, 'os': os, 'time': __import__('time'), 'datetime': __import__('datetime'), '_cache': {}, '_lock': None, 'json': json, 'Any': object,
       'CACHE_SECONDS': 30, '_events': lambda: [], 'i18n': i18n, 're': re, 'unicodedata': __import__('unicodedata'), 'HTTPException': Exception}
 exec(part.replace('def read_model', 'def _unused_read_model'), ns)

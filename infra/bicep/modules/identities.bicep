@@ -33,22 +33,22 @@ resource saga 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
   tags: tags
 }
 
-// unit 43: the event archive's own identity - it reads the event store and writes the archive container, nothing else (archive.bicep)
+// the event archive's own identity - it reads the event store and writes the archive container, nothing else (archive.bicep)
 resource arch 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = if (archiver) {
   name: names.archiver
   location: location
   tags: tags
 }
 
-// unit 46: the bulk intake jobs' own identity - it writes the event store's 'events', the images and intake containers, and calls
-// Content Safety; nothing else (intake.bicep)
+// the bulk intake jobs' own identity - it writes the event store's 'events', the images and intake containers, and calls Content
+// Safety; nothing else (intake.bicep)
 resource intake 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
   name: names.intake
   location: location
   tags: tags
 }
 
-// unit 43: the identity that locks the archive's retention policy, once (archive.bicep); it may manage that one container only
+// the identity that locks the archive's retention policy, once (archive.bicep); it may manage that one container only
 resource archLock 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = if (archiver && archiveLock) {
   name: names.archiveLock
   location: location
@@ -73,7 +73,7 @@ output resourceIds object = {
   visitor: visitor.id
   saga: saga.id
 }
-// unit 43: empty strings when the archive is off
+// empty strings when the archive is off
 output archiver object = archiver ? {
   principalId: arch!.properties.principalId
   clientId: arch!.properties.clientId

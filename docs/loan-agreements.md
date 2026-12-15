@@ -1,5 +1,5 @@
 # The signed agreement of a loan or a partnership: the PDF, its link, or both
-_Lantern · the museum scenario · MNAR · Workbench v5.41.3 · unit 48 · 20 Oct 2026. Alex's decision (decisions log, 20 Oct 17:40): "Upload, or link"._
+_Lantern · the museum scenario · MNAR · Workbench · ·. decision: "Upload, or link"._
 ## 1. The loan path, in short
 1. **A partner asks.** The loans office (or a curator) registers the request on the object's page: `LoanRequested`.
 2. **The assistant assesses.** Maquette's feasibility is computed live: conditions, rights, the object's state. It never writes a loan event.
@@ -15,7 +15,7 @@ _Lantern · the museum scenario · MNAR · Workbench v5.41.3 · unit 48 · 20 Oc
 | One file per record | One PDF on each `LoanTermsRecorded` and each `PartnershipRecorded`. |
 | A second upload is a new version | The next record names the new file with the next version number. The first file stays in storage, and its record stays in the ledger. |
 | No new upload | Recording the terms again (a corrected amount, say) carries the file on record forward. |
-| A link or a file, never neither | A link typed wrong is still refused, as in v5.40. |
+| A link or a file, never neither | A link typed wrong is still refused, as before. |
 ## 3. Where the file is kept, and who opens it
 - **The container:** `documents`, private. Access is by identity only: the Workbench uses its managed identity, never a key or a SAS. It is never public, and no search indexer reads it.
 - **The name** is made by the Workbench, never taken from the browser: `loans/<object>/request-<n>/<UTC time>-<SHA-256, 12 characters>.pdf`, or `partnerships/<id>/…`. It is written with overwrite off, so a stored agreement is never replaced.

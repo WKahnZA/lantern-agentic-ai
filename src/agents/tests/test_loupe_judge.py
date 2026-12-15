@@ -111,7 +111,7 @@ def http_error(code, body=""):
 mr.post = fake_post
 mr.bearer = lambda: BEARERS.append(1) or "token-for-tests"
 
-# ----------------------------------------------------------------------------- a proposal as Folio v0.9.0 writes it
+# ----------------------------------------------------------------------------- a proposal as Folio writes it
 REF = "M1111160020167"
 IMPORTED = {"seq": 2, "type": "MetadataImported", "objectId": REF, "payload": {"record": {
     "title": "La Vache qui s'abreuve (Hollstein 1)", "author": "Berchem Nicolaes Pietersz (1620-1683)", "date": "1650",
@@ -170,7 +170,7 @@ def checks_of(items):
 
 ON = {"LOUPE_JUDGE": "1"}
 
-# ============================================================================= 1. off = v0.7.6
+# ============================================================================= 1. off =
 CALLS.clear(); SCRIPT[:] = []
 items, lines = run_pass()
 chks = checks_of(items)
@@ -311,7 +311,7 @@ b = checks_of(items)[-1]
 check("a proposal with no field to judge: no model call; the second check says why", CALLS == [] and b["payload"]["judge"]["status"] == "did_not_run"
       and "no field" in b["payload"]["judge"]["why_not"])
 
-# ============================================================================= 4b. the judge's rule for inscriptions (brief, 21 Oct 12:54)
+# ============================================================================= 4b. the judge's rule for inscriptions
 PHOTO_INSCRIPTION = {"value": "« B. » en bas à gauche, à la plume", "readings": [{"text": "B.", "place": "en bas à gauche"}], "source_fields": ["photograph"],
                      "read_from": "photograph", "to_confirm": True, "uncertain": 0, "confidence": 0.5}
 DESC_FROM_PHOTO = {"value": "Une vache brune sous un ciel clair.", "confidence": 0.6, "source_fields": ["photograph"]}
@@ -374,8 +374,8 @@ check("every module of src/agents the host imports is copied into its image - ju
 if _missing:
     print("  missing from the image:", _missing)
 
-# ============================================================================= 7. 53b (host v0.8.2): the marks as soon as the judge answers, before Trace
-# Measured live on 21 Oct (16:48-16:51): the judge's lines read 9.62 s, 31.72 s and 62.08 s - its marks waited for Trace's research.
+# ============================================================================= 7. 53b: the marks as soon as the judge answers, before Trace
+# Measured live (16:48-16:51): the judge's lines read 9.62 s, 31.72 s and 62.08 s - its marks waited for Trace's research.
 STAMPS: list = []                       # (what, time.monotonic()) in the order the events reach the store
 
 
@@ -428,8 +428,8 @@ order = [e["type"] for e in items]
 check("53b on: the judge's marks are written right after Cachet and BEFORE Trace's event; Trace runs after; the pass completes",
       order == ["MetadataProposed", "ProposalChecked", "RightsDetermined", "ProposalChecked", "ProvenanceAssessed", "AssistantsCompleted"]
       and items[3]["payload"]["judge"]["status"] == "done" and items[-1]["payload"]["ran"] == ["folio", "loupe", "cachet", "trace", "judge"])
-# 22 Oct 2026 (the dev box's first run of this check failed on Windows): the order is read from the sequence of writes, not from clock readings
-# taken microseconds apart (Windows' clock can give both the same 15.6 ms tick), and Trace's 2 s is allowed one tick (at least 1.95 s).
+# The order is read from the sequence of writes, not from clock readings taken microseconds apart (Windows' clock can give both the same 15.6
+# ms tick), and Trace's 2 s is allowed one tick (at least 1.95 s).
 seq = [k for k, v in STAMPS]
 i_marks = max(i for i, k in enumerate(seq) if k == "ProposalChecked"); i_trace = seq.index("trace starts")
 js, ts = items[3]["payload"]["judge"]["seconds"], items[-1]["payload"]["timings_s"]["trace_s"]

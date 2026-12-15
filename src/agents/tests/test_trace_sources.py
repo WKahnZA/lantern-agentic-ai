@@ -23,7 +23,7 @@ def transport_down(url, headers, timeout): return 503, "down"
 def transport_404(url, headers, timeout): return 404, ""
 
 os.environ.pop("APIM_GATEWAY_URL", None); os.environ.pop("TRACE_SOURCES", None)
-os.environ.pop("SOURCES_VIA_GATEWAY", None); os.environ.pop("APIM_SUBSCRIPTION_KEY", None)   # G-36 (16 Oct 2026): the checks set them
+os.environ.pop("SOURCES_VIA_GATEWAY", None); os.environ.pop("APIM_SUBSCRIPTION_KEY", None)   # the checks set them
 j = ts.JocondeSource(); j.transport = transport_ok
 c = j.search("Lion au serpent")
 check("search returns ranked candidates with the shared shape", len(c) == 2 and c[0]["ref"] == "M0001" and c[0]["score"] > c[1]["score"] and set(c[0]) >= {"ref", "title", "author", "date", "holder", "score", "source", "why"})
@@ -121,7 +121,7 @@ def transport_word(url, headers, timeout, method="GET", body=None):
     return 404, ""
 jw = ts.JocondeSource(); jw.transport = transport_word
 cw = jw.search("Radeau de la Méduse (Le) Géricault", title="Radeau de la Méduse (Le)")
-check("open-data route, second pass: the title as written is not found -> its key word is searched; the record comes back", ts.key_word("Radeau de la Méduse (Le)") == "Radeau" and ts.key_word("Lion au serpent") == "serpent" and ts.key_word("Le Lac") == "" and len(_calls2) == 3 and len(cw) == 1 and cw[0]["ref"] == "R1" and jw.last_query == "Radeau")   # 6 Oct: accented + unaccented + the key word = three asks
+check("open-data route, second pass: the title as written is not found -> its key word is searched; the record comes back", ts.key_word("Radeau de la Méduse (Le)") == "Radeau" and ts.key_word("Lion au serpent") == "serpent" and ts.key_word("Le Lac") == "" and len(_calls2) == 3 and len(cw) == 1 and cw[0]["ref"] == "R1" and jw.last_query == "Radeau")   # accented + unaccented + the key word = three asks
 ts.JocondeSource._title_column = None
 check("6 Oct: the catalogue's two spellings of a title are one title - 'Le Radeau de la Méduse' and 'Radeau de la Méduse (Le)' match fully; the extract is asked without the article; 'Tigre' is not 'Lion au serpent'",
       ts.similarity("Le Radeau de la Méduse", "Radeau de la Méduse (Le)") == 1.0 and ts.similarity("Lion au serpent", "Le Lion au serpent") == 1.0 and ts.similarity("Lion au serpent", "Tigre") < 0.5
@@ -214,7 +214,7 @@ check("52b (16:53) the whole search keeps to its stated 20 s with the model off:
       and 19.5 <= _Clock.t - _t0 <= 20.0 and "TRACE_SEARCH_BUDGET_S" in rh["consulted"][1]["error"])
 _waits.clear(); j3.search("Lion au serpent")
 check("52b outside Trace's search nothing is limited: a source asked on its own (the probe) waits its own 12 s", _waits[:1] == [12.0] and ts.window_left() is None)
-import trace_v0 as _T
+import trace_core as _T
 _calls, _b, _e = [], ts.begin_search, ts.end_search
 ts.begin_search = lambda: (_calls.append("begin"), _b())[1]
 ts.end_search = lambda: (_calls.append("end"), _e())[1]

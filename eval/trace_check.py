@@ -41,20 +41,19 @@ sys.path.insert(0, HERE)
 import disclosure_count as dc                      # noqa: E402  az, the workspace's answer, NotMeasured (the checker already run live)
 import telemetry_names as tn                       # noqa: E402  every name from the repository
 
-VERSION = "trace-check-v1.0.2-2026-10-21"   # v1.0.2 (21 Oct 2026, unit 24b parts F and I): the question's last hop is the guide's event line in the app's log with the question's trace id (logged, not stored, by design - ADR-003); the code check also reads whether the page's line carries the ids; --agent trace traces the newest Trace run (F-14 through the gateway)
-# v1.0.1 line kept: VERSION = "trace-check-v1.0.1-2026-10-21"   # v1.0.1 (21 Oct 2026, unit 24b): the code check also reads whether the module writes an event-store span
+VERSION = "trace-check-v1.0.2-2026-10-21"   # the question's last hop is the guide's event line in the app's log with the question's trace id (logged, not stored, by design - ADR-003); the code check also reads whether the page's line carries the ids; --agent trace traces the newest Trace run (through the gateway)
 REPO = os.path.dirname(HERE)
 TELEMETRY = os.path.join(REPO, "src", "agents", "app_telemetry.py")
 PAGE = os.path.join(REPO, "src", "visitor", "app", "main.py")
 CHAINS = {"question": ("visitor page", "guide", "gateway", "model", "event"),
           "assistant": ("agent host", "gateway", "model", "event store")}
-LOG_TABLE = "ContainerAppConsoleLogs_CL"           # v1.0.2: the app's log, where the visitor page writes the guide's events (ADR-003)
+LOG_TABLE = "ContainerAppConsoleLogs_CL"           # the app's log, where the visitor page writes the guide's events (ADR-003)
 LOGGED = "logged, not stored (ADR-003)"
 EVENT_NOTE = ("the guide's event is logged, not stored, by design (ADR-003): the visitor page writes the guide's events to the app's log "
               f"({LOG_TABLE}), not to Cosmos DB; the line with the question's trace id is the chain's last hop")
 FLAG = {"question": "F-01", "assistant": "F-14"}
 ASSISTANT = "Folio"
-AGENTS = {"folio": "Folio", "trace": "Trace"}          # v1.0.2 (part I): --agent - whose newest run the assistant chain follows
+AGENTS = {"folio": "Folio", "trace": "Trace"}          # (part I): --agent - whose newest run the assistant chain follows
 LOOKBACK_DAYS = 7
 MARGIN_S = 5.0
 POLL_S = 20
@@ -162,7 +161,7 @@ def hop_of(row: dict, names: dict, roles: dict, chain: str) -> str | None:
     name = str(row.get("Name") or "")
     url = str(row.get("Url") or "").lower()
     target = (str(row.get("Target") or "") + " " + str(row.get("DependencyType") or "")).lower()
-    if table == LOG_TABLE:                                      # v1.0.2: the guide's event line in the app's log
+    if table == LOG_TABLE:                                      # the guide's event line in the app's log
         return "event" if chain == "question" else None
     if role == roles["page"] and name == "question":
         return "guide" if chain == "question" else None
@@ -175,7 +174,7 @@ def hop_of(row: dict, names: dict, roles: dict, chain: str) -> str | None:
     if table == "AppDependencies" and (names["foundry"].lower() in target or any(h in target for h in (".openai.azure.com", ".services.ai.azure.com", ".cognitiveservices.azure.com"))):
         return "model"
     if table == "AppDependencies" and (names["event_store"].lower() in target or "documents.azure.com" in target or "documentdb" in target or "cosmos" in target):
-        return "event" if chain == "question" else "event store"   # v1.0.2: a page that stores the guide's events
+        return "event" if chain == "question" else "event store"   # a page that stores the guide's events
     return None
 
 
@@ -208,7 +207,7 @@ def analyse(anchor: dict, rows: list, names: dict, roles: dict) -> dict:
         else:
             t = parse_ts(r.get("TimeGenerated"))
             if t is not None and lo <= t <= hi and not str(r.get("OperationId") or "").strip():
-                hops[h]["untraced"] += 1                          # v1.0.2: a line without a trace id (a page before v0.6.17)
+                hops[h]["untraced"] += 1                          # a line without a trace id (a page)
             elif t is not None and lo <= t <= hi:
                 hops[h]["other_rows"] += 1
                 hops[h]["other_traces"].add(str(r.get("OperationId")))
@@ -222,7 +221,7 @@ def analyse(anchor: dict, rows: list, names: dict, roles: dict) -> dict:
     out["verdict"] = (f"{FLAG[chain]} SHOWN - the whole chain in one trace ({len(found)} of {len(CHAINS[chain])} hops)" if not missing else
                       f"{FLAG[chain]} NOT SHOWN - {len(found)} of {len(CHAINS[chain])} hops in one trace ({', '.join(found) or 'none'}); "
                       f"missing: {', '.join(missing)}")
-    if chain == "question":                                       # v1.0.2: said plainly, whatever the verdict
+    if chain == "question":                                       # said plainly, whatever the verdict
         ev = hops["event"]["in_trace"]
         out["event"] = ("logged" if any(x["table"] == LOG_TABLE for x in ev) else "stored" if ev else "not found")
     return out
@@ -238,9 +237,9 @@ def construction(path: str = TELEMETRY, page: str = PAGE) -> dict:
         return {"read": False, "notes": ["src/agents/app_telemetry.py could not be read"]}
     new_trace = bool(re.search(r"start_span\([^)]*context=Context\(\)", src, re.S))
     header = bool(re.search(r"traceparent|propagate\.inject|TraceContextTextMapPropagator", src))
-    store_span = bool(re.search(r'"db\.system"', src))           # v1.0.1: an event-store span on the module's list (app telemetry v1.2.0)
+    store_span = bool(re.search(r'"db\.system"', src))           # an event-store span on the module's list
     try:
-        line_ids = '"traceId"' in open(page, encoding="utf-8").read()   # v1.0.2: the page's event line carries the ids (v0.6.17)
+        line_ids = '"traceId"' in open(page, encoding="utf-8").read()   # the page's event line carries the ids
     except OSError:
         line_ids = None
     notes = []
@@ -309,11 +308,11 @@ def report(results: list, names: dict, built: dict, asked: dict | None) -> list:
         out.append(f"asked one question on the page at {iso(asked['sent'])}: {asked['outcome']} in {asked['seconds']:.1f} s (the cache bypassed)")
     for res in results:
         a = res["anchor"]
-        who = f" ({res['agent']})" if res.get("agent") else ""   # v1.0.2: whose run the assistant chain follows
+        who = f" ({res['agent']})" if res.get("agent") else ""   # whose run the assistant chain follows
         out.append(f"{res['chain']}{who}: operation {res['operation_id']} at {res['start']}, {res['ms']:.0f} ms" + (f" - {a}" if a else ""))
     out += table(results, names)
     out += [res["verdict"] for res in results]
-    for res in results:                                           # v1.0.2: the event, said plainly
+    for res in results:                                           # the event, said plainly
         if res["chain"] == "question":
             out.append(EVENT_NOTE + {"logged": " - found in this trace", "stored": " - this page stores them (COSMOS_ENDPOINT set): "
                                      "a Cosmos DB call in this trace", "not found": " - none in this trace"}[res["event"]])
@@ -426,7 +425,7 @@ def main(argv=None, run=None, which=None, env=None, now=None, opener=None, sleep
                                  ["are request traces on? the visitor page's log says 'visitor: telemetry on' at start-up"])
         rows = run_query(trace_query(anchors), ws, kql_path, run, which)
         qa = [x for x in anchors if x["chain"] == "question"]
-        if qa:                                                    # v1.0.2: the guide's event lines (the log can trail the traces)
+        if qa:                                                    # the guide's event lines (the log can trail the traces)
             ev_rows, ev_note = read_events(qa, names["visitor_app"], ws, kql_path, run, which,
                                            wait_for=qa[0]["op"] if a.question else None, budget=max(0, a.wait - waited), sleep=sleep)
             rows = rows + ev_rows

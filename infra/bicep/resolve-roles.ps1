@@ -1,7 +1,7 @@
-# resolve-roles.ps1 - unit 23 (16 Oct 2026). READ-ONLY. Looks up every role and policy definition named in roles.json in the signed-in
-# subscription and writes roles.resolved.json (the ids main.bicep loads). Stops - and writes nothing - if any name is unknown.
-# Why: role ids are never written from memory (9 Oct 2026: "Azure AI User" was renamed "Foundry User" and a script built on the old
-# name failed). A role renamed again is caught here, before any template runs.
+# resolve-roles.ps1. READ-ONLY. Looks up every role and policy definition named in roles.json in the signed-in subscription and writes
+# roles.resolved.json (the ids main.bicep loads). Stops - and writes nothing - if any name is unknown.
+# Why: role ids are never written from memory ("Azure AI User" was renamed "Foundry User" and a script built on the old name failed). A
+# role renamed again is caught here, before any template runs.
 # Dev box or laptop (az login done, the target subscription selected), in infra\bicep:
 #   powershell -ExecutionPolicy Bypass -File resolve-roles.ps1
 # OK:          "RESOLVED: 15 roles, 4 policies -> roles.resolved.json"

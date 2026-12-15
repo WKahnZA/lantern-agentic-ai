@@ -42,7 +42,7 @@ from datetime import datetime, timezone
 
 ACCOUNT_URL = os.environ.get("IMAGES_ACCOUNT_URL", "https://stmuseumdemo002.blob.core.windows.net")
 CONTAINER = os.environ.get("IMAGES_CONTAINER", "images")
-PHOTOTEQUE = "https://popcorn-prd-perf-assets.s3.gra.io.cloud.ovh.net/"   # POP photo store (OVH), live 29 Sept 2026
+PHOTOTEQUE = "https://popcorn-prd-perf-assets.s3.gra.io.cloud.ovh.net/"   # POP photo store (OVH), live
 AWS_LEGACY = "https://s3.eu-west-3.amazonaws.com/pop-phototeque/"                # the store named in older documentation
 UA = "Lantern-mirror/1.3 (staff-only consultation copy)"
 PAUSE = 0.5          # seconds between records — be a polite client of a public service
@@ -50,7 +50,7 @@ THUMB_W = 480
 HD_MAX = 3200        # the stored high-definition copy is capped on its long side (the hero needs 1,600-1,920 px)
 HD_STYLES = ("large", "full", "hd", "max_2600x2600", "max_1300x1300", "pm_notice", "medium")
 PORTAL_FILES = "https://www.parismuseescollections.paris.fr/sites/default/files"
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))      # v1.3.1 (12 Oct night): every default path is the repo's, wherever the tool is started from
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))      # every default path is the repo's, wherever the tool is started from
 OPEN_FILE = os.path.join(REPO, "data", "curated", "images_open_licence.json")
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff")
 
@@ -180,7 +180,7 @@ def urls_from_api(session, ref: str) -> list[str]:
     return []
 
 
-ASSETS = "https://popcorn-prd-perf-assets.s3.gra.io.cloud.ovh.net/"   # POP's photo store (OVH object storage), seen 29 Sept 2026
+ASSETS = "https://popcorn-prd-perf-assets.s3.gra.io.cloud.ovh.net/"   # POP's photo store (OVH object storage), seen
 NEXT_IMAGE = "https://pop.culture.gouv.fr/_next/image?url={u}&w=1920&q=90"  # the site's own image proxy — fallback if the store refuses
 
 
@@ -253,7 +253,7 @@ def make_thumb(data: bytes) -> bytes | None:
     return buf.getvalue()
 
 
-# ----------------------------------------------------------------------------- high definition (v1.3, 12 Oct 2026)
+# ----------------------------------------------------------------------------- high definition
 def hd_candidates(url: str) -> list[str]:
     """Larger renditions of a Paris Musées image address, derived from the small one the catalogue passes on
     (.../sites/default/files/styles/thumbnail/collections/atoms/images/PPA/58754-5.jpg?itok=...). In order: the original file behind

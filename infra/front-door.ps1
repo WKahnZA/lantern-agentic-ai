@@ -4,18 +4,18 @@
 # .\infra\front-door.ps1 # create (about 10-15 min incl. propagation; nothing to answer while it runs)
 # .\infra\front-door.ps1 -Status # read-only: what exists, the public address, the origin lock, the rate limit
 #   .\infra\front-door.ps1 -Remove         # tear down (keeps the container app)
-# .\infra\front-door.ps1 -RateLimit 120 # another limit per client address on /ask (default 300 a minute)
-# v1.1.1 (13 Oct 2026, evening) - the closing hint named make_qr.py --base; the script takes --page or reads VISITOR_PAGE (found before it was run).
-# v1.1 - every command checked against Microsoft Learn on 13 Oct 2026 (az afd reference: the cdn extension for CLI 2.85+;
-# Security Policies REST API 2025-04-15; Front Door WAF Policies REST API 2026-04-01; Front Door health probes article):
+# \infra\front-door.ps1 -RateLimit 120 # another limit per client address on /ask (default 300 a minute) - the closing hint named make_qr.py --base; the script takes --page or reads
+# VISITOR_PAGE (found before it was run).
+# every command checked against Microsoft Learn (az afd reference: the cdn extension for CLI 2.85+;
+# Security Policies REST API 2025-04-15; Front Door WAF Policies REST API; Front Door health probes article):
 #   - Windows PowerShell 5.1: an az error on stderr under ErrorActionPreference Stop ends a script - the "does it exist?" checks
-# now read quietly (v1's first check would have stopped the run); every create stops with a clear line if it fails
+# now read quietly; every create stops with a clear line if it fails
 #   - no extension prompt: az afd moved to the cdn extension (CLI 2.85+) - it installs without asking and the command runs
 # the WAF policy and its rate-limit rule, and the security policy, are written through the ARM REST API (az rest): the
 #     current CLI dropped the parameters v1 used (waf-policy rule --defer; security-policy --domains/--waf-policy)
 #   - the route accepts HTTP as well as HTTPS so the HTTPS redirect can act (the documented default; v1 accepted HTTPS only)
 #   - no health probe: one origin. Microsoft Learn (Health probes): "If your origin group has a single origin, you can disable
-# health probes to reduce the load on your application" - v1 probed /health with GET from every edge, and /health runs a search
+# health probes to reduce the load on your application"
 #   - the rate limit is 300 requests a minute per client address (was 60): visitors on a museum's guest Wi-Fi share one address;
 # the page's own per-session limit and the gateway's token cap stay in front of the cost
 #   - the lock check asks for the page (/): /health stays open by design for the platform's probe, so v1's check could never pass

@@ -24,7 +24,7 @@ import hashlib, json, sys, datetime as dt
 from pathlib import Path
 
 # ----------------------------------------------------------------------------
-# Settings you may change   (v0.4 — object-type mix via DOMAIN_PLAN; museums = Petit Palais Paris, Augustins, Condé)
+# Settings you may change   (object-type mix via DOMAIN_PLAN; museums = Petit Palais Paris, Augustins, Condé)
 # ----------------------------------------------------------------------------
 PARQUET_URL = "https://hydra.s3.rbx.io.cloud.ovh.net/parquet/7e3307c2-f2ff-455c-bbca-bb6f11aec7bb.parquet"
 CSV_SOURCE_OF_RECORD = "https://www.data.gouv.fr/api/1/datasets/r/7e3307c2-f2ff-455c-bbca-bb6f11aec7bb"

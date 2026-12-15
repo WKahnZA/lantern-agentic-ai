@@ -127,7 +127,7 @@ check("F-14 NOT SHOWN: the Folio run's trace holds the agent host only", fres["v
 check("one table on screen: each hop, in the trace or MISSING - 'logged in the same seconds in 1 other trace(s): not linked' or 'nothing logged in those seconds'",
       "MISSING - logged in the same seconds in 1 other trace(s): not linked" in said and "MISSING - nothing logged in those seconds" in said
       and "question (visitor-page)" in said and "answered, cache miss" in said)
-_old_mod = os.path.join(tempfile.mkdtemp(prefix="tc-v110-"), "app_telemetry.py")   # [24b: rewritten on purpose] v1.1.0's construction, as a file
+_old_mod = os.path.join(tempfile.mkdtemp(prefix="tc-v110-"), "app_telemetry.py")   # [24b: rewritten on purpose] 's construction, as a file
 open(_old_mod, "w", encoding="utf-8").write('span = tracer.start_span(rec["name"], context=Context(), kind=k)\n')
 _v110 = tc.construction(_old_mod)
 os.remove(_old_mod); os.rmdir(os.path.dirname(_old_mod))
@@ -204,7 +204,7 @@ check("hops: the gateway is a request to <gateway>.azure-api.net; the model a ca
 src = "span = tracer.start_span(rec['name'], context=Context(), kind=1)\nfrom opentelemetry import propagate\npropagate.inject(headers)"
 p = os.path.join(TMP, "tel.py"); open(p, "w").write(src)
 check("the code check reads what it finds: a module that injects a trace header is said to send one", tc.construction(p)["trace_header_sent"] is True)
-# ---------------------------------------------------------------- 8 v1.0.2 (24b part F): the guide's event line in the app's log is the last hop
+# ---------------------------------------------------------------- 8 (24b part F): the guide's event line in the app's log is the last hop
 def logline(op, typ="AnswerServed", at="2026-10-21T06:00:12.0000000Z", span="5f2c0e8a9b1d3e47"):
     return {"SourceTable": "ContainerAppConsoleLogs_CL", "TimeGenerated": at, "OperationId": op, "Id": span, "Name": typ,
             "AppRoleName": "ca-visitor-museum-demo-frc", "WrittenBy": "echo-v0.1.26"}
@@ -263,7 +263,7 @@ check("v1.0.2 the code check reads the page too: a page whose event line carries
       _c["event_line_ids"] is False and any("without the request's trace id" in n for n in _c["notes"])
       and tc.construction()["event_line_ids"] is True and doc["construction"]["event_line_ids"] is True)
 check("v1.0.2 --dry-run shows the log query too", "ContainerAppConsoleLogs_CL" in said6 and "logged, not stored, by design" in said6)
-# ---------------------------------------------------------------- 9 v1.0.2 (24b part I): --agent trace - F-14 on a Trace run, through the gateway
+# ---------------------------------------------------------------- 9 (24b part I): --agent trace - on a Trace run, through the gateway
 TRACE_RUN = {"Chain": "assistant", "TimeGenerated": "2026-10-21T13:40:00.0000000Z", "OperationId": "t1", "Id": "c", "DurationMs": 9400, "Success": "True",
              "Properties": json.dumps({"assistant.name": "Trace", "assistant.outcome": "ok"})}
 TRACE_ROWS = [row("AppDependencies", "t1", "Trace", "agent-host", 9400, at="2026-10-21T13:40:00.0000000Z", props={"assistant.outcome": "ok"}),

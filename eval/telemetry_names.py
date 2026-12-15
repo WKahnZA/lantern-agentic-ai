@@ -8,7 +8,7 @@ Used by eval\trace_check.py and eval\unit_costs.py; no Azure call here, nothing 
   prices()                  USD per 1M tokens: the cost estimate's model table (docs\model-prices.md section 1, the table the cost
                             model and the golden-set run use), embeddings included
   eur_rate()                the cost model's rate, EUR 1 = USD x (docs\cost-model.md, the F-08 reading)
-  deployments()             the model deployments Folio and the guide name by default (src\agents\folio_v0.py, echo_v0.py)
+  deployments()             the model deployments Folio and the guide name by default (src\agents\folio_core.py, echo_core.py)
 """
 from __future__ import annotations
 import math, os, re
@@ -21,8 +21,8 @@ COST_MODEL = os.path.join(REPO, "docs", "cost-model.md")
 COST_ESTIMATE = os.path.join(REPO, "docs", "model-prices.md")
 PAGE_MAIN = os.path.join(REPO, "src", "visitor", "app", "main.py")
 HOST = os.path.join(REPO, "src", "agents", "host.py")
-FOLIO = os.path.join(REPO, "src", "agents", "folio_v0.py")
-GUIDE = os.path.join(REPO, "src", "agents", "echo_v0.py")
+FOLIO = os.path.join(REPO, "src", "agents", "folio_core.py")
+GUIDE = os.path.join(REPO, "src", "agents", "echo_core.py")
 RUNNER = os.path.join(HERE, "run_echo_questions.py")
 _GUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 
@@ -112,7 +112,7 @@ def deployments(folio: str | None = None, guide: str | None = None) -> dict:
     rx = r"AZURE_OPENAI_CHAT_DEPLOYMENT_NAME\"\s*,\s*\"([^\"]+)\""
     out = {"folio": _first(f, [rx]), "guide": _first(g, [rx]), "embeddings": _first(g, [r"ECHO_CACHE_EMBED_DEPLOYMENT\"\s*,\s*\"([^\"]+)\""])}
     if not out["folio"] or not out["guide"]:
-        raise NamesMissing("the model deployments were not found in src/agents/folio_v0.py and echo_v0.py")
+        raise NamesMissing("the model deployments were not found in src/agents/folio_core.py and echo_core.py")
     return out
 
 

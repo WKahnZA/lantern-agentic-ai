@@ -1,33 +1,28 @@
 ﻿# deploy-visitor.ps1 (8 Oct 2026 night: scaling for production - max 5 replicas and an explicit HTTP rule of 20 concurrent requests per
-# replica; the always-on minimum stays 1.: the health step calls /health?ask=1 - one real search through the guide's own path a build whose guide froze on its first search passed the plain /health) - v1.3
-# Builds the VISITOR GUIDE image (the page + Echo, src/visitor + src/agents/echo_v0.py) in Azure and rolls - or first CREATES -
-# the container app ca-visitor-museum-demo-frc with the identity id-visitor (design note visitor-page.md §1):
-#   - its own app, external ingress, in the same environment as the Workbench. Since 13 Oct 2026 the public door is Front Door
-#     (afd-museum-demo-frc, infra/front-door.ps1): with FRONTDOOR_ID set the app's own address answers /health only (403 otherwise)
-#   - id-visitor-museum-demo-frc as the ONLY identity. This script grants it only AcrPull on the registry (first run); its other
-#     roles come from role-assignments.ps1 and the resource scripts: Search Index Data Reader on the PUBLIC index (23 Sept),
-#     Cognitive Services OpenAI User, Storage Blob Data Reader on the images container ONLY (9 Oct - the page shows a photograph
-#     only when the public copy allows it), Cognitive Services User on Content Safety (create-echo-resources.ps1), the answer
-#     cache's access policy (answer-cache.ps1, 14 Oct). NOTHING on the register or the research index (ADR-003) - the guide's
-#     three events (VisitorQuery, AnswerServed, AnswerRefused) are written as JSON lines to the app's log (Log Analytics), not to
+# replica; the always-on minimum stays 1. the health step calls /health?ask=1 - one real search through the guide's own path a build whose guide froze on its first search passed the plain /health) -
+# Builds the VISITOR GUIDE image (the page + Echo, src/visitor + src/agents/echo_core.py) in Azure and rolls - or first CREATES - the container app ca-visitor-museum-demo-frc with the identity id-visitor:
+#   - its own app, external ingress, in the same environment as the Workbench. Since the public door is Front Door (afd-museum-demo-frc, infra/front-door.ps1): with FRONTDOOR_ID set the app's own address
+#     answers /health only (403 otherwise)
+#   - id-visitor-museum-demo-frc as the ONLY identity. This script grants it only AcrPull on the registry (first run); its other roles come from role-assignments.ps1 and the resource scripts: Search Index
+#     Data Reader on the PUBLIC index, Cognitive Services OpenAI User, Storage Blob Data Reader on the images container ONLY (the page shows a photograph only when the public copy allows it), Cognitive
+#     Services User on Content Safety (create-echo-resources.ps1), the answer cache's access policy. NOTHING on the register or the research index (ADR-003) - the guide's three events (VisitorQuery,
+#     AnswerServed, AnswerRefused) are written as JSON lines to the app's log (Log Analytics), not to
 # Cosmos, so no new data role is needed
 #   - the model through the gateway with its own subscription "visitor-guide" (created here if missing, rate-limited apart from the
 #     staff assistants); the key is kept in Key Vault (apim-visitor-key) for the record and passed to the app as its own secret
 #   - settings on the first run: SEARCH_PUBLIC_ENDPOINT, APIM_GATEWAY_URL, APIM_SUBSCRIPTION_KEY (secretref:apim-visitor-key),
 #     ECHO_HASH_SALT (random, set once), AZURE_OPENAI_CHAT_DEPLOYMENT_NAME, AZURE_CLIENT_ID (+ VISITOR_STUB=1 with -Stub). Set by
 # other scripts and kept by every later run (an update rolls the image and the scale settings, and sets or removes only
-#     VISITOR_STUB): CONTENT_SAFETY_ENDPOINT + CONTENT_SAFETY_GROUNDEDNESS (create-echo-resources.ps1 -Apply), FRONTDOOR_ID
-#     (front-door.ps1), ECHO_CACHE_ENDPOINT (answer-cache.ps1 -Apply), and since 26 Oct (unit 69) VOICE, SPEECH_ENDPOINT and
-#     SPEECH_RESOURCE_ID (visitor-voice.ps1 -State on|off; the role: role-assignments.ps1 v8)
+#     VISITOR_STUB): CONTENT_SAFETY_ENDPOINT + CONTENT_SAFETY_GROUNDEDNESS (create-echo-resources.ps1 -Apply), FRONTDOOR_ID (front-door.ps1), ECHO_CACHE_ENDPOINT (answer-cache.ps1 -Apply), and VOICE,
+#     SPEECH_ENDPOINT and SPEECH_RESOURCE_ID
 # Safe to run again: build + new revision each time; the create step only runs when the app does not exist.
-# First run, from the laptop or the dev box (signed in).\infra\deploy-visitor.ps1
+# First run, from the laptop or a workstation (signed in).\infra\deploy-visitor.ps1
 #   -Stub   deploys the page alone (VISITOR_STUB=1: the page renders, the guide says it is not connected) - build-order step 1
 # PowerShell 5.1 lessons kept: no 2>$null; the az calls that change something check their exit code (not the VISITOR_STUB set
 # or remove at the end of step 2); one thing per line.
-# Two printed lines predate later changes (code left as it is): the first run's "created with identity ... no storage" (the
-# images reader came on 9 Oct) and the closing "Open https://<app address>/" (since the 13 Oct lock that address answers /health
-# only - the page opens through Front Door; front-door.ps1 -Status prints its address). Step 3's check is unaffected (/health).
-# 15 Oct 2026: header comments brought level (identity, settings, the Front Door lock) - no code changed.
+# Two printed lines predate later changes (code left as it is): the first run's "created with identity ... no storage" (the images reader came) and the closing "Open https://<app address>/" (lock that
+# address answers /health only - the page opens through Front Door; front-door.ps1 -Status prints its address). Step 3's check is unaffected (/health).
+# Header comments brought level (identity, settings, the Front Door lock) - no code changed.
 
 param([switch]$Stub)
 $ErrorActionPreference = "Stop"
@@ -51,7 +46,7 @@ Write-Host "== 0. Checks =="
 $acct = az account show --query "{name:name, id:id}" -o json | ConvertFrom-Json
 if ($acct.id -ne $sub) { Fail "Wrong subscription: $($acct.name). Run: az account set --subscription $sub" }
 if (-not (Test-Path $dockerfile)) { Fail "No Dockerfile at $dockerfile - run git pull first" }
-if (-not (Test-Path (Join-Path $repo "src\agents\echo_v0.py"))) { Fail "src\agents\echo_v0.py missing - run git pull first" }
+if (-not (Test-Path (Join-Path $repo "src\agents\echo_core.py"))) { Fail "src\agents\echo_core.py missing - run git pull first" }
 Write-Host "  subscription $($acct.name); repository $repo"
 
 Write-Host "== 1. Build the image in Azure (context = the repository root, about 1-2 minutes) =="
@@ -102,8 +97,8 @@ if (-not $exists) {
     Write-Host "  created with identity $identity (Search Index Data Reader on the PUBLIC index only - no register, no research index, no storage)."
 } else {
     Write-Host "  yes - rolling to the new image"
-    # one replica always on - a visitor (or a judge) never waits for a cold start; cost about one small VM-hour a day
-    # 8 Oct night: max 5 replicas, a replica per 20 concurrent requests (scaling-and-load.md §2) - a crowd, not a judge, is the sizing case
+    # one replica always on - a visitor (or a judge) never waits for a cold start; cost about one small VM-hour a day: max 5 replicas, a
+    # replica per 20 concurrent requests (scaling-and-load.md §2) - a crowd, not a judge, is the sizing case
     Step "update" { az containerapp update -n $app -g $rg --image "$registry.azurecr.io/${image}:$tag" --min-replicas 1 --max-replicas 5 `
         --scale-rule-name http-crowd --scale-rule-type http --scale-rule-http-concurrency 20 --output none }
     if ($Stub) { az containerapp update -n $app -g $rg --set-env-vars VISITOR_STUB=1 --output none } else { az containerapp update -n $app -g $rg --remove-env-vars VISITOR_STUB --output none }

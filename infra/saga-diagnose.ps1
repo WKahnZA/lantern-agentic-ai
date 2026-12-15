@@ -1,9 +1,9 @@
-# saga-diagnose.ps1 - v1.1
+# saga-diagnose.ps1
 # Why does the publishing sequence answer 500 when an orchestration starts? The function app runs and reads the ledger
 # (publish/status answered "publish"), so the suspect is the Durable task hub's storage: the Functions storage account
-# stfuncmuseumfrc has public access off and ONE private endpoint (blob, 23 Sept) - Durable Functions also needs QUEUES and
-# TABLES, and the host identity needs the queue and table data roles. This script (1) reads the exact error from Application
-# Insights, (2) lists the storage account's doors and the host identity's roles, and (3) with -Fix adds what is missing:
+# stfuncmuseumfrc has public access off and ONE private endpoint - Durable Functions also needs QUEUES and TABLES, and the
+# host identity needs the queue and table data roles. This script (1) reads the exact error from Application Insights, (2)
+# lists the storage account's doors and the host identity's roles, and (3) with -Fix adds what is missing:
 # private endpoints for queue and table in snet-pe with their DNS zones, the two data roles, then restarts the app.
 # Read-only without -Fix. Dev box, any folder: <repo>\infra\saga-diagnose.ps1 then, if told so... -Fix
 # No "2>$null"; every az call checks its exit code.
@@ -44,7 +44,7 @@ if ($rows.Count -eq 0) { Write-Host "  none" } else { foreach ($r in $rows) { Wr
 Write-Host "`n== 2. The Functions storage account: doors =="
 az storage account show -n $st -g $rg --query "{publicNetworkAccess:publicNetworkAccess, sharedKeys:allowSharedKeyAccess}" -o table
 if ($LASTEXITCODE -ne 0) { Fail "  Could not read the storage account." }
-# v1.1: plain tab-separated output, one value per line - no JSON arrays (PowerShell 5.1 nests them and prints System.Object[])
+# plain tab-separated output, one value per line - no JSON arrays (PowerShell 5.1 nests them and prints System.Object)
 $peFilter = "[?contains(privateLinkServiceConnections[0].privateLinkServiceId, '$st')]"
 $peNames = @(az network private-endpoint list -g $rg --query "$peFilter.name" -o tsv | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 $doors   = @(az network private-endpoint list -g $rg --query "$peFilter.privateLinkServiceConnections[0].groupIds[0]" -o tsv | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })

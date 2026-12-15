@@ -43,7 +43,7 @@ try:
 except Exception:
     pass
 
-VERSION = "judge-trace-v1.2-2026-10-22"     # v1.2 (22 Oct 2026, unit 52f): Trace v1.2.2's four side roles on the judge's list, each defined in Trace's own words (read from trace_model); two side controls (one call of their own)
+VERSION = "judge-trace-v1.2-2026-10-22"     # Trace's four side roles on the judge's list, each defined in Trace's own words (read from trace_model); two side controls (one call of their own)
 # v1.1 line kept: VERSION = "judge-trace-v1.1-2026-10-22"     # v1.1 (22 Oct 2026, unit 52c): the roles of Trace v1.2's closed list, and a null role - not stated in the quote - never a failure on its own
 # v1.0 line kept: VERSION = "judge-trace-v1.0-2026-10-21"
 API_VERSION = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
@@ -53,26 +53,26 @@ MAX_USD = 1.00
 CHARS_PER_TOKEN = 4
 OUT_TOKENS_PER_LINK = 70
 VERDICTS = ("supported", "not_supported", "cannot_tell")
-# v1.1 (52c): Trace v1.2's closed list of roles (src/agents/trace_model.py, ROLES) - copied, so the judge stays standalone;
-# src/agents/tests/test_trace_roles.py checks that the two lists agree. The five roles the judge's four of 22 Oct turned on are glossed.
+# (52c): Trace's closed list of roles (src/agents/trace_model.py, ROLES) - copied, so the judge stays standalone;
+# src/agents/tests/test_trace_roles.py checks that the two lists agree. The five roles the judge's four of turned on are glossed.
 ROLES = ("owner", "dealer", "sale", "gift", "bequest", "deposit", "seizure", "restitution",
          "seller", "buyer", "inheritance", "mnr_attribution", "location", "recovery", "maker", "commission")
 ROLE_GLOSS = {"deposit": "an owner placed the work in another institution", "mnr_attribution": "a recovered work attributed to a museum by the "
               "Office des biens et intérêts privés: custody pending restitution, not a deposit, not an ownership", "location": "where the work "
               "was (a house, a place): not an ownership", "recovery": "the work's return to France (a Collecting Point, the commission de la "
               "récupération artistique): not a restitution", "restitution": "returned to its owner or heirs"}
-# v1.2 (52f): Trace v1.2.2 (52e) splits a deposit and a restitution into their two sides. Every name Trace may write that v1.1's list
-# lacks joins the list, with Trace's own one-line definition (its prompt's line), read from Trace's list itself - one place both read,
-# so the two cannot drift apart again. v1.1's 16 names and its five glosses stay as they were (older result files carry deposit and
-# restitution). eval/tests/test_judge_trace.py and src/agents/tests/test_trace_roles.py pin the result.
+# (52f): Trace (52e) splits a deposit and a restitution into their two sides. Every name Trace may write that 's list lacks joins the
+# list, with Trace's own one-line definition (its prompt's line), read from Trace's list itself - one place both read, so the two
+# cannot drift apart again. 's 16 names and its five glosses stay as they were (older result files carry deposit and restitution).
+# eval/tests/test_judge_trace.py and src/agents/tests/test_trace_roles.py pin the result.
 ROLES_V11, ROLE_GLOSS_V11 = ROLES, dict(ROLE_GLOSS)
 import trace_model as _trace          # noqa: E402  Trace's closed list and its one-line definitions (ROLES, ROLE_LINES)
-NEW_ROLES = tuple(r for r in _trace.ROLES if r not in ROLES_V11)        # v1.2: received_on_deposit, deposited, returned, received_back
+NEW_ROLES = tuple(r for r in _trace.ROLES if r not in ROLES_V11)        # received_on_deposit, deposited, returned, received_back
 NEW_ROLE_LINES = {r: _trace.ROLE_LINES[r] for r in NEW_ROLES}
 ROLES = ROLES_V11 + NEW_ROLES
 ROLE_GLOSS = {**ROLE_GLOSS_V11, **NEW_ROLE_LINES}
-# v1.2 (52f): the SIDE controls - each a real quote of the provenance set (eval/provenance_set.json, the record's history) with its holder
-# put on the wrong side on purpose; every other value is the quote's own. The judge must say not_supported. "right" is the side the quote
+# (52f): the SIDE controls - each a real quote of the provenance set (eval/provenance_set.json, the record's history) with its holder put
+# on the wrong side on purpose; every other value is the quote's own. The judge must say not_supported. "right" is the side the quote
 # gives (for the record; never sent to the judge).
 SIDE_CONTROLS = (
     {"chain": "P2", "holder": "Heinrich Hoffmann", "role": "received_on_deposit", "right": "deposited", "date": None, "place": None,
@@ -130,7 +130,7 @@ def items_of(results: list[dict]) -> list[dict]:
             if control:
                 specs.append(control)
             items.append({"file": doc["_file"], "id": r.get("id"), "ref": r.get("source_ref"), "links": specs})
-    if items:                                     # v1.2 (52f): the side controls, in a call of their own, after the chains
+    if items:                                     # (52f): the side controls, in a call of their own, after the chains
         items.append(side_item())
     return items
 
@@ -178,7 +178,7 @@ def parse_verdicts(text: str, ids: list[str]) -> dict:
     return {i: got.get(i) or {"supported": "no_verdict", "failure_mode": None, "why": "the judge gave no verdict for this link"} for i in ids}
 
 
-# ----------------------------------------------------------------------------- the judges
+# -----------------------------------------------------------------------------
 def stub_judge(item: dict) -> dict:
     """The dry run's STUB: rule 1 again (the holder and the date in the quote). It proves the run and the file; it is not a judge."""
     out = {}
@@ -190,7 +190,7 @@ def stub_judge(item: dict) -> dict:
 
 
 class LiveJudge:
-    """The museum's judge deployment, reached as eval\\evaluate_answers.py reaches it (F-21) - imported only for a live run."""
+    """The museum's judge deployment, reached as eval\\evaluate_answers.py reaches it - imported only for a live run."""
     def __init__(self):
         import evaluate_answers as ea
         from openai import AzureOpenAI
@@ -263,7 +263,7 @@ def run_judge(items: list[dict], judge, max_usd: float, price: dict | None) -> t
         results.append({"file": it["file"], "id": it["id"], "ref": it["ref"], "links": it["links"], "verdicts": verdicts, "usage": usage,
                         "usd": round(c, 5) if c is not None else None, "seconds": round(time.perf_counter() - t0, 2), "error": err,
                         **({"controls_only": True, "sides": it.get("sides")} if it.get("controls_only") else {})})
-        if it.get("controls_only"):                   # v1.2 (52f): the side controls' call
+        if it.get("controls_only"):                   # (52f): the side controls' call
             refused = sum(1 for l in it["links"] if (verdicts.get(l["id"]) or {}).get("supported") == "not_supported")
             print(f"  [{i:2}/{len(items)}] the side controls: {refused} of {len(it['links'])} refused" + (f"  ERROR {err}" if err else ""), flush=True)
             continue
@@ -281,7 +281,7 @@ def summarise(results: list[dict]) -> dict:
             v = r["verdicts"].get(l["id"]) or {"supported": "no_verdict"}
             if l["control"]:
                 s["controls"]["n"] += 1
-                side = bool(r.get("controls_only"))                      # v1.2 (52f): a side control
+                side = bool(r.get("controls_only"))                      # (52f): a side control
                 s["controls"]["sides"]["n"] += side
                 if v.get("supported") == "not_supported":
                     s["controls"]["agree"] += 1
@@ -411,15 +411,15 @@ def selftest() -> int:
         p = os.path.join(tmp, "trace_eval-live-model-2026-10-21.json")
         write_json(p, sample_result())
         items = items_of(load_results([p]))
-        # v1.2 (52f): rewritten on purpose - the side controls' call follows the chains (v1.1: len(items) == 1 and items[0]["id"] == "P4")
+        # (52f): rewritten on purpose - the side controls' call follows the chains (len(items) == 1 and items[0]["id"] == "P4")
         check("one item per chain with kept links (a chain without any is skipped), then the side controls' call",
               len(items) == 2 and items[0]["id"] == "P4" and items[-1]["id"] == SIDES_ID and items[-1].get("controls_only") is True)
         ctl = [l for l in items[0]["links"] if l["control"]]
         check("one control link: a quote given a holder it does not name", len(ctl) == 1 and ctl[0]["holder"] == "Félix Fénéon" and "Félix Fénéon" not in ctl[0]["quote"])
         res, spend = run_judge(items, stub_judge, 1.0, None)
         s = summarise(res)
-        # v1.2 (52f): rewritten on purpose (v1.1: ... and s["controls"]["rate_pct"] == 100.0) - the stub is rule 1: it refuses the chain's
-        # control and cannot refuse a side control, whose holder and date are in its quote
+        # (52f): rewritten on purpose (... and s["controls"]["rate_pct"] == 100.0) - the stub is rule 1: it refuses the chain's control
+        # and cannot refuse a side control, whose holder and date are in its quote
         check("the stub supports the two kept links, refuses the chain's control and cannot refuse the two side controls (rule 1 cannot see a side)",
               s["links"] == 2 and s["supported"] == {"supported": 2} and s["controls"]["n"] == 3 and s["controls"]["agree"] == 1
               and s["controls"]["sides"] == {"n": 2, "agree": 0} and s["chains"] == 1)
@@ -427,7 +427,7 @@ def selftest() -> int:
         check("a malformed verdict is counted, never guessed", v["L1"]["supported"] == "no_verdict" and v["L1"]["failure_mode"] == "other"
               and v["L2"]["supported"] == "no_verdict")
         est = estimate(items, "gpt-5.4")
-        # v1.2 (52f): rewritten on purpose (v1.1: est["calls"] == 1) - the side controls' call is priced too
+        # (52f): rewritten on purpose (est["calls"] == 1) - the side controls' call is priced too
         check("the cost guard prices the run before the first call, the side controls' call counted", est["calls"] == 2 and est["usd"] > 0
               and est["tokens_out"] == OUT_TOKENS_PER_LINK * 5)
         check("the judge sees the links and their quotes, never the controls' marks", '"control"' not in messages(items[0])[1]["content"]
@@ -452,7 +452,7 @@ def selftest() -> int:
             elif isinstance(node, ast.ImportFrom):
                 mods.add(node.module or "")
         check("standalone: no import of judge_folio or of's judge core", not mods & {"judge_folio", "judge_core"})
-        # v1.2 (52f): the role names and their lines come from Trace's own list; nothing else in the prompt changed
+        # (52f): the role names and their lines come from Trace's own list; nothing else in the prompt changed
         check("v1.2: the role list is v1.1's 16 and Trace's four sides, each with the line Trace's prompt gives it",
               ROLES == ROLES_V11 + NEW_ROLES and len(ROLES_V11) == 16
               and NEW_ROLES == ("received_on_deposit", "deposited", "returned", "received_back") and set(_trace.ROLES) <= set(ROLES)

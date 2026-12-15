@@ -346,7 +346,7 @@ check("the job: an open licence for the photographs must name it", c6 == 2 and "
 check("the summary lines cut figures, never round them up", B.duration_text(41 / 10) == "4 s" and B.duration_text(2000) == "33 min 20 s"
       and B.duration_text(5000) == "1 h 23 min 20 s" and B._trunc(2.999, 2) == 2.99)
 
-# ---------------------------------------------------------------- 6 the Workbench: the Import page (v5.41)
+# ---------------------------------------------------------------- 6 the Workbench: the Import page
 check('main.py v5.41: the engine imported once; the version line says what changed',
       "from . import bulk_intake as BULK" in SRC
       and "· v5.41 · 20 Oct 2026 · importer l'export du musée" in SRC.split('VERSION = "')[1].split('"')[0])

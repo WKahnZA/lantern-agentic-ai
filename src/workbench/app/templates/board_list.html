@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ value }} {{ heading }} · {{ t('board.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.34 (14 Oct 2026; Alex: "clicking on it should give me what 7 works and where are they"): the list behind one tile - the rows
-   BOARD_SETS[key] gives, the very rows the board counted, from the same read model; each row opens the object at the lane that explains it #}
+{# "clicking on it should give me what 7 works and where are they"): the list behind one tile - the rows BOARD_SETS[key] gives, the very
+   rows the board counted, from the same read model; each row opens the object at the lane that explains it #}
 <p class="bl-back"><a href="{{ back }}">‹ {{ t('bl.back') }}</a></p>
 <section class="page-head bl-head">
   <div>

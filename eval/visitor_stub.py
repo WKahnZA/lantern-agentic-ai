@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(REPO, "src", "visitor", "app")); sys.path.insert(0, os.path.join(REPO, "src", "agents"))
 from jinja2 import Environment, FileSystemLoader
 import core
-import echo_v0 as E
+import echo_core as E
 
 env = Environment(loader=FileSystemLoader(os.path.join(REPO, "src", "visitor", "app", "templates")), autoescape=True)
 tpl = env.get_template("page.html")

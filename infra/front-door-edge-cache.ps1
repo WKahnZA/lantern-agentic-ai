@@ -1,9 +1,8 @@
-# front-door-edge-cache.ps1 - v1.0 (15 Oct 2026, night) - BUILT, NOT RUN (backlog A10; Alex's decision 15 is still open - nothing
-# but -Probe until he says yes). Edge caching for the visitor guide's pictures and page files on the existing Front Door Standard
-# profile afd-museum-demo-frc (endpoint fde-museum-demo, resource group rg-museum-demo - all made by infra/front-door.ps1 v1.1.2): ONE more
-# route, "edge-cache", for /static/* and /images/* only. The pages, /ask and everything else stay on the existing uncached route
-# "visitor" (front-door.ps1 step 3). The WAF (wafmuseumdemo, security policy sp-visitor) is not touched and covers the new route too.
-# Run on the laptop or the dev box, signed in (az login). Windows PowerShell 5.1 or later.
+# front-door-edge-cache.ps1 - - BUILT, NOT RUN. Edge caching for the visitor guide's pictures and page files on the existing Front Door
+# Standard profile afd-museum-demo-frc (endpoint fde-museum-demo, resource group rg-museum-demo - all made by infra/front-door.ps1): ONE more
+# route, "edge-cache", for /static/* and /images/* only. The pages, /ask and everything else stay on the existing uncached route "visitor"
+# (front-door.ps1 step 3). The WAF (wafmuseumdemo, security policy sp-visitor) is not touched and covers the new route too.
+# Run on the laptop or a workstation, signed in (az login). Windows PowerShell 5.1 or later.
 #   .\infra\front-door-edge-cache.ps1 -Probe              # read-only (also the default): what exists, anything unknown, what -Apply WOULD do
 # .\infra\front-door-edge-cache.ps1 -Apply # create the caching route, wait for it, check it through Front Door
 #   .\infra\front-door-edge-cache.ps1 -Remove             # delete the caching route only, then purge /static/* and /images/*
@@ -13,8 +12,8 @@
 # route, origin group or origin, a custom domain, a rule set (rules override a route's caching), another security policy, a
 # diagnostic setting (no edge logs), or a pages route that caches. An "edge-cache" route that differs from the design below stops
 # Apply (-Remove deletes it).
-# The design (decisions log 14 Oct 08:05, "Front Door edge caching"; GDPR data map row 15), re-read on Microsoft Learn 15 Oct 2026:
-#   - only GET is cacheable: the question is a POST and is never cached (Caching with Azure Front Door, updated 15 Jul 2026)
+# The design, re-read on Microsoft Learn:
+#   - only GET is cacheable: the question is a POST and is never cached (Caching with Azure Front Door, updated)
 #   - Cache-Control private / no-cache / no-store are honoured, even against the rules engine - every page carries no-store
 # the route sets no cache duration and there is no rule set, so Front Door honours the origin's headers (s-maxage, max-age,
 #     Expires): /static/* and /images/<ref>/thumb|large send "public, max-age=86400" (src/visitor/app/main.py) - a day at most.
@@ -27,12 +26,12 @@
 # keep the old file up to a day
 # compression at the edge for CSS and JS only (backlog A10; compression needs caching on; files of 1 KB-8 MB; gzip or brotli)
 #   - purge: up to 10 minutes to reach every edge; case-insensitive; every query-string variant goes (Purge cache in Azure Front
-# Door, updated 24 Jun 2026). Without a purge an edge may keep serving a copy - even while the origin errors. -Purge -Ref first
+# Door, updated). Without a purge an edge may keep serving a copy - even while the origin errors. -Purge -Ref first
 #     waits until the origin itself refuses the picture (it re-reads permissions every 30 s), or an edge could fetch it again
 #   - only pictures the public copy allows ever reach an edge (the origin's has_image gate; rule R1b keeps a photograph of an
 #     identifiable person off); no edge logs (no diagnostic setting on the profile - checked, none created)
-# Cost: caching adds no fee (cost estimate v1.5); traffic in cents.
-# Read on Microsoft Learn on 15 Oct 2026 before going in (az afd = the cdn extension, Azure CLI 2.85.0 or higher):
+# Cost: caching adds no fee; traffic in cents.
+# Read on Microsoft Learn before going in (az afd = the cdn extension, Azure CLI 2.85.0 or higher):
 #   az afd profile show | endpoint list, purge | custom-domain list | origin-group list | origin list | rule-set list |
 #   security-policy list | route list, show, delete; az rest (PUT of the route - Routes - Create, Microsoft.Cdn API 2025-04-15);
 #   az monitor diagnostic-settings list; az containerapp show (the app's address); az account show; AZURE_EXTENSION_* (CLI

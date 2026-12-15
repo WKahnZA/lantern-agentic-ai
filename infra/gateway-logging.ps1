@@ -270,7 +270,7 @@ if ($Apply) {
     if ($mine.Count -eq 0) { Stop-Here "the read-back does not show the diagnostic - open the API's Settings in the portal" }
     $null = Show-Diag $mine[0] "now"
     Write-Host "  the models API logs every call to $appi - no headers, no bodies, no client IP" -ForegroundColor Green
-    # v1.2: the All APIs diagnostic's trace headers too - only that setting changes, the rest is written back as read
+    # the All APIs diagnostic's trace headers too - only that setting changes, the rest is written back as read
     if ($svcAi -and $svcCorr -ne "W3C") {
         $sp = $svcAi.properties
         if ($sp.PSObject.Properties.Name -contains "httpCorrelationProtocol") {

@@ -35,9 +35,9 @@ import disclosure_count as dc                      # noqa: E402  az, the workspa
 import telemetry_names as tn                       # noqa: E402  every name, the prices and the rate from the repository
 
 VERSION = "unit-costs-v1.0-2026-10-20"
-GOLDEN_DIR = HERE                                   # where the golden-set score files are (the dev box's eval folder)
-COST_API = "2026-06-01"                             # Cost Management Query - Usage (Microsoft Learn, read 20 Oct 2026)
-TOKEN_METRICS = ("ProcessedPromptTokens", "GeneratedTokens")   # Azure OpenAI monitoring data reference (Learn, read 20 Oct 2026)
+GOLDEN_DIR = HERE                                   # where the golden-set score files are (a workstation's eval folder)
+COST_API = "2026-06-01"                             # Cost Management Query - Usage (Microsoft Learn, read)
+TOKEN_METRICS = ("ProcessedPromptTokens", "GeneratedTokens")   # Azure OpenAI monitoring data reference
 MODEL_SERVICE = re.compile(r"foundry models|openai", re.I)
 # every count is summed as a real (sum(1.0)): a union of a long N and a real N would come back as two columns, N_long and N_real
 ANSWERED = ("answered", "refused")

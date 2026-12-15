@@ -19,12 +19,12 @@ param gatewayUnits = 1
 param redisSku = 'Balanced_B1'
 param storageRetentionDays = 30
 
-// The museum's photography policy and its studio's credit line (unit 42): settings the museum supplies. 'studio-owned' when the rights of
-// its studio's photographs are the museum's; 'case-by-case' (today's value) while that is not confirmed.
+// The museum's photography policy and its studio's credit line: settings the museum supplies. 'studio-owned' when the rights of its
+// studio's photographs are the museum's; 'case-by-case' (today's value) while that is not confirmed.
 param photoPolicy = 'case-by-case'
 param studioCredit = ''
 
-// The Trace v1.0 model step (unit 52): off until the museum has measured it (eval/trace_eval.py with the model, off then on).
+// The Trace model step: off until the museum has measured it (eval/trace_eval.py with the model, off then on).
 // On: Trace reads the provenance texts with a model, through the gateway's staff key; the rules still grade.
 param traceModel = false
 
@@ -39,7 +39,7 @@ param workbenchClientId = readEnvironmentVariable('MUSEUM_WORKBENCH_CLIENT_ID')
 param publicHosts = {
   visitor: readEnvironmentVariable('MUSEUM_VISITOR_HOST', '')
 }
-// unit 55 (21 Oct 2026): staff reach the Workbench only from the museum's network; with the hub's id, its private DNS zone is linked there too
+// staff reach the Workbench only from the museum's network; with the hub's id, its private DNS zone is linked there too
 param hubVnetId = readEnvironmentVariable('MUSEUM_HUB_VNET_ID', '')
 param apimPublisherName = 'Musée National des Arts Réunis'
 param apimPublisherEmail = readEnvironmentVariable('MUSEUM_OPS_EMAIL')
@@ -64,7 +64,7 @@ param images = {
 }
 param frontDoorId = readEnvironmentVariable('MUSEUM_FRONTDOOR_ID', '')
 
-// From E-27 and the crowd test (M16): the guide scales by concurrent requests; the agent host is ONE replica by design.
+// From and the crowd test (M16): the guide scales by concurrent requests; the agent host is ONE replica by design.
 param scale = {
   workbench: { min: 1, max: 3, concurrency: 30, cpu: '0.5', memory: '1Gi' }
   agents: { min: 1, max: 1, cpu: '1.0', memory: '2Gi' }
@@ -100,17 +100,17 @@ param defenderPlans = [
   { name: 'Arm', subPlan: 'PerSubscription' }
 ]
 
-// Unit 43 (20 Oct 2026): the event store's four layers - zone redundancy and continuous backup (above), the read copy (a switch, above),
-// and the event archive: every event copied, as it is written, into write-once storage in the recovery region, with its own identity,
-// a daily check and three alerts (docs/bcdr.md). No backup depends on a person's machine.
+// The event store's four layers - zone redundancy and continuous backup (above), the read copy (a switch, above), and the event archive:
+// every event copied, as it is written, into write-once storage in the recovery region, with its own identity, a daily check and three
+// alerts (docs/bcdr.md). No backup depends on a person's machine.
 param eventArchive = true
 param archiveRetentionDays = 365
 // IRREVERSIBLE if set to true: a locked retention policy can never be removed or shortened. The museum decides (legal and records review).
 param archiveLockPolicy = false
 param archiveLagAlertSeconds = 900
 param deleteLocks = true
-// 24b part G (21 Oct 2026): the event store is append-only by role (MNAR Ledger Append-Only, roles.bicep), and any Delete, Replace,
-// Upsert or Patch on 'events' or 'sources' raises an alert to the on-call group.
+// 24b part G: the event store is append-only by role (MNAR Ledger Append-Only, roles.bicep), and any Delete, Replace, Upsert or
+// Patch on 'events' or 'sources' raises an alert to the on-call group.
 param eventStoreDeleteAlert = true
 
 // Unit 46 (20 Oct 2026): bulk intake (docs/bulk-intake.md). X = 50,000 objects a run: 20,000 is the PoC's batch only; the whole collection
@@ -127,23 +127,23 @@ param proposalsSchedule = '*/15 * * * *'
 param proposalsDailyBudgetUsd = 50
 param proposalsMaxBacklog = 20
 
-// Unit 48 (20 Oct 2026): the signed loan and partnership agreements (modules/documents.bicep, docs/loan-agreements.md). Kept 10 years, the
-// museum's setting [to confirm with its legal adviser]; write-once for that term, deployed UNLOCKED: it can still be shortened or removed.
+// The signed loan and partnership agreements (modules/documents.bicep, docs/loan-agreements.md). Kept 10 years, the museum's setting [to
+// confirm with its legal adviser]; write-once for that term, deployed UNLOCKED: it can still be shortened or removed.
 // Locking it is a person's irreversible decision (runbook A10), never this file's. Malware scanning on upload: 10 GB a month at most.
 param contractRetentionYears = 10
 param contractImmutability = true
 param documentsScanCapGBPerMonth = 10
 
-// Unit 53 (21 Oct 2026): the model steps beside the rules - each off until it has been measured (runbook: what on and off mean, what to
-// watch, how to turn it off). Loupe's judge on the agent host; Maquette's groups by meaning on the Workbench, through the gateway.
+// The model steps beside the rules - each off until it has been measured (runbook: what on and off mean, what to watch, how to turn it
+// off). Loupe's judge on the agent host; Maquette's groups by meaning on the Workbench, through the gateway.
 param modelSteps = {
   loupeJudge: false
   maquetteModel: false
 }
 
-// ---- BEGIN unit 57 (21 Oct 2026; Alex 18:55, "C: production only"): every model call through Foundry's AI Gateway (our API Management),
+// ---- BEGIN: every model call through Foundry's AI Gateway (our API Management),
 // a visitor project and a staff project. The limits are typed in the Foundry portal after the deployment (README section 5, step 11):
-// 150,000 + 50,000 = gpt-5.4's 200,000 (the 21 Oct measurement), so with the AI Gateway in force the direct calls' allowance must be 0.
+// 150,000 + 50,000 = gpt-5.4's 200,000, so with the AI Gateway in force the direct calls' allowance must be 0.
 // Before the portal step the URLs and keys are empty and every caller keeps its key and its per-key cap (above).
 param aiGatewayVisitorTokensPerMinute = 150000
 param aiGatewayStaffTokensPerMinute = 50000

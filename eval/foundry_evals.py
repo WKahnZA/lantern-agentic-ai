@@ -33,7 +33,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import telemetry_names as tn                                       # noqa: E402  the prices, read from the repository
 
-VERSION = "foundry-evals-v1.1-2026-10-23"   # v1.1 (23 Oct 2026, unit 65): an evaluator's reason read back whole (v1.0 kept 300 characters); guide_items takes a context already cut record by record (context_chars=None)
+VERSION = "foundry-evals-v1.1-2026-10-23"   # an evaluator's reason read back whole (kept 300 characters); guide_items takes a context already cut record by record (context_chars=None)
 # v1.0 line kept: VERSION = "foundry-evals-v1.0-2026-10-23"
 ENV_DOC = os.path.join(REPO, "docs", "environment.md")
 PROJECT_ENV = "FOUNDRY_PROJECT_ENDPOINT"
@@ -41,8 +41,8 @@ GUIDE_EVALUATORS = ("groundedness", "relevance", "coherence")
 PROMPT_CHARS = 6600          # each built-in evaluator's own instructions, taken as the groundedness prompt's size (6.56 KB) - an assumption
 OUT_TOKENS_CAP = 800         # Microsoft Learn: most AI-assisted evaluators generate at most 800 tokens - the estimate takes every call at the cap
 CHARS_PER_TOKEN = 4
-CONTEXT_CHARS = 8000         # the record text an answer is grounded against, as evaluate_answers.py v0.2 gave it (v0.4: each cited record at most this)
-REASON_CHARS = 300           # a judge's short reason as SENT with its verdict (trace_runs, folio_runs); v1.1: the evaluators' reasons read back are kept whole
+CONTEXT_CHARS = 8000         # the record text an answer is grounded against, as evaluate_answers.py gave it (each cited record at most this)
+REASON_CHARS = 300           # a judge's short reason as SENT with its verdict (trace_runs, folio_runs); the evaluators' reasons read back are kept whole
 FIELD_CHARS = 600
 WAIT_S, POLL_S = 1800, 10
 DONE = ("completed", "failed", "canceled", "cancelled")
@@ -145,7 +145,7 @@ def estimate_guide(items: list[dict], deployment: str, price_text: str | None = 
             "price_source": "docs/model-prices.md section 1" if p else f"no price for {deployment} in docs/model-prices.md"}
 
 
-# ----------------------------------------------------------------------------- the judges' runs (their result files, read only)
+# -----------------------------------------------------------------------------
 JUDGE_SCHEMA = {"type": "object",
                 "properties": {k: {"type": "string"} for k in ("id", "model", "ref", "item", "detail", "quote", "outcome", "expected", "failure_mode", "why")},
                 "required": ["id", "outcome", "expected"]}
@@ -289,7 +289,7 @@ def output_rows(client, eval_id: str, run_id: str) -> dict:
                 passed = str(r.get("label") or "").lower() == "pass" if r.get("label") is not None else None
             reason = r.get("reason") or props.get("reason") or ""
             out.setdefault(rid, {})[name] = {"score": float(score) if isinstance(score, (int, float)) else None, "passed": passed,
-                                              "reason": str(reason)}             # v1.1: whole (v1.0 cut it at REASON_CHARS: run 9's 13 low reasons ended mid-sentence)
+                                              "reason": str(reason)}             # whole (cut it at REASON_CHARS: run 9's 13 low reasons ended mid-sentence)
     return out
 
 
@@ -355,7 +355,7 @@ def say_run(r: dict, say=print) -> None:
         say(f"    error: {r['error']}")
 
 
-# ----------------------------------------------------------------------------- the judges, from the command line
+# -----------------------------------------------------------------------------
 def main(argv=None, client_factory=None, sleep=time.sleep, clock=time.monotonic, env=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--judges", action="store_true", help="the two judges' latest results into the Foundry project")

@@ -1,17 +1,17 @@
 # The agent host's packages (src/agents/Dockerfile). --pre on its own line: the Agent Framework for Python is still a
 # pre-release, and pip only honours --pre as a line of its own in a requirements file (not after a package name).
-# To pin to what the dev box runs: python -m pip show agent-framework  -> agent-framework==<that version>
-# 5 Oct 2026: the newest Agent Framework pre-release (1.0.0b261002) requires azure-search-documents 12.x; the 11.* pin broke
-# the image build (ResolutionImpossible). The host only searches (SearchClient, VectorizedQuery), which is unchanged in 12 -
-# so the pin is a range that both can satisfy. agent-framework pinned 5 Oct (evening) to 1.20.0 - the build that ran all day on 5 Oct
-# (the build log: agent-framework-core[all]==1.20.0; the dev box has 1.19.0). Widen on purpose, after a probe (probe_framework.py).
-# 13 Oct 2026 (night): azure-ai-projects pinned - Folio runs through its REGISTERED Foundry agent from the host (folio_agent.py:
-# Responses + agent_reference by name; the four tools run here). 2.6.1 = the dev box's version (probe of 12 Oct) - the one that
-# registered Folio and ran a proposal through it on 13 Oct. Agent Framework 1.20.0 already pulls this library
-# (agent-framework-core[all] -> agent-framework-foundry 1.14.x, which accepts azure-ai-projects>=2.2.0,<2.8.0 - PyPI), so the
-# pin must stay inside that range: 2.8.0 (the newest) would stop the image build. Its own needs - openai>=3.0 (since 2.5.0;
+# To pin to what a workstation runs: python -m pip show agent-framework -> agent-framework==<that version>: the newest Agent
+# Framework pre-release (1.0.0b261002) requires azure-search-documents 12.x; the 11.* pin broke the image build
+# (ResolutionImpossible). The host only searches (SearchClient, VectorizedQuery), which is unchanged in 12 - so the pin is a range
+# that both can satisfy. agent-framework pinned (evening) to 1.20.0 - the build that ran all day (the build log:
+# agent-framework-core[all]==1.20.0; a workstation has 1.19.0). Widen on purpose, after a probe (probe_framework.py).
+# (night): azure-ai-projects pinned - Folio runs through its REGISTERED Foundry agent from the host (folio_agent.py:
+# Responses + agent_reference by name; the four tools run here). 2.6.1 = a workstation's version - the one that registered Folio and
+# ran a proposal through it. Agent Framework 1.20.0 already pulls this library (agent-framework-core[all] -> agent-framework-foundry
+# 1.14.x, which accepts azure-ai-projects>=2.2.0,<2.8.0 - PyPI), so the pin must stay inside that range: 2.8.0 (the newest) would
+# stop the image build. Its own needs - openai>=3.0 (since 2.5.0;
 # agent-framework-openai accepts <4), azure-identity>=1.15, azure-core, azure-storage-blob>=12.15 - are met by the pins here.
-# Move it on purpose, with the framework, after a dev-box run (folio_v0.py --dry-run).
+# Move it on purpose, with the framework, after a workstation run (folio_core.py --dry-run).
 --pre
 agent-framework==1.20.0
 azure-ai-projects==2.6.1
@@ -19,4 +19,4 @@ azure-identity==1.19.*
 azure-cosmos==4.9.*
 azure-search-documents>=11.4,<13
 azure-storage-blob==12.*
-azure-monitor-opentelemetry==1.8.11   # 16 Oct 2026 (host v0.7.4, decision 9i option b): the request traces (app_telemetry.py) - imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set; dev-box install and test run before any deploy
+azure-monitor-opentelemetry==1.8.11   # the request traces (app_telemetry.py) - imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set; workstation install and test run before any deploy

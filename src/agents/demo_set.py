@@ -21,7 +21,7 @@ by Folio. Deterministic order (by tier, then reference) so two people get the sa
 What "ready" means: MetadataProposed exists (Folio) · RightsDetermined exists (Cachet) · no RecordValidated, no
 RightsDetermined by a person. The pool file data/demo/demo-set.json records what was prepared and when (evidence).
 
-Runs on the dev box (inside the VNet): Cosmos DB via DefaultAzureCredential, Folio via the Agent Framework as folio_v0.py
+Runs on a workstation (inside the VNet): Cosmos DB via DefaultAzureCredential, Folio via the Agent Framework as folio_core.py
 (pip install agent-framework --pre). Sequential, with a two-second pause between model calls - the gateway's cap is 20,000
 tokens a minute and the demo pool is small.
 """
@@ -140,7 +140,7 @@ def eligible(ref: str, st: dict, open_refs: set[str]) -> tuple[int, str]:
     # the pool must be able to walk to publication: Cachet's rule for this record must come out PUBLIC_DOMAIN
     # (72 % of the re-homed records are deposits under R1 — real data; those are Julien's override story, not the pool's)
     try:
-        import cachet_v0 as cachet
+        import cachet_core as cachet
         d = cachet.decide(rec)
         if d.rights_status != "PUBLIC_DOMAIN":
             return 0, f"rights would be {d.rights_status} ({d.rule})"
@@ -163,7 +163,7 @@ def candidates(by_obj: dict, n: int) -> list[tuple[str, dict, int]]:
 
 # ----------------------------------------------------------------------------- preparing (Folio, then Cachet)
 def run_folio(container, ref: str, dry_run: bool) -> dict | None:
-    import folio_v0 as folio
+    import folio_core as folio
     notice, events = folio.notice_for(container, ref)
     data, raw, prompt = asyncio.run(folio.propose(notice))
     os.makedirs(os.path.join(HERE, "transcripts"), exist_ok=True)
@@ -188,7 +188,7 @@ def run_folio(container, ref: str, dry_run: bool) -> dict | None:
 
 
 def run_cachet(container, ref: str, dry_run: bool) -> dict | None:
-    import cachet_v0 as cachet
+    import cachet_core as cachet
     events = list(container.query_items("SELECT * FROM c WHERE c.objectId = @id", parameters=[{"name": "@id", "value": ref}],
                                         enable_cross_partition_query=True))
     events.sort(key=lambda e: int(e.get("seq") or 0))

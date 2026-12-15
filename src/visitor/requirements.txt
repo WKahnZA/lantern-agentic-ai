@@ -10,7 +10,7 @@ fastapi>=0.121,<0.142
 uvicorn[standard]>=0.30,<1
 jinja2==3.1.*
 python-multipart>=0.0.9
-azure-storage-blob>=12.19,<13      # 8 Oct 2026 (v0.4.1): the photograph on a tile, from the museum's own container, when its rights are clear
-pillow>=10,<12                   # 12 Oct 2026 (v0.6.1): the hero's 1,600-px rendition made from the photograph's original (the 480-px thumbnail stays for the tiles)
-redis>=6.2,<9                    # 13 Oct 2026 (v0.6.6, Echo v0.1.19): the answer cache on Azure Managed Redis (redis-py, Entra token through its credential provider) - imported only when ECHO_CACHE_ENDPOINT is set; a bounded range, not one version: the framework may bring its own redis (5 Oct ResolutionImpossible); not redis-entraid (it needs azure-identity 1.24+, the image keeps 1.19)
-azure-monitor-opentelemetry==1.8.11   # 16 Oct 2026 (v0.6.11, decision 9i option b): the request traces (src/agents/app_telemetry.py) - only its Azure Monitor exporter and the OpenTelemetry SDK are used; imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set. Before any deploy: install it on the dev box and run the suites (the framework brings OpenTelemetry too - a ResolutionImpossible shows there first)
+azure-storage-blob>=12.19,<13      # the photograph on a tile, from the museum's own container, when its rights are clear
+pillow>=10,<12                   # the hero's 1,600-px rendition made from the photograph's original (the 480-px thumbnail stays for the tiles)
+redis>=6.2,<9                    # the answer cache on Azure Managed Redis (redis-py, Entra token through its credential provider) - imported only when ECHO_CACHE_ENDPOINT is set; a bounded range, not one version: the framework may bring its own redis; not redis-entraid (it needs azure-identity 1.24+, the image keeps 1.19)
+azure-monitor-opentelemetry==1.8.11   # the request traces (src/agents/app_telemetry.py) - only its Azure Monitor exporter and the OpenTelemetry SDK are used; imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set. Before any deploy: install it on a workstation and run the suites (the framework brings OpenTelemetry too - a ResolutionImpossible shows there first)

@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="/static/visitor.css?v=0.7.3">
 <script src="/static/visitor.js?v=0.7.3" defer></script>
 </head>
-{#- v0.6.8: the whole page in the chosen language (Arabic right to left); a work's catalogue title keeps its French, its unofficial AI
-    translation beneath (tr_line; visitor.js fills in the ones the guide is still translating); where a work is, from the guide's glossary -#}
+{# - the whole page in the chosen language (Arabic right to left); a work's catalogue title keeps its French, its unofficial AI
+    translation beneath (tr_line; visitor.js fills in the ones the guide is still translating); where a work is, from the guide's glossary - #}
 {% macro tr_line(w) %}{% if ui != 'fr' and (w.title_tr or w.tr_pending) %}<span class="title-tr" lang="{{ ui }}" data-tr-ref="{{ w.ref }}"{% if not w.title_tr %} hidden{% endif %}><span class="tr-lbl">{{ t('unofficial') }}</span> <span class="tr-text">{{ w.title_tr or '' }}</span></span>{% endif %}{% endmacro %}
-{#- v0.6.8 follow-up: the artist as the catalogue writes it (French), the date in the page's language (core.date_text) -#}
+{# - follow-up: the artist as the catalogue writes it (French), the date in the page's language (core.date_text) #}
 {% macro sub_line(w, cls) %}{% if w.author or w.date %}<span class="{{ cls }}">{% if w.author %}<bdi lang="fr" dir="ltr">{{ w.author }}</bdi>{% endif %}{% if w.author and w.date %} · {% endif %}{% if w.date %}<bdi class="date" lang="{{ w.date_lang or ui }}">{{ w.date }}</bdi>{% endif %}</span>{% endif %}{% endmacro %}
 {% macro hours_span() %}<span lang="{{ hours_lang }}" data-tr-hours{% if hours_pending %} data-tr-pending{% endif %}>{{ hours }}</span>{% if hours_ai or hours_pending %}<span class="tr-ai" lang="{{ ui }}"{% if not hours_ai %} hidden{% endif %}> ({{ t('tr_ai') }})</span>{% endif %}{% endmacro %}
 <body class="theme-{{ theme }} {% if not front %}has-answer{% endif %}">
@@ -31,7 +31,7 @@
 </header>
 
 {% if front %}
-{% set lit = hero and hero.get('pic', true) %}{# v0.6.15: a label's work whose picture may not be shown is featured by its title alone, on the plain hero #}
+{% set lit = hero and hero.get('pic', true) %}{# a label's work whose picture may not be shown is featured by its title alone, on the plain hero #}
 <section class="hero {% if lit %}hero-lit{% if hero.full %} hero-full{% endif %}{% endif %}" data-front>
   {% if lit %}<div class="hero-art{% if hero.full %} hero-art-full{% endif %}" aria-hidden="true"><img class="hero-backdrop" src="/images/{{ hero.ref }}/thumb" alt="" width="480" height="288" decoding="async">{% if hero.full %}<img class="hero-picture" src="/images/{{ hero.ref }}/large" srcset="/images/{{ hero.ref }}/thumb 480w, /images/{{ hero.ref }}/large 1600w" sizes="100vw" alt="" width="{{ hero.large_w or 1600 }}" height="{{ hero.large_h or 960 }}" decoding="async" fetchpriority="high">{% endif %}</div>{% endif %}
   <div class="wrap">
@@ -78,7 +78,7 @@
               {{ sub_line(w, "tile-sub") }}
               {% if w.inventory %}<span class="tile-id" lang="{{ ui }}">{{ t('inventory') }} <bdi lang="fr">{{ w.inventory }}</bdi></span>{% endif %}
               {% if w.where %}<span class="tile-room">{% for p in w.where %}{% if not loop.first %} · {% endif %}<bdi lang="{{ p.lang }}" class="k-{{ p.kind }}">{{ p.text }}</bdi>{% endfor %}</span>{% endif %}
-              <span class="tile-cta">{% if hero and hero.label %}{{ t('f_tell', title=w.title) }}{% else %}{{ t('explore_ask') }}{% endif %} {{ arrow }}</span>{# v0.6.15: on a label's page only the label's work says "Ask about this work"; a tile names its own #}
+              <span class="tile-cta">{% if hero and hero.label %}{{ t('f_tell', title=w.title) }}{% else %}{{ t('explore_ask') }}{% endif %} {{ arrow }}</span>{# on a label's page only the label's work says "Ask about this work"; a tile names its own #}
             </span>
           </button>
         </form>
@@ -92,7 +92,7 @@
   <div class="wrap cols">
     {% if hours %}<div><p class="k">{{ t('visit') }}</p><p>{{ hours_span() }}</p></div>{% endif %}
     <div><p class="k">{{ t('about_guide') }}</p><p>{{ t('ai_notice') }}</p></div>
-    <div><p class="k">{{ t('privacy_k') }}</p><p>{{ t('privacy') }}</p>{% if voice %}<p class="voice-privacy">{{ t('voice_privacy') }}</p>{% endif %}</div>{# v0.7.2: with the voice on, one plain line on what happens to the visitor's voice - no pop-up #}
+    <div><p class="k">{{ t('privacy_k') }}</p><p>{{ t('privacy') }}</p>{% if voice %}<p class="voice-privacy">{{ t('voice_privacy') }}</p>{% endif %}</div>{# with the voice on, one plain line on what happens to the visitor's voice - no pop-up #}
   </div>
   <p class="wrap demo"><img class="foot-logo" src="/static/mnar-logo.png" alt="" width="64" height="49"> {{ t('demo') }}</p>
   <!-- {{ version }} -->

@@ -4,7 +4,7 @@
 - the two lookups that leave the machine (the comparable objects, the national catalogue) side by side - same results, same order;
 - the parts of the time recorded in data["timings"] (M2's runner v1.3 sums them up per model);
 - two settings to try in M2, both off by default: FOLIO_REASONING_EFFORT and FOLIO_MODEL_TOOLS.
-The model is a stub (folio_v0.build_agent replaced); the lookups are stubs; nothing is read from the machine, no network, no Azure, no
+The model is a stub (folio_core.build_agent replaced); the lookups are stubs; nothing is read from the machine, no network, no Azure, no
 agent framework. Run: python src/agents/tests/test_folio_speed.py
 """
 import asyncio, contextlib, io, json, os, socket, sys, time, types
@@ -38,8 +38,8 @@ ts = types.ModuleType("trace_sources"); ts.SOURCES = {}; sys.modules["trace_sour
 os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.json")   # never the machine's authority list
 for k in ("FOLIO_WITHHOLD", "FOLIO_REASONING_EFFORT", "FOLIO_MODEL_TOOLS", "FOLIO_AGENT_NAME", "FOLIO_AGENT_ID", "APIM_GATEWAY_URL"):
     os.environ.pop(k, None)
-sys.modules.pop("folio_tools", None); sys.modules.pop("folio_v0", None); sys.modules.pop("folio_agent", None)
-import folio_v0 as fv
+sys.modules.pop("folio_tools", None); sys.modules.pop("folio_core", None); sys.modules.pop("folio_agent", None)
+import folio_core as fv
 import folio_agent
 folio_agent.AGENT_ID = None                                   # the direct route in these checks, unless a check says otherwise
 

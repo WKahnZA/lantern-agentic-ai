@@ -1,7 +1,7 @@
 """licensing.py - Lantern (sample museum: MNAR) - Cachet v1: the licence tiers, as rules (tracker E-05b; design note
 docs/design-notes/revenue-path-licences-loans.md section 2).
 
-The brief's line for the Rights & Licensing agent has two verbs: it *determines* rights (cachet_v0.decide - the rules R0-R6) and it
+The brief's line for the Rights & Licensing agent has two verbs: it *determines* rights (cachet_core.decide - the rules R0-R6) and it
 *manages licences*. This module is the second verb: given a request to use an image of an object, and the rights decision the agent
 already took for that object, it answers by rule which TIER the request falls in, what the licence would say, and who acts:
 
@@ -57,7 +57,7 @@ NON_COMMERCIAL = ("personal", "education", "research")
 FORMATS = ("web", "print", "high_resolution")
 TERRITORIES = ("france", "eu", "world")
 
-# v0.3 (unit 42): the photograph's rights holder, as the intake records it (MediaAttached.rights_holder), and the museum's policy
+# the photograph's rights holder, as the intake records it (MediaAttached.rights_holder), and the museum's policy
 PHOTO_HOLDERS = ("museum", "open_licence", "third_party", "unknown")
 PHOTO_POLICIES = ("case-by-case", "studio-owned")
 OPEN_WORDS = ("cc0", "cc by", "cc-by", "licence ouverte", "open licence", "domaine public", "public domain")   # the open licences readers accept
@@ -101,7 +101,7 @@ def price(rate_card: dict, use: str, fmt: str, territory: str, duration_months: 
     return round(float(base) * terr * term, 2), months, territory
 
 
-# ----------------------------------------------------------------------------- the photograph's rights (v0.3, unit 42)
+# ----------------------------------------------------------------------------- the photograph's rights
 def photo_policy(environ=None) -> str:
     """The museum's photography policy - a setting the museum supplies (MUSEUM_PHOTO_POLICY). Anything else reads as the default,
     "case-by-case": no photograph is cleared without a person."""

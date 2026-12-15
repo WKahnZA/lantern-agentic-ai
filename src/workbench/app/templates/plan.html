@@ -20,7 +20,7 @@
   </div>
 </form>
 {% if theme_period %}<p class="small">{{ t('plan.period.theme', a=theme_period[0], b=theme_period[1]) }}</p>{% endif %}
-{# v5.42.0 (21 Oct 2026, unit 53): Maquette's groups by meaning - only while MAQUETTE_MODEL is on; the rules keep the works, the feasibility is theirs #}
+{# Maquette's groups by meaning - only while MAQUETTE_MODEL is on; the rules keep the works, the feasibility is theirs #}
 {% if meaning and meaning.status == 'ok' %}
 <section class="card meaning" id="meaning">
   <h2>{{ t('plan.meaning.title') }}</h2>
@@ -61,7 +61,7 @@
   </table></div>
 </section>
 
-{# v5.23 - what happens next: the dossier (paperwork + costs at the museum's tariff; the curator types the agreed values) #}
+{# what happens next: the dossier (paperwork + costs at the museum's tariff; the curator types the agreed values) #}
 <section class="card dossier" id="dossier">
   <h2>{{ t('plan.next.title') }}</h2>
   <p class="lead small">{{ t('plan.next.lead') }}</p>
@@ -95,7 +95,7 @@
       <a class="btn ghost" href="/plan.csv?theme={{ theme|urlencode }}&destination={{ destination|urlencode }}&k={{ k }}&domain={{ domain|urlencode }}&year_from={{ year_from }}&year_to={{ year_to }}{% if works %}&works={{ works|urlencode }}{% endif %}{% for d in dossier.rows if d.value is not none %}&v_{{ d.ref }}={{ '%.0f'|format(d.value) }}{% endfor %}">{{ t('plan.next.csv') }}</a></p>
     <p class="muted small">{{ t('plan.next.rate', rate=dossier.insurance_rate_pct, n=dossier.travelling, zone=t('plan.zone.' ~ dossier.zone)) }} {{ t('plan.next.tariff', version=dossier.tariff_version) }}</p>
   </form>
-  {# v5.25 (12 Oct 2026; Alex: "when registering the loan request it should contain the pieces identified in the previous step as well as costs total"): ONE request for the selection, the dossier carried with it #}
+  {# "when registering the loan request it should contain the pieces identified in the previous step as well as costs total"): ONE request for the selection, the dossier carried with it #}
   {% if can_loan_request and dossier.travelling %}
   <form method="post" action="/plan/loan" class="dossier-request" id="dossier-request">
     <h3>{{ t('plan.req.title') }}</h3>
@@ -120,10 +120,10 @@
 </section>
 {% endif %}
 
-{# v5.23 - the loans half of the tab #}
+{# the loans half of the tab #}
 <section class="card loans-today" id="loans">
   <h2>{{ t('plan.loans.title') }}</h2>
-  <p class="lead small">{{ t('plan.loans.lead') }} <a href="/partnerships">{{ t('board.partners.open') }} ›</a></p>{# v5.40 #}
+  <p class="lead small">{{ t('plan.loans.lead') }} <a href="/partnerships">{{ t('board.partners.open') }} ›</a></p>
   <div class="three">
     <div>
       <h3>{{ t('plan.loans.waiting') }} <span class="count">{{ loans.waiting|length }}</span></h3>

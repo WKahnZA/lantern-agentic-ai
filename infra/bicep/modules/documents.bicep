@@ -1,4 +1,4 @@
-// documents.bicep - unit 48 (20 Oct 2026): the signed agreements of loans and partnerships (Workbench v5.41.3, docs/loan-agreements.md).
+// documents.bicep: the signed agreements of loans and partnerships.
 // Never deployed to the demo: the demo's one step is infra/loan-documents.ps1. An account of its own, for two reasons:
 // write-once retention (immutable storage) cannot be used on an account with point-in-time restore, which the images account has;
 //   - the images account's one lifecycle policy belongs to the bulk intake (intake.bicep): no rule written for batches may ever reach a contract.
@@ -47,7 +47,7 @@ param scanCapGBPerMonth int = 10
 param deleteLock bool = true
 
 var containerName = 'documents'
-// The term in days: 365 a year, plus one for each 29 February the term can hold.
+// The term in days: 365 a year, plus one for each the term can hold.
 var wormDays = retentionYears * 365 + (retentionYears + 3) / 4
 
 resource account 'Microsoft.Storage/storageAccounts@2026-04-01' = {

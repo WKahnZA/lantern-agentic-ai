@@ -1,5 +1,5 @@
-// locks.bicep - unit 43 (20 Oct 2026): CanNotDelete locks on the three accounts that hold the data (main.bicep: deleteLocks, on by
-// default) - the event store (Cosmos DB), the photographs (images) and the recovery copy (backup, which holds the event archive).
+// locks.bicep: CanNotDelete locks on the three accounts that hold the data (main.bicep: deleteLocks, on by default) - the event
+// store (Cosmos DB), the photographs (images) and the recovery copy (backup, which holds the event archive).
 // A lock stops the account being deleted through Azure Resource Manager, by mistake or by a script; it does not stop data writes or
 // data deletes inside the account - those are covered by continuous backup, soft delete, versioning and the archive's retention.
 // To delete an account on purpose, an Owner (or a User Access Administrator) removes the lock first.

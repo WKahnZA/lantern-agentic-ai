@@ -1,6 +1,7 @@
-# github-whatif-identity.ps1 - unit 25 (G-14), 16 Oct 2026. The identity that GitHub's what-if job signs in as, by OIDC: no secret
-# exists anywhere. It can READ the subscription and plan a deployment (Reader + a custom role holding Microsoft.Resources/deployments/*);
-# it can change nothing. Read-only unless -Apply. Run on the dev box, signed in (az login) to the subscription that will hold production.
+# github-whatif-identity.ps1. The identity that GitHub's what-if job signs in as, by OIDC: no secret exists anywhere. It can READ the
+# subscription and plan a deployment (Reader + a custom role holding Microsoft.Resources/deployments/*);
+# it can change nothing. Read-only unless -Apply. Run on a workstation, signed in (az login) to the subscription that will hold
+# production.
 #   powershell -ExecutionPolicy Bypass -File github-whatif-identity.ps1            (read-only: what exists, what -Apply would do)
 #   powershell -ExecutionPolicy Bypass -File github-whatif-identity.ps1 -Apply     (creates what is missing; safe to run twice)
 param([string]$Repo = "<owner>/<repo>", [string]$Environment = "prod-whatif", [string]$Name = "gh-museum-whatif", [switch]$Apply)

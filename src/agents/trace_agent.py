@@ -1,8 +1,8 @@
-"""trace_agent.py - Trace's definition in Azure AI Foundry Agent Service (v1.1, 21 Oct 2026, unit 57; ADR-005, amendment of 21 Oct 2026,
-the gateway"); unit 57 restores it for the production design, behind TRACE_AGENT_NAME - unset in the demo, where Trace reads through the
+"""trace_agent.py - Trace's definition in Azure AI Foundry Agent Service (ADR-005, amendment of,
+the gateway"); restores it for the production design, behind TRACE_AGENT_NAME - unset in the demo, where Trace reads through the
 gateway only, exactly as 52b left it.
 
-What this is. Trace v1.1's reader has one standing text (trace_model.INSTRUCTIONS: the links, the names, where to look next, the origin)
+What this is. Trace's reader has one standing text (trace_model.INSTRUCTIONS: the links, the names, where to look next, the origin)
 and two tools, the source searches search_sources and read_record (their descriptions are trace_model.TOOL_DOCS). This module registers
 THAT definition as an agent in the Foundry project - in production the STAFF project - the way Folio is registered (folio_agent.py): the
 portal shows the instructions, the tools, the model and every run with its tool calls. The tools RUN IN THE HOST
@@ -17,13 +17,13 @@ Settings (agent host) - all unset in the demo:
   FOUNDRY_PROJECT_ENDPOINT    the project (Folio's setting; in production the staff project - main.bicep sets it)
   AGENT_DELETE_CONVERSATIONS  on (production): each reading's responses and conversation are deleted when the reading ends, so the
                               agent state in the museum's Cosmos DB lasts only while a reading runs
-At registration (the dev box; infra\\register-agents.ps1 -Assistant Trace -Register):
+At registration (a workstation; infra\\register-agents.ps1 -Assistant Trace -Register):
   FOUNDRY_MODEL_CONNECTION    the staff project's ApiManagement connection (production: models-gateway, agentservice.bicep): the agent's
                               model is then '<connection>/<deployment>' and Agent Service routes its model calls through API Management.
                               Unset: the deployment's own name, and the agent's model calls reach the deployment directly, outside the
                               gateway's count - as Folio's do in the demo.
 
-Dev box (one time per version; registration needs azure-ai-projects, already on the host and the dev box for Folio):
+Dev box (one time per version; registration needs azure-ai-projects, already on the host and a workstation for Folio):
   python src\\agents\\trace_agent.py --dry-run     the definition that would be registered - no network
   python src\\agents\\trace_agent.py --register    creates a version of the agent "Trace"; writes data/curated/trace-agent.json
   python src\\agents\\trace_agent.py --status      the registered agent and its versions
@@ -38,12 +38,12 @@ REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import trace_model as TM   # noqa: E402
 
-AGENT_VERSION = "trace-agent-v1.2.2-2026-10-22"   # v1.2.2 (unit 52e): Trace v1.2.2's instructions (a deposit and a restitution say which side: received_on_deposit or deposited, returned or received_back); the route stays behind TRACE_AGENT_NAME, unset in the demo
+AGENT_VERSION = "trace-agent-v1.2.2-2026-10-22"   # Trace's instructions (a deposit and a restitution say which side: received_on_deposit or deposited, returned or received_back); the route stays behind TRACE_AGENT_NAME, unset in the demo
 # v1.2.1 line kept: AGENT_VERSION = "trace-agent-v1.2.1-2026-10-22"   # v1.2.1 (unit 52d): Trace v1.2.1's instructions (the holder as the quote writes it, no leading article); the route stays behind TRACE_AGENT_NAME, unset in the demo
 # v1.2 line kept: AGENT_VERSION = "trace-agent-v1.2-2026-10-22"   # v1.2 (unit 52c): Trace v1.2's instructions (the closed list of roles, one line each); the tools unchanged; the role check runs here as for every route
 # v1.1 line kept: AGENT_VERSION = "trace-agent-v1.1-2026-10-21"   # v1.1 (unit 57): Trace v1.1's instructions (the origin); the tools' descriptions from trace_model.TOOL_DOCS; the model through the staff project's gateway connection (FOUNDRY_MODEL_CONNECTION); each reading's conversation deleted at its end (AGENT_DELETE_CONVERSATIONS)
 # v1.0 line kept: AGENT_VERSION = "trace-agent-v1.0-2026-10-21"
-TOOLS_VERSION = "trace-tools-v1.0-2026-10-21"   # the two tools and their descriptions are unchanged since v1.0
+TOOLS_VERSION = "trace-tools-v1.0-2026-10-21"   # the two tools and their descriptions are unchanged
 AGENT_NAME = "Trace"
 MAX_TOOL_ROUNDS = 6
 RECORD_FILE = os.path.join(REPO_ROOT, "data", "curated", "trace-agent.json")
@@ -203,7 +203,7 @@ class HostedRun:
                 self.deleter.start()
 
 
-# ---------------------------------------------------------------- registration (dev box, one time) - Folio's helpers, Trace's definition
+# ---------------------------------------------------------------- registration (workstation, one time) - Folio's helpers, Trace's definition
 def register(dry_run: bool = False) -> dict:
     import folio_agent as FA
     d = definition()

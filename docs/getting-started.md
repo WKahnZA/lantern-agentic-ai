@@ -14,28 +14,58 @@ Every command below runs from the repository root unless a step names a folder.
 - Azure CLI with Bicep (`az bicep install`), Python 3.12, Git and PowerShell. The scripts in `infra` are PowerShell; on Linux or macOS, use PowerShell 7.
 - For the demonstration environment: a machine inside its virtual network (for example a dev box or jump host). The event store and storage sit behind private endpoints, so the scripts that read them run from there.
 
-## 2. Run the tests
+## 2. Try it on your laptop
+
+You need Python 3.11 or later, and an internet connection the first time. No Azure.
+
+```
+python run-local.py
+```
+
+The first run creates `.venv-local` and installs the two apps' packages. Then it loads a sample museum of 16 objects at every stage (drafted, checked, edited, signed, published, withdrawn) and starts:
+
+- the Workbench at http://localhost:8001: choose a person to sign in as (the sign-in is simulated), then review, edit and sign;
+- the visitor guide at http://localhost:8002, with placeholder answers.
+
+Your changes are kept in `.local/`. `python run-local.py --reset` starts again from the sample. The assistants do not run on a laptop: the sample already holds their drafts, and a request to ask them again waits until they run on Azure.
+
+## 3. Run the tests
 
 The suites are offline: they stand in for every Azure service and model, and the runner refuses every network connection.
 
 ```
-pip install "jinja2==3.1.*" "openpyxl==3.1.*" requests pyyaml
+python -m pip install -r .github/requirements-ci.txt
 python .github/scripts/run_offline_suites.py
 ```
 
 The runner makes two passes: one plain, and one with sample service settings, which must change no result. Add `--plain` for one pass. The pipeline in `.github/workflows/ci.yml` runs the same suites on every push, with a lint, a code-quality scan and a build of the production templates.
 
-## 3. Name your environment
+## 4. Name your environment
 
-[docs/environment.md](environment.md) lists every resource by name. The evaluation tools read their names from it, and the scripts in `infra`, `data` and `eval` set the same names in their first lines.
+Every script, test and document uses the same Azure names and addresses. They are in one file, `lantern.settings.json`.
 
 1. Choose your names. The samples follow the Cloud Adoption Framework: `rg-museum-demo`, `cosmos-museum-demo-frc` and so on.
-2. Update `docs/environment.md` with your subscription, resource group and resource names.
-3. Search the repository for the sample names and placeholder identifiers (`00000000-0000-0000-0000-`, `yourenv-00000000`, `stmuseumdemo002`) and replace them with yours.
+2. Change the values under `settings` in `lantern.settings.json`.
+3. See what would change, then apply it:
+   ```
+   python configure.py --check
+   python configure.py
+   ```
+   It replaces every name across the repository and records what it applied, so you can run it again whenever a name changes.
+4. Put your subscription in [docs/environment.md](environment.md). The placeholder identifiers (`00000000-0000-0000-0000-…`) stand for your own subscription, tenant and principals.
 
-## 4. The production templates
+## 5. The production templates
 
-In `infra/bicep`:
+**In one command.** `infra/deploy.py` runs the steps below in order. Without `--apply` it only plans (what-if). With `--apply` it deploys the platform, builds the three images in the deployment's own registry, and deploys the apps on them:
+
+```
+python infra/deploy.py --owner "<team>" --cost-centre <code> --ops-email <address> --budget <monthly amount> --workbench-client-id <app id>
+python infra/deploy.py --owner "<team>" --cost-centre <code> --ops-email <address> --budget <monthly amount> --workbench-client-id <app id> --apply
+```
+
+It then lists the steps that stay with people: staff sign-in and MFA, Front Door's private link, the AI Gateway in the Foundry portal, and loading the collection from inside the network. The registry has no public access: if the image builds cannot reach it, add `--agent-pool` with a dedicated ACR agent pool in the network. Plan first, and read [docs/cost-model.md](cost-model.md).
+
+**Step by step**, in `infra/bicep`:
 
 1. Resolve the role and policy names to their identifiers (read-only):
    ```
@@ -54,7 +84,7 @@ In `infra/bicep`:
 
 France Central is the default region. `regions.json` holds each region's recommended partner for the read copy and the event archive, and every regional choice can be overridden. The [README in `infra/bicep`](../infra/bicep/README.md) describes each module.
 
-## 5. The demonstration environment
+## 6. The demonstration environment
 
 The demonstration environment uses the services in [docs/environment.md](environment.md). Create the network foundation and the services in the portal or with the Azure CLI, then use the scripts in `infra`:
 
@@ -74,7 +104,7 @@ Each script explains its steps and its options in its first lines. Many read fir
 
 The Workbench signs staff in with Microsoft Entra ID (`AUTH_MODE=entra`, the default). For a demonstration without real accounts, `AUTH_MODE=persona` offers three sample users instead.
 
-## 6. Load the sample collection
+## 7. Load the sample collection
 
 The scripts in `data` build the sample museum from the Joconde open data. In the order used for the sample museum:
 
@@ -87,13 +117,15 @@ The scripts in `data` build the sample museum from the Joconde open data. In the
 
 The public index fills itself: the publishing sequence writes a record there once a curator signs it and its rights clear. Each script's header gives its arguments. Where a script offers `--dry-run`, use it first to see what it would write.
 
-## 7. Run and evaluate the assistants
+## 8. Run and evaluate the assistants
 
 - The agent host runs the assistants whenever an object is registered. `python src/agents/host.py --pending` lists what is waiting, and `--once <ref>` runs the assistants on one object.
 - The evaluation sets and their runners are in `eval`; [eval/README.md](../eval/README.md) lists them. For example, `python eval/run_echo_questions.py` asks the visitor guide its 60 test questions, and `trace_eval.py` scores the provenance chains against known answers.
 - `eval/foundry_evals.py` runs Foundry's groundedness, relevance and coherence evaluators on the guide's answers.
 
-## 8. Learn the design
+## 9. Learn the design
 
 - [Solution design](solution-design.md): requirements, architecture, security, operations, cost and evaluation.
 - [Architecture decision records](architecture-decisions.md): each decision with its options and consequences.
+- [Operations guide](operations.md): the alerts, what to do when one fires, and the everyday procedures.
+- [Threat model](threat-model.md): each threat, how the design answers it, and what remains.

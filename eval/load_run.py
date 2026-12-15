@@ -1,4 +1,4 @@
-"""load_run.py - the crowd test for the visitor page (v1, 8 October 2026; design note scaling-and-load.md §4; measurement plan M16).
+"""load_run.py - the crowd test for the visitor page.
 
 What it measures. N visitors asking at once. The 60 evaluation questions (or a slice) are fired at the live page in parallel -
 `--parallel` at a time, `--rounds` times over - and the page's answers are read the way the runner reads them (the card's
@@ -19,8 +19,7 @@ session) are bypassed by varying the User-Agent per worker, as separate visitors
 """
 import argparse, concurrent.futures, datetime, json, os, re, statistics, time, urllib.parse, urllib.request
 
-VERSION = "echo-load-run-v1.1-2026-10-16"   # v1.1 (unit 24, L-10): --cache bypass (default) sends X-Echo-Cache: bypass, as the evaluation runner v1.5 does - the crowd test measures the guide, not the answer cache (on since 14 Oct); --cache use measures the page as visitors meet it. --page sets the address (since 13 Oct only Front Door reaches the page)
-# v1 line kept: VERSION = "echo-load-run-v1-2026-10-08"
+VERSION = "echo-load-run-v1.1-2026-10-16"   # cache bypass (default) sends X-Echo-Cache: bypass, as the evaluation runner does - the crowd test measures the guide, not the answer cache; --cache use measures the page as visitors meet it. --page sets the address (only Front Door reaches the page)
 PAGE = os.environ.get("VISITOR_PAGE", "https://ca-visitor-museum-demo-frc.yourenv-00000000.francecentral.azurecontainerapps.io")
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 

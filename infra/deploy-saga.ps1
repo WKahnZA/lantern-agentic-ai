@@ -1,11 +1,11 @@
-# deploy-saga.ps1 - v1.1
+# deploy-saga.ps1
 # Deploys the publishing sequence (src/functions - Durable Functions, Python 3.12) to func-saga-museum-demo-frc and sets its
 # settings. The sequence is the ONLY writer of Published / Unpublished (ADR-004, ADR-013). Run from the repo root on the dev box
 # (Core Tools are installed there; the 23 Sept hello/health deployment used the same path):   .\infra\deploy-saga.ps1
 # Safe to run again: settings are set idempotently; every publish is a new deployment (remote build).
-# Identity: id-saga - Cosmos Data Contributor, Search Index Data Contributor on PUBLIC,
-# Cognitive Services OpenAI User (embeddings) - all assigned by role-assignments.ps1 on 23 Sept.
-# No "2>$null" anywhere (PowerShell 5.1 + Stop turns a redirected error into a crash - lesson of 2 Oct).
+# Identity: id-saga - Cosmos Data Contributor, Search Index Data Contributor on PUBLIC, Cognitive Services OpenAI User
+# (embeddings) - all assigned by role-assignments.ps1.
+# No "2>$null" anywhere (PowerShell 5.1 + Stop turns a redirected error into a crash - lesson of).
 
 $ErrorActionPreference = "Stop"
 
@@ -14,7 +14,7 @@ $rg       = "rg-museum-demo"
 $sub      = "00000000-0000-0000-0000-000000000000"
 $idSaga   = "/subscriptions/$sub/resourceGroups/$rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-saga-museum-demo-frc"
 $clientId = "00000000-0000-0000-0000-000000000016"
-$fqdn     = "func-saga-museum-demo-frc-efc9ftdsdsdwc7fh.francecentral-01.azurewebsites.net"
+$fqdn     = "func-saga-museum-demo-frc-yourfunchost0000.francecentral-01.azurewebsites.net"
 $root     = Split-Path $PSScriptRoot -Parent
 $src      = Join-Path $root "src\functions"
 
@@ -31,8 +31,8 @@ if ($LASTEXITCODE -ne 0) { Fail "Azure Functions Core Tools (func) not found - i
 Write-Host "  subscription $($acct.name); Core Tools $funcVersion; source $src"
 
 Write-Host "== 1. Identity: id-saga must be attached (it was, on 23 Sept) =="
-# v1.1 (5 Oct): attaching an identity that is already attached makes az send it twice ("duplicate JSON property names",
-# first run 5 Oct 08:35) - so look first, attach only when missing. Resource ids are compared case-insensitively.
+# attaching an identity that is already attached makes az send it twice ("duplicate JSON property names", first run) -
+# so look first, attach only when missing. Resource ids are compared case-insensitively.
 $raw = az functionapp identity show -n $app -g $rg -o json
 if ($LASTEXITCODE -ne 0) { Fail "  Could not read the function app's identities." }
 $names = @()

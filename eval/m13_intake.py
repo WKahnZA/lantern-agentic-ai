@@ -13,7 +13,7 @@ owners and at least three dates, one work per museum. Each becomes a NEW test ob
 sealed set file only: the history, former owners, acquisition, legal status, deposit, inscriptions, description, the work's own
 inventory number and its notice's reference and address - they are the answer the score reads.
 
-Owners and dates are counted with Trace's own passage split (trace_v0.split_links, one passage per « ; ») on the national record's
+Owners and dates are counted with Trace's own passage split (trace_core.split_links, one passage per « ; ») on the national record's
 owner field, « Ancienne appartenance » (one previous owner per passage), and on its acquisition date. The free-text history is not
 counted: in the records read for this build it was as often a note or an essay as a chain (000PE001301 « seconde esquisse pour le
 tableau inv 4884 »; 01370006395, an essay with some twenty years in it). Trace still reads it, and the person still checks it.
@@ -42,7 +42,7 @@ AGENTS, DATA = os.path.join(REPO, "src", "agents"), os.path.join(REPO, "data")
 for _p in (DATA, AGENTS, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-import trace_v0 as trace                                                    # noqa: E402  Trace's own split and years (stdlib only)
+import trace_core as trace                                                    # noqa: E402  Trace's own split and years (stdlib only)
 from m1_intake import (clean_photo, make_thumb, ref_of, object_events, AzureBlobs,   # noqa: E402
                        FakeContainer, FakeBlobs, _jpeg)
 
@@ -370,7 +370,7 @@ def swap(a) -> int:
     return 0
 
 
-# ----------------------------------------------------------------------------- 2 register (dev box, writes to the store)
+# ----------------------------------------------------------------------------- 2 register (workstation, writes to the store)
 def registration_events(o: dict, set_name: str, photo: dict | None, ts=now_iso) -> list:
     """The three events of one test object: the work as it arrives with no provenance - the given fields only."""
     ref = o["ref"]
@@ -440,7 +440,7 @@ def register(a) -> int:
     return 1 if d["failed"] > st.get("spares", 0) else 0
 
 
-# ----------------------------------------------------------------------------- 3 research (dev box: Trace through the agent host)
+# ----------------------------------------------------------------------------- 3 research (workstation: Trace through the agent host)
 def open_request(evs: list) -> bool:
     """An AssistantsRequested the host has not answered yet (the host's own rule: newer than its last answer)."""
     req = latest(evs, "AssistantsRequested")
@@ -627,7 +627,7 @@ def card(_a=None) -> int:
 
 
 # ----------------------------------------------------------------------------- self-test (offline)
-REAL = (   # three national-catalogue records read for this build on POP (16 Oct 2026); the provenance fields verbatim, Licence Ouverte 2.0
+REAL = (   # three national-catalogue records read for this build on POP; the provenance fields verbatim, Licence Ouverte 2.0
     {"ref": "000PE018724", "museum_name": "musée Condé", "domain": "peinture", "title": "AMOURS PORTANT LES ATTRIBUTS DE CERES", "author": "BAUDRY Paul",
      "date": "1858", "technique": "peinture à l'huile, toile", "dimensions": "101 H ; 180 L", "image": "oui",
      "history": "commandé par le premier ministre Achille Fould pour son hôtel particulier de la rue du faubourg Saint-Honoré à Paris en 1858, puis mis en place "

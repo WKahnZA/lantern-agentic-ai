@@ -124,9 +124,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", action="store_true"); ap.add_argument("--verify", action="store_true")
     ap.add_argument("--pending", action="store_true"); ap.add_argument("--object", metavar="REF")
-    ap.add_argument("--reserves", action="store_true")       # unit 15b: does any public copy still name a store or a room?
-    ap.add_argument("--stale", action="store_true")          # unit 44: copies written under older rules, and the time to rewrite them
-    ap.add_argument("--pace", type=int, default=None)        # unit 44: the rewrites per pass to estimate with (default: the setting's default, 10)
+    ap.add_argument("--reserves", action="store_true")       # does any public copy still name a store or a room?
+    ap.add_argument("--stale", action="store_true")          # copies written under older rules, and the time to rewrite them
+    ap.add_argument("--pace", type=int, default=None)        # the rewrites per pass to estimate with (default: the setting's default, 10)
     args = ap.parse_args()
     if not (args.count or args.verify or args.pending or args.object or args.reserves or args.stale):
         ap.error("give --count, --verify, --pending, --reserves, --stale or --object REF")

@@ -47,7 +47,7 @@ var steps = {
   loupeJudge: modelSteps.?loupeJudge ?? false
   maquetteModel: modelSteps.?maquetteModel ?? false
 }
-// ---- unit 52 BEGIN (21 Oct 2026): the Trace v1.0 model step on the agent host - off by default
+// ---- BEGIN: the Trace model step on the agent host - off by default
 @description('TRACE_MODEL: Trace reads the provenance texts with a model (on) or by its rules alone (off, the default).')
 param traceModel bool = false
 // END --- BEGIN: every model call through Foundry's AI Gateway in production
@@ -58,7 +58,7 @@ param agentDeleteConversations bool = false
 @description('Unit 57: APIM_MODELS_URL per project, { visitor, staff } - the project\'s AI Gateway URL once the gateway is in force; empty = {gateway}/models.')
 param modelsUrls object = {}
 // END
-// ---- unit 69 BEGIN (26 Oct 2026): the guide's voice on the visitor page
+// ---- BEGIN: the guide's voice on the visitor page
 @description('Unit 69: the guide\'s voice - { state: on|off (VOICE), table: overrides of voices.json (VOICE_TABLE), endpoint: the Foundry resource\'s own address (SPEECH_ENDPOINT), resourceId: its id (SPEECH_RESOURCE_ID), fastTranscription: on|off (VOICE_FAST_TRANSCRIPTION, unit 77: off where the region has no fast transcription) }.')
 param voice object = { state: 'off', table: {}, endpoint: '', resourceId: '', fastTranscription: 'on' }
 // END
@@ -379,7 +379,7 @@ resource visitor 'Microsoft.App/containerApps@2025-01-01' = if (deployApps) {
           ]
         }
       ]
-      // a crowd, not a judge, is the sizing case: a replica per N concurrent requests (E-27; crowd test M16)
+      // a crowd, not a judge, is the sizing case: a replica per N concurrent requests (crowd test M16)
       scale: {
         minReplicas: scale.visitor.min
         maxReplicas: scale.visitor.max
@@ -395,7 +395,7 @@ resource visitor 'Microsoft.App/containerApps@2025-01-01' = if (deployApps) {
 }
 
 output environmentId string = cae.id
-// 21 Oct 2026: the environment is internal - its apps have private addresses only. staffdns.bicep gives its domain a private zone.
+// The environment is internal - its apps have private addresses only. staffdns.bicep gives its domain a private zone.
 output defaultDomain string = cae.properties.defaultDomain
 output staticIp string = cae.properties.staticIp
 output workbenchFqdn string = deployApps ? workbench!.properties.configuration.ingress.fqdn : ''

@@ -11,7 +11,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 spec = importlib.util.spec_from_file_location("cq", os.path.join(ROOT, ".github", "scripts", "code_quality_scan.py"))
 cq = importlib.util.module_from_spec(spec); spec.loader.exec_module(cq)
 
-# (file, the names removed from its imports on 16 Oct)
 TIDIED = [
     ("data/build_authorities.py", ["re", "unicodedata"]), ("data/create_indexes.py", ["sys"]), ("data/joconde_curate.py", ["os"]),
     ("data/load_events.py", ["sys", "uuid"]), ("data/tests/test_drill_compare.py", ["datetime"]), ("data/tests/test_stage_collection.py", ["collections"]),
@@ -39,8 +38,8 @@ check(cq.scan_python("bad.py", "def x(:\n")[0][0] == "syntax", "scanner reports 
 check(any(rx.search("DefaultEndpointsProtocol=https;AccountName=x;AccountKey=" + "A" * 86 + "==") for _, rx in cq.SECRET_PATTERNS), "scanner sees a storage key")
 check(not any(rx.search('api_key = os.environ["AZURE_OPENAI_API_KEY"]') for _, rx in cq.SECRET_PATTERNS), "an environment-variable lookup is not a secret")
 check(cq.scan_powershell("$ErrorActionPreference = 'Stop'\nWrite-Host hi\n") == [] and cq.scan_powershell("Write-Host hi\n"), "PowerShell stop rule")
-# unit 24b (21 Oct 2026): an az argument that reaches cmd.exe unquoted with a parenthesis breaks az.cmd ("-o was unexpected at this
-# time": alerts-platform.ps1 -Probe on the dev box, 21 Oct 11:34) - the lint finds it, in a literal, a variable or a continued line
+# an az argument that reaches cmd.exe unquoted with a parenthesis breaks az.cmd ("-o was unexpected at this time":
+# alerts-platform.ps1 -Probe on a workstation) - the lint finds it, in a literal, a variable or a continued line
 _bad24 = ['$n = az monitor metrics list --resource $id --metric Requests --query "sum(value[0].timeseries[].data[].total)" -o tsv\n',
           '$q = "max(value[0].timeseries[].data[].maximum)"\n$r = az monitor metrics list --resource $id --query $q -o tsv\n',
           'az monitor metrics list --resource $id `\n    --query "length(value)" -o tsv\n']

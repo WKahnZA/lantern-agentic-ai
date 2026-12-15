@@ -50,7 +50,7 @@ BEFORE = {p: _state(p) for p in (gs.GOLDEN, gs.CURATED, gs.OUT, gs.DRY_OUT)}
 TMP = tempfile.mkdtemp(prefix="m2-tests-")
 
 
-# ---------------------------------------------------------------- fixtures (refs the dev box's real files may hold too)
+# ---------------------------------------------------------------- fixtures (refs a workstation's real files may hold too)
 G1 = {"ref": "000PE009001", "inventory": "PE 901", "title": "VUE DU CHATEAU DE CHANTILLY", "author": "BOUCHER Jean (1801-1870)", "date": "vers 1850",
       "technique": "huile sur toile", "dimensions": "H. 65 ; l. 81", "period": "19e siècle", "school": "France", "subject": "paysage ; château",
       "inscription": "", "description": "Vue du château depuis le grand canal, au soleil couchant ; ciel nuageux.", "domain": "peinture",
@@ -176,10 +176,10 @@ BUILT = []
 def _no(*a, **kw):
     BUILT.append(a); raise Forbidden("built during --check")
 _LiveFolio, _StubFolio = gs.LiveFolio, gs.StubFolio
-import folio_v0                                               # noqa: E402  (stdlib-only at import)
-_propose = folio_v0.propose
+import folio_core                                               # noqa: E402  (stdlib-only at import)
+_propose = folio_core.propose
 gs.LiveFolio = gs.StubFolio = _no
-folio_v0.propose = _no
+folio_core.propose = _no
 code, out = quiet(gs.main, ["--check", "--golden", F_GOLDEN, "--curated", F_CURATED, "--cost-doc", F_COST])
 check("--check on a good file: exit 0, the count, the shape, one line per record and the per-field counts", code == 0 and "3 records (unique refs)" in out
       and "objects[] {ref, reference_record}" in out and "000PE009001" in out and "per field: title 3/3" in out and "CHECK OK" in out)
@@ -210,7 +210,7 @@ c8, o8 = quiet(gs.main, ["--check", "--golden", F_GOLDEN, "--curated", os.path.j
 check("--check: no curated file - a note that the date flags need it, still OK", c8 == 0 and "the date-flag check needs" in o8)
 check("--check: no Folio was built and no proposal asked, in any of the nine checks", BUILT == [])
 gs.LiveFolio, gs.StubFolio = _LiveFolio, _StubFolio
-folio_v0.propose = _propose
+folio_core.propose = _propose
 
 # ---------------------------------------------------------------- 3 + 6. the run end to end with a scripted Folio (every number known)
 def P(value, srcs, conf=0.9):
@@ -263,9 +263,9 @@ class ScriptedFolio:
     def close(self): pass
 
 golden = gs.load_golden(F_GOLDEN); curated = gs.load_curated(F_CURATED, list(gs.DATA_QUALITY))
-plan = gs.build_plan(golden, curated, folio_v0.FIELDS_IN, True)
+plan = gs.build_plan(golden, curated, folio_core.FIELDS_IN, True)
 check("the plan: the frozen records, then the five data-quality records; notices built as notice_for() builds them, re-homed to MNAR",
-      [p["kind"] for p in plan] == ["golden"] * 3 + ["data_quality"] * 5 and set(plan[0]["notice"]) <= set(folio_v0.FIELDS_IN)
+      [p["kind"] for p in plan] == ["golden"] * 3 + ["data_quality"] * 5 and set(plan[0]["notice"]) <= set(folio_core.FIELDS_IN)
       and "period" not in plan[0]["notice"] and plan[0]["notice"]["ref"] == "000PE009001" and plan[3]["notice"]["museum_name"] == "Musée National des Arts Réunis")
 out_path = os.path.join(TMP, "run", "golden_set_score.json")
 prices = gs.read_prices(F_COST)
@@ -357,33 +357,33 @@ class FakeAgent:
         return FakeResult(answer_for({"title": "t " + ref, "date": "1850"}), {"input_token_count": 4000, "output_token_count": 900})
 BEHAVIOUR = {"mode": "ok"}
 def fake_build_agent(use_gateway=True, agent_tools=None, context="", hosted=False):
-    CALLS["build"].append({"deployment": folio_v0.DEPLOYMENT, "hosted": hosted, "use_gateway": use_gateway, "tools": len(agent_tools or [])})
+    CALLS["build"].append({"deployment": folio_core.DEPLOYMENT, "hosted": hosted, "use_gateway": use_gateway, "tools": len(agent_tools or [])})
     return FakeAgent(context, BEHAVIOUR["mode"])
-saved = {(folio_v0, "build_agent"): folio_v0.build_agent, (folio_v0, "image_for"): folio_v0.image_for, (folio_v0, "_image_message"): folio_v0._image_message,
-         (folio_v0, "main"): folio_v0.main, (load_events, "get_container"): load_events.get_container,
+saved = {(folio_core, "build_agent"): folio_core.build_agent, (folio_core, "image_for"): folio_core.image_for, (folio_core, "_image_message"): folio_core._image_message,
+         (folio_core, "main"): folio_core.main, (load_events, "get_container"): load_events.get_container,
          (folio_agent, "AGENT_ID"): folio_agent.AGENT_ID, (folio_agent, "AGENT_REF_NAME"): folio_agent.AGENT_REF_NAME}
 for name in ("lookup_authority", "find_similar_objects", "search_national_catalogue", "national_record"):
     saved[(folio_tools, name)] = getattr(folio_tools, name)
-folio_v0.build_agent = fake_build_agent
+folio_core.build_agent = fake_build_agent
 folio_tools.lookup_authority = lambda name, *a, **kw: {"query": name, "matches": [{"preferred": "BOUCHER Jean", "born": 1801, "died": 1870, "match": "exact", "object_count": 2}]}
 folio_tools.find_similar_objects = lambda q, top=5: {"query": q, "results": [{"objectId": "Z9", "title": "Vue"}]}
 folio_tools.search_national_catalogue = lambda *a, **kw: {"match": None, "consulted": [], "candidates": 0}
 folio_tools.national_record = lambda *a, **kw: {"match": None, "consulted": []}
 IMAGES = []
-folio_v0.image_for = lambda ref: IMAGES.append(ref) or b"\xff\xd8 not a real jpeg"
-folio_v0._image_message = lambda prompt, image: ["PICTURE", prompt] if image else prompt
+folio_core.image_for = lambda ref: IMAGES.append(ref) or b"\xff\xd8 not a real jpeg"
+folio_core._image_message = lambda prompt, image: ["PICTURE", prompt] if image else prompt
 load_events.get_container = lambda create=False: CONTAINER
 def _never_main(*a, **kw):
-    raise AssertionError("folio_v0.main must never run")
-folio_v0.main = _never_main
+    raise AssertionError("folio_core.main must never run")
+folio_core.main = _never_main
 host_before = "host" in sys.modules
-folio_agent.AGENT_ID = folio_agent.AGENT_ID or "Folio"      # as on a dev box window where FOLIO_AGENT_NAME=Folio is set
+folio_agent.AGENT_ID = folio_agent.AGENT_ID or "Folio"      # as on a workstation window where FOLIO_AGENT_NAME=Folio is set
 folio_agent.AGENT_REF_NAME = folio_agent.AGENT_REF_NAME or "Folio"
 agent_set = folio_agent.AGENT_ID
-deployment_before = folio_v0.DEPLOYMENT
+deployment_before = folio_core.DEPLOYMENT
 lf = gs.LiveFolio(photographs=False, timeout=5)
 check("live: the registered agent's setting is seen and switched off for this process (hosted() is False)", lf.agent_ignored == agent_set and folio_agent.hosted() is False)
-check("live: the store is guarded for the run - folio_v0 and load_events both get the guard", folio_v0.get_container == lf._guard and load_events.get_container == lf._guard)
+check("live: the store is guarded for the run - folio_core and load_events both get the guard", folio_core.get_container == lf._guard and load_events.get_container == lf._guard)
 nA = dict(plan[0]["notice"]); nB = dict(plan[1]["notice"])
 rA = asyncio.run(lf.propose(nA, "gpt-5.4"))
 rB = asyncio.run(lf.propose(nB, "gpt-5.4-mini"))
@@ -393,7 +393,7 @@ check("live: never the registered agent's route; Folio's four tools are offered 
       all(not b["hosted"] for b in CALLS["build"]) and all(b["tools"] == 4 for b in CALLS["build"]))
 gw = bool(os.environ.get("APIM_GATEWAY_URL"))
 check("live: the proposal says the route it took (gateway when APIM_GATEWAY_URL is set, else direct)", rA["runtime"] == ("gateway" if gw else "direct"))
-check("live: the answer went through folio_v0's own checks (every field present, gaps declared, needs_human)",
+check("live: the answer went through folio_core's own checks (every field present, gaps declared, needs_human)",
       set(gs.FIELD_RULES) <= set(rA["data"]["proposal"]) and rA["data"]["proposal"]["inscription"].get("gap") is True and rA["data"]["needs_human"] is True)
 check("live: tokens as the framework reported them; seconds measured", rA["usage"] == {"in": 4000, "out": 900, "runs": 1, "reported_runs": 1} and rA["seconds"] >= 0)
 check("live: the sources Folio had - the notice's fields, the authority entry and the comparable objects it was given; no photograph",
@@ -414,7 +414,7 @@ except asyncio.TimeoutError:
 check("live: a call that does not answer in time stops at the timeout", timed_out)
 lf.close()
 check("live: close() puts every patched setting back (deployment, builder, store, agent setting)",
-      folio_v0.DEPLOYMENT == deployment_before and folio_v0.build_agent == fake_build_agent and load_events.get_container() is CONTAINER
+      folio_core.DEPLOYMENT == deployment_before and folio_core.build_agent == fake_build_agent and load_events.get_container() is CONTAINER
       and folio_agent.AGENT_ID == agent_set)
 BEHAVIOUR["mode"] = "ok"; CALLS["build"].clear()
 lf2 = gs.LiveFolio(photographs=True, timeout=5)
@@ -427,13 +427,13 @@ lf3 = gs.LiveFolio(photographs=False, timeout=5)
 run_out = os.path.join(TMP, "live", "golden_set_score.json")
 code, lout = quiet(gs.run_models, lf3, plan, ["gpt-5.4", "gpt-5.4-mini"], golden, curated, run_out, "live", prices)
 ldoc = json.load(_real_open(run_out, encoding="utf-8"))
-check("live run: 16 proposals through folio_v0.propose(), both models, exit 0", code == 0 and sum(len(v) for v in ldoc["results"].values()) == 16
+check("live run: 16 proposals through folio_core.propose(), both models, exit 0", code == 0 and sum(len(v) for v in ldoc["results"].values()) == 16
       and all(not r.get("error") for v in ldoc["results"].values() for r in v.values()))
 _props = [r["data"]["proposal"] for v in ldoc["results"].values() for r in v.values() if r.get("data")]
 check("live run: the answer's « France » with no source and its description named on a photograph never sent are stopped by Folio's own guards before scoring - 0 invented; the school is a gap that names rules 1 and 17 (the runner's own invented rules are checked above, on their own)",
       ldoc["summary"]["gpt-5.4"]["invented"] == 0 and _props and all(p["school"].get("gap") and "rules 1 and 17" in (p["school"].get("gap_en") or "") for p in _props)
       and all("photograph" not in (p["description"].get("source_fields") or []) for p in _props))
-check("live run: no store - the guard was never reached, the fake container holds nothing, folio_v0.main never ran, the host never imported",
+check("live run: no store - the guard was never reached, the fake container holds nothing, folio_core.main never ran, the host never imported",
       lf.store_calls == [] and lf2.store_calls == [] and lf3.store_calls == [] and CONTAINER.items == [] and ("host" in sys.modules) == host_before)
 check("live run: the route in the file - direct, the registered agent named as ignored", ldoc["route"]["name"].startswith("direct") and ldoc["route"]["agent_route_ignored"] == agent_set)
 check("live run: the only file written is the score file asked for (no transcripts, no partial file left)", sorted(os.listdir(os.path.join(TMP, "live"))) == ["golden_set_score.json"])
@@ -489,7 +489,7 @@ others = [f for f in os.listdir(os.path.join(TMP, "locked")) if f.startswith("go
 check("a score file held open by another program: the run goes on, one note, then a dated file beside it - and the last line names it",
       code == 0 and kout.count("could not save") == 1 and len(others) == 1 and others[0] in kout.rstrip().splitlines()[-1])
 
-# ---------------------------------------------------------------- v1.2 (16 Oct): inscriptions by type, descriptions both ways
+# ---------------------------------------------------------------- inscriptions by type, descriptions both ways
 C = gs.compare
 check('v1.4: the version says v1.4', "v1.4" in gs.VERSION)
 check("v1.2 inscription: a signature and a date read match the reference's types « daté,signé » - accepted",
@@ -515,7 +515,7 @@ check("v1.2: the title keeps the v1.1 rule - a long title over a one-word refere
       and C("description", "Portrait de Marie-Caroline enfant en buste avec collier et ruban bleu", {"description": "Portrait"})["verdict"] == "edited")
 
 # ---------------------------------------------------------------- the real files: never opened, left as they were
-# ---------------------------------------------------------------- v1.4 (unit 49, 20 Oct 2026): Folio v0.9.0's rule 11 - a photograph gives the inscriptions only
+# ---------------------------------------------------------------- Folio's rule 11 - a photograph gives the inscriptions only
 _av = ["photograph", "title", "description"]
 _d = {"value": "Femme en robe bleue.", "source_fields": ["photograph"]}
 check("v1.4: a v0.9.0 run - the photograph gives the inscriptions only; v0.8.x and older runs keep their own rules",

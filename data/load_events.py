@@ -83,7 +83,7 @@ def read_fixtures(path):
     return data["fixtures"] if isinstance(data, dict) else data
 
 
-# ---- stand-in collection (ADR-012 amendment 2, 20 Sept 2026) -----------------------------------
+# ---- stand-in collection (ADR-012 amendment 2)
 # The demo customer is MNAR (fictional). The 500 Joconde records are REAL objects held by real museums,
 # used as a STAND-IN for MNAR's collection. In the demo corpus the HOLDER IS MNAR — every agent, the
 # workbench, the index facets and the Visitor Guide treat the object as MNAR's — and the real holder is
@@ -199,7 +199,7 @@ def current_record(events):
             rec = dict(e["payload"]["record_after"])
     if any(e.get("type") == "MediaAttached" for e in evs):
         rec["has_image"] = True
-    for e in evs:                                               # 9 Oct (E-23): the depositor's consent, as the rights officer recorded it - the latest wins
+    for e in evs:                                               # the depositor's consent, as the rights officer recorded it - the latest wins
         if e.get("type") == "DepositorConsentRecorded" and isinstance(e.get("payload"), dict):
             rec["deposit_consent"] = {k: e["payload"].get(k) for k in ("depositor", "depositor_key", "reference", "letter_date", "scope", "note") if e["payload"].get(k) is not None}
     return rec, imported
@@ -264,9 +264,9 @@ def replay(out_path="records_view.json"):
             rec.setdefault("proposals", []).append({"seq": e.get("seq"), "ts": e.get("ts"), **p}); rec["status"] = "PROPOSED"
         elif t == "RecordValidated":
             rec.update({"validated_by": e.get("actor"), "validated_at": e.get("ts"), "status": "VALIDATED"})
-        elif t == "AssistantsCompleted":        # 5 Oct: what eval/score_discovery.py reads (timings, what ran)
+        elif t == "AssistantsCompleted":        # what eval/score_discovery.py reads (timings, what ran)
             rec["assistants"] = {"ts": e.get("ts"), "seq": e.get("seq"), **p}
-        elif t == "ProvenanceAssessed":         # 5 Oct: Trace's chain for the scorer and the summary
+        elif t == "ProvenanceAssessed":         # Trace's chain for the scorer and the summary
             rec["provenance_chain"] = p.get("chain") or []
             rec["provenance"] = {"seq": e.get("seq"), "ts": e.get("ts"), "grade": p.get("grade"), "gaps": p.get("gaps"), "watch": p.get("watch"),
                                  "external_status": p.get("external_status"), "national_match": p.get("national_match"), "unverified_externally": p.get("unverified_externally")}

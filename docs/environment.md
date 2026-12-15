@@ -2,7 +2,7 @@
 
 This page names the Azure resources of one Lantern environment. The evaluation tools in `eval` read their names from it (`eval/telemetry_names.py`, `eval/foundry_evals.py`), so keep its tables in this form.
 
-The values below are the sample environment's names, with placeholder identifiers. Replace them with your own before you run a tool against Azure.
+The values below are the sample environment's names, with placeholder identifiers. Put your own names in `lantern.settings.json` and run `python configure.py`: it updates this page with every script and test. Then replace the placeholder identifiers with your subscription's.
 
 | Item | Value |
 |---|---|

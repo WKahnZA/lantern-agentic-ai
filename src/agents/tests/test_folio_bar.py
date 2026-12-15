@@ -2,7 +2,7 @@
 form - the basic catalogue record of the national catalogue. The instructions ask for the form (rules 5, 9 and 15; rules 11 and 12 pinned word for
 word - v0.8.0's since the inscriptions layer, whose own suite is test_folio_inscriptions.py); in code, after the model and from sources already in hand, the period is worked out from the record's date and the author
 takes the authority entry's life dates, or else the life dates as registered; an empty field stays empty, with its reason.
-The model is a stub answering fixed JSON (folio_v0.build_agent replaced); the authority list, the comparable objects and the national
+The model is a stub answering fixed JSON (folio_core.build_agent replaced); the authority list, the comparable objects and the national
 catalogue are stubbed; nothing is read from the machine, no network, no Azure, no agent framework.
 Run: python src/agents/tests/test_folio_bar.py
 """
@@ -24,8 +24,8 @@ sys.modules["azure.identity"].DefaultAzureCredential = lambda **kw: object()
 ts = types.ModuleType("trace_sources"); ts.SOURCES = {}; sys.modules["trace_sources"] = ts
 os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.json")   # never the machine's authority list
 os.environ.pop("FOLIO_WITHHOLD", None)
-sys.modules.pop("folio_tools", None); sys.modules.pop("folio_v0", None); sys.modules.pop("folio_agent", None)
-import folio_v0 as fv
+sys.modules.pop("folio_tools", None); sys.modules.pop("folio_core", None); sys.modules.pop("folio_agent", None)
+import folio_core as fv
 import folio_agent
 
 AUTH = [{"id": "MNAR-AUTH-0001", "preferred": "BOILLY Louis Léopold", "born": 1761, "died": 1845, "object_count": 3, "identifiers": {}},
@@ -99,7 +99,7 @@ check("rule 9: with an authority entry, its preferred form NOM Prénoms with the
       "suivie des dates de vie de l'entrée : « BOILLY Louis Léopold (1761-1845) »" in I
       and "garde l'auteur tel qu'écrit\n     dans la source, avec les dates de vie qu'elle porte (le registre d'inventaire), et n'ajoute ni dates ni identifiant" in I)
 
-# ---------------------------------------------------------------- the period, worked out in code (real national notices, read on POP 16 Oct 2026)
+# ---------------------------------------------------------------- the period, worked out in code (real national notices, read on POP)
 P = lambda d: (fv.period_from_date(d) or {}).get("fr")
 check("the period in the national catalogue's form, as real national notices write it: 1877 -> 4e quart 19e siècle (Joconde 00000075866), 1871 -> 3e quart (M0277000411), "
       "1792-1795 -> 4e quart 18e siècle (M0333000448), 1798-1801 -> two quarters « ; » (00000104905); « En 1807 » -> 1er quart 19e siècle (the note's Boilly)",

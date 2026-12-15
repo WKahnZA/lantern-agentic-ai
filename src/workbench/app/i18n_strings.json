@@ -1,0 +1,5278 @@
+{
+ "S": {
+  "app.title": {
+   "fr": "MNAR · Lantern · Espace de travail",
+   "en": "MNAR · Lantern · Workbench"
+  },
+  "app.sub": {
+   "fr": "Lantern · Espace de travail curatorial",
+   "en": "Lantern · Curatorial workbench"
+  },
+  "nav.queue": {
+   "fr": "File d'attente",
+   "en": "Queue"
+  },
+  "nav.logout": {
+   "fr": "Se déconnecter",
+   "en": "Sign out"
+  },
+  "user.norole": {
+   "fr": "aucun rôle",
+   "en": "no role"
+  },
+  "sim.badge": {
+   "fr": "connexion simulée",
+   "en": "simulated sign-in"
+  },
+  "sim.help": {
+   "fr": "Mode démonstration : l'identité du personnel est simulée ; les identités des assistants et des services sont réelles.",
+   "en": "Demonstration mode: staff identity is simulated; the assistants' and services' identities are real."
+  },
+  "welcome.eyebrow": {
+   "fr": "Musée National des Arts Réunis",
+   "en": "Musée National des Arts Réunis"
+  },
+  "welcome.title": {
+   "fr": "Espace de travail curatorial",
+   "en": "Curatorial workbench"
+  },
+  "welcome.text": {
+   "fr": "Réservé au personnel du musée. Les propositions des assistants sont examinées ici ; rien n'est publié sans la signature d'un conservateur.",
+   "en": "For museum staff. The assistants' proposals are reviewed here; nothing is published without a curator's signature."
+  },
+  "welcome.signin.entra": {
+   "fr": "Se connecter avec Microsoft Entra ID",
+   "en": "Sign in with Microsoft Entra ID"
+  },
+  "welcome.signin.persona": {
+   "fr": "Choisir un profil (connexion simulée)",
+   "en": "Choose a profile (simulated sign-in)"
+  },
+  "welcome.note": {
+   "fr": "Les assistants proposent, les conservateurs décident.",
+   "en": "The assistants propose, the curators decide."
+  },
+  "persona.eyebrow": {
+   "fr": "Démonstration",
+   "en": "Demonstration"
+  },
+  "persona.title": {
+   "fr": "Connexion simulée",
+   "en": "Simulated sign-in"
+  },
+  "persona.text": {
+   "fr": "L'identité du personnel est simulée dans cette démonstration ; les identités des assistants et des services, elles, sont réelles.",
+   "en": "Staff identity is simulated in this demonstration; the assistants' and services' identities are real."
+  },
+  "queue.title": {
+   "fr": "File d'attente",
+   "en": "Queue"
+  },
+  "queue.subtitle": {
+   "fr": "Les propositions des assistants, dans l'ordre où elles attendent une décision.",
+   "en": "The assistants' proposals, in the order they await a decision."
+  },
+  "queue.showing": {
+   "fr": "{a}–{b} sur {n}",
+   "en": "{a}–{b} of {n}"
+  },
+  "queue.readonly": {
+   "fr": "rien n'est modifié ici",
+   "en": "nothing is edited here"
+  },
+  "queue.empty": {
+   "fr": "Aucun objet ne correspond.",
+   "en": "No object matches."
+  },
+  "queue.langnote": {
+   "fr": "Les notices restent dans leur langue d'origine.",
+   "en": "Records are shown in their original language."
+  },
+  "kpi.objects": {
+   "fr": "objets",
+   "en": "objects"
+  },
+  "kpi.awaiting": {
+   "fr": "à relire",
+   "en": "awaiting review"
+  },
+  "kpi.imported": {
+   "fr": "importés",
+   "en": "imported"
+  },
+  "kpi.published": {
+   "fr": "publiés",
+   "en": "published"
+  },
+  "kpi.events": {
+   "fr": "événements au registre",
+   "en": "events in the register"
+  },
+  "filter.placeholder": {
+   "fr": "titre, auteur, numéro…",
+   "en": "title, author, number…"
+  },
+  "filter.all": {
+   "fr": "tous les états",
+   "en": "all states"
+  },
+  "filter.button": {
+   "fr": "Filtrer",
+   "en": "Filter"
+  },
+  "filter.clear": {
+   "fr": "Effacer",
+   "en": "Clear"
+  },
+  "table.inventory": {
+   "fr": "N° d'inventaire",
+   "en": "Inventory no."
+  },
+  "table.title": {
+   "fr": "Titre",
+   "en": "Title"
+  },
+  "table.author": {
+   "fr": "Auteur",
+   "en": "Author"
+  },
+  "table.date": {
+   "fr": "Datation",
+   "en": "Date"
+  },
+  "table.status": {
+   "fr": "État",
+   "en": "Status"
+  },
+  "table.rights": {
+   "fr": "Droits",
+   "en": "Rights"
+  },
+  "table.proposals": {
+   "fr": "Propositions",
+   "en": "Proposals"
+  },
+  "pager.prev": {
+   "fr": "Précédents",
+   "en": "Previous"
+  },
+  "pager.next": {
+   "fr": "Suivants",
+   "en": "Next"
+  },
+  "pager.page": {
+   "fr": "page {p} / {n}",
+   "en": "page {p} of {n}"
+  },
+  "tag.synthetic": {
+   "fr": "objet de test",
+   "en": "test object"
+  },
+  "provenance.watch": {
+   "fr": "Vigilance provenance",
+   "en": "Provenance watch"
+  },
+  "provenance.text": {
+   "fr": "l'historique de cet objet contient un terme qu'une personne doit lire avant toute publication :",
+   "en": "this object's history contains a term a person must read before any publication:"
+  },
+  "object.record": {
+   "fr": "La notice",
+   "en": "The record"
+  },
+  "object.anon": {
+   "fr": "Auteur non renseigné",
+   "en": "Author not recorded"
+  },
+  "object.holder": {
+   "fr": "Détenteur réel : {m} — notice adaptée pour la démonstration.",
+   "en": "Current holder: {m} — record adapted for the demonstration."
+  },
+  "object.proposals": {
+   "fr": "Propositions de l'assistant de catalogage",
+   "en": "Cataloguing assistant's proposals"
+  },
+  "object.noproposal": {
+   "fr": "Aucune proposition pour cet objet pour l'instant.",
+   "en": "No proposal for this object yet."
+  },
+  "proposal.seq": {
+   "fr": "proposition {n} sur {total}",
+   "en": "proposal {n} of {total}"
+  },
+  "proposal.gap": {
+   "fr": "introuvable dans les sources",
+   "en": "not found in any source"
+  },
+  "proposal.gap.note": {
+   "fr": "« Introuvable » veut dire introuvable : l'assistant ne propose que ce qu'une source donne ; une personne fournit le reste.",
+   "en": "\"Not found\" means exactly that: the assistant proposes only what a source gives; a person supplies the rest."
+  },
+  "proposal.cite": {
+   "fr": "d'après le catalogue national",
+   "en": "from the national catalogue"
+  },
+  "proposal.cite.chosen": {
+   "fr": "notice choisie par",
+   "en": "record chosen by"
+  },
+  "cand.title": {
+   "fr": "Laquelle de ces notices nationales est cet objet ? L'assistant ne devine pas ; votre choix est enregistré à votre nom et il repropose la date, la technique et les dimensions d'après cette notice, avec sa référence.",
+   "en": "Which of these national records is this object? The assistant does not guess; your choice is recorded in your name and it proposes the date, technique and dimensions again from that record, with its reference."
+  },
+  "cand.use": {
+   "fr": "C'est celle-ci",
+   "en": "Use this record"
+  },
+  "working.title": {
+   "fr": "Les assistants travaillent sur cet objet…",
+   "en": "The assistants are working on this object…"
+  },
+  "working.text": {
+   "fr": "demandé le {ts} par {who} — la nouvelle proposition apparaît ici sous une trentaine de secondes ; cette page se rafraîchit d'elle-même.",
+   "en": "asked {ts} by {who} — the new proposal appears here within about 30 seconds; this page refreshes itself."
+  },
+  "working.chosen": {
+   "fr": "· notice nationale {ref} choisie : l'assistant repropose la date, la technique et les dimensions d'après elle",
+   "en": "· national record {ref} chosen: the assistant proposes the date, technique and dimensions again from it"
+  },
+  "working.research": {
+   "fr": "Trace recherche la provenance…",
+   "en": "Trace is researching the provenance…"
+  },
+  "working.late": {
+   "fr": "Toujours en cours — actualisez plus tard.",
+   "en": "Still working — refresh later."
+  },
+  "cand.open": {
+   "fr": "voir la notice",
+   "en": "see the record"
+  },
+  "cand.notyours": {
+   "fr": "Le choix de la notice revient au conservateur ou à la conservatrice.",
+   "en": "Choosing the record is the curator's."
+  },
+  "done.cat_chosen": {
+   "fr": "Notice nationale choisie à votre nom — l'assistant repropose d'après elle sous une trentaine de secondes, sans actualiser.",
+   "en": "National record chosen in your name — the assistant proposes again from it within about 30 seconds, without refreshing."
+  },
+  "proposal.in_en": {
+   "fr": "en anglais",
+   "en": "in English"
+  },
+  "proposal.edit.seq": {
+   "fr": "proposition du {ts}",
+   "en": "proposal of {ts}"
+  },
+  "proposal.latest": {
+   "fr": "la plus récente — c'est celle-ci que vous décidez",
+   "en": "latest — this is the one you decide on"
+  },
+  "proposal.superseded": {
+   "fr": "remplacée par la proposition {by} — conservée pour l'historique",
+   "en": "superseded by proposal {by} — kept for the history"
+  },
+  "proposal.earlier": {
+   "fr": "Propositions précédentes ({n})",
+   "en": "Earlier proposals ({n})"
+  },
+  "proposal.human": {
+   "fr": "relecture humaine requise",
+   "en": "human review required"
+  },
+  "proposal.field": {
+   "fr": "Champ",
+   "en": "Field"
+  },
+  "proposal.current": {
+   "fr": "Actuel",
+   "en": "Current"
+  },
+  "proposal.proposed": {
+   "fr": "Proposé",
+   "en": "Proposed"
+  },
+  "proposal.confidence": {
+   "fr": "Confiance",
+   "en": "Confidence"
+  },
+  "proposal.why": {
+   "fr": "Pourquoi",
+   "en": "Why"
+  },
+  "proposal.flags": {
+   "fr": "Signalements :",
+   "en": "Flags:"
+  },
+  "act.approve": {
+   "fr": "Approuver",
+   "en": "Approve"
+  },
+  "act.edit": {
+   "fr": "Modifier puis approuver",
+   "en": "Edit, then approve"
+  },
+  "act.reject": {
+   "fr": "Rejeter",
+   "en": "Reject"
+  },
+  "act.confirm": {
+   "fr": "Confirmer",
+   "en": "Confirm"
+  },
+  "act.override": {
+   "fr": "Modifier la décision",
+   "en": "Override"
+  },
+  "act.soon": {
+   "fr": "Boutons inactifs dans cette version — la décision s'active avec la livraison d'octobre.",
+   "en": "Not active in this version — decision buttons are enabled in the October release."
+  },
+  "history.title": {
+   "fr": "Historique — le registre des événements",
+   "en": "History — the event register"
+  },
+  "history.note": {
+   "fr": "Chaque décision est un événement ; l'état courant est reconstruit à partir de cette liste.",
+   "en": "Every decision is an event; the current state is rebuilt from this list."
+  },
+  "footer.line1": {
+   "fr": "Musée National des Arts Réunis — démonstration",
+   "en": "Musée National des Arts Réunis — demonstration"
+  },
+  "footer.source": {
+   "fr": "Source : base Joconde, Ministère de la Culture, Licence Ouverte 2.0 (notices adaptées)",
+   "en": "Source: Joconde database, Ministère de la Culture, Licence Ouverte 2.0 (records adapted)"
+  },
+  "nav.proposals": {
+   "fr": "Propositions",
+   "en": "Proposals"
+  },
+  "nav.register": {
+   "fr": "Registre",
+   "en": "Register"
+  },
+  "view.table": {
+   "fr": "Tableau",
+   "en": "Table"
+  },
+  "view.cards": {
+   "fr": "Fiches",
+   "en": "Cards"
+  },
+  "theme.night": {
+   "fr": "Nuit",
+   "en": "Night"
+  },
+  "theme.day": {
+   "fr": "Jour",
+   "en": "Day"
+  },
+  "filter.rights.all": {
+   "fr": "tous les droits",
+   "en": "all rights"
+  },
+  "filter.any": {
+   "fr": "Tous",
+   "en": "All"
+  },
+  "filter.search": {
+   "fr": "Rechercher",
+   "en": "Search"
+  },
+  "filter.results": {
+   "fr": "{n} objet{s} pour « {q} »",
+   "en": "{n} object{s} for “{q}”"
+  },
+  "proposals.title": {
+   "fr": "Propositions",
+   "en": "Proposals"
+  },
+  "proposals.subtitle": {
+   "fr": "Les objets pour lesquels un assistant a écrit une proposition et attend votre décision.",
+   "en": "Objects where an assistant has written a proposal and awaits your decision."
+  },
+  "actor.system": {
+   "fr": "système",
+   "en": "system"
+  },
+  "actor.agent": {
+   "fr": "assistant",
+   "en": "assistant"
+  },
+  "actor.person": {
+   "fr": "personne",
+   "en": "person"
+  },
+  "image.credit": {
+   "fr": "Photographie : {m} — droits réservés ; copie de consultation interne (source : POP, Ministère de la Culture).",
+   "en": "Photograph: {m} — rights reserved; internal consultation copy (source: POP, Ministère de la Culture)."
+  },
+  "image.alt": {
+   "fr": "Photographie de l'objet",
+   "en": "Photograph of the object"
+  },
+  "rights.title": {
+   "fr": "Droits — décision de l'assistant Cachet",
+   "en": "Rights — Cachet's decision"
+  },
+  "rights.none": {
+   "fr": "Aucune décision pour l'instant : statut par défaut « non instruit » ; indice des données :",
+   "en": "No decision yet: default status “not cleared”; the data's hint:"
+  },
+  "rights.rule": {
+   "fr": "Règle appliquée",
+   "en": "Rule applied"
+  },
+  "rights.basis": {
+   "fr": "Sur la base de",
+   "en": "Based on"
+  },
+  "rights.text": {
+   "fr": "Notice (texte)",
+   "en": "Record (text)"
+  },
+  "rights.media": {
+   "fr": "Photographie",
+   "en": "Photograph"
+  },
+  "rights.human": {
+   "fr": "confirmation par le/la chargé·e des droits requise",
+   "en": "rights officer's confirmation required"
+  },
+  "rights.decided": {
+   "fr": "décidé par",
+   "en": "decided by"
+  },
+  "rights.statement": {
+   "fr": "Déclaration de droits",
+   "en": "Rights statement"
+  },
+  "rights.placed.own": {
+   "fr": "œuvre du musée placée hors les murs",
+   "en": "the museum's own work, held elsewhere"
+  },
+  "rights.placed.held": {
+   "fr": "placée hors les murs",
+   "en": "held elsewhere"
+  },
+  "rights.loan": {
+   "fr": "Prêt",
+   "en": "Loan"
+  },
+  "rights.loan.deposit": {
+   "fr": "prêt à un tiers : accord du propriétaire requis (Code du patrimoine L. 451-9 et s.)",
+   "en": "an onward loan needs the owner's agreement (Heritage Code L. 451-9 ff.)"
+  },
+  "rights.loan.placed": {
+   "fr": "décision du musée seul — l'œuvre doit d'abord être rappelée ; aucun accord de propriétaire",
+   "en": "the museum's own decision — the work must be recalled first; no owner's agreement"
+  },
+  "rights.loan.recall": {
+   "fr": "l'œuvre doit d'abord être rappelée",
+   "en": "the work must be recalled first"
+  },
+  "rights.loan.banned": {
+   "fr": "interdit — conditions de la donation",
+   "en": "forbidden — the donor's conditions"
+  },
+  "view.label": {
+   "fr": "Affichage",
+   "en": "View"
+  },
+  "nav.proposals.help": {
+   "fr": "propositions en attente d'une décision",
+   "en": "proposals awaiting a decision"
+  },
+  "register.title": {
+   "fr": "Registre des événements",
+   "en": "Event register"
+  },
+  "register.subtitle": {
+   "fr": "Les derniers événements de la collection, du plus récent au plus ancien. Rien n'est modifié ici : chaque décision s'ajoute.",
+   "en": "The collection's latest events, newest first. Nothing is edited here: every decision is appended."
+  },
+  "register.when": {
+   "fr": "Quand",
+   "en": "When"
+  },
+  "register.event": {
+   "fr": "Événement",
+   "en": "Event"
+  },
+  "register.object": {
+   "fr": "Objet",
+   "en": "Object"
+  },
+  "register.actor": {
+   "fr": "Acteur",
+   "en": "Actor"
+  },
+  "register.showing": {
+   "fr": "{n} derniers événements sur {total}",
+   "en": "latest {n} of {total} events"
+  },
+  "card.open": {
+   "fr": "Ouvrir la fiche",
+   "en": "Open the record"
+  },
+  "card.noauthor": {
+   "fr": "auteur non renseigné",
+   "en": "author not recorded"
+  },
+  "err.notfound": {
+   "fr": "Aucun objet sous cette référence.",
+   "en": "No object under this reference."
+  },
+  "lanes.title": {
+   "fr": "Ce qu'il reste à faire",
+   "en": "What happens next"
+  },
+  "lanes.none": {
+   "fr": "Aucune action humaine en attente pour cet objet.",
+   "en": "No human action is pending for this object."
+  },
+  "lanes.ready": {
+   "fr": "Les trois voies sont au vert : la notice est prête à publier — la séquence de publication la portera dans la copie publique dès qu'elle sera livrée.",
+   "en": "All three lanes are green: the record is ready to publish — the publishing sequence will carry it to the public copy once it is delivered."
+  },
+  "lanes.published": {
+   "fr": "Objet publié.",
+   "en": "Object published."
+  },
+  "lanes.withdrawn": {
+   "fr": "Objet retiré : plus aucune action.",
+   "en": "Object withdrawn: no further action."
+  },
+  "lane.cat.eyebrow": {
+   "fr": "Relecture — conservateur·rice",
+   "en": "Curator's review"
+  },
+  "lane.rights.eyebrow": {
+   "fr": "Confirmation — chargé·e des droits",
+   "en": "Rights officer's confirmation"
+  },
+  "lane.prov.eyebrow": {
+   "fr": "Contrôle de provenance — conservateur·rice",
+   "en": "Curator's provenance check"
+  },
+  "lane.cat": {
+   "fr": "Catalogage",
+   "en": "Cataloguing"
+  },
+  "lane.rights": {
+   "fr": "Droits et licences",
+   "en": "Rights and licences"
+  },
+  "lane.prov": {
+   "fr": "Provenance",
+   "en": "Provenance"
+  },
+  "lane.cat.who": {
+   "fr": "proposition de l'assistant Folio",
+   "en": "proposal by the Folio assistant"
+  },
+  "lane.rights.who": {
+   "fr": "décision de l'assistant Cachet",
+   "en": "decision by the Cachet assistant"
+  },
+  "lane.prov.who": {
+   "fr": "recherche par l'assistant Trace — et les termes de vigilance relevés à l'import",
+   "en": "research by the Trace assistant — and the watch terms found at import"
+  },
+  "lane.prov.none": {
+   "fr": "Aucun terme de vigilance dans l'historique importé. L'assistant Trace n'a pas encore recherché la provenance de cet objet.",
+   "en": "No watch term in the imported history. The Trace assistant has not researched this object's provenance yet."
+  },
+  "prov.title": {
+   "fr": "Recherche de provenance par Trace",
+   "en": "Provenance research by Trace"
+  },
+  "info.badge": {
+   "fr": "information pratique",
+   "en": "practical information"
+  },
+  "info.lane": {
+   "fr": "Cette fiche est une information pratique du musée (horaires, billets, accès…) : pas de proposition d'assistant — le texte est celui du service des publics ; vous le validez tel quel, puis il est publié et le guide des visiteurs y répond.",
+   "en": "This is one of the museum's practical-information entries (hours, tickets, access…): no assistant's proposal — the text is the visitor service's own; you validate it as written, then it is published and the visitor guide answers from it."
+  },
+  "info.valid_to": {
+   "fr": "valable jusqu'au",
+   "en": "valid until"
+  },
+  "info.expired": {
+   "fr": "expirée — le guide ne s'en sert plus",
+   "en": "expired — the guide no longer uses it"
+  },
+  "act.validate.info": {
+   "fr": "Valider l'information telle quelle",
+   "en": "Validate the information as written"
+  },
+  "err.not_info": {
+   "fr": "Cette fiche n'est pas une information pratique : elle se valide à partir d'une proposition.",
+   "en": "This record is not practical information: it is validated from a proposal."
+  },
+  "board.sec.information": {
+   "fr": "Informations pratiques",
+   "en": "Practical information"
+  },
+  "board.help.information": {
+   "fr": "Horaires, billets, accès… publiés par la même porte que les notices ; une information expirée sort d'elle-même des réponses du guide.",
+   "en": "Hours, tickets, access… published through the same gate as the records; an expired entry drops out of the guide's answers by itself."
+  },
+  "board.info.entries": {
+   "fr": "informations enregistrées",
+   "en": "entries registered"
+  },
+  "board.info.published": {
+   "fr": "publiées (le guide y répond)",
+   "en": "published (the guide answers from them)"
+  },
+  "board.info.awaiting": {
+   "fr": "à valider",
+   "en": "awaiting validation"
+  },
+  "board.info.expiring": {
+   "fr": "expirent sous 30 jours",
+   "en": "expire within 30 days"
+  },
+  "board.pool": {
+   "fr": "objets du jeu d'essai à réponses cachées (comptés à part)",
+   "en": "objects of the hidden-answer test set (counted apart)"
+  },
+  "prov.summary": {
+   "fr": "{n} maillon(s) · {g} lacune(s) · degré : {grade}",
+   "en": "{n} link(s) · {g} gap(s) · grade: {grade}"
+  },
+  "prov.grade": {
+   "fr": "Degré de la chaîne",
+   "en": "Grade of the chain"
+  },
+  "prov.grade.help": {
+   "fr": "le degré de la chaîne est celui de son maillon le plus faible : assuré (dossiers du musée), probable (notice nationale, citée), incomplet (une lacune)",
+   "en": "the chain's grade is its weakest link: assured (the museum's files), probable (the national record, cited), incomplete (a gap)"
+  },
+  "prov.chain": {
+   "fr": "La chaîne de propriété — un maillon par passage, avec sa phrase source",
+   "en": "The chain of ownership — one link per passage, with its source sentence"
+  },
+  "prov.nochain": {
+   "fr": "Aucun passage daté dans les dossiers du musée ni dans la notice nationale : la chaîne est vide, rien n'est inventé.",
+   "en": "No dated passage in the museum's files or the national record: the chain is empty, nothing is invented."
+  },
+  "prov.gaps": {
+   "fr": "Lacunes de plus de 25 ans entre deux maillons datés",
+   "en": "Gaps wider than 25 years between dated links"
+  },
+  "prov.gap.line": {
+   "fr": "{a} → {b} : {y} ans sans trace",
+   "en": "{a} → {b}: {y} years without a trace"
+  },
+  "prov.gap.making": {
+   "fr": "entre la création et le premier propriétaire connu",
+   "en": "between the making and the first known owner"
+  },
+  "prov.touches": {
+   "fr": "touche 1933–1945",
+   "en": "touches 1933–1945"
+  },
+  "prov.badge": {
+   "fr": "1933–1945 — une personne doit lire cette chaîne avant toute description publique",
+   "en": "1933–1945 — a person must read this chain before the object is described publicly"
+  },
+  "prov.watchterms": {
+   "fr": "termes de vigilance relevés :",
+   "en": "watch terms found:"
+  },
+  "prov.source.museum": {
+   "fr": "dossiers du musée",
+   "en": "museum's files"
+  },
+  "prov.source.national": {
+   "fr": "catalogue national",
+   "en": "national catalogue"
+  },
+  "prov.national": {
+   "fr": "Une notice du catalogue national correspond à cet objet",
+   "en": "One record in the national catalogue matches this object"
+  },
+  "prov.national.none": {
+   "fr": "Catalogue national : aucune notice de cet objet (recherche par titre, le nom de l'auteur départage)",
+   "en": "National catalogue: no record of this object (searched by title; the maker's name decides)"
+  },
+  "prov.unverified": {
+   "fr": "non vérifiée à l'extérieur — le catalogue national n'a pas pu être consulté cette fois",
+   "en": "unverified externally — the national catalogue could not be consulted this time"
+  },
+  "prov.consulted": {
+   "fr": "sources consultées",
+   "en": "sources consulted"
+  },
+  "prov.consulted.ok": {
+   "fr": "a répondu",
+   "en": "answered"
+  },
+  "prov.consulted.down": {
+   "fr": "n'a pas répondu — non consultée",
+   "en": "did not answer — not consulted"
+  },
+  "prov.consulted.skipped": {
+   "fr": "non interrogée cette fois — le temps prévu pour les sources ajoutées était écoulé",
+   "en": "not asked this time — the time allowed for added sources ran out"
+  },
+  "prov.consulted.nc": {
+   "fr": "non branchée dans cette démonstration",
+   "en": "not connected in this demonstration"
+  },
+  "prov.deferred": {
+   "fr": "Recherche différée",
+   "en": "Research deferred"
+  },
+  "prov.deferred.retry": {
+   "fr": "nouvelle tentative automatique le {at}",
+   "en": "retried automatically at {at}"
+  },
+  "prov.deferred.final": {
+   "fr": "la source n'a pas répondu depuis la première tentative — les relances automatiques sont épuisées ; une personne peut relancer la recherche.",
+   "en": "the source has not answered since the first attempt — the automatic retries are exhausted; a person may try the research again."
+  },
+  "prov.requested": {
+   "fr": "recherche relancée le",
+   "en": "research asked again on"
+  },
+  "prov.requested.wait": {
+   "fr": "— Trace répond sous quelques dizaines de secondes ; cette page se rafraîchit d'elle-même",
+   "en": "— Trace answers within tens of seconds; this page refreshes itself"
+  },
+  "prov.image": {
+   "fr": "la description de la photographie a servi à la recherche",
+   "en": "the photograph's description was used in the search"
+  },
+  "prov.history": {
+   "fr": "recherches précédentes",
+   "en": "earlier research"
+  },
+  "act.research.again": {
+   "fr": "Relancer la recherche",
+   "en": "Try the research again"
+  },
+  "act.research.note": {
+   "fr": "Trace cherche à nouveau ; la chaîne précédente reste dans l'historique.",
+   "en": "Trace searches again; the earlier chain stays in the history."
+  },
+  "act.research.reason": {
+   "fr": "motif (facultatif)",
+   "en": "reason (optional)"
+  },
+  "done.prov_research": {
+   "fr": "Recherche de provenance relancée à votre nom — la chaîne apparaît ici sous quelques dizaines de secondes, sans actualiser.",
+   "en": "Provenance research asked again in your name — the chain appears here within tens of seconds, without refreshing."
+  },
+  "board.researched": {
+   "fr": "objets dont la provenance a été recherchée par Trace",
+   "en": "objects whose provenance Trace has researched"
+  },
+  "board.with_national": {
+   "fr": "chaînes appuyées sur une notice du catalogue national",
+   "en": "chains backed by a national-catalogue record"
+  },
+  "board.deferred": {
+   "fr": "recherches en attente d'une source",
+   "en": "researches waiting on a source"
+  },
+  "board.source": {
+   "fr": "catalogue national : {ok} réponse(s) sur {n} consultation(s)",
+   "en": "national catalogue: {ok} answer(s) out of {n} consultation(s)"
+  },
+  "board.source.none": {
+   "fr": "catalogue national : pas encore consulté par Trace",
+   "en": "national catalogue: not yet consulted by Trace"
+  },
+  "board.source.outage": {
+   "fr": "dernière indisponibilité :",
+   "en": "last outage:"
+  },
+  "board.grades": {
+   "fr": "degrés des chaînes",
+   "en": "grades of the chains"
+  },
+  "lane.prov.flag": {
+   "fr": "L'historique contient un terme qu'une personne doit lire avant toute publication :",
+   "en": "The history contains a term a person must read before any publication:"
+  },
+  "lane.cat.none": {
+   "fr": "L'assistant de catalogage n'a pas encore fait de proposition pour cet objet.",
+   "en": "The cataloguing assistant has not proposed anything for this object yet."
+  },
+  "next.cat": {
+   "fr": "{role} — relire la proposition de l'assistant de catalogage, puis approuver, modifier ou rejeter.",
+   "en": "{role} — review the cataloguing assistant's proposal, then approve, edit or reject it."
+  },
+  "next.rights": {
+   "fr": "{role} — confirmer ou modifier la décision de droits « {s} ».",
+   "en": "{role} — confirm or override the rights decision “{s}”."
+  },
+  "next.rights.none": {
+   "fr": "{role} — instruire les droits : aucune décision pour l'instant.",
+   "en": "{role} — clear the rights: no decision yet."
+  },
+  "next.prov": {
+   "fr": "{role} — lire le signalement de provenance avant toute publication.",
+   "en": "{role} — read the provenance flag before any publication."
+  },
+  "next.soon": {
+   "fr": "Les boutons de décision s'activent avec la livraison d'octobre ; d'ici là, l'espace de travail montre ce qui attend qui.",
+   "en": "Decision buttons are enabled in the October release; until then the Workbench shows what is waiting for whom."
+  },
+  "rights.hintonly": {
+   "fr": "indice des données, pas encore une décision",
+   "en": "data hint, not yet a decision"
+  },
+  "rights.confirmed": {
+   "fr": "confirmé par",
+   "en": "confirmed by"
+  },
+  "rights.auto": {
+   "fr": "décision automatique — aucune confirmation requise (règle sans jugement)",
+   "en": "automatic decision — no confirmation needed (a rule without judgement)"
+  },
+  "chips.lanes": {
+   "fr": "En attente d'une personne",
+   "en": "Awaiting a person"
+  },
+  "lane.filter.cat": {
+   "fr": "Catalogage à relire",
+   "en": "Cataloguing to review"
+  },
+  "lane.filter.rights": {
+   "fr": "Droits à confirmer",
+   "en": "Rights to confirm"
+  },
+  "ui.working": {
+   "fr": "En cours…",
+   "en": "Working…"
+  },
+  "plan.req.title": {
+   "fr": "Enregistrer la demande de prêt pour ces œuvres",
+   "en": "Register the loan request for these works"
+  },
+  "plan.req.lead": {
+   "fr": "Une seule demande pour la sélection : chaque œuvre qui voyage la reçoit avec le dossier entier — les œuvres, les pièces à fournir et les coûts au tarif du musée, recalculés à l'enregistrement. Si vous avez saisi des valeurs agréées, cliquez d'abord sur « Recalculer ». Le directeur des collections décide œuvre par œuvre.",
+   "en": "One request for the selection: every work that travels receives it with the whole dossier — the works, the paperwork and the costs at the museum's tariff, recomputed when you register. If you typed agreed values, press “Recalculate” first. The head of collections decides work by work."
+  },
+  "plan.req.exhibition": {
+   "fr": "Exposition",
+   "en": "Exhibition"
+  },
+  "plan.req.missing": {
+   "fr": "{n} œuvre(s) sans valeur agréée : leur assurance n'est pas comptée dans le total.",
+   "en": "{n} work(s) without an agreed value: their insurance is not in the total."
+  },
+  "plan.req.button": {
+   "fr": "Enregistrer la demande — {n} œuvre(s) · {total} €",
+   "en": "Register the request — {n} work(s) · {total} €"
+  },
+  "plan.req.done": {
+   "fr": "Demande de prêt {id} enregistrée pour {n} œuvre(s) — total {total} € au tarif du musée. Elle attend la décision de la cheffe des collections, ci-dessous.",
+   "en": "Loan request {id} registered for {n} work(s) — total {total} € at the museum's tariff. It waits for the head of collections' decision, below."
+  },
+  "plan.req.err.none": {
+   "fr": "Aucune œuvre de cette sélection ne peut voyager : rien à demander.",
+   "en": "No work in this selection can travel: nothing to request."
+  },
+  "plan.loans.dossier": {
+   "fr": "dossier {id} · {n} œuvre(s) · total {total} €",
+   "en": "dossier {id} · {n} work(s) · total {total} €"
+  },
+  "loan.dossier.line": {
+   "fr": "Dossier {id} · {n} œuvre(s) · total {total} € (cette œuvre : {this} €)",
+   "en": "Dossier {id} · {n} work(s) · total {total} € (this work: {this} €)"
+  },
+  "loan.dossier.costs": {
+   "fr": "Cette œuvre : droit de prêt {fee} € · emballage et constat d'état {pack} € · transport et convoiement {ship} € · assurance {premium}",
+   "en": "This work: loan fee {fee} € · packing and condition report {pack} € · transport and courier {ship} € · insurance {premium}"
+  },
+  "loan.dossier.premium.none": {
+   "fr": "— (valeur agréée non saisie)",
+   "en": "— (agreed value not entered)"
+  },
+  "loan.dossier.works": {
+   "fr": "Les œuvres du dossier",
+   "en": "The works in the dossier"
+  },
+  "lane.filter.prov": {
+   "fr": "Provenance signalée",
+   "en": "Provenance flagged"
+  },
+  "lane.filter.info": {
+   "fr": "Informations pratiques à valider",
+   "en": "Practical information to validate"
+  },
+  "lane.filter.lic": {
+   "fr": "Licences en attente du/de la chargé·e des droits",
+   "en": "Licences waiting for the rights officer"
+  },
+  "lane.filter.loan": {
+   "fr": "Demandes de prêt à décider",
+   "en": "Loan requests to decide"
+  },
+  "lane.loan": {
+   "fr": "Prêts",
+   "en": "Loans"
+  },
+  "lane.loan.eyebrow": {
+   "fr": "Demandes de prêt de partenaires",
+   "en": "Partners' loan requests"
+  },
+  "lane.loan.who": {
+   "fr": "l'assistant Maquette dit si l'œuvre peut voyager ; la cheffe des collections (la conservatrice dans la démonstration) accepte ou refuse",
+   "en": "the Maquette assistant says whether the work can travel; the head of collections (the curator in the demonstration) agrees or declines"
+  },
+  "loan.none": {
+   "fr": "Aucune demande de prêt pour cette œuvre.",
+   "en": "No loan request for this work."
+  },
+  "loan.new": {
+   "fr": "+ Enregistrer une demande de prêt",
+   "en": "+ Register a loan request"
+  },
+  "loan.form.title": {
+   "fr": "Demande de prêt",
+   "en": "Loan request"
+  },
+  "loan.form.lead": {
+   "fr": "Saisissez la demande du partenaire. L'assistant dit tout de suite si l'œuvre peut voyager et à quelles conditions ; la cheffe des collections décide ; quand l'œuvre part, son statut passe « En prêt » et le guide le dit aux visiteurs.",
+   "en": "Type the partner's request. The assistant says at once whether the work can travel and on what conditions; the head of collections decides; when the work leaves, its status becomes \"On loan\" and the guide tells visitors."
+  },
+  "loan.f.borrower": {
+   "fr": "Institution emprunteuse",
+   "en": "Borrowing institution"
+  },
+  "loan.f.venue": {
+   "fr": "Lieu d'exposition (si différent)",
+   "en": "Venue (if different)"
+  },
+  "loan.f.city": {
+   "fr": "Ville",
+   "en": "City"
+  },
+  "loan.f.country": {
+   "fr": "Pays",
+   "en": "Country"
+  },
+  "loan.f.from": {
+   "fr": "Du (AAAA-MM-JJ)",
+   "en": "From (YYYY-MM-DD)"
+  },
+  "loan.f.until": {
+   "fr": "Jusqu'au (AAAA-MM-JJ)",
+   "en": "Until (YYYY-MM-DD)"
+  },
+  "loan.f.exhibition": {
+   "fr": "Exposition",
+   "en": "Exhibition"
+  },
+  "loan.f.purpose": {
+   "fr": "Précisions (facultatif)",
+   "en": "Details (optional)"
+  },
+  "loan.submit": {
+   "fr": "Enregistrer la demande",
+   "en": "Register the request"
+  },
+  "loan.writes": {
+   "fr": "L'avis de l'assistant s'affiche aussitôt sur la fiche de l'œuvre ; la cheffe des collections décide.",
+   "en": "The assistant's view appears at once on the work's page; the head of collections decides."
+  },
+  "loan.err.required": {
+   "fr": "L'institution emprunteuse et le pays sont obligatoires.",
+   "en": "The borrowing institution and the country are required."
+  },
+  "loan.feas": {
+   "fr": "Avis de l'assistant",
+   "en": "Assistant's view"
+  },
+  "loan.agreed": {
+   "fr": "Prêt accepté",
+   "en": "Loan agreed"
+  },
+  "loan.declined": {
+   "fr": "Prêt refusé",
+   "en": "Loan declined"
+  },
+  "loan.next": {
+   "fr": "Quand l'œuvre part : Statut de l'objet → En prêt (la notice reste publique et dit où elle est).",
+   "en": "When the work leaves: Object status → On loan (the record stays public and says where it is)."
+  },
+  "act.loan.agree": {
+   "fr": "Accepter le prêt",
+   "en": "Agree the loan"
+  },
+  "act.loan.decline": {
+   "fr": "Refuser",
+   "en": "Decline"
+  },
+  "done.loan_requested": {
+   "fr": "Demande de prêt enregistrée ; l'avis de l'assistant est affiché ci-dessous.",
+   "en": "Loan request registered; the assistant's view is shown below."
+  },
+  "done.loan_agreed": {
+   "fr": "Prêt accepté, avec l'avis de l'assistant tel que vous l'avez vu.",
+   "en": "Loan agreed, with the assistant's view as you saw it."
+  },
+  "done.loan_terms": {
+   "fr": "Conditions de la convention enregistrées : le tableau de bord et le rapport des licences les comptent.",
+   "en": "Agreement terms recorded: the board and the licensing report count them."
+  },
+  "loan.terms.title": {
+   "fr": "Convention",
+   "en": "Agreement"
+  },
+  "loan.terms.basis": {
+   "fr": "Base",
+   "en": "Basis"
+  },
+  "loan.terms.basis.fee": {
+   "fr": "Redevance de prêt",
+   "en": "Loan fee"
+  },
+  "loan.terms.basis.cost-recovery": {
+   "fr": "Remboursement des frais",
+   "en": "Cost recovery"
+  },
+  "loan.terms.basis.no-charge": {
+   "fr": "Prêt gracieux",
+   "en": "No charge"
+  },
+  "loan.terms.amount": {
+   "fr": "Montant (€, HT)",
+   "en": "Amount (€, excl. VAT)"
+  },
+  "loan.terms.partner": {
+   "fr": "Partenaire",
+   "en": "Partner"
+  },
+  "loan.terms.from": {
+   "fr": "Du",
+   "en": "From"
+  },
+  "loan.terms.to": {
+   "fr": "Au",
+   "en": "To"
+  },
+  "loan.terms.link": {
+   "fr": "Lien vers la convention signée",
+   "en": "Link to the signed agreement"
+  },
+  "loan.terms.agreement": {
+   "fr": "convention signée",
+   "en": "signed agreement"
+  },
+  "loan.terms.none": {
+   "fr": "Conditions financières non enregistrées : rien n'est compté pour ce prêt tant qu'elles ne le sont pas.",
+   "en": "Money terms not recorded yet: nothing is counted for this loan until they are."
+  },
+  "loan.terms.none.short": {
+   "fr": "non enregistrées",
+   "en": "not recorded yet"
+  },
+  "loan.terms.record": {
+   "fr": "Enregistrer les conditions de la convention",
+   "en": "Record the agreement's terms"
+  },
+  "loan.terms.change": {
+   "fr": "Modifier les conditions",
+   "en": "Change the terms"
+  },
+  "loan.terms.save": {
+   "fr": "Enregistrer",
+   "en": "Save"
+  },
+  "loan.terms.hint": {
+   "fr": "D'après la convention signée. Prêt gracieux : l'emprunteur règle lui-même transport, assurance et convoiement ; le montant est 0.",
+   "en": "From the signed agreement. No charge: the borrower pays transport, insurance and couriers itself; the amount is 0."
+  },
+  "loan.terms.err.basis": {
+   "fr": "Choisissez la base : redevance, remboursement des frais ou prêt gracieux.",
+   "en": "Choose the basis: fee, cost recovery or no charge."
+  },
+  "loan.terms.err.amount": {
+   "fr": "Un montant en euros, supérieur à zéro, deux décimales au plus (2500 ou 2500,50).",
+   "en": "An amount in euros, above zero, two decimals at most (2500 or 2500.50)."
+  },
+  "loan.terms.err.partner": {
+   "fr": "Indiquez le partenaire.",
+   "en": "Name the partner."
+  },
+  "loan.terms.err.period": {
+   "fr": "La période se termine avant de commencer.",
+   "en": "The period ends before it starts."
+  },
+  "loan.terms.err.link": {
+   "fr": "Le lien vers la convention signée : une adresse https (SharePoint, par exemple).",
+   "en": "The link to the signed agreement: an https address (SharePoint, for example)."
+  },
+  "loan.partnership": {
+   "fr": "Partenariat « {name} »",
+   "en": "Partnership “{name}”"
+  },
+  "done.loan_declined": {
+   "fr": "Prêt refusé, motif enregistré.",
+   "en": "Loan declined, the reason recorded."
+  },
+  "board.sec.partnerships": {
+   "fr": "Prêts et partenariats",
+   "en": "Loans and partnerships"
+  },
+  "board.partners.requests": {
+   "fr": "demandes de prêt reçues",
+   "en": "loan requests received"
+  },
+  "board.partners.waiting": {
+   "fr": "à décider",
+   "en": "to decide"
+  },
+  "board.partners.agreed": {
+   "fr": "acceptées",
+   "en": "agreed"
+  },
+  "board.partners.declined": {
+   "fr": "refusées",
+   "en": "declined"
+  },
+  "board.partners.feasible": {
+   "fr": "décidées avec un avis « prête » ou « sous conditions »",
+   "en": "decided with a \"ready\" or \"conditional\" view"
+  },
+  "board.partners.on_loan": {
+   "fr": "œuvres en prêt aujourd'hui",
+   "en": "works on loan today"
+  },
+  "board.partners.note": {
+   "fr": "Entre musées publics, le prêt se fait le plus souvent sans redevance, l'emprunteur prenant les frais en charge. L'argent compté ici est celui que les conventions enregistrent - redevances, frais remboursés, recettes de partenariat -, jamais une estimation.",
+   "en": "Between public museums a loan is mostly made without a fee, the borrower bearing the costs. The money counted here is what the agreements record - fees, costs recovered, partnership income - never an estimate."
+  },
+  "board.partners.money": {
+   "fr": "redevances et frais remboursés enregistrés (€)",
+   "en": "loan fees and costs recovered, recorded (€)"
+  },
+  "board.partners.money.none": {
+   "fr": "argent des prêts : suivi, rien d'enregistré",
+   "en": "money on loans: tracked, nothing recorded yet"
+  },
+  "board.partners.terms_missing": {
+   "fr": "prêts acceptés sans conditions enregistrées",
+   "en": "agreed loans with no terms recorded"
+  },
+  "board.partners.partnerships": {
+   "fr": "recettes des partenariats enregistrées (€, sur leur période)",
+   "en": "partnership income recorded (€, over their periods)"
+  },
+  "board.partners.partnerships.none": {
+   "fr": "partenariats : suivis, aucun enregistré",
+   "en": "partnerships: tracked, none recorded yet"
+  },
+  "lane.lic": {
+   "fr": "Licences",
+   "en": "Licences"
+  },
+  "lane.lic.eyebrow": {
+   "fr": "Demandes d'utilisation d'image",
+   "en": "Image-use requests"
+  },
+  "lane.lic.who": {
+   "fr": "l'assistant Cachet répond selon la politique du musée ; le/la chargé·e des droits signe les licences payantes",
+   "en": "the Cachet assistant answers by the museum's policy; the rights officer signs the fee-bearing licences"
+  },
+  "lic.licensable": {
+   "fr": "Image concédable : notice du domaine public et photographie libre — téléchargeable avec la mention du musée ; usages éditoriaux et commerciaux au barème.",
+   "en": "Licensable image: public-domain record and an open photograph — downloadable with the museum's credit; editorial and commercial uses at the rate card."
+  },
+  "lic.notlicensable": {
+   "fr": "Image non concédable en l'état (droits de l'œuvre ou de la photographie) — le texte de la notice reste libre.",
+   "en": "Image not licensable as it stands (the work's or the photograph's rights) — the record text stays free."
+  },
+  "lic.none": {
+   "fr": "Aucune demande de licence pour cet objet.",
+   "en": "No licence request for this object."
+  },
+  "lic.new": {
+   "fr": "+ Enregistrer une demande",
+   "en": "+ Register a request"
+  },
+  "lic.form.title": {
+   "fr": "Demande d'utilisation d'image",
+   "en": "Image-use request"
+  },
+  "lic.form.lead": {
+   "fr": "Saisissez la demande reçue (courriel du service des images). L'assistant répond selon la politique du musée dans la minute : accès ouvert délivré, projet de licence au barème à signer, renvoi vers l'ayant droit, ou attente d'un accord.",
+   "en": "Type the request as received (the image service's mailbox). The assistant answers by the museum's policy within the minute: open access issued, a rate-card draft to sign, a referral to the rights holder, or a wait for consent."
+  },
+  "lic.f.requester": {
+   "fr": "Demandeur",
+   "en": "Requester"
+  },
+  "lic.f.organisation": {
+   "fr": "Organisation (facultatif)",
+   "en": "Organisation (optional)"
+  },
+  "lic.f.use": {
+   "fr": "Usage",
+   "en": "Use"
+  },
+  "lic.f.format": {
+   "fr": "Format",
+   "en": "Format"
+  },
+  "lic.f.territory": {
+   "fr": "Territoire",
+   "en": "Territory"
+  },
+  "lic.f.duration": {
+   "fr": "Durée (mois)",
+   "en": "Duration (months)"
+  },
+  "lic.f.purpose": {
+   "fr": "Objet de la demande (facultatif)",
+   "en": "Purpose (optional)"
+  },
+  "lic.submit": {
+   "fr": "Enregistrer la demande",
+   "en": "Register the request"
+  },
+  "lic.writes": {
+   "fr": "L'assistant répond dans la minute sur la fiche de l'objet : licence délivrée, projet à signer, renvoi ou attente d'un accord.",
+   "en": "The assistant answers within the minute on the object page: licence issued, a draft to sign, a referral, or a wait for consent."
+  },
+  "lic.err.required": {
+   "fr": "Le demandeur, l'usage, le format et le territoire sont obligatoires.",
+   "en": "The requester, the use, the format and the territory are required."
+  },
+  "lic.err.state": {
+   "fr": "Cette demande n'est pas en attente d'une signature (déjà décidée, ou pas encore évaluée par l'assistant).",
+   "en": "This request is not waiting for a signature (already decided, or not yet assessed by the assistant)."
+  },
+  "lic.err.tier": {
+   "fr": "Seule une licence au barème se signe ici ; les autres cas attendent un accord ou renvoient vers l'ayant droit.",
+   "en": "Only a rate-card licence is signed here; the other cases wait for consent or refer to the rights holder."
+  },
+  "lic.assessed": {
+   "fr": "Réponse de l'assistant",
+   "en": "Assistant's answer"
+  },
+  "lic.awaiting": {
+   "fr": "en attente de la réponse de l'assistant (dans la minute)",
+   "en": "waiting for the assistant's answer (within the minute)"
+  },
+  "lic.fee": {
+   "fr": "Redevance",
+   "en": "Fee"
+  },
+  "lic.terms": {
+   "fr": "Termes",
+   "en": "Terms"
+  },
+  "lic.issued_rule": {
+   "fr": "Licence délivrée par l'assistant (accès ouvert)",
+   "en": "Licence issued by the assistant (open access)"
+  },
+  "lic.issued_person": {
+   "fr": "Licence signée",
+   "en": "Licence signed"
+  },
+  "lic.declined": {
+   "fr": "Demande refusée",
+   "en": "Request declined"
+  },
+  "lic.revoked": {
+   "fr": "révoquée",
+   "en": "revoked"
+  },
+  "act.lic.issue": {
+   "fr": "Signer la licence",
+   "en": "Sign the licence"
+  },
+  "act.lic.decline": {
+   "fr": "Refuser",
+   "en": "Decline"
+  },
+  "act.lic.decline_why": {
+   "fr": "Motif (obligatoire) : pourquoi, et à qui le demandeur doit s'adresser (l'ayant droit, le déposant, le photographe)",
+   "en": "Reason (required): why, and whom the requester should ask (the rights holder, the depositor, the photographer)"
+  },
+  "done.lic_requested": {
+   "fr": "Demande enregistrée. L'assistant répond dans la minute ; la réponse s'affiche ici sans actualiser.",
+   "en": "Request registered. The assistant answers within the minute; the answer shows here without refreshing."
+  },
+  "done.lic_issued": {
+   "fr": "Licence signée ; la redevance est comptée au tableau de bord.",
+   "en": "Licence signed; the fee is counted on the board."
+  },
+  "done.lic_declined": {
+   "fr": "Demande refusée, motif enregistré.",
+   "en": "Request declined, the reason recorded."
+  },
+  "board.licensing.licensable": {
+   "fr": "images concédables (notice du domaine public ET photographie libre)",
+   "en": "licensable images (public-domain record AND open photograph)"
+  },
+  "board.licensing.public": {
+   "fr": "dont publiées",
+   "en": "of which published"
+  },
+  "board.licensing.requests": {
+   "fr": "demandes reçues",
+   "en": "requests received"
+  },
+  "board.licensing.waiting": {
+   "fr": "en attente du/de la chargé·e des droits",
+   "en": "waiting for the rights officer"
+  },
+  "board.licensing.open": {
+   "fr": "licences d'accès ouvert délivrées par l'assistant",
+   "en": "open-access licences issued by the assistant"
+  },
+  "board.licensing.card": {
+   "fr": "licences au barème signées",
+   "en": "rate-card licences signed"
+  },
+  "board.licensing.declined": {
+   "fr": "refusées",
+   "en": "declined"
+  },
+  "board.licensing.fees": {
+   "fr": "€ de redevances au barème du musée (fictif, pour la démonstration)",
+   "en": "EUR in fees at the museum's rate card (fictional, for the demonstration)"
+  },
+  "board.licensing.hours.assistant": {
+   "fr": "de la demande à la licence délivrée par l'assistant (médiane de {n})",
+   "en": "from request to licence issued by the assistant (median of {n})"
+  },
+  "board.licensing.hours.assistant.none": {
+   "fr": "de la demande à la licence délivrée par l'assistant : aucune encore",
+   "en": "from request to licence issued by the assistant: none yet"
+  },
+  "board.licensing.hours.person": {
+   "fr": "de la demande à la licence signée par une personne (médiane de {n})",
+   "en": "from request to licence signed by a person (median of {n})"
+  },
+  "board.licensing.hours.person.none": {
+   "fr": "de la demande à la licence signée par une personne : aucune encore",
+   "en": "from request to licence signed by a person: none yet"
+  },
+  "board.licensing.revenue": {
+   "fr": "€ de revenus des licences — facturés / encaissés (hors TVA, fiches de test exclues)",
+   "en": "EUR of licence revenue — invoiced / received (excl. VAT, test records left out)"
+  },
+  "bl.what.licence-revenue": {
+   "fr": "Chaque facture de licence émise sur les œuvres de la collection (fiches de test exclues), avec son montant hors TVA, ce qui en est encaissé (hors TVA, au prorata) et où elle en est ; la tuile en est le total facturé / encaissé.",
+   "en": "Every licence invoice issued on the collection's works (test records left out), with its amount excluding VAT, what has been received of it (excluding VAT, pro rata) and where it stands; the tile is the total invoiced / received."
+  },
+  "bl.count.revenue": {
+   "fr": "{n} facture(s) ; la tuile en est le total facturé / encaissé, hors TVA.",
+   "en": "{n} invoice(s); the tile is their total invoiced / received, excluding VAT."
+  },
+  "bl.col.inv_no": {
+   "fr": "Facture",
+   "en": "Invoice"
+  },
+  "bl.col.inv_at": {
+   "fr": "Émise le",
+   "en": "Issued"
+  },
+  "bl.col.inv_net": {
+   "fr": "Montant HT",
+   "en": "Amount excl. VAT"
+  },
+  "bl.col.inv_received": {
+   "fr": "Encaissé HT",
+   "en": "Received excl. VAT"
+  },
+  "bl.col.inv_state": {
+   "fr": "État",
+   "en": "State"
+  },
+  "inv.title": {
+   "fr": "Facture",
+   "en": "Invoice"
+  },
+  "inv.summary": {
+   "fr": "{no} du {date} : {net} HT + TVA {rate} % {vat} = {total} TTC · échéance {due} · encaissé {paid} · reste dû {balance}",
+   "en": "{no} of {date}: {net} excl. VAT + VAT {rate} % {vat} = {total} incl. VAT · due {due} · received {paid} · still due {balance}"
+  },
+  "inv.open": {
+   "fr": "Ouvrir la facture",
+   "en": "Open the invoice"
+  },
+  "inv.none": {
+   "fr": "Licence payante sans facture (signée avant l'arrivée de la facturation, ou facture non écrite).",
+   "en": "Paid licence with no invoice (signed before invoicing was added, or its invoice was not written)."
+  },
+  "inv.vat.warn": {
+   "fr": "Avertissement interne — taux de TVA à confirmer par le service financier du musée : ne pas envoyer cette facture avant confirmation.",
+   "en": "Staff warning — the VAT rate is to be confirmed by the museum's finance office: do not send this invoice before it is confirmed."
+  },
+  "inv.test": {
+   "fr": "Objet de test : cette facture n'est pas comptée dans les revenus.",
+   "en": "Test object: this invoice is not counted in the revenue."
+  },
+  "act.lic.sign_invoice": {
+   "fr": "Signer la licence et facturer…",
+   "en": "Sign the licence and invoice…"
+  },
+  "act.inv.issue": {
+   "fr": "Émettre la facture…",
+   "en": "Issue the invoice…"
+  },
+  "pay.title": {
+   "fr": "Enregistrer un paiement",
+   "en": "Record a payment"
+  },
+  "pay.amount": {
+   "fr": "Montant reçu (€, TTC)",
+   "en": "Amount received (€, incl. VAT)"
+  },
+  "pay.date": {
+   "fr": "Date du paiement",
+   "en": "Payment date"
+  },
+  "pay.method": {
+   "fr": "Moyen de paiement",
+   "en": "Method"
+  },
+  "pay.reference": {
+   "fr": "Référence (facultatif)",
+   "en": "Reference (optional)"
+  },
+  "pay.row": {
+   "fr": "{amount} reçu le {date} ({method})",
+   "en": "{amount} received on {date} ({method})"
+  },
+  "pay.none": {
+   "fr": "Aucun paiement enregistré.",
+   "en": "No payment recorded."
+  },
+  "act.pay": {
+   "fr": "Enregistrer le paiement",
+   "en": "Record the payment"
+  },
+  "pay.once": {
+   "fr": "Un formulaire envoyé deux fois n'enregistre le paiement qu'une fois.",
+   "en": "A form posted twice records the payment once."
+  },
+  "done.lic_invoiced": {
+   "fr": "Licence signée et facture émise dans la même requête ; la redevance est comptée au tableau de bord, hors TVA.",
+   "en": "Licence signed and its invoice issued in the same request; the fee is counted on the board, excluding VAT."
+  },
+  "done.inv_issued": {
+   "fr": "Facture émise à votre nom, numérotée à la suite des précédentes.",
+   "en": "Invoice issued in your name, numbered after the previous ones."
+  },
+  "done.pay_recorded": {
+   "fr": "Paiement enregistré à votre nom.",
+   "en": "Payment recorded in your name."
+  },
+  "done.pay_once": {
+   "fr": "Ce paiement était déjà enregistré (formulaire envoyé deux fois) : il n'est compté qu'une fois.",
+   "en": "This payment was already recorded (the form was posted twice): it counts once."
+  },
+  "inv.err.required": {
+   "fr": "La raison sociale (ou le nom), l'adresse, le code postal et la ville du licencié sont obligatoires.",
+   "en": "The licensee's company (or name), address, postcode and city are required."
+  },
+  "inv.err.country": {
+   "fr": "Licencié hors de France : refusé pour l'instant — la facturation de la TVA sur les prestations à l'étranger n'est pas mise en place. Rien n'a été signé ni facturé.",
+   "en": "Licensee outside France: refused for now — invoicing VAT on services abroad is not set up. Nothing was signed or invoiced."
+  },
+  "inv.err.postcode": {
+   "fr": "Le code postal français compte cinq chiffres.",
+   "en": "A French postcode has five digits."
+  },
+  "inv.err.siren": {
+   "fr": "Le SIREN compte neuf chiffres (ou laissez le champ vide).",
+   "en": "A SIREN has nine digits (or leave the field empty)."
+  },
+  "inv.err.vat": {
+   "fr": "Le numéro de TVA français s'écrit FR, deux caractères, puis les neuf chiffres du SIREN (ou laissez le champ vide).",
+   "en": "A French VAT number reads FR, two characters, then the nine digits of the SIREN (or leave the field empty)."
+  },
+  "inv.err.settings": {
+   "fr": "Les conditions de facturation du barème sont introuvables : aucune licence payante ne peut être signée. Prévenez l'équipe informatique du musée : le barème manque à cette installation.",
+   "en": "The rate card's invoicing terms cannot be found: no paid licence can be signed. Tell the museum's IT team: the rate card is missing from this installation."
+  },
+  "inv.err.state": {
+   "fr": "Cette licence n'attend pas de facture (gratuite, révoquée ou déjà facturée).",
+   "en": "This licence is not waiting for an invoice (free, revoked or already invoiced)."
+  },
+  "inv.err.after_licence": {
+   "fr": "La licence est signée, mais sa facture n'a pas pu être écrite — émettez-la depuis la fiche (« Émettre la facture… ») :",
+   "en": "The licence is signed, but its invoice could not be written — issue it from the record (“Issue the invoice…”):"
+  },
+  "pay.err.amount": {
+   "fr": "Le montant doit être supérieur à zéro et ne pas dépasser le reste dû.",
+   "en": "The amount must be above zero and no more than what is still due."
+  },
+  "pay.err.date": {
+   "fr": "La date du paiement doit être une date (AAAA-MM-JJ) qui n'est pas dans le futur.",
+   "en": "The payment date must be a date (YYYY-MM-DD) that is not in the future."
+  },
+  "pay.err.state": {
+   "fr": "Ce paiement ne correspond à aucune facture de cette fiche (rechargez la page).",
+   "en": "This payment matches no invoice of this record (reload the page)."
+  },
+  "sign.title.sign": {
+   "fr": "Signer la licence et émettre la facture",
+   "en": "Sign the licence and issue the invoice"
+  },
+  "sign.title.invoice": {
+   "fr": "Émettre la facture de la licence",
+   "en": "Issue the licence's invoice"
+  },
+  "sign.lead.sign": {
+   "fr": "La licence est signée à votre nom et sa facture émise dans la même requête, numérotée à la suite des précédentes, en français avec l'anglais en regard. Les licences gratuites et d'accès ouvert ne sont pas facturées.",
+   "en": "The licence is signed in your name and its invoice issued in the same request, numbered after the previous ones, in French with English beside it. Free and open-access licences are not invoiced."
+  },
+  "sign.lead.invoice": {
+   "fr": "Licence payante signée sans facture : la facture est émise à votre nom, numérotée à la suite des précédentes ; la licence n'est pas modifiée. Recommandé pour les licences de démonstration signées avant l'arrivée de la facturation : les laisser telles quelles.",
+   "en": "A paid licence signed with no invoice: the invoice is issued in your name, numbered after the previous ones; the licence itself is not changed. Recommended for the demonstration licences signed before invoicing was added: leave them as they are."
+  },
+  "sign.request": {
+   "fr": "Demande",
+   "en": "Request"
+  },
+  "sign.amounts": {
+   "fr": "Montants de la facture",
+   "en": "Invoice amounts"
+  },
+  "sign.licensee": {
+   "fr": "Licencié — coordonnées de facturation",
+   "en": "Licensee — billing details"
+  },
+  "sign.f.name": {
+   "fr": "Raison sociale ou nom",
+   "en": "Company or name"
+  },
+  "sign.f.address": {
+   "fr": "Adresse",
+   "en": "Address"
+  },
+  "sign.f.postcode": {
+   "fr": "Code postal",
+   "en": "Postcode"
+  },
+  "sign.f.city": {
+   "fr": "Ville",
+   "en": "City"
+  },
+  "sign.f.country": {
+   "fr": "Pays",
+   "en": "Country"
+  },
+  "sign.f.siren": {
+   "fr": "SIREN (facultatif)",
+   "en": "SIREN (optional)"
+  },
+  "sign.f.vat_number": {
+   "fr": "N° de TVA intracommunautaire (facultatif)",
+   "en": "EU VAT number (optional)"
+  },
+  "sign.f.reference": {
+   "fr": "Référence du client ou bon de commande (facultatif)",
+   "en": "Customer reference or purchase order (optional)"
+  },
+  "sign.f.note": {
+   "fr": "Note (facultatif)",
+   "en": "Note (optional)"
+  },
+  "sign.country.only": {
+   "fr": "Pour l'instant, seul un licencié établi en France est facturé : la facturation de la TVA sur les prestations à l'étranger n'est pas mise en place.",
+   "en": "For now, only a licensee established in France is invoiced: invoicing VAT on services abroad is not set up."
+  },
+  "sign.notready": {
+   "fr": "Les conditions de facturation du barème sont introuvables : aucune licence payante ne peut être signée. Prévenez l'équipe informatique du musée : le barème manque à cette installation.",
+   "en": "The rate card's invoicing terms cannot be found: no paid licence can be signed. Tell the museum's IT team: the rate card is missing from this installation."
+  },
+  "act.sign_invoice": {
+   "fr": "Signer la licence et émettre la facture",
+   "en": "Sign the licence and issue the invoice"
+  },
+  "act.invoice_only": {
+   "fr": "Émettre la facture",
+   "en": "Issue the invoice"
+  },
+  "sign.back": {
+   "fr": "‹ Retour à la fiche",
+   "en": "‹ Back to the record"
+  },
+  "invp.title": {
+   "fr": "Facture",
+   "en": "Invoice"
+  },
+  "invp.no": {
+   "fr": "N°",
+   "en": "No."
+  },
+  "invp.issue_date": {
+   "fr": "Date d'émission",
+   "en": "Issue date"
+  },
+  "invp.service_date": {
+   "fr": "Date de la prestation",
+   "en": "Date of service"
+  },
+  "invp.due_date": {
+   "fr": "Date d'échéance",
+   "en": "Due date"
+  },
+  "invp.seller": {
+   "fr": "Émetteur",
+   "en": "Seller"
+  },
+  "invp.buyer": {
+   "fr": "Client",
+   "en": "Customer"
+  },
+  "invp.reference": {
+   "fr": "Référence client",
+   "en": "Customer reference"
+  },
+  "invp.vat_no": {
+   "fr": "N° de TVA",
+   "en": "VAT No."
+  },
+  "invp.designation": {
+   "fr": "Désignation",
+   "en": "Description"
+  },
+  "invp.qty": {
+   "fr": "Qté",
+   "en": "Qty"
+  },
+  "invp.unit": {
+   "fr": "Prix unitaire HT",
+   "en": "Unit price excl. VAT"
+  },
+  "invp.rate": {
+   "fr": "TVA",
+   "en": "VAT"
+  },
+  "invp.amount": {
+   "fr": "Montant HT",
+   "en": "Amount excl. VAT"
+  },
+  "invp.net": {
+   "fr": "Total HT",
+   "en": "Total excl. VAT"
+  },
+  "invp.vat": {
+   "fr": "TVA {rate} %",
+   "en": "VAT {rate} %"
+  },
+  "invp.total": {
+   "fr": "Total TTC",
+   "en": "Total incl. VAT"
+  },
+  "invp.nature": {
+   "fr": "Nature de l'opération : prestation de services",
+   "en": "Nature of the transaction: services"
+  },
+  "invp.terms": {
+   "fr": "Conditions et mentions",
+   "en": "Terms and notices"
+  },
+  "invp.bank": {
+   "fr": "Règlement par virement",
+   "en": "Payment by bank transfer"
+  },
+  "invp.holder": {
+   "fr": "Titulaire",
+   "en": "Account holder"
+  },
+  "invp.payments": {
+   "fr": "Paiements reçus",
+   "en": "Payments received"
+  },
+  "invp.balance": {
+   "fr": "Reste dû",
+   "en": "Still due"
+  },
+  "invp.print": {
+   "fr": "Pour imprimer : Ctrl+P (la page s'imprime sans le menu).",
+   "en": "To print: Ctrl+P (the page prints without the menu)."
+  },
+  "nav.newinfo": {
+   "fr": "+ Nouvelle information pratique",
+   "en": "+ New practical information"
+  },
+  "info.form.title": {
+   "fr": "Nouvelle information pratique",
+   "en": "New practical information"
+  },
+  "info.form.eyebrow": {
+   "fr": "Service des publics",
+   "en": "Visitor services"
+  },
+  "info.form.lead": {
+   "fr": "Horaires, billets, accès, accessibilité, services, règlement, visites, expositions, contact. Le texte est publié tel que vous l'écrivez, après validation ; le guide des visiteurs y répond dans la minute.",
+   "en": "Hours, tickets, access, accessibility, services, rules, visits, exhibitions, contact. The text is published as you write it, once validated; the visitor guide answers from it within the minute."
+  },
+  "info.f.category": {
+   "fr": "Catégorie",
+   "en": "Category"
+  },
+  "info.f.title": {
+   "fr": "Titre",
+   "en": "Title"
+  },
+  "info.f.text": {
+   "fr": "Texte",
+   "en": "Text"
+  },
+  "info.f.other": {
+   "fr": "Aussi en anglais (facultatif)",
+   "en": "Also in French (optional)"
+  },
+  "info.f.other.help": {
+   "fr": "Le guide traduit lui-même pour les visiteurs ; une version anglaise relue par vous vaut mieux quand vous l'avez.",
+   "en": "The guide translates for visitors itself; a French version you have checked is better when you have one."
+  },
+  "info.f.title_other": {
+   "fr": "Titre en anglais",
+   "en": "Title in French"
+  },
+  "info.f.text_other": {
+   "fr": "Texte en anglais",
+   "en": "Text in French"
+  },
+  "info.lang.only_fr": {
+   "fr": "",
+   "en": "This entry exists in French only — the French text is shown. The guide translates for visitors itself."
+  },
+  "info.lang.only_en": {
+   "fr": "Cette information n'existe qu'en anglais — le texte anglais est affiché. Le guide traduit lui-même pour les visiteurs.",
+   "en": ""
+  },
+  "info.f.title_en": {
+   "fr": "Titre (anglais)",
+   "en": "Title (English)"
+  },
+  "info.f.text_fr": {
+   "fr": "Texte en français",
+   "en": "Text in French"
+  },
+  "info.f.text_en": {
+   "fr": "Texte en anglais",
+   "en": "Text in English"
+  },
+  "info.f.validity": {
+   "fr": "Validité et lieu",
+   "en": "Validity and place"
+  },
+  "info.f.valid_from": {
+   "fr": "Valable à partir du (AAAA-MM-JJ)",
+   "en": "Valid from (YYYY-MM-DD)"
+  },
+  "info.f.valid_to": {
+   "fr": "Valable jusqu'au (AAAA-MM-JJ, vide = sans fin)",
+   "en": "Valid until (YYYY-MM-DD, empty = no end)"
+  },
+  "info.f.location": {
+   "fr": "Lieu (facultatif)",
+   "en": "Place (optional)"
+  },
+  "info.f.help": {
+   "fr": "Écrivez dans votre langue ; le guide répond aux visiteurs dans la leur. Les dates et conditions doivent être exactes : le guide les cite telles quelles.",
+   "en": "Write in your language; the guide answers visitors in theirs. Dates and conditions must be exact: the guide quotes them as written."
+  },
+  "info.submit": {
+   "fr": "Enregistrer l'information",
+   "en": "Save the information"
+  },
+  "info.writes": {
+   "fr": "Après l'enregistrement, vous validez le texte tel quel ; il est public dans la minute et le guide y répond.",
+   "en": "After saving, you validate the text as written; it is public within the minute and the guide answers from it."
+  },
+  "info.err.required": {
+   "fr": "La catégorie, le titre et le texte sont obligatoires.",
+   "en": "The category, the title and the text are required."
+  },
+  "info.err.date": {
+   "fr": "Les dates s'écrivent AAAA-MM-JJ.",
+   "en": "Dates are written YYYY-MM-DD."
+  },
+  "done.info_registered": {
+   "fr": "Information enregistrée. Validez-la ci-dessous : elle sera publique dans la minute et le guide y répondra.",
+   "en": "Information saved. Validate it below: it will be public within the minute and the guide will answer from it."
+  },
+  "intray.title": {
+   "fr": "Mes objets à traiter",
+   "en": "My in-tray"
+  },
+  "intray.subtitle": {
+   "fr": "Les objets qui attendent une décision de votre rôle. Rien n'est modifié ici : chaque décision s'ajoutera au registre.",
+   "en": "The objects waiting for a decision from your role. Nothing is edited here: every decision will be appended to the register."
+  },
+  "nav.intray.help": {
+   "fr": "objets en attente de votre décision",
+   "en": "objects awaiting your decision"
+  },
+  "punct.colon": {
+   "fr": " : ",
+   "en": ": "
+  },
+  "check.title": {
+   "fr": "Relecture de Loupe",
+   "en": "Loupe's check"
+  },
+  "check.clear": {
+   "fr": "rien à signaler — la proposition suit la notice",
+   "en": "nothing to flag — the proposal follows the record"
+  },
+  "check.minor": {
+   "fr": "remarques mineures",
+   "en": "minor remarks"
+  },
+  "check.needs_attention": {
+   "fr": "à regarder avant de valider",
+   "en": "look before you validate"
+  },
+  "check.none": {
+   "fr": "pas encore relue par Loupe",
+   "en": "not yet checked by Loupe"
+  },
+  "host.done": {
+   "fr": "les assistants ont répondu en {s} s",
+   "en": "the assistants answered in {s} s"
+  },
+  "hand.open": {
+   "fr": "Cataloguer à la main",
+   "en": "Catalogue by hand"
+  },
+  "hand.open.note": {
+   "fr": "Aucune proposition : la notice se fait à la main, d'après ce qui arrive avec l'objet.",
+   "en": "No proposal: the record is made by hand, from what arrives with the object."
+  },
+  "hand.title": {
+   "fr": "Cataloguer à la main — {t}",
+   "en": "Catalogue by hand — {t}"
+  },
+  "hand.eyebrow": {
+   "fr": "Objet sans notice",
+   "en": "Object with no record"
+  },
+  "hand.lead": {
+   "fr": "Remplissez les onze champs de la notice de base d'après ce qui arrive avec l'objet : la photographie, le numéro d'inventaire, les mesures et, s'il y en a une, son inscription au registre. Rien d'inventé : un champ qu'aucune source ne donne reste vide, avec sa raison.",
+   "en": "Fill the eleven fields of the basic catalogue record from what arrives with the object: the photograph, the inventory number, the measurements and, if there is one, its register entry. Nothing invented: a field no source gives stays empty, with its reason."
+  },
+  "hand.arrives": {
+   "fr": "Ce qui arrive avec l'objet",
+   "en": "What arrives with the object"
+  },
+  "hand.photo": {
+   "fr": "Photographie de l'objet — cliquer pour l'agrandir",
+   "en": "The object's photograph — click to enlarge"
+  },
+  "hand.gap": {
+   "fr": "Pas de source — pourquoi ?",
+   "en": "No source — why?"
+  },
+  "hand.signed": {
+   "fr": "Valider, c'est signer la notice en votre nom.",
+   "en": "Validating signs the record in your name."
+  },
+  "hand.err.empty": {
+   "fr": "Rien à valider : remplissez au moins un champ.",
+   "en": "Nothing to validate: fill at least one field."
+  },
+  "hand.bar.title": {
+   "fr": "La désignation que donne le registre, s'il y en a une (« Tableau : Portrait de … ») ; sinon la catégorie, puis ce que montre la photographie (« Tableau : portrait de fillette en pied »). Un titre seulement si le registre ou l'objet le porte.",
+   "en": "The designation the register entry gives, if there is one (« Tableau : Portrait de … »); otherwise the kind of object, then what the photograph shows (« Tableau : portrait de fillette en pied »). A proper title only if the register or the object carries one."
+  },
+  "hand.bar.author": {
+   "fr": "Dans la forme du musée, NOM Prénoms (dates de vie) : tel que le registre l'inscrit ; sinon le nom que donne une signature ou une marque, les dates seulement si le registre les donne ou si vous les connaissez ; sinon « anonyme ». Un style n'est pas une source.",
+   "en": "In the museum's form, NAME Forenames (life dates): as the register entry records it; otherwise the name a signature or mark gives, with the dates only if the entry gives them or you know them; otherwise « anonyme ». A style is not a source."
+  },
+  "hand.bar.date": {
+   "fr": "La date que donne le registre, normalisée (« En 1807 » → « 1807 »), ou une date écrite sur l'objet ; sinon vide, avec la raison (« non daté »).",
+   "en": "The date the register entry gives, normalised (« En 1807 » → « 1807 »), or a date written on the object; otherwise empty, with the reason (« non daté »)."
+  },
+  "hand.bar.technique": {
+   "fr": "Matériaux et techniques sous leur forme normalisée (« peinture à l'huile, toile ») : d'après le registre, sinon autant que la photographie les montre ; sinon vide, avec la raison.",
+   "en": "Materials and techniques in standard form (« peinture à l'huile, toile »): from the register entry, otherwise as far as the photograph shows them; otherwise empty, with the reason."
+  },
+  "hand.bar.dimensions": {
+   "fr": "La mesure prise à l'entrée, dans la forme du musée, avec son unité (« H. 65 ; L. 54,5 cm »). Jamais d'après la photographie.",
+   "en": "The measurement taken at intake, in the museum's form, with its unit (« H. 65 ; L. 54,5 cm »). Never from the photograph."
+  },
+  "hand.bar.period": {
+   "fr": "Le siècle, ou sa partie, qui découle de la date (« 1er quart 19e siècle ») ; sinon la période que donne le registre ; sinon vide, avec la raison (un style n'est pas une source).",
+   "en": "The century, or part of it, that follows from the date (« 1er quart 19e siècle »); otherwise the period the register entry gives; otherwise empty, with the reason (a style is not a source)."
+  },
+  "hand.bar.school": {
+   "fr": "L'école ou le pays, là où cela s'applique (peintures, dessins, estampes, la plupart des sculptures), d'après l'auteur ou une marque (« France ») ; sinon vide, avec la raison (« sans objet » pour une antiquité).",
+   "en": "The school or country, where it applies (paintings, drawings, prints, most sculpture), from the author or a mark (« France »); otherwise empty, with the reason (« sans objet » for an antiquity)."
+  },
+  "hand.bar.subject": {
+   "fr": "Ce qui est représenté, indexé comme le fait le catalogue national (« portrait (fillette, en pied, capeline) ; paysage ») ; rien de figuré : vide, avec la raison (« aucun décor figuré »).",
+   "en": "What is represented, indexed as the national catalogue does (« portrait (fillette, en pied, capeline) ; paysage »); nothing figured: empty, with the reason (« aucun décor figuré »)."
+  },
+  "hand.bar.inscription": {
+   "fr": "Chaque inscription, signature, marque ou étiquette que montre la photographie, transcrite telle qu'elle se lit, avec sa place (« signé et daté en bas à gauche : L.Boilly 1807 ») ; sinon « aucune inscription visible ».",
+   "en": "Every inscription, signature, mark or label the photograph shows, transcribed as it reads, with its place (« signé et daté en bas à gauche : L.Boilly 1807 »); otherwise « aucune inscription visible »."
+  },
+  "hand.bar.description": {
+   "fr": "Un court paragraphe sur ce qui se voit, trois à cinq phrases (40 à 80 mots environ) : sujet et composition, détails notables, état visible (manques, usures, restaurations). Ni interprétation ni historique.",
+   "en": "A short paragraph on what is visible, three to five sentences (about 40 to 80 words): subject and composition, notable details, visible condition (losses, wear, repairs). No interpretation, no history."
+  },
+  "hand.bar.keywords": {
+   "fr": "Cinq à huit mots-clés, séparés par des virgules : la catégorie, le sujet, la technique, la période, un motif.",
+   "en": "Five to eight keywords, separated by commas: the kind of object, the subject, the technique, the period, a motif."
+  },
+  "reg.title": {
+   "fr": "Registre d'inventaire — inscription de l'objet (archive)",
+   "en": "Inventory register — the object's entry (archive)"
+  },
+  "reg.note": {
+   "fr": "Telle qu'inscrite au registre : une source à côté de la photographie, pas la notice.",
+   "en": "As entered in the register: a source beside the photograph, not the record."
+  },
+  "done.cat_hand": {
+   "fr": "Notice cataloguée à la main et validée à votre nom.",
+   "en": "Record catalogued by hand and validated in your name."
+  },
+  "act.correct": {
+   "fr": "Corriger la notice",
+   "en": "Correct the record"
+  },
+  "act.correct.save": {
+   "fr": "Enregistrer la correction et valider",
+   "en": "Save the correction and validate"
+  },
+  "act.correct.lead": {
+   "fr": "La notice actuelle est pré-remplie. Une correction est une nouvelle décision signée : l'ancienne reste dans l'historique, la nouvelle fait foi.",
+   "en": "The current record is filled in. A correction is a new signed decision: the previous one stays in the history, the new one counts."
+  },
+  "act.correct.title": {
+   "fr": "Corriger la notice — {t}",
+   "en": "Correct the record — {t}"
+  },
+  "act.correct.pub": {
+   "fr": "Cet objet est publié : la correction relancera la séquence de publication et remplacera la copie publique.",
+   "en": "This object is published: the correction will re-run the publishing sequence and replace the public copy."
+  },
+  "act.again.rights": {
+   "fr": "Décider à nouveau",
+   "en": "Decide again"
+  },
+  "act.again.prov": {
+   "fr": "Relire à nouveau",
+   "en": "Review again"
+  },
+  "act.again.note": {
+   "fr": "Une nouvelle décision remplace la précédente ; les deux restent dans l'historique.",
+   "en": "A new decision supersedes the previous one; both stay in the history."
+  },
+  "cat.corrected": {
+   "fr": "corrigée le",
+   "en": "corrected on"
+  },
+  "nav.boards": {
+   "fr": "Tableaux de bord",
+   "en": "Dashboards"
+  },
+  "nav.plan": {
+   "fr": "Expositions et prêts",
+   "en": "Exhibitions and loans"
+  },
+  "plan.title": {
+   "fr": "Préparer une exposition ou répondre à une demande de prêt",
+   "en": "Plan an exhibition or answer a loan request"
+  },
+  "plan.eyebrow": {
+   "fr": "Maquette — assistant de programmation (il lit et recommande ; il n'écrit jamais)",
+   "en": "Maquette — the exhibition-planning assistant (it reads and recommends; it never writes)"
+  },
+  "plan.lead": {
+   "fr": "Un thème ou la demande d'un partenaire : l'assistant rapproche les œuvres qui vont ensemble et dit, pour chacune, si elle peut voyager — droits, provenance, dépôt, statut, destination, matière. Il ne réserve rien, n'écrit rien : la liste part dans le vrai processus de prêt.",
+   "en": "A theme or a partner's request: the assistant brings together the works that belong together and says, for each one, whether it can travel — rights, provenance, deposit, status, destination, material. It books nothing and writes nothing: the list goes into the real loan process."
+  },
+  "plan.f.theme": {
+   "fr": "Thème ou demande (mots, artiste, école, technique, année…)",
+   "en": "Theme or request (words, artist, school, technique, year…)"
+  },
+  "plan.period.theme": {
+   "fr": "Période cherchée : {a}–{b} (l'année tapée dans le thème ; les cases Période l'emportent).",
+   "en": "Period searched: {a}–{b} (from the year in the theme; the Period boxes take precedence)."
+  },
+  "plan.f.destination": {
+   "fr": "Destination (pays ou « UE »)",
+   "en": "Destination (country or \"EU\")"
+  },
+  "plan.f.domain": {
+   "fr": "Domaine (facultatif)",
+   "en": "Domain (optional)"
+  },
+  "plan.f.years": {
+   "fr": "Période (années, facultatif)",
+   "en": "Period (years, optional)"
+  },
+  "plan.f.k": {
+   "fr": "Nombre d'œuvres",
+   "en": "Number of works"
+  },
+  "plan.submit": {
+   "fr": "Proposer une liste",
+   "en": "Propose a shortlist"
+  },
+  "plan.csv": {
+   "fr": "Exporter (CSV)",
+   "en": "Export (CSV)"
+  },
+  "plan.empty": {
+   "fr": "Aucune œuvre ne correspond : élargissez le thème ou retirez un filtre.",
+   "en": "No work matches: widen the theme or drop a filter."
+  },
+  "plan.why": {
+   "fr": "Pourquoi elle est là",
+   "en": "Why it is here"
+  },
+  "plan.feas": {
+   "fr": "Peut-elle voyager ?",
+   "en": "Can it travel?"
+  },
+  "plan.summary": {
+   "fr": "{total} œuvres proposées · {go} prêtes sous réserve de l'état · {cond} sous conditions · {no} non — part faisable {share} %",
+   "en": "{total} works proposed · {go} ready subject to condition · {cond} conditional · {no} no — feasible share {share} %"
+  },
+  "plan.note": {
+   "fr": "« Sous réserve de l'état » : la démonstration n'a pas de système de gestion des collections ; le rapport de condition reste à établir pour chaque œuvre. L'assistant lit les décisions des autres assistants et des personnes ; il n'invente rien et n'engage rien.",
+   "en": "\"Subject to condition\": the demonstration has no collection management system; a condition report remains to be made for each work. The assistant reads the other assistants' and the people's decisions; it invents nothing and commits nothing."
+  },
+  "plan.flag.GO": {
+   "fr": "prête (sous réserve de l'état)",
+   "en": "ready (subject to condition)"
+  },
+  "plan.flag.CONDITIONAL": {
+   "fr": "sous conditions",
+   "en": "conditional"
+  },
+  "plan.flag.NO": {
+   "fr": "non",
+   "en": "no"
+  },
+  "plan.next.title": {
+   "fr": "Et ensuite — le dossier de prêt",
+   "en": "What happens next — the loan dossier"
+  },
+  "plan.next.lead": {
+   "fr": "Pour chaque œuvre retenue : les démarches que ses conditions appellent, et ce que le prêt coûterait au tarif du musée. L'assistant ne donne jamais de valeur à une œuvre : le conservateur saisit la valeur agréée, l'assistant calcule la prime au taux du musée.",
+   "en": "For each work kept: the paperwork its conditions call for, and what the loan would cost at the museum's own tariff. The assistant never values a work: the curator types the agreed value, the assistant computes the premium at the museum's rate."
+  },
+  "plan.next.work": {
+   "fr": "Œuvre",
+   "en": "Work"
+  },
+  "plan.next.cat": {
+   "fr": "Catégorie",
+   "en": "Category"
+  },
+  "plan.next.paper": {
+   "fr": "Démarches",
+   "en": "Paperwork"
+  },
+  "plan.next.fee": {
+   "fr": "Redevance",
+   "en": "Fee"
+  },
+  "plan.next.pack": {
+   "fr": "Emballage + constat d'état",
+   "en": "Packing + condition report"
+  },
+  "plan.next.ship": {
+   "fr": "Transport + convoyeur (part)",
+   "en": "Shipment + courier (share)"
+  },
+  "plan.next.value": {
+   "fr": "Valeur agréée (€)",
+   "en": "Agreed value (€)"
+  },
+  "plan.next.premium": {
+   "fr": "Prime d'assurance (est.)",
+   "en": "Insurance premium (est.)"
+  },
+  "plan.next.total": {
+   "fr": "Total",
+   "en": "Total"
+  },
+  "plan.next.totals": {
+   "fr": "Total du dossier",
+   "en": "Dossier total"
+  },
+  "plan.next.recalc": {
+   "fr": "Recalculer avec ces valeurs",
+   "en": "Recalculate with these values"
+  },
+  "plan.next.csv": {
+   "fr": "Exporter le dossier (CSV)",
+   "en": "Export the dossier (CSV)"
+  },
+  "plan.next.register": {
+   "fr": "Enregistrer la demande de prêt",
+   "en": "Register the loan request"
+  },
+  "plan.next.notravel": {
+   "fr": "ne voyage pas",
+   "en": "does not travel"
+  },
+  "plan.next.missing": {
+   "fr": "{n} valeur(s) agréée(s) à saisir — le total exclut l'assurance de ces œuvres.",
+   "en": "{n} agreed value(s) to type — the total leaves out the insurance of those works."
+  },
+  "plan.next.rate": {
+   "fr": "Prime estimée à {rate} % de la valeur agréée, clou à clou, pour la durée du prêt — hypothèse du musée ; l'assureur cote. Transport et convoyeurs partagés entre les {n} œuvres qui voyagent ({zone}).",
+   "en": "Premium estimated at {rate} % of the agreed value, nail to nail, for the loan period — the museum's assumption; the insurer quotes. Shipment and couriers shared across the {n} works that travel ({zone})."
+  },
+  "plan.next.tariff": {
+   "fr": "Tarif : {version}",
+   "en": "Tariff: {version}"
+  },
+  "plan.zone.eu": {
+   "fr": "Union européenne",
+   "en": "European Union"
+  },
+  "plan.zone.outside_eu": {
+   "fr": "hors Union européenne",
+   "en": "outside the European Union"
+  },
+  "plan.cat.painting": {
+   "fr": "peinture",
+   "en": "painting"
+  },
+  "plan.cat.sculpture": {
+   "fr": "sculpture",
+   "en": "sculpture"
+  },
+  "plan.cat.paper": {
+   "fr": "œuvre sur papier / textile",
+   "en": "work on paper / textile"
+  },
+  "plan.cat.other": {
+   "fr": "autre",
+   "en": "other"
+  },
+  "plan.loans.title": {
+   "fr": "Les prêts aujourd'hui",
+   "en": "Loans today"
+  },
+  "plan.loans.lead": {
+   "fr": "Les demandes des partenaires et où en sont les œuvres. La demande se saisit sur la fiche de l'œuvre (+ Enregistrer une demande de prêt) ou depuis le dossier ci-dessus ; la cheffe des collections décide sur la fiche.",
+   "en": "The partners' requests and where the works stand. A request is registered on the work's page (+ Register a loan request) or from the dossier above; the head of collections decides on the page."
+  },
+  "plan.loans.waiting": {
+   "fr": "Demandes à décider",
+   "en": "Requests to decide"
+  },
+  "plan.loans.agreed": {
+   "fr": "Prêts accordés, départ à venir",
+   "en": "Loans agreed, departure to come"
+  },
+  "plan.loans.out": {
+   "fr": "Œuvres actuellement en prêt",
+   "en": "Works out on loan today"
+  },
+  "plan.loans.declined": {
+   "fr": "refusée(s)",
+   "en": "declined"
+  },
+  "plan.loans.none": {
+   "fr": "aucune",
+   "en": "none"
+  },
+  "plan.loans.view": {
+   "fr": "Avis de l'assistant",
+   "en": "Assistant's view"
+  },
+  "plan.loans.decide": {
+   "fr": "Décider sur la fiche",
+   "en": "Decide on the page"
+  },
+  "plan.loans.until": {
+   "fr": "jusqu'au",
+   "en": "until"
+  },
+  "plan.loans.from": {
+   "fr": "du",
+   "en": "from"
+  },
+  "board.title": {
+   "fr": "Tableaux de bord",
+   "en": "Dashboards"
+  },
+  "board.museum": {
+   "fr": "Vue du musée",
+   "en": "Museum view"
+  },
+  "board.help.collection": {
+   "fr": "Où en est la numérisation : combien d'objets ont une notice validée par un conservateur, combien sont visibles du public.",
+   "en": "Where digitisation stands: how many objects have a record validated by a curator, and how many the public can see."
+  },
+  "board.help.cataloguing": {
+   "fr": "Le travail des assistants et des conservateurs : propositions, décisions, part acceptée, délai entre la proposition et la validation.",
+   "en": "The assistants' and curators' work: proposals, decisions, the share accepted, and how long a proposal waits for a validation."
+  },
+  "board.help.rights": {
+   "fr": "Qui a le droit de publier quoi : le droit d'auteur décide de ce qui peut être publié, les dépôts sont crédités à leur propriétaire et ne voyagent qu'avec son accord, les indéterminés attendent un jugement, les décisions prises par une personne.",
+   "en": "Who may publish what: copyright decides what may be published, deposits are credited to their owners and travel only with the owner's agreement, undetermined cases wait for a person's judgement, and decisions a person made or confirmed."
+  },
+  "board.help.provenance": {
+   "fr": "La recherche de provenance : part de la collection passée au crible, signalements à lire, lus, et ceux qui bloquent une publication ; puis ce que l'assistant Trace a recherché et si le catalogue national répond.",
+   "en": "Provenance research: the share of the collection screened, flags waiting to be read, read, and those blocking a publication; then what the Trace assistant has researched and whether the national catalogue answers."
+  },
+  "board.help.assistants": {
+   "fr": "Chaque fois qu'un objet est enregistré, les assistants répondent : combien de fois, en combien de secondes, et ce que Loupe en a dit.",
+   "en": "Each time an object is saved the assistants answer: how many times, in how many seconds, and what Loupe made of it."
+  },
+  "board.help.ledger": {
+   "fr": "Le registre est la mémoire de tout : chaque écriture porte son auteur — une personne, un assistant ou la séquence de publication.",
+   "en": "The register remembers everything: every entry names its author — a person, an assistant or the publishing sequence."
+  },
+  "board.help.publishing": {
+   "fr": "Seule la séquence de publication écrit dans l'index public ; elle retire la copie dès qu'une décision la bloque.",
+   "en": "Only the publishing sequence writes to the public index; it removes a copy as soon as a decision blocks it."
+  },
+  "board.operator": {
+   "fr": "Vue de l'exploitant",
+   "en": "Operator view"
+  },
+  "board.lead.museum": {
+   "fr": "Vos propres mesures — numérisation, catalogage, droits, provenance, visiteurs, licences — calculées à partir du registre, à l'instant.",
+   "en": "Your own measures — digitisation, cataloguing, rights, provenance, visitors, licensing — computed from the register, as of now."
+  },
+  "board.lead.operator": {
+   "fr": "Ce que fait la plateforme : les assistants, le registre, la publication. Latence des requêtes, erreurs et jetons consommés vivent dans le classeur Application Insights.",
+   "en": "What the platform is doing: the assistants, the register, publication. Request latency, errors and tokens against quota live in the Application Insights workbook."
+  },
+  "board.sec.collection": {
+   "fr": "Numérisation de la collection",
+   "en": "Collection digitisation"
+  },
+  "board.sec.cataloguing": {
+   "fr": "Catalogage",
+   "en": "Cataloguing"
+  },
+  "board.sec.rights": {
+   "fr": "Droits et licences",
+   "en": "Rights and licences"
+  },
+  "board.sec.provenance": {
+   "fr": "Provenance",
+   "en": "Provenance"
+  },
+  "board.sec.visitors": {
+   "fr": "Visiteurs",
+   "en": "Visitors"
+  },
+  "board.sec.licensing": {
+   "fr": "Licences",
+   "en": "Licensing"
+  },
+  "board.sec.assistants": {
+   "fr": "Les assistants",
+   "en": "The assistants"
+  },
+  "board.sec.ledger": {
+   "fr": "Le registre",
+   "en": "The register"
+  },
+  "board.sec.publishing": {
+   "fr": "Publication",
+   "en": "Publication"
+  },
+  "board.sec.platform": {
+   "fr": "Santé de la plateforme",
+   "en": "Platform health"
+  },
+  "board.objects": {
+   "fr": "objets dans la collection",
+   "en": "objects in the collection"
+  },
+  "board.catalogued": {
+   "fr": "notices validées par un conservateur",
+   "en": "records validated by a curator"
+  },
+  "board.published": {
+   "fr": "objets publiés — visibles du public",
+   "en": "objects published — visible to the public"
+  },
+  "board.pubcopies": {
+   "fr": "copies publiques écrites",
+   "en": "public copies written"
+  },
+  "board.objects.ledger": {
+   "fr": "objets ayant au moins une écriture",
+   "en": "objects with at least one entry"
+  },
+  "board.visible": {
+   "fr": "de la collection visible du public",
+   "en": "of the collection visible to the public"
+  },
+  "board.awaiting": {
+   "fr": "propositions en attente d'un conservateur",
+   "en": "proposals waiting for a curator"
+  },
+  "board.not_started": {
+   "fr": "sans proposition",
+   "en": "no proposal yet"
+  },
+  "board.gone": {
+   "fr": "sortis des collections",
+   "en": "left the collection"
+  },
+  "board.proposals": {
+   "fr": "propositions faites par les assistants",
+   "en": "proposals made by the assistants"
+  },
+  "board.decided": {
+   "fr": "décisions prises par des conservateurs",
+   "en": "decisions taken by curators"
+  },
+  "board.acceptance": {
+   "fr": "des propositions acceptées, telles quelles ou après modification",
+   "en": "of proposals accepted, as is or after edits"
+  },
+  "board.returned": {
+   "fr": "propositions renvoyées à l'assistant",
+   "en": "proposals sent back to the assistant"
+  },
+  "board.ttv": {
+   "fr": "délai habituel entre la proposition et la validation (médiane de {n})",
+   "en": "usual wait from proposal to validation (median of {n})"
+  },
+  "board.ttv.none": {
+   "fr": "délai proposition → validation : pas encore mesuré",
+   "en": "time from proposal to validation: not measured yet"
+  },
+  "board.deposits.title": {
+   "fr": "Dépôts reçus",
+   "en": "Deposits received"
+  },
+  "board.deposits": {
+   "fr": "vous les détenez sans en être propriétaire ; la page publique crédite le propriétaire ; un prêt suppose son accord",
+   "en": "held, not owned; the public page credits the owner; a loan needs the owner's agreement"
+  },
+  "board.placed.title": {
+   "fr": "Œuvres placées hors les murs",
+   "en": "Works placed elsewhere"
+  },
+  "board.placed": {
+   "fr": "propriété du musée, déposées dans une autre institution ; rappelées avant tout prêt",
+   "en": "the museum's own, held at another institution; recalled before any loan"
+  },
+  "board.judgement.title": {
+   "fr": "En attente de jugement",
+   "en": "Awaiting judgement"
+  },
+  "board.judgement": {
+   "fr": "des objets attendent le jugement d'une personne (indéterminés)",
+   "en": "of objects wait for a person's judgement (undetermined)"
+  },
+  "board.confirmed.title": {
+   "fr": "Décisions signées",
+   "en": "Signed decisions"
+  },
+  "board.confirmed": {
+   "fr": "décisions de droits prises ou confirmées par une personne",
+   "en": "rights decisions a person made or confirmed"
+  },
+  "board.screened": {
+   "fr": "de la collection passée au crible de provenance",
+   "en": "of the collection screened for provenance"
+  },
+  "board.flagged": {
+   "fr": "signalements de provenance à lire",
+   "en": "provenance flags waiting to be read"
+  },
+  "board.read": {
+   "fr": "signalements lus par un conservateur",
+   "en": "flags read by a curator"
+  },
+  "board.blocking": {
+   "fr": "signalements qui bloquent une publication",
+   "en": "flags blocking a publication"
+  },
+  "board.visitors.none": {
+   "fr": "Le guide des visiteurs n'est pas encore en service (douze langues prévues). Cette case se remplira de ses questions, de la part résolue sans passer par le personnel et, si vous le décidez, d'une note des visiteurs.",
+   "en": "The visitor guide is not in service yet (twelve languages planned). This box will fill with its questions, the share resolved without staff, and — if you choose — a visitor rating."
+  },
+  "board.visitors.live": {
+   "fr": "Le guide des visiteurs est en service depuis le {since} — douze langues, la copie publique seulement. Il répond aux visiteurs sans passer par le personnel et se refuse à tout ce qui n'est pas dans ses notices.",
+   "en": "The visitor guide has been in service since {since} — twelve languages, the public copy only. It answers visitors without staff and declines anything its records do not hold."
+  },
+  "board.visitors.where": {
+   "fr": "Ses questions, la part résolue sans le personnel et l'avis des visiteurs sont comptés dans la vue de l'exploitant (le guide écrit son journal là) ; ils rejoignent ce tableau dès que le rôle de lecture est accordé.",
+   "en": "Its questions, the share answered without staff and the visitors' ratings are counted in the operator view (the guide writes its log there); they join this board as soon as the reading role is granted."
+  },
+  "board.visitors.open": {
+   "fr": "Ouvrir le guide",
+   "en": "Open the guide"
+  },
+  "board.visitors.answered": {
+   "fr": "questions auxquelles le guide a répondu ({days} derniers jours)",
+   "en": "questions the guide answered (last {days} days)"
+  },
+  "board.visitors.answered_pct": {
+   "fr": "des questions réglées par le guide seul, le reste confié à l'accueil",
+   "en": "of questions settled by the guide alone, the rest handed to the front desk"
+  },
+  "board.visitors.languages": {
+   "fr": "langues dans lesquelles les visiteurs ont écrit",
+   "en": "languages visitors wrote in"
+  },
+  "board.visitors.p50": {
+   "fr": "pour répondre (médiane)",
+   "en": "to answer (median)"
+  },
+  "board.visitors.thumbs": {
+   "fr": "{useful} des {n} visiteurs qui ont noté une réponse l'ont trouvée utile.",
+   "en": "{useful} of the {n} visitors who rated an answer found it useful."
+  },
+  "board.sec.visitorguide": {
+   "fr": "Le guide des visiteurs",
+   "en": "The visitor guide"
+  },
+  "board.help.visitorguide": {
+   "fr": "Ce que le guide a fait ces sept derniers jours : les questions, la part répondue seul, le temps de réponse, et pourquoi il a refusé quand il l'a fait.",
+   "en": "What the guide did over the last seven days: the questions, the share it answered alone, how long it took, and why it declined when it did."
+  },
+  "board.vg.questions": {
+   "fr": "questions ({days} derniers jours)",
+   "en": "questions (last {days} days)"
+  },
+  "board.vg.answered_pct": {
+   "fr": "répondues par le guide seul",
+   "en": "answered by the guide alone"
+  },
+  "board.vg.p50": {
+   "fr": "pour répondre (médiane)",
+   "en": "to answer (median)"
+  },
+  "board.vg.p95": {
+   "fr": "pour les plus lentes (95e centile)",
+   "en": "for the slowest (95th percentile)"
+  },
+  "board.vg.refused": {
+   "fr": "confiées à l'accueil (refus)",
+   "en": "handed to the front desk (declined)"
+  },
+  "board.vg.reasons": {
+   "fr": "Pourquoi le guide a refusé",
+   "en": "Why the guide declined"
+  },
+  "board.vg.langs": {
+   "fr": "Langues des questions",
+   "en": "Languages of the questions"
+  },
+  "board.vg.none": {
+   "fr": "Les chiffres du guide apparaissent ici dès que l'équipe informatique du musée autorise la lecture de son journal (réglage VISITOR_LOG_WORKSPACE_ID et rôle de lecture).",
+   "en": "The guide's figures appear here once the museum's IT team allows this page to read the guide's log (the VISITOR_LOG_WORKSPACE_ID setting and the reading role)."
+  },
+  "board.visitors.since": {
+   "fr": "6 octobre 2026",
+   "en": "6 October 2026"
+  },
+  "board.licensing.ready": {
+   "fr": "conformes aux droits, en attente d'une photographie du musée (domaine public, hors dépôt)",
+   "en": "rights-ready, waiting for a museum photograph (public domain, not a deposit)"
+  },
+  "board.licensing.pd": {
+   "fr": "notices libres de droits (domaine public) — publiables avec une photographie libre",
+   "en": "records free of rights (public domain) — licensable with an open-licence photograph"
+  },
+  "board.licensing.note": {
+   "fr": "Le rendement moyen publié par l'agence photographique des musées nationaux est d'environ 2,3 € par image et par an (Rmn-GP, 2022).",
+   "en": "The national museums' photo agency publishes a yield of about €2.3 per image per year (Rmn-GP, 2022)."
+  },
+  "board.runs": {
+   "fr": "objets traités par les assistants",
+   "en": "objects the assistants have answered"
+  },
+  "board.p50": {
+   "fr": "délai habituel entre l'enregistrement et la réponse des trois assistants (médiane)",
+   "en": "usual time from Save to the three assistants' answer (median)"
+  },
+  "board.p95": {
+   "fr": "délai tenu dans 95 % des cas",
+   "en": "time met in 95 % of runs"
+  },
+  "board.under": {
+   "fr": "réponses rendues sous la cible de {t} secondes",
+   "en": "answers delivered under the {t}-second target"
+  },
+  "board.folio": {
+   "fr": "dont Folio, l'assistant de catalogage, pour écrire sa proposition (médiane)",
+   "en": "of which Folio, the cataloguing assistant, writing its proposal (median)"
+  },
+  "board.loupe": {
+   "fr": "Ce que Loupe, le vérificateur, a dit des propositions",
+   "en": "What Loupe, the checker, said of the proposals"
+  },
+  "board.events": {
+   "fr": "écritures dans le registre",
+   "en": "entries in the register"
+  },
+  "board.by_person": {
+   "fr": "écritures signées par des personnes",
+   "en": "entries signed by people"
+  },
+  "board.by_agent": {
+   "fr": "écritures faites par des assistants",
+   "en": "entries made by assistants"
+  },
+  "board.by_system": {
+   "fr": "écritures de la séquence de publication",
+   "en": "entries by the publishing sequence"
+  },
+  "board.by_type": {
+   "fr": "Ce qui a été écrit, par nature",
+   "en": "What was written, by kind"
+  },
+  "board.withdrawn": {
+   "fr": "copies publiques retirées",
+   "en": "public copies withdrawn"
+  },
+  "board.public.note": {
+   "fr": "L'index public ne contient que ce que la séquence de publication y a écrit — vide tant qu'aucun objet n'est publié. Le test de frontière (zéro fuite) tourne à chaque livraison.",
+   "en": "The public index holds only what the publishing sequence wrote — empty until an object is published. The boundary test (zero leaks) runs at every release."
+  },
+  "board.insights": {
+   "fr": "Latence des requêtes, erreurs, jetons contre quota, journaux : classeur Application Insights (vue de l'exploitant, onglet technique).",
+   "en": "Request latency, errors, tokens against quota, logs: the Application Insights workbook (operator view, technical tab)."
+  },
+  "board.insights.open": {
+   "fr": "Ouvrir le classeur",
+   "en": "Open the workbook"
+  },
+  "board.insights.unset": {
+   "fr": "lien à configurer (INSIGHTS_WORKBOOK_URL)",
+   "en": "link to configure (INSIGHTS_WORKBOOK_URL)"
+  },
+  "board.asof": {
+   "fr": "Calculé à l'instant à partir du registre · {v}",
+   "en": "Computed just now from the register · {v}"
+  },
+  "board.asof.at": {
+   "fr": "Chiffres du {when}, calculés à partir du registre · {v}",
+   "en": "Figures as of {when}, computed from the register · {v}"
+  },
+  "board.cue": {
+   "fr": "voir la liste ›",
+   "en": "view the list ›"
+  },
+  "bl.back": {
+   "fr": "Retour au tableau de bord",
+   "en": "Back to the dashboard"
+  },
+  "bl.notfound": {
+   "fr": "Aucune liste sous ce nom sur ce tableau.",
+   "en": "No list under this name on this board."
+  },
+  "bl.count": {
+   "fr": "{n} ligne(s) — autant que le chiffre de la tuile.",
+   "en": "{n} row(s) — as many as the tile counts."
+  },
+  "bl.count.of": {
+   "fr": "{n} ligne(s) — ce que la tuile compte ; lignes {a}–{b} ici.",
+   "en": "{n} row(s) — what the tile counts; rows {a}–{b} here."
+  },
+  "bl.count.sum": {
+   "fr": "{n} licence(s) ; la tuile en est le total.",
+   "en": "{n} licence(s); the tile is their total."
+  },
+  "bl.count.median": {
+   "fr": "{n} mesure(s), de la plus courte à la plus longue ; la tuile en lit le milieu.",
+   "en": "{n} timing(s), shortest first; the tile reads the middle of them."
+  },
+  "bl.count.p95": {
+   "fr": "{n} mesure(s), de la plus courte à la plus longue ; la tuile lit celle que 95 % ne dépassent pas.",
+   "en": "{n} timing(s), shortest first; the tile reads the one 95 % do not exceed."
+  },
+  "bl.count.ratio": {
+   "fr": "{n} consultation(s) — le second chiffre de la tuile ; le premier compte celles qui ont répondu.",
+   "en": "{n} consultation(s) — the tile's second number; the first counts those that answered."
+  },
+  "bl.count.pct": {
+   "fr": "{n} ligne(s) — ce que compte le pourcentage.",
+   "en": "{n} row(s) — what the percentage counts."
+  },
+  "bl.empty": {
+   "fr": "Rien dans cette liste pour l'instant.",
+   "en": "Nothing in this list yet."
+  },
+  "bl.hint": {
+   "fr": "indice des données",
+   "en": "data hint"
+  },
+  "bl.dec.as_is": {
+   "fr": "acceptée telle quelle",
+   "en": "accepted as is"
+  },
+  "bl.dec.edited": {
+   "fr": "acceptée après modification",
+   "en": "accepted after edits"
+  },
+  "bl.dec.correction": {
+   "fr": "notice corrigée et validée",
+   "en": "record corrected and validated"
+  },
+  "bl.dec.returned": {
+   "fr": "renvoyée à l'assistant",
+   "en": "sent back to the assistant"
+  },
+  "bl.prov.none": {
+   "fr": "aucun signalement",
+   "en": "no flag"
+  },
+  "bl.prov.unread": {
+   "fr": "à lire",
+   "en": "to be read"
+  },
+  "bl.prov.1933": {
+   "fr": "une lacune touche 1933–1945",
+   "en": "a gap touches 1933–1945"
+  },
+  "bl.src.ok": {
+   "fr": "a répondu",
+   "en": "answered"
+  },
+  "bl.src.down": {
+   "fr": "indisponible",
+   "en": "unavailable"
+  },
+  "bl.loan.waits": {
+   "fr": "à décider",
+   "en": "to decide"
+  },
+  "bl.lic.waits": {
+   "fr": "en attente du/de la chargé·e des droits",
+   "en": "waiting for the rights officer"
+  },
+  "bl.lic.open": {
+   "fr": "en cours d'examen",
+   "en": "being assessed"
+  },
+  "bl.lic.revoked": {
+   "fr": "révoquée depuis",
+   "en": "revoked since"
+  },
+  "bl.photo.open": {
+   "fr": "photographie libre — concédable",
+   "en": "open photograph — licensable"
+  },
+  "bl.photo.closed": {
+   "fr": "photographie à libérer",
+   "en": "photograph not yet clear"
+  },
+  "bl.col.object": {
+   "fr": "Objet",
+   "en": "Object"
+  },
+  "bl.col.status": {
+   "fr": "Statut",
+   "en": "Status"
+  },
+  "bl.col.rights": {
+   "fr": "Droits",
+   "en": "Rights"
+  },
+  "bl.col.validated_by": {
+   "fr": "Validée par",
+   "en": "Validated by"
+  },
+  "bl.col.validated_at": {
+   "fr": "Le",
+   "en": "On"
+  },
+  "bl.col.published_at": {
+   "fr": "Publié le",
+   "en": "Published on"
+  },
+  "bl.col.proposed_at": {
+   "fr": "Proposition du",
+   "en": "Proposed on"
+  },
+  "bl.col.check": {
+   "fr": "Relecture de Loupe",
+   "en": "Loupe's check"
+  },
+  "bl.col.coll": {
+   "fr": "Statut de l'objet",
+   "en": "Object status"
+  },
+  "bl.col.coll_at": {
+   "fr": "Depuis le",
+   "en": "Since"
+  },
+  "bl.col.coll_reason": {
+   "fr": "Motif",
+   "en": "Reason"
+  },
+  "bl.col.coll_borrower": {
+   "fr": "Emprunteur",
+   "en": "Borrower"
+  },
+  "bl.col.coll_until": {
+   "fr": "Retour prévu",
+   "en": "Due back"
+  },
+  "bl.col.p_at": {
+   "fr": "Proposée le",
+   "en": "Proposed on"
+  },
+  "bl.col.p_by": {
+   "fr": "Assistant",
+   "en": "Assistant"
+  },
+  "bl.col.p_flags": {
+   "fr": "Signalements",
+   "en": "Flags"
+  },
+  "bl.col.decision": {
+   "fr": "Décision",
+   "en": "Decision"
+  },
+  "bl.col.e_by": {
+   "fr": "Par",
+   "en": "By"
+  },
+  "bl.col.e_at": {
+   "fr": "Le",
+   "en": "On"
+  },
+  "bl.col.e_reason": {
+   "fr": "Motif donné",
+   "en": "Reason given"
+  },
+  "bl.col.wait_min": {
+   "fr": "Attente",
+   "en": "Wait"
+  },
+  "bl.col.credit": {
+   "fr": "Propriétaire crédité (règle des droits)",
+   "en": "Owner credited (rights rule)"
+  },
+  "bl.col.place": {
+   "fr": "Où l'œuvre se trouve",
+   "en": "Where the work is held"
+  },
+  "bl.col.rule_reason": {
+   "fr": "Raison donnée par la règle",
+   "en": "The rule's reason"
+  },
+  "bl.col.rd_at": {
+   "fr": "Décidé le",
+   "en": "Decided on"
+  },
+  "bl.col.rd_by": {
+   "fr": "Signée par",
+   "en": "Signed by"
+  },
+  "bl.col.rd_who": {
+   "fr": "Décidée par",
+   "en": "Decided by"
+  },
+  "bl.col.terms": {
+   "fr": "Termes de vigilance",
+   "en": "Watch terms"
+  },
+  "bl.col.prov_state": {
+   "fr": "Lecture",
+   "en": "Reading"
+  },
+  "bl.col.outcome": {
+   "fr": "Conclusion",
+   "en": "Outcome"
+  },
+  "bl.col.pr_by": {
+   "fr": "Lu par",
+   "en": "Read by"
+  },
+  "bl.col.pr_at": {
+   "fr": "Le",
+   "en": "On"
+  },
+  "bl.col.pr_note": {
+   "fr": "Note",
+   "en": "Note"
+  },
+  "bl.col.grade": {
+   "fr": "Degré de la chaîne",
+   "en": "Grade of the chain"
+  },
+  "bl.col.national": {
+   "fr": "Notice nationale",
+   "en": "National record"
+  },
+  "bl.col.pv_at": {
+   "fr": "Recherchée le",
+   "en": "Researched on"
+  },
+  "bl.col.pd_source": {
+   "fr": "Source attendue",
+   "en": "Source waited for"
+  },
+  "bl.col.pd_attempts": {
+   "fr": "Tentatives",
+   "en": "Attempts"
+  },
+  "bl.col.pd_at": {
+   "fr": "Dernière tentative",
+   "en": "Last attempt"
+  },
+  "bl.col.c_at": {
+   "fr": "Consultée le",
+   "en": "Consulted on"
+  },
+  "bl.col.c_source": {
+   "fr": "Source",
+   "en": "Source"
+  },
+  "bl.col.c_result": {
+   "fr": "Résultat",
+   "en": "Result"
+  },
+  "bl.col.category": {
+   "fr": "Catégorie",
+   "en": "Category"
+  },
+  "bl.col.valid_to": {
+   "fr": "Valable jusqu'au",
+   "en": "Valid until"
+  },
+  "bl.col.borrower": {
+   "fr": "Emprunteur",
+   "en": "Borrower"
+  },
+  "bl.col.destination": {
+   "fr": "Destination",
+   "en": "Destination"
+  },
+  "bl.col.dates": {
+   "fr": "Dates",
+   "en": "Dates"
+  },
+  "bl.col.loan_money": {
+   "fr": "Conditions",
+   "en": "Terms"
+  },
+  "bl.col.partnership": {
+   "fr": "Partenariat",
+   "en": "Partnership"
+  },
+  "board.partners.open": {
+   "fr": "Partenariats",
+   "en": "Partnerships"
+  },
+  "bl.col.loan_state": {
+   "fr": "Où en est la demande",
+   "en": "Where it stands"
+  },
+  "bl.col.q_at": {
+   "fr": "Demande du",
+   "en": "Requested on"
+  },
+  "bl.col.d_by": {
+   "fr": "Décidée par",
+   "en": "Decided by"
+  },
+  "bl.col.d_at": {
+   "fr": "Le",
+   "en": "On"
+  },
+  "bl.col.feasibility": {
+   "fr": "Avis de faisabilité",
+   "en": "Feasibility view"
+  },
+  "bl.col.photo": {
+   "fr": "Photographie",
+   "en": "Photograph"
+  },
+  "bl.col.requester": {
+   "fr": "Demandeur",
+   "en": "Requester"
+  },
+  "bl.col.use": {
+   "fr": "Usage",
+   "en": "Use"
+  },
+  "bl.col.tier": {
+   "fr": "Avis de l'assistant",
+   "en": "The assistant's assessment"
+  },
+  "bl.col.lic_state": {
+   "fr": "Où en est la demande",
+   "en": "Where it stands"
+  },
+  "bl.col.licence_id": {
+   "fr": "Licence",
+   "en": "Licence"
+  },
+  "bl.col.fee": {
+   "fr": "Redevance",
+   "en": "Fee"
+  },
+  "bl.col.hours": {
+   "fr": "Délai",
+   "en": "Time taken"
+  },
+  "bl.col.run_at": {
+   "fr": "Réponse du",
+   "en": "Answered on"
+  },
+  "bl.col.ran": {
+   "fr": "Assistants",
+   "en": "Assistants"
+  },
+  "bl.col.total_s": {
+   "fr": "Délai total",
+   "en": "Total time"
+  },
+  "bl.col.folio_s": {
+   "fr": "Dont Folio",
+   "en": "Of which Folio"
+  },
+  "bl.col.entries": {
+   "fr": "Écritures",
+   "en": "Entries"
+  },
+  "bl.col.event": {
+   "fr": "Écriture",
+   "en": "Entry"
+  },
+  "bl.col.withdrawn_at": {
+   "fr": "Retirée le",
+   "en": "Withdrawn on"
+  },
+  "bl.col.withdrawn_reason": {
+   "fr": "Pourquoi",
+   "en": "Why"
+  },
+  "bl.what.objects": {
+   "fr": "Tous les objets de la collection ; les informations pratiques et le jeu d'essai à réponses cachées sont comptés à part.",
+   "en": "Every object in the collection; practical information and the hidden-answer test set are counted apart."
+  },
+  "bl.what.catalogued": {
+   "fr": "Les objets dont un conservateur a validé la notice, avec qui l'a signée et quand.",
+   "en": "The objects whose record a curator has validated, with who signed it and when."
+  },
+  "bl.what.published": {
+   "fr": "Les objets que le public peut voir, avec la date de leur publication.",
+   "en": "The objects the public can see, with the date they were published."
+  },
+  "bl.what.visible": {
+   "fr": "Les objets publiés que ce pourcentage compte, rapportés à tous les objets de la collection.",
+   "en": "The published objects this percentage counts, out of every object in the collection."
+  },
+  "bl.what.awaiting": {
+   "fr": "Les objets dont la dernière proposition attend un conservateur, la plus ancienne d'abord.",
+   "en": "The objects whose latest proposal waits for a curator, the oldest first."
+  },
+  "bl.what.not-started": {
+   "fr": "Les objets pour lesquels aucun assistant n'a encore rien proposé.",
+   "en": "The objects no assistant has proposed anything for yet."
+  },
+  "bl.what.gone": {
+   "fr": "Les objets sortis des collections — manquants, volés, détruits, restitués ou déclassés — avec le motif enregistré.",
+   "en": "The objects that have left the collection — missing, stolen, destroyed, restituted or deaccessioned — with the reason recorded."
+  },
+  "bl.what.proposals": {
+   "fr": "Chaque proposition faite par les assistants sur la collection, la plus récente d'abord.",
+   "en": "Every proposal the assistants have made on the collection, the newest first."
+  },
+  "bl.what.decided": {
+   "fr": "Chaque décision d'un conservateur sur une proposition : acceptée telle quelle, après modification, ou renvoyée.",
+   "en": "Every decision a curator took on a proposal: accepted as is, accepted after edits, or sent back."
+  },
+  "bl.what.accepted": {
+   "fr": "Les décisions que ce pourcentage compte — propositions acceptées telles quelles ou après modification — rapportées à toutes les décisions.",
+   "en": "The decisions this percentage counts — proposals accepted as is or after edits — out of every decision taken."
+  },
+  "bl.what.returned": {
+   "fr": "Les propositions qu'un conservateur a renvoyées à l'assistant, avec le motif donné.",
+   "en": "The proposals a curator sent back to the assistant, with the reason given."
+  },
+  "bl.what.ttv": {
+   "fr": "Chaque validation qui a suivi une proposition, avec sa propre attente ; la médiane est le milieu de cette liste.",
+   "en": "Each validation that followed a proposal, with its own wait; the median is the middle of this list."
+  },
+  "bl.what.deposits": {
+   "fr": "Les œuvres reçues en dépôt, avec le propriétaire tel que la règle des droits le crédite.",
+   "en": "The works received on deposit, with the owner as the rights rule credits it."
+  },
+  "bl.what.placed": {
+   "fr": "Les œuvres du musée déposées dans une autre institution, avec le lieu que la règle des droits lit dans le « Lieu de dépôt » de la notice.",
+   "en": "The museum's own works held at another institution, with the place the rights rule reads in the record's « Lieu de dépôt »."
+  },
+  "bl.what.undetermined": {
+   "fr": "Les œuvres aux droits indéterminés, avec la raison donnée par la règle ; le pourcentage les rapporte à toutes les œuvres réelles.",
+   "en": "The works whose rights are undetermined, with the reason the rule gave; the percentage counts them out of every real work."
+  },
+  "bl.what.signed": {
+   "fr": "Les décisions de droits prises ou confirmées par une personne : la décision, qui l'a signée et quand.",
+   "en": "The rights decisions a person made or confirmed: the decision, who signed it and when."
+  },
+  "bl.what.rights": {
+   "fr": "Les œuvres réelles dont la décision de droits actuelle est « {status} ».",
+   "en": "The real works whose current rights decision is « {status} »."
+  },
+  "bl.what.screened": {
+   "fr": "Les objets passés au crible de provenance (ceux qui ont une notice à lire), avec les termes de vigilance trouvés.",
+   "en": "The objects screened for provenance (those with a record to read), with the watch terms found."
+  },
+  "bl.what.flagged": {
+   "fr": "Les objets portant un signalement de provenance — un terme de vigilance ou une lacune qui touche 1933-1945 — et s'il a été lu.",
+   "en": "The objects with a provenance flag — a watch term or a gap touching 1933-1945 — and whether it has been read."
+  },
+  "bl.what.prov-read": {
+   "fr": "Les signalements de provenance qu'un conservateur a lus, avec sa conclusion.",
+   "en": "The provenance flags a curator has read, with the outcome."
+  },
+  "bl.what.prov-blocking": {
+   "fr": "Les signalements qu'un conservateur a déclarés bloquants pour la publication.",
+   "en": "The flags a curator marked as blocking publication."
+  },
+  "bl.what.researched": {
+   "fr": "Les objets dont Trace a recherché la provenance, avec le degré de la chaîne.",
+   "en": "The objects whose provenance Trace has researched, with the grade of the chain."
+  },
+  "bl.what.national": {
+   "fr": "Les chaînes appuyées sur une notice du catalogue national, avec cette notice.",
+   "en": "The chains backed by a national-catalogue record, with that record."
+  },
+  "bl.what.deferred": {
+   "fr": "Les recherches en attente parce qu'une source n'a pas répondu.",
+   "en": "The researches waiting because a source did not answer."
+  },
+  "bl.what.consultations": {
+   "fr": "Chaque consultation du catalogue national enregistrée par Trace, la plus récente d'abord, et si elle a répondu.",
+   "en": "Every consultation of the national catalogue Trace recorded, the newest first, and whether it answered."
+  },
+  "bl.what.info": {
+   "fr": "Toutes les informations pratiques, avec leur catégorie, leur statut et leur fin de validité.",
+   "en": "Every practical-information entry, with its category, status and end of validity."
+  },
+  "bl.what.info-published": {
+   "fr": "Les informations pratiques publiées, celles dont le guide se sert.",
+   "en": "The published practical information, what the guide answers from."
+  },
+  "bl.what.info-awaiting": {
+   "fr": "Les informations pratiques qui attendent leur validation.",
+   "en": "The practical information waiting to be validated."
+  },
+  "bl.what.info-expiring": {
+   "fr": "Les informations pratiques dont la validité se termine dans les 30 jours.",
+   "en": "The practical information whose validity ends within 30 days."
+  },
+  "bl.what.pool": {
+   "fr": "Les objets du jeu d'essai à réponses cachées, comptés à part de la collection.",
+   "en": "The objects of the hidden-answer test set, counted apart from the collection."
+  },
+  "bl.what.loans": {
+   "fr": "Chaque demande de prêt reçue, avec l'emprunteur, la destination, les dates et où elle en est.",
+   "en": "Every loan request received, with the borrower, the destination, the dates and where it stands."
+  },
+  "bl.what.loans-waiting": {
+   "fr": "Les demandes de prêt qui attendent une décision, la plus ancienne d'abord.",
+   "en": "The loan requests waiting for a decision, the oldest first."
+  },
+  "bl.what.loans-agreed": {
+   "fr": "Les demandes de prêt acceptées, avec qui les a acceptées.",
+   "en": "The loan requests agreed, with who agreed them."
+  },
+  "bl.what.loans-declined": {
+   "fr": "Les demandes de prêt refusées, avec qui les a refusées.",
+   "en": "The loan requests declined, with who declined them."
+  },
+  "bl.what.loans-feasible": {
+   "fr": "Les demandes décidées alors que l'avis de faisabilité disait « prête » ou « sous conditions ».",
+   "en": "The requests decided while the feasibility view said « ready » or « conditional »."
+  },
+  "bl.what.on-loan": {
+   "fr": "Les œuvres en prêt aujourd'hui, avec l'emprunteur et la date de retour.",
+   "en": "The works on loan today, with the borrower and the date they are due back."
+  },
+  "bl.what.licensable": {
+   "fr": "Les images que le musée peut concéder : notice du domaine public et photographie libre.",
+   "en": "The images the museum may license: a public-domain record and an open photograph."
+  },
+  "bl.what.licensable-public": {
+   "fr": "Les images concédables dont l'objet est publié.",
+   "en": "The licensable images whose object is published."
+  },
+  "bl.what.lic-ready": {
+   "fr": "Les œuvres réelles que le musée pourra concéder dès qu'il en aura une photographie libre : notice du domaine public, hors dépôt, sans photographie libre aujourd'hui.",
+   "en": "The real works the museum may license once it holds a cleared photograph: a public-domain record, not a deposit, with no cleared photograph today."
+  },
+  "bl.what.loan-money": {
+   "fr": "Les prêts acceptés dont la convention est enregistrée : base, montant, partenaire. La tuile additionne redevances et frais remboursés.",
+   "en": "The agreed loans whose agreement is recorded: basis, amount, partner. The tile adds up fees and costs recovered."
+  },
+  "bl.what.loan-terms-missing": {
+   "fr": "Les prêts acceptés dont les conditions financières ne sont pas encore enregistrées : rien n'est compté pour eux.",
+   "en": "The agreed loans whose money terms are not recorded yet: nothing is counted for them."
+  },
+  "bl.what.loan-partnerships": {
+   "fr": "Les prêts acceptés qu'un partenariat regroupe, avec son nom ; la tuile additionne les recettes de chaque partenariat une seule fois. Les partenariats s'enregistrent sur la page Partenariats.",
+   "en": "The agreed loans a partnership groups, with its name; the tile adds up each partnership's income once. Partnerships are recorded on the Partnerships page."
+  },
+  "partner.title": {
+   "fr": "Partenariats",
+   "en": "Partnerships"
+  },
+  "partner.lead": {
+   "fr": "Un partenariat regroupe des prêts acceptés (une exposition, ou plusieurs prêts à un même partenaire) et enregistre ses recettes, d'après la convention signée.",
+   "en": "A partnership groups agreed loans (an exhibition, or several loans to one partner) and records its income, from the signed agreement."
+  },
+  "partner.none": {
+   "fr": "Aucun partenariat enregistré : le tableau de bord indique « suivi », jamais zéro.",
+   "en": "No partnership recorded: the board says “tracked”, never zero."
+  },
+  "partner.new": {
+   "fr": "Enregistrer un partenariat",
+   "en": "Record a partnership"
+  },
+  "partner.edit": {
+   "fr": "Modifier",
+   "en": "Change"
+  },
+  "partner.editing": {
+   "fr": "Nouvelle version de {id}",
+   "en": "New version of {id}"
+  },
+  "partner.name": {
+   "fr": "Nom (exposition ou programme)",
+   "en": "Name (exhibition or programme)"
+  },
+  "partner.income": {
+   "fr": "Recettes pour toute la période (€, HT)",
+   "en": "Income for the whole period (€, excl. VAT)"
+  },
+  "partner.income.note": {
+   "fr": "Ce que la convention apporte au musée pour le partenariat lui-même ; une redevance déjà enregistrée sur l'un de ses prêts ne se répète pas ici.",
+   "en": "What the agreement brings the museum for the partnership itself; a fee already recorded on one of its loans is not repeated here."
+  },
+  "partner.per_year": {
+   "fr": "soit {amount} € par an (arrondi au centime inférieur)",
+   "en": "{amount} € a year (rounded down to the cent)"
+  },
+  "partner.loans": {
+   "fr": "Prêts acceptés regroupés",
+   "en": "Agreed loans grouped"
+  },
+  "partner.loans.none": {
+   "fr": "Aucun prêt accepté pour l'instant : un partenariat regroupe des prêts acceptés.",
+   "en": "No agreed loan yet: a partnership groups agreed loans."
+  },
+  "partner.in": {
+   "fr": "dans {id}",
+   "en": "in {id}"
+  },
+  "partner.save": {
+   "fr": "Enregistrer le partenariat",
+   "en": "Save the partnership"
+  },
+  "partner.version": {
+   "fr": "version {n}",
+   "en": "version {n}"
+  },
+  "partner.done": {
+   "fr": "Partenariat {id} enregistré ({n} prêt(s)).",
+   "en": "Partnership {id} recorded ({n} loan(s))."
+  },
+  "partner.err.unknown": {
+   "fr": "Ce partenariat n'existe pas.",
+   "en": "That partnership does not exist."
+  },
+  "partner.err.required": {
+   "fr": "Indiquez le nom et le partenaire.",
+   "en": "Give the name and the partner."
+  },
+  "partner.err.amount": {
+   "fr": "Les recettes en euros, deux décimales au plus (0 si aucune).",
+   "en": "The income in euros, two decimals at most (0 if none)."
+  },
+  "partner.err.period": {
+   "fr": "Indiquez la période : début et fin.",
+   "en": "Give the period: start and end."
+  },
+  "partner.err.loans": {
+   "fr": "Cochez au moins un prêt accepté.",
+   "en": "Tick at least one agreed loan."
+  },
+  "partner.err.taken": {
+   "fr": "Un prêt coché appartient déjà à un autre partenariat.",
+   "en": "A ticked loan already belongs to another partnership."
+  },
+  "bl.what.lic-pd": {
+   "fr": "Les œuvres réelles dont la notice est du domaine public, et si leur photographie est libre.",
+   "en": "The real works whose record is public domain, and whether their photograph is clear."
+  },
+  "bl.what.licences": {
+   "fr": "Chaque demande d'utilisation d'image, avec le demandeur, l'usage, l'avis de l'assistant et où elle en est.",
+   "en": "Every image-use request, with the requester, the use, the assistant's assessment and where it stands."
+  },
+  "bl.what.licences-waiting": {
+   "fr": "Les demandes qui attendent le/la chargé·e des droits : celles au barème à signer, les autres à refuser ou à renvoyer vers l'ayant droit, la plus ancienne d'abord.",
+   "en": "The requests waiting for the rights officer: rate-card ones to sign, the others to decline or refer to the rights holder, the oldest first."
+  },
+  "bl.what.licences-open": {
+   "fr": "Les licences d'accès ouvert délivrées par l'assistant.",
+   "en": "The open-access licences the assistant issued."
+  },
+  "bl.what.licences-card": {
+   "fr": "Les licences au barème signées par une personne, avec leur redevance.",
+   "en": "The rate-card licences a person signed, with their fee."
+  },
+  "bl.what.licences-declined": {
+   "fr": "Les demandes d'utilisation d'image refusées.",
+   "en": "The image-use requests declined."
+  },
+  "bl.what.licence-fees": {
+   "fr": "Les licences délivrées et non révoquées, chacune avec sa redevance ; la tuile en est le total.",
+   "en": "The licences issued and not revoked, each with its fee; the tile is their total."
+  },
+  "bl.what.licence-hours-assistant": {
+   "fr": "Chaque licence délivrée par l'assistant (accès ouvert), avec les heures écoulées depuis sa demande ; la médiane est le milieu de cette liste, ou la moyenne des deux du milieu quand leur nombre est pair.",
+   "en": "Each licence the assistant issued (open access), with the hours since its request; the median is the middle of this list, or the mean of the middle two when their number is even."
+  },
+  "bl.what.licence-hours-person": {
+   "fr": "Chaque licence signée par une personne (au barème), avec les heures écoulées depuis sa demande ; la médiane est le milieu de cette liste, ou la moyenne des deux du milieu quand leur nombre est pair.",
+   "en": "Each licence a person signed (rate card), with the hours since its request; the median is the middle of this list, or the mean of the middle two when their number is even."
+  },
+  "bl.what.runs": {
+   "fr": "Les objets auxquels les assistants ont répondu, avec leur dernier passage : quand, quels assistants, en combien de temps.",
+   "en": "The objects the assistants have answered, with their latest pass: when, which assistants and how long."
+  },
+  "bl.what.runs-p50": {
+   "fr": "Chaque passage chronométré, du plus court au plus long, avec son propre délai ; la médiane est le milieu de cette liste.",
+   "en": "Every timed pass, shortest first, with its own time; the median is the middle of this list."
+  },
+  "bl.what.runs-p95": {
+   "fr": "Chaque passage chronométré, du plus court au plus long, avec son propre délai ; la tuile lit celui que 95 % ne dépassent pas.",
+   "en": "Every timed pass, shortest first, with its own time; the tile reads the one 95 % do not exceed."
+  },
+  "bl.what.runs-folio": {
+   "fr": "Chaque passage où Folio a été chronométré, du plus court au plus long ; la médiane est le milieu de cette liste.",
+   "en": "Every pass in which Folio was timed, shortest first; the median is the middle of this list."
+  },
+  "bl.what.runs-under": {
+   "fr": "Les passages rendus sous la cible de {t} secondes.",
+   "en": "The passes answered under the {t}-second target."
+  },
+  "bl.what.ledger-objects": {
+   "fr": "Les objets de la collection, avec le nombre de leurs écritures au registre.",
+   "en": "The collection's objects, with the number of their entries in the register."
+  },
+  "bl.what.entries-person": {
+   "fr": "Les écritures du registre signées par des personnes, la plus récente d'abord.",
+   "en": "The register's entries signed by people, the newest first."
+  },
+  "bl.what.entries-agent": {
+   "fr": "Les écritures du registre faites par les assistants, la plus récente d'abord.",
+   "en": "The register's entries made by the assistants, the newest first."
+  },
+  "bl.what.entries-system": {
+   "fr": "Les écritures du registre faites par la séquence de publication, la plus récente d'abord.",
+   "en": "The register's entries made by the publishing sequence, the newest first."
+  },
+  "bl.what.pub-copies": {
+   "fr": "Les copies publiques écrites par la séquence de publication : les objets publiés.",
+   "en": "The public copies the publishing sequence wrote: the published objects."
+  },
+  "bl.what.withdrawn": {
+   "fr": "Les copies publiques retirées, avec la raison.",
+   "en": "The public copies withdrawn, with the reason."
+  },
+  "pub.title": {
+   "fr": "Publication",
+   "en": "Publication"
+  },
+  "proposal.saw": {
+   "fr": "Folio a vu",
+   "en": "Folio saw"
+  },
+  "pub.written": {
+   "fr": "Copie publique écrite par la séquence de publication",
+   "en": "Public copy written by the publishing sequence"
+  },
+  "pub.withdrawn": {
+   "fr": "Copie publique retirée",
+   "en": "Public copy withdrawn"
+  },
+  "pub.republished": {
+   "fr": "republiée après correction",
+   "en": "re-published after a correction"
+  },
+  "act.ask": {
+   "fr": "Redemander aux assistants",
+   "en": "Ask the assistants again"
+  },
+  "act.ask.lead": {
+   "fr": "Les assistants relisent la notice telle qu'elle est aujourd'hui (corrections comprises) et proposent à nouveau ; la proposition précédente reste dans l'historique. Une décision de droits prise par une personne n'est jamais remise en cause par un assistant.",
+   "en": "The assistants read the record as it stands today (corrections included) and propose again; the earlier proposal stays in the history. A rights decision made by a person is never overridden by an assistant."
+  },
+  "act.ask.reason": {
+   "fr": "Motif (facultatif) — l'assistant en tient compte",
+   "en": "Reason (optional) — the assistant takes it into account"
+  },
+  "done.cat_asked": {
+   "fr": "Assistants sollicités à votre nom — leur nouvelle proposition apparaît ici sous une trentaine de secondes, sans actualiser.",
+   "en": "Assistants requested in your name — their new proposal appears here within about 30 seconds, without refreshing."
+  },
+  "err.gone": {
+   "fr": "Cet objet est sorti des collections : les assistants ne sont plus sollicités.",
+   "en": "This object has left the collection: the assistants are no longer asked."
+  },
+  "proposal.tools": {
+   "fr": "Folio a consulté",
+   "en": "Folio looked up"
+  },
+  "proposal.tools.model": {
+   "fr": "à sa demande",
+   "en": "on its own initiative"
+  },
+  "proposal.authority": {
+   "fr": "Autorité",
+   "en": "Authority"
+  },
+  "proposal.authority.objects": {
+   "fr": "{n} objets dans les collections",
+   "en": "{n} objects in the collection"
+  },
+  "proposal.feedback": {
+   "fr": "Motif pris en compte",
+   "en": "Reason taken into account"
+  },
+  "coll.title": {
+   "fr": "Statut de l'objet",
+   "en": "Object status"
+  },
+  "coll.change": {
+   "fr": "Changer le statut de l'objet",
+   "en": "Change the object's status"
+  },
+  "coll.lead": {
+   "fr": "Un objet vendu, détruit, volé, restitué ou manquant n'est jamais supprimé : la notice reste, avec un statut daté, un motif et le nom de la personne qui l'a décidé. L'objet sort des files de travail ; la copie publique est retirée par la séquence de publication.",
+   "en": "An object that is sold, destroyed, stolen, restituted or missing is never deleted: the record stays, with a dated status, a reason and the name of the person who decided. The object leaves the work queues; the public copy is withdrawn by the publishing sequence."
+  },
+  "coll.reference": {
+   "fr": "Référence (acte, décision, dépôt de plainte) — facultative",
+   "en": "Reference (act, decision, police report) — optional"
+  },
+  "coll.keep_public": {
+   "fr": "Garder la notice publique, marquée « volé », pour aider à retrouver l'objet",
+   "en": "Keep the public record, marked stolen, to help recover the object"
+  },
+  "coll.save": {
+   "fr": "Enregistrer le statut",
+   "en": "Save the status"
+  },
+  "coll.on_loan": {
+   "fr": "En prêt à {venue} ({city} {country}) jusqu'au {until}",
+   "en": "On loan to {venue} ({city} {country}) until {until}"
+  },
+  "coll.loan.public": {
+   "fr": "la notice reste publique et dit où est l'œuvre ; le guide l'indique aux visiteurs",
+   "en": "the record stays public and says where the work is; the guide tells visitors"
+  },
+  "coll.loan.fields": {
+   "fr": "Si prêt : emprunteur, lieu, dates, convention",
+   "en": "If on loan: borrower, venue, dates, agreement"
+  },
+  "coll.loan.borrower": {
+   "fr": "Emprunteur (obligatoire pour un prêt)",
+   "en": "Borrower (required for a loan)"
+  },
+  "coll.loan.venue": {
+   "fr": "Lieu d'exposition",
+   "en": "Venue"
+  },
+  "coll.loan.city": {
+   "fr": "Ville",
+   "en": "City"
+  },
+  "coll.loan.country": {
+   "fr": "Pays",
+   "en": "Country"
+  },
+  "coll.loan.from": {
+   "fr": "Du (AAAA-MM-JJ)",
+   "en": "From (YYYY-MM-DD)"
+  },
+  "coll.loan.until": {
+   "fr": "Jusqu'au (AAAA-MM-JJ)",
+   "en": "Until (YYYY-MM-DD)"
+  },
+  "coll.loan.agreement": {
+   "fr": "Convention de prêt (référence)",
+   "en": "Loan agreement (reference)"
+  },
+  "coll.loan.err": {
+   "fr": "Pour un prêt, l'emprunteur est obligatoire.",
+   "en": "For a loan, the borrower is required."
+  },
+  "done.coll_loan": {
+   "fr": "Prêt enregistré — la notice reste publique ; la séquence de publication republie la copie dans la minute et le guide dit où est l'œuvre.",
+   "en": "Loan recorded — the record stays public; the publishing sequence republishes the copy within the minute and the guide says where the work is."
+  },
+  "coll.gone.next": {
+   "fr": "Objet sorti des collections : aucune action en attente. La notice est conservée et peut encore être corrigée ; les décisions antérieures restent dans l'historique.",
+   "en": "The object has left the collection: no action is pending. The record is kept and may still be corrected; earlier decisions stay in the history."
+  },
+  "coll.gone.public": {
+   "fr": "La copie publique est retirée par la séquence de publication (même chemin qu'une révocation de droits).",
+   "en": "The public copy is withdrawn by the publishing sequence (the same path as a rights revocation)."
+  },
+  "coll.kept_public": {
+   "fr": "notice publique conservée, marquée « volé »",
+   "en": "public record kept, marked stolen"
+  },
+  "coll.history": {
+   "fr": "Statuts précédents",
+   "en": "Earlier statuses"
+  },
+  "coll.in": {
+   "fr": "Dans les collections — aucun changement de statut enregistré.",
+   "en": "In the collection — no status change recorded."
+  },
+  "done.coll_changed": {
+   "fr": "Statut de l'objet enregistré à votre nom — la notice est conservée, avec son historique.",
+   "en": "Object status recorded in your name — the record is kept, with its history."
+  },
+  "done.coll_back": {
+   "fr": "Objet marqué de retour dans les collections — à votre nom.",
+   "en": "Object marked back in the collection — in your name."
+  },
+  "done.cat_corrected": {
+   "fr": "Notice corrigée et validée à nouveau ; la correction et son motif restent dans l'historique.",
+   "en": "Record corrected and validated again; the correction and its reason stay in the history."
+  },
+  "proposal.flag.fr": {
+   "fr": "",
+   "en": "the assistant's wording (French)"
+  },
+  "intake.title": {
+   "fr": "Nouvel objet",
+   "en": "New object"
+  },
+  "intake.eyebrow": {
+   "fr": "Poste de numérisation",
+   "en": "Digitisation station"
+  },
+  "intake.lead": {
+   "fr": "Un objet vient d'être numérisé. Saisissez ce que dit le cartel, joignez la photographie et la note d'archive ; à l'enregistrement, les assistants se mettent au travail et la notice rejoint la file d'attente au statut « Importé ».",
+   "en": "An object has just been digitised. Enter what the label says, attach the photograph and the archive note; on registration the assistants start work and the record joins the queue as “Imported”."
+  },
+  "intake.label": {
+   "fr": "Ce que dit le cartel",
+   "en": "What the label says"
+  },
+  "intake.more": {
+   "fr": "Compléments",
+   "en": "Further details"
+  },
+  "intake.archive": {
+   "fr": "Note d'archive",
+   "en": "Archive note"
+  },
+  "intake.archive.help": {
+   "fr": "Historique, anciens propriétaires, mentions de dépôt — tel que lu dans le dossier. Les termes de vigilance de provenance sont repérés à l'enregistrement.",
+   "en": "History, former owners, deposit mentions — as read in the file. Provenance watch terms are picked up on registration."
+  },
+  "intake.photo": {
+   "fr": "Photographie",
+   "en": "Photograph"
+  },
+  "intake.photo.help": {
+   "fr": "JPEG ou PNG. La photographie est conservée dans le stockage du musée ; elle n'est publiée qu'avec sa propre licence (décision de droits).",
+   "en": "JPEG or PNG. The photograph is kept in the museum's own storage; it is published only under its own licence (rights decision)."
+  },
+  "intake.photo.credit": {
+   "fr": "Crédit photographique",
+   "en": "Photo credit"
+  },
+  "intake.photo.licence": {
+   "fr": "Licence de la photographie (si connue)",
+   "en": "Photograph licence (if known)"
+  },
+  "intake.photo.holder": {
+   "fr": "Détenteur des droits de la photographie",
+   "en": "Who holds the photograph's rights"
+  },
+  "intake.photo.holder.museum": {
+   "fr": "le musée (son atelier photographique)",
+   "en": "the museum (its own photography studio)"
+  },
+  "intake.photo.holder.open_licence": {
+   "fr": "une licence ouverte (nommez-la : CC0, CC BY, Licence Ouverte)",
+   "en": "an open licence (name it: CC0, CC BY, Licence Ouverte)"
+  },
+  "intake.photo.holder.third_party": {
+   "fr": "un tiers (photographe ou agence, sous droits)",
+   "en": "a third party (a photographer or agency, in copyright)"
+  },
+  "intake.photo.holder.unknown": {
+   "fr": "inconnu",
+   "en": "unknown"
+  },
+  "intake.photo.policy.studio-owned": {
+   "fr": "Politique du musée : les photographies de son atelier lui appartiennent ; celles d'une œuvre du domaine public sont concédables.",
+   "en": "The museum's policy: photographs by its studio are museum-owned; those of a public-domain work are licensable."
+  },
+  "intake.photo.policy.case-by-case": {
+   "fr": "Politique du musée : au cas par cas ; une personne établit les droits de chaque photographie.",
+   "en": "The museum's policy: case by case; a person clears each photograph's rights."
+  },
+  "intake.err.open_licence": {
+   "fr": "Licence ouverte cochée : nommez-la dans le champ Licence (CC0, CC BY, Licence Ouverte).",
+   "en": "Open licence ticked: name it in the Licence field (CC0, CC BY, Licence Ouverte)."
+  },
+  "intake.synthetic": {
+   "fr": "Objet de test (fictif) — marqué comme tel partout",
+   "en": "Test object (fictional) — marked as such everywhere"
+  },
+  "intake.submit": {
+   "fr": "Enregistrer",
+   "en": "Save"
+  },
+  "intake.writes": {
+   "fr": "L'enregistrement lance les assistants ; leurs propositions apparaissent sur la fiche de l'objet dans la minute. Rien n'est publié avant la validation d'un conservateur.",
+   "en": "Saving starts the assistants; their proposals appear on the object page within the minute. Nothing is published before a curator validates."
+  },
+  "intake.err.required": {
+   "fr": "Le numéro d'inventaire et le titre sont obligatoires.",
+   "en": "The inventory number and the title are required."
+  },
+  "intake.err.photo": {
+   "fr": "L'objet est enregistré, mais la photographie n'a pas pu être stockée :",
+   "en": "The object is registered, but the photograph could not be stored:"
+  },
+  "intake.dup": {
+   "fr": "Le numéro d'inventaire {inv} est déjà dans la collection :",
+   "en": "Inventory number {inv} is already in the collection:"
+  },
+  "intake.dup.rule": {
+   "fr": "Un numéro d'inventaire désigne un seul objet : rien n'a été enregistré.",
+   "en": "An inventory number names one object, so nothing was saved."
+  },
+  "intake.dup.change": {
+   "fr": "Pour modifier cette notice :",
+   "en": "To change that record:"
+  },
+  "intake.dup.change.curator": {
+   "fr": "Un conservateur la modifie depuis sa fiche (« Corriger la notice »).",
+   "en": "A curator changes it from its page (“Correct the record”)."
+  },
+  "intake.dup.photo": {
+   "fr": "La photographie n'a pas été gardée : choisissez-la de nouveau si vous enregistrez le formulaire avec un autre numéro.",
+   "en": "The photograph was not kept: choose it again if you save the form with another number."
+  },
+  "intake.required": {
+   "fr": "obligatoire",
+   "en": "required"
+  },
+  "nav.new": {
+   "fr": "+ Nouvel objet",
+   "en": "+ New object"
+  },
+  "done.registered": {
+   "fr": "Objet enregistré à votre nom — les assistants ont été sollicités ; leurs propositions apparaîtront ici.",
+   "en": "Object registered in your name — the assistants have been requested; their proposals will appear here."
+  },
+  "lane.requested": {
+   "fr": "assistants sollicités le",
+   "en": "assistants requested on"
+  },
+  "act.validate": {
+   "fr": "Accepter et valider la notice",
+   "en": "Accept and validate the record"
+  },
+  "act.accept": {
+   "fr": "Accepter pour validation",
+   "en": "Accept for the curator's validation"
+  },
+  "act.editthen": {
+   "fr": "Modifier, puis valider",
+   "en": "Edit, then validate"
+  },
+  "act.editfor": {
+   "fr": "Modifier pour validation",
+   "en": "Edit for the curator's validation"
+  },
+  "act.return": {
+   "fr": "Renvoyer à l'assistant",
+   "en": "Send back to the assistant"
+  },
+  "act.confirm.long": {
+   "fr": "Confirmer la décision",
+   "en": "Confirm the decision"
+  },
+  "act.override.long": {
+   "fr": "Modifier la décision",
+   "en": "Override the decision"
+  },
+  "act.read": {
+   "fr": "Lu — pas d'objection",
+   "en": "Read — no objection"
+  },
+  "act.flag": {
+   "fr": "Signaler — bloque la publication",
+   "en": "Flag — blocks publication"
+  },
+  "act.reason": {
+   "fr": "Motif (obligatoire)",
+   "en": "Reason (required)"
+  },
+  "act.note": {
+   "fr": "Note (facultative)",
+   "en": "Note (optional)"
+  },
+  "act.newstatus": {
+   "fr": "Nouveau statut",
+   "en": "New status"
+  },
+  "act.notyours": {
+   "fr": "Cette étape est décidée par : {role}.",
+   "en": "This step is decided by the {role}."
+  },
+  "act.signed": {
+   "fr": "Votre décision est datée et signée de votre nom dans l'historique de l'objet.",
+   "en": "Your decision is dated and signed with your name in the object's history."
+  },
+  "act.save": {
+   "fr": "Enregistrer",
+   "en": "Save"
+  },
+  "act.cancel": {
+   "fr": "Annuler",
+   "en": "Cancel"
+  },
+  "edit.title": {
+   "fr": "Modifier la proposition — {t}",
+   "en": "Edit the proposal — {t}"
+  },
+  "edit.lead": {
+   "fr": "Les valeurs proposées par l'assistant sont pré-remplies ; corrigez ce qu'il faut. La notice actuelle reste visible à côté de chaque champ.",
+   "en": "The assistant's proposed values are filled in; correct what needs it. The current record stays visible beside each field."
+  },
+  "edit.current": {
+   "fr": "Actuellement",
+   "en": "Currently"
+  },
+  "edit.keywords": {
+   "fr": "séparés par des virgules",
+   "en": "separated by commas"
+  },
+  "review.lead": {
+   "fr": "Relire ici : corrigez ou remplissez les cases, puis validez. Une case laissée telle quelle est acceptée comme proposée ; une case vide reste vide.",
+   "en": "Review here: correct or fill in the boxes, then validate. A box left as it is is accepted as proposed; an empty box stays empty."
+  },
+  "review.gap.ph": {
+   "fr": "introuvable dans les sources : à remplir, ou à laisser vide",
+   "en": "not found in any source: fill it in, or leave it empty"
+  },
+  "read.tag": {
+   "fr": "lu sur la photographie — à confirmer",
+   "en": "read on the photograph — to confirm"
+  },
+  "read.photo": {
+   "fr": "Lu sur la photographie par l'assistant : à confirmer sur la photographie avant de valider. Une signature ou une date lue ne fixe jamais l'auteur, la date ni le titre.",
+   "en": "Read on the photograph by the assistant: confirm it against the photograph before validating. A signature or a date read never sets the maker, the date or the title."
+  },
+  "read.none.tag": {
+   "fr": "aucune inscription vue sur la photographie — à vérifier",
+   "en": "no inscription seen on the photograph — to check"
+  },
+  "read.none": {
+   "fr": "L'assistant n'a vu aucune inscription sur la photographie : à vérifier, une inscription peut être sur une autre face ou trop petite pour la photographie.",
+   "en": "The assistant saw no inscription on the photograph: to check, an inscription may be on another face or too small for the photograph."
+  },
+  "read.uncertain": {
+   "fr": "lecture incertaine",
+   "en": "uncertain reading"
+  },
+  "done.cat_validated": {
+   "fr": "Notice validée et signée. Si les droits le permettent, elle est publique dans la minute.",
+   "en": "Record validated and signed. If the rights allow, it is public within the minute."
+  },
+  "done.cat_accepted": {
+   "fr": "Proposition acceptée — en attente de la validation du conservateur ou de la conservatrice.",
+   "en": "Proposal accepted — awaiting the curator's validation."
+  },
+  "done.cat_edited": {
+   "fr": "Modifications enregistrées — en attente de la validation du conservateur ou de la conservatrice.",
+   "en": "Edits saved — awaiting the curator's validation."
+  },
+  "done.cat_returned": {
+   "fr": "Proposition renvoyée à l'assistant, avec votre motif — il propose à nouveau sous une trentaine de secondes.",
+   "en": "Proposal sent back to the assistant, with your reason — it proposes again within about 30 seconds."
+  },
+  "done.rights_confirmed": {
+   "fr": "Décision de droits confirmée et signée.",
+   "en": "Rights decision confirmed and signed."
+  },
+  "done.rights_overridden": {
+   "fr": "Décision de droits modifiée — la vôtre remplace celle de l'assistant, avec votre motif.",
+   "en": "Rights decision overridden — yours replaces the assistant's, with your reason."
+  },
+  "done.prov_read": {
+   "fr": "Signalement de provenance lu — pas d'objection.",
+   "en": "Provenance flag read — no objection."
+  },
+  "done.content_cleared": {
+   "fr": "Signalement de contenu levé — la publication suit son cours normal.",
+   "en": "Content flag cleared — publication follows its normal course."
+  },
+  "done.content_asked": {
+   "fr": "Signalement de contenu levé — les assistants sont sollicités ; leur proposition s'affichera ici. Rien n'est publié sans validation.",
+   "en": "Content flag cleared — the assistants have been asked; their proposal will appear here. Nothing is published without a validation."
+  },
+  "wd.told": {
+   "fr": "Le responsable des droits en est informé : l'œuvre attend dans sa corbeille qu'il vérifie les licences accordées et les images en circulation, puis note le retrait.",
+   "en": "The rights officer is told: the work waits in their in-tray until they have checked the licences granted and the images in circulation, then noted the withdrawal."
+  },
+  "wd.note.label": {
+   "fr": "Note (facultative)",
+   "en": "Note (optional)"
+  },
+  "wd.note.button": {
+   "fr": "J'ai pris connaissance du retrait",
+   "en": "Withdrawal noted"
+  },
+  "wd.noted": {
+   "fr": "Retrait noté par le/la chargé·e des droits",
+   "en": "Withdrawal noted by the rights officer"
+  },
+  "wd.err.nothing": {
+   "fr": "Aucun retrait n'attend d'être noté sur cet objet.",
+   "en": "No withdrawal is waiting to be noted on this object."
+  },
+  "done.withdrawal_noted": {
+   "fr": "Retrait noté — l'objet quitte vos objets à traiter.",
+   "en": "Withdrawal noted — the object leaves your in-tray."
+  },
+  "content.flag.title": {
+   "fr": "Contrôle du contenu :",
+   "en": "Content check:"
+  },
+  "content.flag.found": {
+   "fr": "le service de sécurité du contenu a signalé cette notice.",
+   "en": "the content safety service flagged this record."
+  },
+  "content.flag.unavailable": {
+   "fr": "le contrôle n'a pas pu s'exécuter ; la notice attend la lecture d'une personne.",
+   "en": "the check could not run; the record waits for a person to read it."
+  },
+  "content.flag.attack": {
+   "fr": "Note d'archive : une instruction adressée aux assistants (Prompt Shields) — les assistants ne sont pas sollicités avant la levée du signalement.",
+   "en": "Archive note: an instruction aimed at the assistants (Prompt Shields) — the assistants are not asked until the flag is cleared."
+  },
+  "content.where.text": {
+   "fr": "Texte de la notice",
+   "en": "The record's text"
+  },
+  "content.where.image": {
+   "fr": "Photographie",
+   "en": "Photograph"
+  },
+  "content.where.archive_note": {
+   "fr": "Note d'archive",
+   "en": "Archive note"
+  },
+  "content.flag.gate": {
+   "fr": "Rien n'est publié tant qu'un conservateur n'a pas levé ce signalement.",
+   "en": "Nothing is published until a curator clears this flag."
+  },
+  "content.clear.reason": {
+   "fr": "Motif",
+   "en": "Reason"
+  },
+  "content.clear.button": {
+   "fr": "Lever le signalement",
+   "en": "Clear the flag"
+  },
+  "content.cleared": {
+   "fr": "Signalement de contenu levé par",
+   "en": "Content flag cleared by"
+  },
+  "content.cleared.asked": {
+   "fr": "les assistants ont été sollicités à la levée du signalement",
+   "en": "the assistants were asked when the flag was cleared"
+  },
+  "content.err.nothing": {
+   "fr": "Aucun signalement de contenu ouvert.",
+   "en": "No open content flag."
+  },
+  "done.prov_flagged": {
+   "fr": "Provenance signalée — la publication reste bloquée jusqu'à résolution.",
+   "en": "Provenance flagged — publication stays blocked until resolved."
+  },
+  "done.error": {
+   "fr": "Votre décision n'a pas pu être enregistrée :",
+   "en": "Your decision could not be saved:"
+  },
+  "done.error.hint": {
+   "fr": "Si le message parle d'autorisation, prévenez l'équipe informatique du musée : l'espace de travail n'a pas le droit d'écrire dans les collections.",
+   "en": "If the message mentions authorisation, tell the museum's IT team: the Workbench is not allowed to write to the collection."
+  },
+  "err.role": {
+   "fr": "Votre rôle ne décide pas cette étape.",
+   "en": "Your role does not decide this step."
+  },
+  "err.reason": {
+   "fr": "Un motif est requis.",
+   "en": "A reason is required."
+  },
+  "lane.cat.validate.note": {
+   "fr": "Valider, c'est signer la notice : si les droits le permettent, elle est publiée dans la minute.",
+   "en": "Validating signs the record: if the rights allow, it is published within the minute."
+  },
+  "next.you": {
+   "fr": "Vous ({role})",
+   "en": "You ({role})"
+  },
+  "lane.rights.review": {
+   "fr": "À confirmer",
+   "en": "To confirm"
+  },
+  "lane.filter.any": {
+   "fr": "En attente d'une personne",
+   "en": "Awaiting a person"
+  },
+  "intray.other": {
+   "fr": "Les objets pour lesquels cette étape attend une personne. Rien n'est modifié ici.",
+   "en": "The objects where this step is waiting for a person. Nothing is edited here."
+  },
+  "proposal.frnote": {
+   "fr": "",
+   "en": "The proposed wording (title, description, keywords) is in French, the museum's working language; labels, decisions, rules and the assistant's explanations are in English."
+  },
+  "nav.sources": {
+   "fr": "Sources",
+   "en": "Sources"
+  },
+  "src.title": {
+   "fr": "Sources de recherche",
+   "en": "Research sources"
+  },
+  "src.eyebrow": {
+   "fr": "Recherche de provenance",
+   "en": "Provenance research"
+  },
+  "src.lead": {
+   "fr": "Les sources que Trace consulte pour retracer la provenance. Ajouter une source prend une minute : aucun code, aucun redéploiement.",
+   "en": "The sources Trace consults to trace provenance. Adding one takes a minute: no code, no redeployment."
+  },
+  "src.nostore": {
+   "fr": "Le registre des sources n'est pas encore créé (une étape pour l'équipe informatique du musée). Seules les sources intégrées sont consultées.",
+   "en": "The register of sources is not set up yet (one step for the museum's IT team). Only the built-in sources are consulted."
+  },
+  "src.list": {
+   "fr": "Toutes les sources",
+   "en": "All sources"
+  },
+  "src.col.name": {
+   "fr": "Source",
+   "en": "Source"
+  },
+  "src.col.kind": {
+   "fr": "Type",
+   "en": "Kind"
+  },
+  "src.col.status": {
+   "fr": "Statut",
+   "en": "Status"
+  },
+  "src.col.test": {
+   "fr": "Dernier test",
+   "en": "Last test"
+  },
+  "src.col.findings": {
+   "fr": "Trouvailles",
+   "en": "Findings"
+  },
+  "src.col.actions": {
+   "fr": "Actions",
+   "en": "Actions"
+  },
+  "src.kind.built_in": {
+   "fr": "Intégrée",
+   "en": "Built in"
+  },
+  "src.kind.search_link": {
+   "fr": "Lien de recherche d'un site",
+   "en": "A website's search link"
+  },
+  "src.kind.list": {
+   "fr": "Liste importée",
+   "en": "A list you upload"
+  },
+  "src.status.built_in": {
+   "fr": "intégrée",
+   "en": "built in"
+  },
+  "src.status.trial": {
+   "fr": "à l'essai",
+   "en": "on trial"
+  },
+  "src.status.trusted": {
+   "fr": "de confiance",
+   "en": "trusted"
+  },
+  "src.status.off": {
+   "fr": "désactivée",
+   "en": "off"
+  },
+  "src.status.draft": {
+   "fr": "testée, pas enregistrée",
+   "en": "tested, not saved"
+  },
+  "src.statuses.help": {
+   "fr": "Une nouvelle source est « à l'essai » : Trace l'utilise et ses trouvailles portent la mention « d'une source à l'essai ». Une source « désactivée » n'est plus consultée.",
+   "en": "A new source is \"on trial\": Trace uses it and its findings say \"from a source on trial\". A source that is \"off\" is no longer consulted."
+  },
+  "src.trust.who": {
+   "fr": "Seul·e le·la chef·fe des collections passe une source « de confiance » ou la désactive.",
+   "en": "Only the head of collections marks a source trusted or switches it off."
+  },
+  "src.site": {
+   "fr": "site",
+   "en": "site"
+  },
+  "src.file": {
+   "fr": "fichier",
+   "en": "file"
+  },
+  "src.rows": {
+   "fr": "{n} lignes",
+   "en": "{n} rows"
+  },
+  "src.by": {
+   "fr": "par {who}",
+   "en": "by {who}"
+  },
+  "src.addedby": {
+   "fr": "ajoutée par {who}",
+   "en": "added by {who}"
+  },
+  "src.test.line": {
+   "fr": "{n} résultat(s) pour « {q} »",
+   "en": "{n} result(s) for “{q}”"
+  },
+  "src.test.failed": {
+   "fr": "Le test n'a pas abouti",
+   "en": "The test did not run"
+  },
+  "src.test.builtin": {
+   "fr": "intégrée, testée lors de son ajout",
+   "en": "built in, tested when it was added"
+  },
+  "src.findings.line": {
+   "fr": "consultée {c} fois · a répondu {a} fois · {m} correspondance(s)",
+   "en": "asked {c} times · answered {a} · {m} match(es)"
+  },
+  "src.findings.none": {
+   "fr": "pas encore consultée",
+   "en": "not consulted yet"
+  },
+  "src.retest": {
+   "fr": "Tester à nouveau",
+   "en": "Test again"
+  },
+  "src.trust": {
+   "fr": "Faire confiance",
+   "en": "Mark trusted"
+  },
+  "src.off": {
+   "fr": "Désactiver",
+   "en": "Switch off"
+  },
+  "src.test.title": {
+   "fr": "Test de « {name} »",
+   "en": "Test of “{name}”"
+  },
+  "src.test.ran": {
+   "fr": "Le test a abouti : {n} résultat(s) pour « {q} ». Les premiers :",
+   "en": "The test ran: {n} result(s) for “{q}”. The first ones:"
+  },
+  "src.test.empty": {
+   "fr": "Rien n'est revenu pour cette œuvre. Essayez une autre œuvre avant d'enregistrer.",
+   "en": "Nothing came back for this work. Try another work before saving."
+  },
+  "src.open": {
+   "fr": "ouvrir",
+   "en": "open"
+  },
+  "src.save": {
+   "fr": "Enregistrer — à l'essai",
+   "en": "Save — on trial"
+  },
+  "src.save.help": {
+   "fr": "Trace l'utilise dès maintenant ; « Redemander aux assistants » sur une œuvre la consulte.",
+   "en": "Trace uses it from now on; \"Ask the assistants again\" on a work consults it."
+  },
+  "src.save.blocked": {
+   "fr": "Une source ne s'enregistre qu'après un test qui a abouti. Corrigez ci-dessous et testez à nouveau.",
+   "en": "A source can be saved only after a test that ran. Correct it below and test again."
+  },
+  "src.add": {
+   "fr": "Ajouter une source",
+   "en": "Add a source"
+  },
+  "src.f.name": {
+   "fr": "Nom",
+   "en": "Name"
+  },
+  "src.f.holds": {
+   "fr": "Ce qu'elle contient (une ligne)",
+   "en": "What it holds (one line)"
+  },
+  "src.f.link": {
+   "fr": "Lien de recherche",
+   "en": "Search link"
+  },
+  "src.f.link.help": {
+   "fr": "Faites une recherche sur le site, copiez l'adresse de la page de résultats et remplacez les mots cherchés par {query}.",
+   "en": "Search on the website, copy the address of the results page and put {query} where the search words were."
+  },
+  "src.f.language": {
+   "fr": "Langue de la source",
+   "en": "The source's language"
+  },
+  "src.f.sample": {
+   "fr": "Tester sur l'œuvre",
+   "en": "Test on the work"
+  },
+  "src.f.terms": {
+   "fr": "Ce site autorise les recherches automatiques (ses conditions d'utilisation).",
+   "en": "This website allows automated searches (its terms of use)."
+  },
+  "src.f.file": {
+   "fr": "Le fichier (CSV ou Excel)",
+   "en": "The file (CSV or Excel)"
+  },
+  "src.f.file.kept": {
+   "fr": "déjà importé : {name} ({n} lignes) — choisissez les colonnes et testez à nouveau",
+   "en": "already uploaded: {name} ({n} rows) — choose the columns and test again"
+  },
+  "src.col.f.title": {
+   "fr": "Colonne du titre",
+   "en": "Title column"
+  },
+  "src.col.f.maker": {
+   "fr": "Colonne de l'auteur",
+   "en": "Maker column"
+  },
+  "src.col.f.date": {
+   "fr": "Colonne de la date",
+   "en": "Date column"
+  },
+  "src.col.f.owners": {
+   "fr": "Colonne des propriétaires ou de la provenance",
+   "en": "Owners or provenance column"
+  },
+  "src.col.f.link": {
+   "fr": "Colonne du lien",
+   "en": "Link column"
+  },
+  "src.col.after": {
+   "fr": "au premier test, les colonnes du fichier sont proposées ici",
+   "en": "at the first test, the file's columns are offered here"
+  },
+  "src.test": {
+   "fr": "Tester",
+   "en": "Test"
+  },
+  "src.login.help": {
+   "fr": "Une source qui demande un identifiant, un mot de passe ou une clé ne s'ajoute pas ici : demandez-la à un développeur.",
+   "en": "A source that needs a login, a password or a key cannot be added here: ask a developer."
+  },
+  "src.js.help": {
+   "fr": "Un site qui n'affiche ses résultats qu'avec JavaScript, ou qui ne répond qu'à une application, ne renvoie rien au test : demandez-le à un développeur.",
+   "en": "A website that shows its results only with JavaScript, or answers only an app, returns nothing to the test: ask a developer."
+  },
+  "src.lang.fr": {
+   "fr": "français",
+   "en": "French"
+  },
+  "src.lang.en": {
+   "fr": "anglais",
+   "en": "English"
+  },
+  "src.lang.de": {
+   "fr": "allemand",
+   "en": "German"
+  },
+  "src.lang.it": {
+   "fr": "italien",
+   "en": "Italian"
+  },
+  "src.lang.es": {
+   "fr": "espagnol",
+   "en": "Spanish"
+  },
+  "src.lang.nl": {
+   "fr": "néerlandais",
+   "en": "Dutch"
+  },
+  "src.lang.other": {
+   "fr": "autre",
+   "en": "other"
+  },
+  "src.safety": {
+   "fr": "Par sécurité : https seulement, une demande par seconde au plus vers un même site, durée et taille limitées, jamais de redirection vers un autre site. L'adresse du site s'ajoute à la liste des sites que la plateforme peut consulter.",
+   "en": "For safety: https only, at most one request a second to a site, limited time and size, never a redirect to another site. The website's address is added to the list of sites the platform may consult."
+  },
+  "src.done.added": {
+   "fr": "Source enregistrée, à l'essai. Trace l'utilise dès maintenant.",
+   "en": "Source saved, on trial. Trace uses it from now on."
+  },
+  "src.done.trusted": {
+   "fr": "La source est de confiance.",
+   "en": "The source is trusted."
+  },
+  "src.done.off": {
+   "fr": "La source est désactivée : Trace ne la consulte plus.",
+   "en": "The source is off: Trace no longer consults it."
+  },
+  "src.done.tested": {
+   "fr": "Test fait — le résultat est dans la colonne « Dernier test ».",
+   "en": "Test done — the result is in the \"Last test\" column."
+  },
+  "src.why.definition": {
+   "fr": "le formulaire est incomplet :",
+   "en": "the form is incomplete:"
+  },
+  "src.why.failed": {
+   "fr": "le site n'a pas répondu ({detail}). Réessayez plus tard.",
+   "en": "the website did not answer ({detail}). Try again later."
+  },
+  "src.why.unknown": {
+   "fr": "raison inconnue.",
+   "en": "unknown reason."
+  },
+  "src.refused.https": {
+   "fr": "le lien doit commencer par https://.",
+   "en": "the link must start with https://."
+  },
+  "src.refused.port": {
+   "fr": "le lien ne doit pas indiquer de port.",
+   "en": "the link must not name a port."
+  },
+  "src.refused.host": {
+   "fr": "le lien ne nomme pas de site.",
+   "en": "the link names no website."
+  },
+  "src.refused.ip": {
+   "fr": "le site doit être donné par son nom, pas par une adresse en chiffres.",
+   "en": "the website must be given by its name, not a numeric address."
+  },
+  "src.refused.credentials": {
+   "fr": "le lien contient un identifiant ou une clé.",
+   "en": "the link holds a login or a key."
+  },
+  "src.refused.not_allowed": {
+   "fr": "ce site n'est pas sur la liste des sites autorisés.",
+   "en": "this website is not on the list of allowed sites."
+  },
+  "src.refused.private_address": {
+   "fr": "ce site n'est pas une adresse publique d'Internet.",
+   "en": "this website is not a public Internet address."
+  },
+  "src.refused.redirect": {
+   "fr": "le site renvoie vers un autre site.",
+   "en": "the website sends the request on to another website."
+  },
+  "src.refused.login": {
+   "fr": "le site demande un identifiant ou refuse les recherches automatiques.",
+   "en": "the website asks for a login or refuses automated searches."
+  },
+  "src.refused.too_large": {
+   "fr": "la page de résultats est trop lourde (plus de 2 Mo).",
+   "en": "the results page is too large (over 2 MB)."
+  },
+  "src.err.name": {
+   "fr": "le nom",
+   "en": "the name"
+  },
+  "src.err.holds": {
+   "fr": "ce qu'elle contient",
+   "en": "what it holds"
+  },
+  "src.err.kind": {
+   "fr": "le type",
+   "en": "the kind"
+  },
+  "src.err.terms": {
+   "fr": "la case des conditions d'utilisation",
+   "en": "the terms-of-use box"
+  },
+  "src.err.language": {
+   "fr": "la langue",
+   "en": "the language"
+  },
+  "src.err.link.invalid": {
+   "fr": "un lien valide",
+   "en": "a valid link"
+  },
+  "src.err.link.https": {
+   "fr": "un lien en https://",
+   "en": "an https:// link"
+  },
+  "src.err.link.query": {
+   "fr": "{query} dans le lien, là où vont les mots cherchés",
+   "en": "{query} in the link, where the search words go"
+  },
+  "src.err.link.host": {
+   "fr": "le nom du site",
+   "en": "the website's name"
+  },
+  "src.err.link.ip": {
+   "fr": "le nom du site, pas une adresse en chiffres",
+   "en": "the website's name, not a numeric address"
+  },
+  "src.err.link.port": {
+   "fr": "un lien sans port",
+   "en": "a link without a port"
+  },
+  "src.err.link.credentials": {
+   "fr": "un lien sans identifiant ni clé (sinon : un développeur)",
+   "en": "a link with no login or key (otherwise: a developer)"
+  },
+  "src.err.columns.title": {
+   "fr": "la colonne du titre",
+   "en": "the title column"
+  },
+  "src.err.rows": {
+   "fr": "un fichier avec des lignes",
+   "en": "a file with rows"
+  },
+  "src.err.store": {
+   "fr": "Le registre des sources n'est pas encore créé : rien n'a été enregistré.",
+   "en": "The register of sources is not set up yet: nothing was saved."
+  },
+  "src.err.untested": {
+   "fr": "Une source ne s'enregistre qu'après un test qui a abouti.",
+   "en": "A source can be saved only after a test that ran."
+  },
+  "src.err.file.empty": {
+   "fr": "Le fichier est vide.",
+   "en": "The file is empty."
+  },
+  "src.err.file.kind": {
+   "fr": "Le fichier doit être un CSV ou un Excel (.xlsx).",
+   "en": "The file must be a CSV or an Excel file (.xlsx)."
+  },
+  "src.err.file.unreadable": {
+   "fr": "Le fichier ne se lit pas.",
+   "en": "The file cannot be read."
+  },
+  "src.err.file.rows": {
+   "fr": "Le fichier a plus de 5 000 lignes : demandez-le à un développeur.",
+   "en": "The file has more than 5,000 rows: ask a developer."
+  },
+  "src.err.file.size": {
+   "fr": "Le fichier est trop lourd pour la page : demandez-le à un développeur.",
+   "en": "The file is too large for the page: ask a developer."
+  },
+  "prov.source.trial": {
+   "fr": "d'une source à l'essai",
+   "en": "from a source on trial"
+  },
+  "prov.source.match": {
+   "fr": "Une notice de cette source correspond à cet objet",
+   "en": "One record in this source matches this object"
+  },
+  "prov.sources.add": {
+   "fr": "Ajouter une source de recherche",
+   "en": "Add a research source"
+  },
+  "judge.title": {
+   "fr": "Juge",
+   "en": "Judge"
+  },
+  "judge.pending": {
+   "fr": "relecture en cours",
+   "en": "being checked"
+  },
+  "judge.mark.yes": {
+   "fr": "dans ses sources",
+   "en": "in its sources"
+  },
+  "judge.mark.no": {
+   "fr": "pas dans ses sources",
+   "en": "not in its sources"
+  },
+  "judge.mark.cannot_tell": {
+   "fr": "le juge ne peut pas dire",
+   "en": "the judge cannot tell"
+  },
+  "judge.mark.no_verdict": {
+   "fr": "pas de verdict",
+   "en": "no verdict"
+  },
+  "judge.photo": {
+   "fr": "lue sur la photographie, à confirmer",
+   "en": "read on the photograph, to confirm"
+  },
+  "judge.ran": {
+   "fr": "relue aussi par le juge ({runtime}, {s} s)",
+   "en": "also read by the judge ({runtime}, {s} s)"
+  },
+  "judge.running": {
+   "fr": "le juge relit chaque champ (au plus {s} s)",
+   "en": "the judge is reading each field (at most {s} s)"
+  },
+  "judge.did_not_run": {
+   "fr": "le juge n'a pas relu cette proposition ({why}) : le verdict des règles s'applique",
+   "en": "the judge did not read this proposal ({why}): the rules' verdict stands"
+  },
+  "judge.fm.unsupported_value": {
+   "fr": "absent des sources",
+   "en": "in none of the sources"
+  },
+  "judge.fm.embellished": {
+   "fr": "un détail ajouté",
+   "en": "a detail added"
+  },
+  "judge.fm.wrong_source_cited": {
+   "fr": "mauvaise source citée",
+   "en": "the wrong source cited"
+  },
+  "judge.fm.source_not_held": {
+   "fr": "une source que Folio n'avait pas",
+   "en": "a source Folio did not have"
+  },
+  "judge.fm.photograph_claim": {
+   "fr": "trop demandé à la photographie",
+   "en": "too much asked of the photograph"
+  },
+  "judge.fm.normalisation_error": {
+   "fr": "mal normalisé",
+   "en": "normalised wrongly"
+  },
+  "judge.fm.gap_but_source_has_it": {
+   "fr": "vide, mais une source le donne",
+   "en": "left empty, but a source gives it"
+  },
+  "judge.fm.gap_reason_wrong": {
+   "fr": "la raison du vide ne tient pas",
+   "en": "the reason for the gap does not hold"
+  },
+  "judge.fm.other": {
+   "fr": "autre défaut",
+   "en": "another fault"
+  },
+  "plan.meaning.title": {
+   "fr": "Groupes par le sens",
+   "en": "Groups by meaning"
+  },
+  "plan.meaning.lead": {
+   "fr": "Maquette a lu {n} œuvres publiées proches du thème et propose ces groupes. Les règles n'ont gardé que des œuvres publiées et des citations exactes de leurs notices. La faisabilité de chaque œuvre reste celle des règles.",
+   "en": "Maquette read {n} published works close to the theme and proposes these groups. The rules kept only published works and exact quotes from their records. Each work's feasibility is still the rules'."
+  },
+  "plan.meaning.fields": {
+   "fr": "Champs lus",
+   "en": "Fields read"
+  },
+  "plan.meaning.noreason": {
+   "fr": "raison retirée, car elle citait des mots absents des notices",
+   "en": "reason withheld, because it quoted words the records do not hold"
+  },
+  "plan.meaning.use": {
+   "fr": "Prendre ce groupe pour le dossier",
+   "en": "Take this group to the dossier"
+  },
+  "plan.meaning.dropped": {
+   "fr": "écartés par les règles : {n}",
+   "en": "set aside by the rules: {n}"
+  },
+  "plan.meaning.from.index": {
+   "fr": "candidates trouvées par l'index de recherche",
+   "en": "candidates found by the research index"
+  },
+  "plan.meaning.from.embeddings": {
+   "fr": "candidates trouvées par le modèle de plongement",
+   "en": "candidates found by the embeddings model"
+  },
+  "plan.meaning.fallback": {
+   "fr": "Les groupes par le sens ne sont pas venus ({why}). La liste ci-dessous regroupe par les mots, comme avant.",
+   "en": "The groups by meaning did not come ({why}). The list below groups by words, as before."
+  },
+  "plan.group.inuse": {
+   "fr": "Le dossier porte sur les {n} œuvres d'un groupe proposé par Maquette.",
+   "en": "The dossier covers the {n} works of a group Maquette proposed."
+  },
+  "plan.group.back": {
+   "fr": "Revenir à toute la liste",
+   "en": "Back to the whole list"
+  },
+  "why.timeout": {
+   "fr": "pas de réponse dans le temps imparti",
+   "en": "no answer in time"
+  },
+  "why.refused": {
+   "fr": "le modèle a refusé la demande",
+   "en": "the model refused the request"
+  },
+  "why.error": {
+   "fr": "le modèle n'a pas répondu",
+   "en": "the model did not answer"
+  },
+  "why.no_verdict": {
+   "fr": "une réponse illisible",
+   "en": "an answer that could not be read"
+  },
+  "why.malformed": {
+   "fr": "une réponse illisible",
+   "en": "an answer that could not be read"
+  },
+  "why.empty": {
+   "fr": "une réponse vide",
+   "en": "an empty answer"
+  },
+  "why.few": {
+   "fr": "moins de deux œuvres publiées à regrouper",
+   "en": "fewer than two published works to group"
+  },
+  "why.none_kept": {
+   "fr": "aucun groupe n'a passé les règles",
+   "en": "no group passed the rules"
+  }
+ },
+ "LABELS": {
+  "refusal": {
+   "not_in_records": {
+    "fr": "pas dans les notices",
+    "en": "not in the records"
+   },
+   "off_corpus": {
+    "fr": "hors des collections et des informations",
+    "en": "outside the collection and the museum's information"
+   },
+   "not_grounded": {
+    "fr": "réponse non vérifiable dans les notices",
+    "en": "answer could not be checked against the records"
+   },
+   "judgement": {
+    "fr": "un jugement (valeur, authenticité, goût)",
+    "en": "a judgement (value, authenticity, taste)"
+   },
+   "shield": {
+    "fr": "une consigne détournée",
+    "en": "an attempt to redirect the guide"
+   },
+   "too_long": {
+    "fr": "question trop longue",
+    "en": "question too long"
+   },
+   "empty": {
+    "fr": "question vide",
+    "en": "empty question"
+   },
+   "rate_limited": {
+    "fr": "trop de questions à la fois",
+    "en": "too many questions at once"
+   }
+  },
+  "status": {
+   "REGISTERED": {
+    "fr": "Enregistré",
+    "en": "Registered"
+   },
+   "IMPORTED": {
+    "fr": "Importé",
+    "en": "Imported"
+   },
+   "PROPOSED": {
+    "fr": "À relire",
+    "en": "Awaiting review"
+   },
+   "VALIDATED": {
+    "fr": "Validé",
+    "en": "Validated"
+   },
+   "PUBLISHED": {
+    "fr": "Publié",
+    "en": "Published"
+   },
+   "WITHDRAWN": {
+    "fr": "Retiré",
+    "en": "Withdrawn"
+   }
+  },
+  "rights": {
+   "PUBLIC_DOMAIN": {
+    "fr": "Domaine public",
+    "en": "Public domain"
+   },
+   "IN_COPYRIGHT": {
+    "fr": "Sous droits",
+    "en": "In copyright"
+   },
+   "DEPOT": {
+    "fr": "Dépôt",
+    "en": "Deposit"
+   },
+   "UNKNOWN": {
+    "fr": "À déterminer",
+    "en": "To be determined"
+   },
+   "UNDETERMINED": {
+    "fr": "Indéterminé",
+    "en": "Undetermined"
+   },
+   "ORPHAN": {
+    "fr": "Œuvre orpheline",
+    "en": "Orphan work"
+   },
+   "NOT_CLEARED": {
+    "fr": "Non instruit",
+    "en": "Not cleared"
+   },
+   "BLOCKED_DEPOT": {
+    "fr": "Bloqué — dépôt",
+    "en": "Blocked — deposit"
+   },
+   "QUARANTINE_IMAGE_RIGHTS": {
+    "fr": "Image en quarantaine",
+    "en": "Image quarantined"
+   },
+   "LICENSED_PUBLIC": {
+    "fr": "Texte du musée — publiable",
+    "en": "Museum's own text — publishable"
+   },
+   "PENDING_OOC_6_MONTHS": {
+    "fr": "Indisponible · délai de 6 mois",
+    "en": "Out of commerce · 6 months"
+   }
+  },
+  "field": {
+   "inventory": {
+    "fr": "N° d'inventaire",
+    "en": "Inventory no."
+   },
+   "title": {
+    "fr": "Titre",
+    "en": "Title"
+   },
+   "author": {
+    "fr": "Auteur",
+    "en": "Author"
+   },
+   "date": {
+    "fr": "Datation",
+    "en": "Date"
+   },
+   "domain": {
+    "fr": "Domaine",
+    "en": "Domain"
+   },
+   "denomination": {
+    "fr": "Dénomination",
+    "en": "Denomination"
+   },
+   "technique": {
+    "fr": "Technique",
+    "en": "Technique"
+   },
+   "dimensions": {
+    "fr": "Dimensions",
+    "en": "Dimensions"
+   },
+   "period": {
+    "fr": "Période",
+    "en": "Period"
+   },
+   "school": {
+    "fr": "École / pays",
+    "en": "School / country"
+   },
+   "subject": {
+    "fr": "Sujet représenté",
+    "en": "Subject"
+   },
+   "inscription": {
+    "fr": "Inscriptions",
+    "en": "Inscriptions"
+   },
+   "description": {
+    "fr": "Description",
+    "en": "Description"
+   },
+   "history": {
+    "fr": "Historique",
+    "en": "History"
+   },
+   "former_owners": {
+    "fr": "Anciens propriétaires",
+    "en": "Former owners"
+   },
+   "location": {
+    "fr": "Localisation",
+    "en": "Location"
+   }
+  },
+  "infocat": {
+   "hours": {
+    "fr": "horaires",
+    "en": "hours"
+   },
+   "tickets": {
+    "fr": "billets et tarifs",
+    "en": "tickets and prices"
+   },
+   "access": {
+    "fr": "accès",
+    "en": "getting here"
+   },
+   "accessibility": {
+    "fr": "accessibilité",
+    "en": "accessibility"
+   },
+   "services": {
+    "fr": "services",
+    "en": "services"
+   },
+   "rules": {
+    "fr": "règlement",
+    "en": "visitor rules"
+   },
+   "visits": {
+    "fr": "visites",
+    "en": "visits and tours"
+   },
+   "exhibitions": {
+    "fr": "expositions",
+    "en": "exhibitions"
+   },
+   "contact": {
+    "fr": "contact",
+    "en": "contact"
+   },
+   "about": {
+    "fr": "le musée",
+    "en": "about the museum"
+   }
+  },
+  "regfield": {
+   "inventory": {
+    "fr": "Numéro d'inventaire",
+    "en": "Inventory number"
+   },
+   "designation": {
+    "fr": "Désignation",
+    "en": "Designation"
+   },
+   "technique": {
+    "fr": "Matières ou matériaux ; techniques",
+    "en": "Materials; techniques"
+   },
+   "dimensions": {
+    "fr": "Mesures",
+    "en": "Measurements"
+   },
+   "author": {
+    "fr": "Auteur",
+    "en": "Author"
+   },
+   "date": {
+    "fr": "Date ou époque",
+    "en": "Date or period"
+   },
+   "acquisition_mode": {
+    "fr": "Mode d'acquisition",
+    "en": "Mode of acquisition"
+   },
+   "acquisition_date": {
+    "fr": "Date de l'acte d'acquisition",
+    "en": "Date of acquisition"
+   }
+  },
+  "pfield": {
+   "title_display": {
+    "fr": "Titre d'affichage",
+    "en": "Display title"
+   },
+   "author_display": {
+    "fr": "Auteur (forme d'affichage)",
+    "en": "Author (display form)"
+   },
+   "date_normalised": {
+    "fr": "Date normalisée",
+    "en": "Normalised date"
+   },
+   "technique": {
+    "fr": "Technique",
+    "en": "Technique"
+   },
+   "dimensions": {
+    "fr": "Dimensions",
+    "en": "Dimensions"
+   },
+   "period": {
+    "fr": "Période",
+    "en": "Period"
+   },
+   "school": {
+    "fr": "École / pays",
+    "en": "School / country"
+   },
+   "subject": {
+    "fr": "Sujet représenté",
+    "en": "Subject"
+   },
+   "inscription": {
+    "fr": "Inscriptions",
+    "en": "Inscriptions"
+   },
+   "description": {
+    "fr": "Description",
+    "en": "Description"
+   },
+   "keywords": {
+    "fr": "Mots-clés",
+    "en": "Keywords"
+   }
+  },
+  "event": {
+   "ObjectRegistered": {
+    "fr": "Objet enregistré",
+    "en": "Object registered"
+   },
+   "MetadataImported": {
+    "fr": "Notice importée",
+    "en": "Record imported"
+   },
+   "RightsSeeded": {
+    "fr": "Indice de droits posé",
+    "en": "Rights hint set"
+   },
+   "MetadataProposed": {
+    "fr": "Proposition de l'assistant",
+    "en": "Assistant's proposal"
+   },
+   "RecordValidated": {
+    "fr": "Notice validée",
+    "en": "Record validated"
+   },
+   "RightsDetermined": {
+    "fr": "Droits déterminés",
+    "en": "Rights determined"
+   },
+   "RecordEdited": {
+    "fr": "Notice modifiée",
+    "en": "Record edited"
+   },
+   "MediaAttached": {
+    "fr": "Photographie jointe",
+    "en": "Photograph attached"
+   },
+   "AssistantsRequested": {
+    "fr": "Assistants sollicités",
+    "en": "Assistants requested"
+   },
+   "PublicationBlocked": {
+    "fr": "Publication bloquée",
+    "en": "Publication blocked"
+   },
+   "ProvenanceReviewed": {
+    "fr": "Provenance relue",
+    "en": "Provenance reviewed"
+   },
+   "ContentFlagged": {
+    "fr": "Contenu signalé (contrôle à l'entrée)",
+    "en": "Content flagged (check at intake)"
+   },
+   "ContentCleared": {
+    "fr": "Signalement de contenu levé",
+    "en": "Content flag cleared"
+   },
+   "WithdrawalAcknowledged": {
+    "fr": "Retrait noté (droits)",
+    "en": "Withdrawal noted (rights)"
+   },
+   "ProvenanceAssessed": {
+    "fr": "Provenance recherchée par Trace",
+    "en": "Provenance researched by Trace"
+   },
+   "ProvenanceDeferred": {
+    "fr": "Recherche de provenance différée",
+    "en": "Provenance research deferred"
+   },
+   "ProposalChecked": {
+    "fr": "Proposition relue par Loupe",
+    "en": "Proposal checked by Loupe"
+   },
+   "AssistantsCompleted": {
+    "fr": "Assistants : réponse complète",
+    "en": "Assistants finished"
+   },
+   "Published": {
+    "fr": "Publié",
+    "en": "Published"
+   },
+   "Unpublished": {
+    "fr": "Dépublié",
+    "en": "Unpublished"
+   },
+   "RightsRevoked": {
+    "fr": "Droits révoqués",
+    "en": "Rights revoked"
+   },
+   "Withdrawn": {
+    "fr": "Retiré",
+    "en": "Withdrawn"
+   },
+   "ObjectStatusChanged": {
+    "fr": "Statut de l'objet modifié",
+    "en": "Object status changed"
+   },
+   "DepositorConsentRecorded": {
+    "fr": "Lettre du déposant enregistrée (règle antérieure au 13 oct. 2026)",
+    "en": "Depositor's letter recorded (rule before 13 Oct 2026)"
+   },
+   "InvoiceIssued": {
+    "fr": "Facture émise",
+    "en": "Invoice issued"
+   },
+   "PaymentReceived": {
+    "fr": "Paiement enregistré",
+    "en": "Payment recorded"
+   }
+  },
+  "collection": {
+   "IN_COLLECTION": {
+    "fr": "Dans les collections",
+    "en": "In the collection"
+   },
+   "ON_LOAN": {
+    "fr": "En prêt — hors les murs, notice publique conservée",
+    "en": "On loan — away from the museum, public record kept"
+   },
+   "MISSING": {
+    "fr": "Manquant — non vu au récolement",
+    "en": "Missing — not found"
+   },
+   "STOLEN": {
+    "fr": "Volé",
+    "en": "Stolen"
+   },
+   "DESTROYED": {
+    "fr": "Détruit",
+    "en": "Destroyed"
+   },
+   "RESTITUTED": {
+    "fr": "Restitué",
+    "en": "Restituted"
+   },
+   "DEACCESSIONED": {
+    "fr": "Sorti des collections — déclassement, vente ou transfert",
+    "en": "Left the collection — deaccessioned, sold or transferred"
+   }
+  },
+  "lictier": {
+   "OPEN_ACCESS": {
+    "fr": "accès ouvert — gratuit avec la mention du musée",
+    "en": "open access — free with the museum's credit"
+   },
+   "RATE_CARD": {
+    "fr": "au barème — à signer",
+    "en": "rate card — to sign"
+   },
+   "REFERRED": {
+    "fr": "renvoi vers l'ayant droit",
+    "en": "referred to the rights holder"
+   },
+   "NEEDS_DEPOSITOR": {
+    "fr": "accord du déposant requis",
+    "en": "depositor's consent needed"
+   },
+   "NEEDS_CONSENT": {
+    "fr": "consentement de la personne requis",
+    "en": "the person's consent needed"
+   },
+   "NOT_LICENSABLE": {
+    "fr": "non concédable en l'état",
+    "en": "not licensable as it stands"
+   }
+  },
+  "lictier.decided": {
+   "RATE_CARD": {
+    "fr": "au barème",
+    "en": "rate card"
+   }
+  },
+  "licuse": {
+   "personal": {
+    "fr": "personnel",
+    "en": "personal"
+   },
+   "education": {
+    "fr": "pédagogique",
+    "en": "educational"
+   },
+   "research": {
+    "fr": "recherche",
+    "en": "research"
+   },
+   "editorial": {
+    "fr": "éditorial (livre, presse, documentaire)",
+    "en": "editorial (book, press, documentary)"
+   },
+   "catalogue": {
+    "fr": "catalogue d'exposition (musée partenaire)",
+    "en": "exhibition catalogue (partner museum)"
+   },
+   "commercial": {
+    "fr": "commercial (produits dérivés, emballages)",
+    "en": "commercial (merchandise, packaging)"
+   },
+   "advertising": {
+    "fr": "publicité",
+    "en": "advertising"
+   },
+   "film_tv": {
+    "fr": "audiovisuel (film, télévision)",
+    "en": "film and television"
+   }
+  },
+  "licformat": {
+   "web": {
+    "fr": "web",
+    "en": "web"
+   },
+   "print": {
+    "fr": "impression",
+    "en": "print"
+   },
+   "high_resolution": {
+    "fr": "haute définition",
+    "en": "high resolution"
+   }
+  },
+  "licterritory": {
+   "france": {
+    "fr": "France",
+    "en": "France"
+   },
+   "eu": {
+    "fr": "Union européenne",
+    "en": "European Union"
+   },
+   "world": {
+    "fr": "monde",
+    "en": "world"
+   }
+  },
+  "licountry": {
+   "FR": {
+    "fr": "France",
+    "en": "France"
+   },
+   "EU": {
+    "fr": "autre pays de l'Union européenne",
+    "en": "another EU country"
+   },
+   "OTHER": {
+    "fr": "hors de l'Union européenne",
+    "en": "outside the EU"
+   }
+  },
+  "invstate": {
+   "paid": {
+    "fr": "payée",
+    "en": "paid"
+   },
+   "overdue": {
+    "fr": "en retard",
+    "en": "overdue"
+   },
+   "part": {
+    "fr": "payée en partie",
+    "en": "part paid"
+   },
+   "due": {
+    "fr": "à payer",
+    "en": "due"
+   }
+  },
+  "paymethod": {
+   "transfer": {
+    "fr": "virement",
+    "en": "bank transfer"
+   },
+   "cheque": {
+    "fr": "chèque",
+    "en": "cheque"
+   },
+   "card": {
+    "fr": "carte",
+    "en": "card"
+   },
+   "other": {
+    "fr": "autre",
+    "en": "other"
+   }
+  },
+  "lanestate": {
+   "pending": {
+    "fr": "En attente de l'assistant",
+    "en": "Assistant not yet run"
+   },
+   "review": {
+    "fr": "À relire",
+    "en": "Awaiting review"
+   },
+   "flag": {
+    "fr": "Signalement",
+    "en": "Flag raised"
+   },
+   "decided": {
+    "fr": "Décidé",
+    "en": "Decided"
+   },
+   "confirmed": {
+    "fr": "Confirmé",
+    "en": "Confirmed"
+   },
+   "done": {
+    "fr": "Terminé",
+    "en": "Done"
+   },
+   "clear": {
+    "fr": "Rien à signaler",
+    "en": "Nothing flagged"
+   },
+   "edited": {
+    "fr": "Modifié — à valider",
+    "en": "Edited — to validate"
+   },
+   "returned": {
+    "fr": "Renvoyé à l'assistant",
+    "en": "Sent back to the assistant"
+   },
+   "blocked": {
+    "fr": "Signalé — bloque la publication",
+    "en": "Flagged — blocks publication"
+   }
+  },
+  "grade": {
+   "assuré": {
+    "fr": "assuré",
+    "en": "assured"
+   },
+   "probable": {
+    "fr": "probable",
+    "en": "probable"
+   },
+   "incomplet": {
+    "fr": "incomplet",
+    "en": "incomplete"
+   }
+  },
+  "linkkind": {
+   "acquisition": {
+    "fr": "acquisition",
+    "en": "acquisition"
+   },
+   "sale": {
+    "fr": "vente",
+    "en": "sale"
+   },
+   "ownership": {
+    "fr": "propriété",
+    "en": "ownership"
+   },
+   "gap_note": {
+    "fr": "lacune notée",
+    "en": "noted gap"
+   }
+  },
+  "rule": {
+   "R1": {
+    "fr": "Objet en dépôt : publication et prêt soumis à l'accord du déposant (Code du patrimoine L. 451-9/11).",
+    "en": "Object on deposit: publication and loan need the depositor's consent (Heritage Code L. 451-9/11)."
+   },
+   "R1b": {
+    "fr": "Personne identifiable sur la photographie : droit à l'image (Code civil art. 9) — notice publiable, image bloquée jusqu'au consentement.",
+    "en": "An identifiable person appears in the photograph: image rights (Civil Code art. 9) — the record may publish, the image is blocked until consent."
+   },
+   "R2": {
+    "fr": "Date d'entrée dans le domaine public renseignée et passée.",
+    "en": "The recorded public-domain date has passed."
+   },
+   "R3": {
+    "fr": "Œuvre protégée : l'auteur est vivant ou décédé depuis moins de 70 ans (CPI L. 123-1). Texte de la notice publiable ; image bloquée.",
+    "en": "In copyright: the author is living or died less than 70 years ago (CPI L. 123-1). The record text may publish; the image is blocked."
+   },
+   "R3b": {
+    "fr": "Œuvre protégée et indisponible dans le commerce : procédure des œuvres indisponibles (CPI L. 138-1 s.), délai de six mois ; aucune publication avant.",
+    "en": "In copyright and out of commerce: the out-of-commerce procedure applies (CPI L. 138-1 ff.), six-month period; nothing publishes before."
+   },
+   "R3c": {
+    "fr": "Artiste sous droits selon la base Joconde.",
+    "en": "Artist under rights according to the Joconde catalogue."
+   },
+   "R4": {
+    "fr": "Auteur décédé depuis plus de 70 ans.",
+    "en": "The author died more than 70 years ago."
+   },
+   "R5": {
+    "fr": "Œuvre antérieure à 1850 d'un auteur anonyme ou d'attribution incertaine, ou artiste nommé mort depuis plus de 120 ans : domaine public dans tous les cas plausibles.",
+    "en": "A pre-1850 work by an anonymous or uncertainly attributed maker, or a named artist dead for more than 120 years: public domain in every plausible case."
+   },
+   "R5a": {
+    "fr": "Œuvre anonyme divulguée il y a plus de 70 ans (CPI L. 123-3) : domaine public.",
+    "en": "An anonymous work made public more than 70 years ago (CPI L. 123-3): public domain."
+   },
+   "R6": {
+    "fr": "Dates d'auteur inconnues ou attribution incertaine : recherche diligente nécessaire ; aucune publication.",
+    "en": "Author dates unknown or attribution uncertain: a diligent search is needed; no publication."
+   },
+   "confirm": {
+    "fr": "Décision de l'assistant confirmée par une personne.",
+    "en": "The assistant's decision, confirmed by a person."
+   },
+   "override": {
+    "fr": "Décision prise par une personne, en remplacement de celle de l'assistant.",
+    "en": "A person's decision, replacing the assistant's."
+   }
+  },
+  "licence": {
+   "TEXT_PUBLISHABLE": {
+    "fr": "notice publiable après validation (Licence Ouverte 2.0)",
+    "en": "the record text may be published once validated (Licence Ouverte 2.0)"
+   },
+   "TEXT_BLOCKED": {
+    "fr": "notice non publiable tant que les droits ne sont pas établis",
+    "en": "the record text may not be published until the rights are established"
+   },
+   "MEDIA_SEPARATE": {
+    "fr": "droits de la photographie à établir séparément (photographe / agence) — image publiable seulement avec cette licence",
+    "en": "the photograph's rights are cleared separately (photographer / agency) — the image is published only under that licence"
+   },
+   "MEDIA_BLOCKED": {
+    "fr": "image bloquée",
+    "en": "image blocked"
+   },
+   "MEDIA_BLOCKED_CONSENT": {
+    "fr": "image bloquée jusqu'au consentement de la personne représentée",
+    "en": "image blocked until the person shown gives consent"
+   },
+   "MEDIA_THIRD_PARTY": {
+    "fr": "photographie d'un tiers sous droits : image non publiable sans licence du photographe (notice publiable)",
+    "en": "a third party's photograph under rights: the image may not be published without the photographer's licence (the record may)"
+   }
+  },
+  "basis": {
+   "author_death_year": {
+    "fr": "année de décès de l'auteur",
+    "en": "author's year of death"
+   },
+   "term_years": {
+    "fr": "durée de protection (ans)",
+    "en": "term of protection (years)"
+   },
+   "living": {
+    "fr": "auteur vivant",
+    "en": "author living"
+   },
+   "joconde_rights_flag": {
+    "fr": "indicateur de droits Joconde",
+    "en": "Joconde rights flag"
+   },
+   "work_date_year": {
+    "fr": "année de l'œuvre",
+    "en": "year of the work"
+   },
+   "work_year": {
+    "fr": "année de l'œuvre",
+    "en": "year of the work"
+   },
+   "work_year_latest": {
+    "fr": "année la plus tardive de l'œuvre",
+    "en": "latest year of the work"
+   },
+   "anonymous": {
+    "fr": "auteur anonyme",
+    "en": "anonymous"
+   },
+   "attributed": {
+    "fr": "attribution incertaine",
+    "en": "uncertain attribution"
+   },
+   "public_domain_date": {
+    "fr": "date d'entrée dans le domaine public",
+    "en": "public-domain date"
+   },
+   "deposit": {
+    "fr": "mention de dépôt",
+    "en": "deposit mention"
+   },
+   "loan_prohibited": {
+    "fr": "Prêt interdit (conditions du don)",
+    "en": "Loan forbidden (donor's conditions)"
+   },
+   "placed_at": {
+    "fr": "Déposé à",
+    "en": "Placed at"
+   },
+   "domain": {
+    "fr": "domaine",
+    "en": "domain"
+   },
+   "reason": {
+    "fr": "motif",
+    "en": "reason"
+   },
+   "out_of_commerce": {
+    "fr": "indisponible dans le commerce",
+    "en": "out of commerce"
+   },
+   "author": {
+    "fr": "auteur",
+    "en": "author"
+   },
+   "death_year_found": {
+    "fr": "année de décès trouvée",
+    "en": "death year found"
+   }
+  },
+  "role": {
+   "Curator": {
+    "fr": "Conservateur·rice",
+    "en": "Curator"
+   },
+   "HeadOfCollections": {
+    "fr": "Chef·fe des collections",
+    "en": "Head of Collections"
+   },
+   "RightsOfficer": {
+    "fr": "Chargé·e des droits",
+    "en": "Rights Officer"
+   },
+   "DocumentationOfficer": {
+    "fr": "Chargé·e de documentation",
+    "en": "Documentation Officer"
+   },
+   "VisitorServices": {
+    "fr": "Service des publics",
+    "en": "Visitor Services"
+   },
+   "Admin": {
+    "fr": "Administration",
+    "en": "Administrator"
+   }
+  }
+ }
+}

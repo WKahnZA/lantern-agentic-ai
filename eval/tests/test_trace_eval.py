@@ -1,5 +1,5 @@
 """Offline checks for F-16 (unit 27, 16 Oct 2026): eval/provenance_set.json and eval/trace_eval.py - the provenance test set and
-its scorer, Trace (src/agents/trace_v0.py) called as its own tests call it, never changed.
+its scorer, Trace (src/agents/trace_core.py) called as its own tests call it, never changed.
 Run: python eval/tests/test_trace_eval.py
 No Azure, no network, no store, no settings: sockets are blocked and every attempt is counted (the last lines say how many).
 The live path is exercised with a stand-in for the national catalogue; every file it writes is in a temporary folder, removed.
@@ -27,7 +27,7 @@ for _p in (EVAL, os.path.join(REPO, "data"), os.path.join(REPO, "src", "agents")
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import trace_eval as te                       # noqa: E402
-import trace_v0 as trace                      # noqa: E402
+import trace_core as trace                      # noqa: E402
 
 OK = FAIL = 0
 

@@ -66,7 +66,7 @@ $record    = Join-Path $root "data\curated\folio-agent.json"   # written by --re
 $module    = "src\agents\folio_agent.py"
 $nameVar   = "FOLIO_AGENT_NAME"
 $switchVar = ""
-# ---- v4 BEGIN (21 Oct 2026, unit 57): -Assistant Trace | Maquette, -Register, -ProjectEndpoint, -ModelConnection
+# ---- BEGIN: -Assistant Trace | Maquette, -Register, -ProjectEndpoint, -ModelConnection
 if ($Assistant -eq "Trace") {
     $agent     = "Trace"
     $names     = @("TRACE_AGENT_NAME", "FOUNDRY_PROJECT_ENDPOINT", "TRACE_MODEL")
@@ -88,7 +88,7 @@ if ($ProjectEndpoint) {
     $project  = $ProjectEndpoint.TrimEnd("/")
     $projName = ($project -split "/")[-1]
 }
-# ---- v4 END
+# ---- END
 
 function Fail($msg) { Write-Host $msg -ForegroundColor Red; exit 1 }
 
@@ -158,7 +158,7 @@ function Test-Role {
     return $false
 }
 
-# v4: the registration itself, in the project -ProjectEndpoint names (production: the staff project)
+# the registration itself, in the project -ProjectEndpoint names (production: the staff project)
 if ($Register) {
     $script = Join-Path $root $module
     if (-not (Test-Path $script)) { Fail "no $module in $root - run from the repository" }

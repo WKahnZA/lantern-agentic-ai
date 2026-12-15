@@ -8,4 +8,4 @@ azure-identity==1.19.*
 azure-cosmos==4.9.*
 azure-storage-blob==12.23.*
 pillow==11.*
-azure-monitor-opentelemetry==1.8.11   # 21 Oct 2026 (v5.41.4): the request traces (app_telemetry.py, copied into the image by deploy-workbench.ps1) - imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set; the same pin as the visitor page and the agent host
+azure-monitor-opentelemetry==1.8.11   # the request traces (app_telemetry.py, copied into the image by deploy-workbench.ps1) - imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set; the same pin as the visitor page and the agent host

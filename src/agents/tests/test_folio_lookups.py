@@ -45,10 +45,10 @@ os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.js
 for k in ("FOLIO_WITHHOLD", "FOLIO_REASONING_EFFORT", "FOLIO_MODEL_TOOLS", "FOLIO_AGENT_NAME", "FOLIO_AGENT_ID", "APIM_GATEWAY_URL",
           "SOURCES_VIA_GATEWAY", "TRACE_SOURCES", "FOLIO_LOOKUP_TIMEOUT_S", "FOLIO_LOOKUPS_BUDGET_S"):
     os.environ.pop(k, None)
-for mod in ("trace_sources", "folio_tools", "folio_v0", "folio_agent"):
+for mod in ("trace_sources", "folio_tools", "folio_core", "folio_agent"):
     sys.modules.pop(mod, None)
 import trace_sources as ts                    # the real source layer
-import folio_v0 as fv
+import folio_core as fv
 import folio_agent
 folio_agent.AGENT_ID = None                   # the direct route
 fv.tools._load_authorities = lambda path=None: [{"id": "MNAR-AUTH-0001", "preferred": "BOILLY Louis Léopold", "born": 1761, "died": 1845, "object_count": 3, "identifiers": {}}]
@@ -62,7 +62,7 @@ def transport(url, headers, timeout, method="GET", data=None):
     CALLS.append((url, timeout, MODE["kind"]))
     if "/profile/" in url:
         return 200, json.dumps({"profile": {"header": ["Reference", "Titre", "Auteur"]}})
-    if "api.pop.culture.gouv.fr/search" in url:                       # POP's own search: 404, as on the dev box since 5 Oct
+    if "api.pop.culture.gouv.fr/search" in url:                       # POP's own search: 404, as on a workstation
         return 404, ""
     kind = MODE["kind"]
     if kind == "slow":                                                # waits its full timeout, then gives up - as urllib does

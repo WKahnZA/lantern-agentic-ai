@@ -1,9 +1,9 @@
-# alerts.ps1 - v1.3 - the three alerts of the runbook, on the logs that already exist.
+# alerts.ps1 - - the three alerts of the runbook, on the logs that already exist.
 #   The guide is failing      the visitor app logs "echo failed" 3+ times in 15 min, or 5+ answers and every one refused
 #   The assistants stopped    the agent host's pending count stays above 0 for 15 min, or the host wrote nothing for 15 min
 #   A publication failed      the publishing sequence's scan failed, or a compensation ran (public copy removed after a failed event)
-#   v1.3: matches PublishCompensated, not PublicCopyRemoved - a planned withdrawal removes a copy too, and must not page anyone
-#   (ADR-004 / ADR-010, 12 Oct). Needs publishing v0.1.10 or later live (it logs PublishCompensated); re-run -Create after it.
+#   matches PublishCompensated, not PublicCopyRemoved - a planned withdrawal removes a copy too, and must not page anyone (ADR-004 /
+#   ADR-010). Needs publishing or later live (it logs PublishCompensated); re-run -Create after it.
 # Dev box or laptop (az login done), repo root:
 #   .\infra\alerts.ps1 -Probe                       read-only: runs each query against the workspace now and prints what it finds
 # .\infra\alerts.ps1 -Create creates the action group and the three alert rules (idempotent: re-running updates)
@@ -11,8 +11,8 @@
 # .\infra\alerts.ps1 -Remove deletes the three rules and the action group
 # Nothing here changes an app. The rules read Log Analytics (log-museum-demo-frc); a rule fires when its query returns a row and
 # resolves itself when the query goes quiet (auto-mitigation; Azure does not allow a mute duration together with it).
-# v1.1: the queries never travel on a command line. Windows PowerShell 5.1 hands arguments to az.cmd through cmd.exe, which
-# breaks on newlines and strips double quotes - the first probe failed with "BadArgumentError: invalid properties" (7 Oct 12:35).
+# the queries never travel on a command line. Windows PowerShell 5.1 hands arguments to az.cmd through cmd.exe, which breaks on
+# newlines and strips double quotes - the first probe failed with "BadArgumentError: invalid properties".
 # The probe now calls the Log Analytics query API with a JSON body (Invoke-RestMethod); the rules are created with az rest and a
 # JSON body FILE (the same path saga-check / publish-status use). No az extension needed.
 param(

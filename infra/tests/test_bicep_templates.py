@@ -160,7 +160,7 @@ check("no secret values in the parameter file", not re.search(r"(?i)(password|se
 envvars = sorted(set(re.findall(r"readEnvironmentVariable\('(\w+)'", bp)))
 wi = read(os.path.join(B, "whatif-prod.ps1"))
 for v in envvars:
-    if v.startswith("IMAGE_TAG") or v in ("MUSEUM_VISITOR_HOST", "MUSEUM_FRONTDOOR_ID"): continue   # unit 55 (21 Oct 2026): rewritten on purpose - staff never come through Front Door, so the Workbench has no public host (MUSEUM_WORKBENCH_HOST is gone)
+    if v.startswith("IMAGE_TAG") or v in ("MUSEUM_VISITOR_HOST", "MUSEUM_FRONTDOOR_ID"): continue   # rewritten on purpose - staff never come through Front Door, so the Workbench has no public host (MUSEUM_WORKBENCH_HOST is gone)
     check(f"whatif-prod.ps1 sets {v}", ("$env:" + v) in wi)
 check("whatif-prod.ps1 cannot deploy", not re.search(r"deployment\s+sub\s+create", wi) and "what-if" in wi)
 
@@ -185,7 +185,7 @@ CHECKED = {
     "Microsoft.Network/privateEndpoints/privateDnsZoneGroups": "2026-01-01",
     "Microsoft.Network/privateDnsZones": "2024-06-01",
     "Microsoft.Network/privateDnsZones/virtualNetworkLinks": "2024-06-01",
-    "Microsoft.Network/privateDnsZones/A": "2024-06-01",                      # unit 55 (21 Oct 2026): the Workbench's private name
+    "Microsoft.Network/privateDnsZones/A": "2024-06-01",                      # the Workbench's private name
     "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies": "2026-04-01",
     "Microsoft.KeyVault/vaults": "2026-02-01",
     "Microsoft.KeyVault/vaults/secrets": "2026-02-01",
@@ -193,20 +193,20 @@ CHECKED = {
     "Microsoft.DocumentDB/databaseAccounts/sqlDatabases": "2026-03-15",
     "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers": "2026-03-15",
     "Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments": "2026-03-15",
-    "Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions": "2026-03-15",   # 24b part G: the custom role (Learn, sqlRoleDefinitions 2026-03-15, 21 Oct 2026)
+    "Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions": "2026-03-15",   # 24b part G: the custom role
     "Microsoft.Storage/storageAccounts": "2026-04-01",
     "Microsoft.Storage/storageAccounts/blobServices": "2026-04-01",
     "Microsoft.Storage/storageAccounts/blobServices/containers": "2026-04-01",
-    "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies": "2026-04-01",   # unit 43: the event archive
-    "Microsoft.Authorization/locks": "2020-05-01",                 # unit 43: the newest version (Learn, Microsoft.Authorization, all versions)
-    "Microsoft.Resources/deploymentScripts": "2023-08-01",         # unit 43: the newest version (Learn, Microsoft.Resources, all versions)
+    "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies": "2026-04-01",   # the event archive
+    "Microsoft.Authorization/locks": "2020-05-01",                 # the newest version (Learn, Microsoft.Authorization, all versions)
+    "Microsoft.Resources/deploymentScripts": "2023-08-01",         # the newest version (Learn, Microsoft.Resources, all versions)
     "Microsoft.Search/searchServices": "2025-05-01",
     "Microsoft.CognitiveServices/accounts": "2025-06-01",
     "Microsoft.CognitiveServices/accounts/projects": "2025-06-01",
     "Microsoft.CognitiveServices/accounts/deployments": "2025-06-01",
-    "Microsoft.CognitiveServices/accounts/capabilityHosts": "2025-06-01",            # unit 57: the Agent Service's capability hosts (Learn, 2025-06-01)
-    "Microsoft.CognitiveServices/accounts/projects/capabilityHosts": "2025-06-01",   # unit 57
-    "Microsoft.CognitiveServices/accounts/projects/connections": "2025-04-01-preview",   # unit 57: the version of Microsoft's samples for these categories (README section 8)
+    "Microsoft.CognitiveServices/accounts/capabilityHosts": "2025-06-01",            # the Agent Service's capability hosts (Learn, 2025-06-01)
+    "Microsoft.CognitiveServices/accounts/projects/capabilityHosts": "2025-06-01",
+    "Microsoft.CognitiveServices/accounts/projects/connections": "2025-04-01-preview",   # the version of Microsoft's samples for these categories (README section 8)
     "Microsoft.Cache/redisEnterprise": "2025-07-01",
     "Microsoft.Cache/redisEnterprise/databases": "2025-07-01",
     "Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments": "2025-07-01",
@@ -216,13 +216,13 @@ CHECKED = {
     "Microsoft.ApiManagement/service/apis/operations": "2024-05-01",
     "Microsoft.ApiManagement/service/apis/policies": "2024-05-01",
     "Microsoft.ApiManagement/service/subscriptions": "2024-05-01",
-    "Microsoft.ApiManagement/service/diagnostics": "2024-05-01",   # unit 57: the logging rule on every API (All APIs)
+    "Microsoft.ApiManagement/service/diagnostics": "2024-05-01",   # the logging rule on every API (All APIs)
     "Microsoft.App/managedEnvironments": "2025-01-01",
     "Microsoft.App/containerApps": "2025-01-01",
     "Microsoft.App/containerApps/authConfigs": "2025-01-01",
-    "Microsoft.App/jobs": "2025-01-01",                            # unit 46: the intake and proposals jobs (Learn, Microsoft.App jobs 2025-01-01)
-    "Microsoft.Storage/storageAccounts/managementPolicies": "2026-04-01",   # unit 46: the intake container's lifecycle rule (Learn, 2026-04-01)
-    "Microsoft.Security/defenderForStorageSettings": "2025-06-01",           # unit 48: malware scanning on upload (Learn: the newest GA version, 20 Oct 2026)
+    "Microsoft.App/jobs": "2025-01-01",                            # the intake and proposals jobs (Learn, Microsoft.App jobs 2025-01-01)
+    "Microsoft.Storage/storageAccounts/managementPolicies": "2026-04-01",   # the intake container's lifecycle rule
+    "Microsoft.Security/defenderForStorageSettings": "2025-06-01",           # malware scanning on upload (Learn: the newest GA version)
     "Microsoft.Web/serverfarms": "2025-03-01",
     "Microsoft.Web/sites": "2025-03-01",
     "Microsoft.Cdn/profiles": "2025-12-01",
@@ -234,8 +234,8 @@ CHECKED = {
     "Microsoft.Cdn/profiles/securityPolicies": "2025-12-01",
 }
 RES_RE = re.compile(r"^resource\s+\w+\s+'([^'@]+)@([^']+)'", re.M)
-# unit 34 v3 (19 Oct 2026): the versions are the linter's current ones (README section 8). The one type with no newer version,
-# diagnostic settings, carries a marked linter exception on each resource; no other resource may carry one.
+# the versions are the linter's current ones (README section 8). The one type with no newer version, diagnostic settings,
+# carries a marked linter exception on each resource; no other resource may carry one.
 WAIVED = {"Microsoft.Insights/diagnosticSettings"}
 seen_types = set()
 for f in files:
@@ -308,8 +308,8 @@ for name, cond in rules: check(name, cond)
 # ---------------------------------------------------------------- ids: no GUID from memory
 GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 for f in files:
-    # the two Cosmos DB built-in data-plane roles: ...0002 Data Contributor (used live since 23 Sept), ...0001 Data Reader (unit 43; Microsoft Learn,
-    # "Azure Cosmos DB for NoSQL data plane security reference", checked 20 Oct 2026)
+    # the two Cosmos DB built-in data-plane roles...0002 Data Contributor...0001 Data Reader (Microsoft Learn, "Azure Cosmos DB for NoSQL data plane
+    # security reference", checked)
     found = [g for g in GUID.findall(re.sub(r"//.*", "", code[f][0])) if g not in ("00000000-0000-0000-0000-000000000002", "00000000-0000-0000-0000-000000000001")]
     check(f"no pinned GUID in {os.path.basename(f)}", not found, ", ".join(found))
 spec = json.load(open(os.path.join(B, "roles.json"), encoding="utf-8"))
@@ -545,7 +545,7 @@ def module_params(src, sym):
 RJ = json.load(open(os.path.join(B, "regions.json"), encoding="utf-8"))
 RROWS = RJ["regions"]; RSRC = RJ["sources"]
 # Restricted regions (Learn, "Support matrix for Azure VM disaster recovery between Azure regions": reserved for in-country
-# recovery), plus Sweden South, which "List of Azure regions" (12 Oct 2026) does not list as open.
+# recovery), plus Sweden South, which "List of Azure regions" does not list as open.
 RESTRICTED = {"francesouth", "germanynorth", "switzerlandwest", "norwaywest", "southafricawest", "uaecentral", "brazilsoutheast",
               "jioindiacentral", "swedensouth"}
 check("regions.json: every source has a title, a Learn address, a date and the day it was read",
@@ -582,7 +582,7 @@ for dirpath, _, fnames in os.walk(B):
         if rel in ("regions.json", "roles.resolved.json") or not fn_.endswith((".bicep", ".bicepparam", ".ps1", ".json", ".md", ".xml", ".py")):
             continue
         if fn_.endswith(".json") and '"_generator"' in read(os.path.join(dirpath, fn_)):
-            continue   # 20 Oct 2026: compiled output of `az bicep build` (main.json) - generated on the dev box, never committed; its values are main.bicep's
+            continue   # compiled output of `az bicep build` (main.json) - generated on a workstation, never committed; its values are main.bicep's
         bad = []
         for i, ln in enumerate(read(os.path.join(dirpath, fn_)).split("\n")):
             if not FRENCH.search(ln): continue
@@ -673,7 +673,7 @@ try:
 except Exception as e:   # an expression the evaluator cannot read is a failure, never a pass
     check("region expressions evaluate", False, f"{type(e).__name__}: {e}")
 
-# unit 34 v4 (19 Oct 2026): the service sizes are parameters; each reaches its resource, today's value by default
+# the service sizes are parameters; each reaches its resource, today's value by default
 SIZE_OBJ = {"search": {"sku": "standard", "publicReplicas": 2, "researchReplicas": 2}, "scale": {"functions": {"maxInstances": 40}}}
 SIZES = [  # module symbol, module param, main.bicep parameter or object path, today's value, another value
     ("cosmos", "maxThroughput", "cosmosMaxThroughput", 4000, 10000),
@@ -736,7 +736,7 @@ check("whatif-prod.ps1: no variable names that differ only by case, no \"$name:\
       not clash and not drive_refs, ", ".join(clash + drive_refs))
 check("whatif-prod.ps1: no function named Az (it would hide az)", not re.search(r"(?im)^\s*function\s+az\b", wi))
 
-# ---------------------------------------------------------------- unit 43 (20 Oct 2026): production backup - the event archive, delete locks
+# ---------------------------------------------------------------- production backup - the event archive, delete locks
 arc = mod("archive.bicep"); lk = mod("locks.bicep"); ids_ = mod("identities.bicep")
 prodp = read(os.path.join(B, "prod.bicepparam"))
 fapp = read(os.path.join(ROOT, "src", "functions", "function_app.py"))
@@ -797,7 +797,7 @@ u43 = [
 ]
 for name, cond in u43: check(name, cond)
 
-# ---------------------------------------------------------------- unit 46 (20 Oct 2026): bulk intake - the intake container, the jobs, the grants
+# ---------------------------------------------------------------- bulk intake - the intake container, the jobs, the grants
 itk = mod("intake.bicep"); itk_code = re.sub(r"//.*", "", itk)
 def _cosmos_scopes(src): return re.findall(r"scope: '\$\{cosmosAcc\.id\}(/dbs/[^']+)'", src)
 u46 = [
@@ -834,7 +834,7 @@ u46 = [
 ]
 for name, cond in u46: check(name, cond)
 
-# ---------------------------------------------------------------- unit 48 (20 Oct 2026): the signed loan and partnership agreements
+# ---------------------------------------------------------------- the signed loan and partnership agreements
 doc = mod("documents.bicep"); doc_code = re.sub(r"//.*", "", doc)
 def doc_sku(ev):
     vals = module_values(ev, "documents", ("zoneRedundant", "geoRedundant"))
@@ -883,7 +883,7 @@ u48 = [
 ]
 for name, cond, *det in u48: check(name, cond, *det)
 
-# ---------------------------------------------------------------- unit 24b (21 Oct 2026): the gateway's caps fit the model deployment
+# ---------------------------------------------------------------- the gateway's caps fit the model deployment
 # Each key its own cap, the caps together within the deployment's capacity (BRIEF-24b part A, item 4). Measured figures only: the
 # split is docs/runbook.md's ("The gateway's caps"), the same in infra/gateway-budget.ps1 (the live gateway) and prod.bicepparam.
 ap24 = mod("apim.bicep"); gx = read(os.path.join(B, "policies", "openai-gateway.xml"))
@@ -935,7 +935,7 @@ u24b = [
 ]
 for name, cond, *det in u24b: check(name, cond, *det)
 
-# ---------------------------------------------------------------- Trace v1.0's model step - a switch, off by default 52b: no Foundry agent
+# ---------------------------------------------------------------- Trace's model step - a switch, off by default 52b: no Foundry agent
 # - the agent's name is no longer a parameter or a setting
 _m52 = read(os.path.join(B, "main.bicep")); _c52 = read(os.path.join(B, "modules", "containerapps.bicep")); _p52 = read(os.path.join(B, "prod.bicepparam"))
 _c52_agents = _c52[_c52.index("name: 'agents'"):_c52.index("// ---------------------------------------------------------------- the visitor page")]
@@ -954,7 +954,7 @@ u52 = [
 ]
 for name, cond, *det in u52: check(name, cond, *det)
 
-# ---- BEGIN unit 55 (21 Oct 2026; Alex 17:33-17:46): staff reach the Workbench only from inside the museum's network - Front Door carries visitors only
+# ---- BEGIN: staff reach the Workbench only from inside the museum's network - Front Door carries visitors only
 # Front Door is outside the EU Data Boundary (ADR-007; GDPR data map section 6, caveat 2): no staff traffic may cross it.
 _mS = read(os.path.join(B, "main.bicep")); _fS = mod("frontdoor.bicep"); _aS = mod("alerts.bicep"); _cS = mod("containerapps.bicep")
 _nS = mod("network.bicep"); _dS = mod("staffdns.bicep"); _pS = read(os.path.join(B, "prod.bicepparam")); _wS = read(os.path.join(B, "whatif-prod.ps1"))
@@ -1006,9 +1006,9 @@ uS = [
 for name, cond, *det in uS: check(name, cond, *det)
 # END
 
-# ---------------------------------------------------------------- unit 24b part G (21 Oct 2026): the event store append-only by role, an alert on any delete
-# The demo's writers have held the custom role MNAR Ledger Append-Only since 9 Oct (Z2: infra/cosmos-append-only-role.json, applied by
-# infra/cosmos-append-only.ps1); production gave its writers the built-in Data Contributor, which may delete and rewrite.
+# ---------------------------------------------------------------- the event store append-only by role, an alert on any delete
+# The demo's writers have held the custom role MNAR Ledger Append-Only (Z2: infra/cosmos-append-only-role.json, applied by infra/cosmos-append-only.ps1);
+# production gave its writers the built-in Data Contributor, which may delete and rewrite.
 LEDGER_ACTIONS = ["Microsoft.DocumentDB/databaseAccounts/readMetadata",
                   "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/create",
                   "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/read",
@@ -1030,9 +1030,10 @@ _q = (re.search(r"\n          query: '((?:[^'\\]|\\.)*)'", _alert) or re.search(
 _q = _q.group(1) if _q else ""
 _diag = cos.split("resource diag ", 1)[1] if "resource diag " in cos else ""
 _cos_row = next((ln for ln in bcdr_g.splitlines() if ln.startswith("| **Cosmos DB** |")), "")
-# the writers' own code: each identity's code creates and reads only (the visitor's guide and the dev box's demo_set.py excepted, below)
+# the writers' own code: each identity's code creates and reads only (the visitor's guide and a workstation's demo_set.py excepted,
+# below)
 _writer_code = []
-for d_, keep in ((os.path.join(ROOT, "src", "agents"), lambda n: n not in ("echo_v0.py", "demo_set.py")), (os.path.join(ROOT, "src", "workbench", "app"), lambda n: True),
+for d_, keep in ((os.path.join(ROOT, "src", "agents"), lambda n: n not in ("echo_core.py", "demo_set.py")), (os.path.join(ROOT, "src", "workbench", "app"), lambda n: True),
                  (os.path.join(ROOT, "src", "functions"), lambda n: True)):
     for n in sorted(os.listdir(d_)):
         if n.endswith(".py") and keep(n):
@@ -1070,7 +1071,7 @@ u24g = [
      and [s_ for r_, s_ in re.findall(r"\{ role: '([0-9-]+)', scope: '([^']+)' \}", arc_g) if r_ == DC] == ["/dbs/museum/colls/leases"]),
     ("24b G every production writer's code creates and reads only: no upsert, replace, patch, delete or batch on the event store in the agents, "
      "the Workbench (and the intake job), the publishing sequence",
-     not _rewrites and {"host.py", "folio_v0.py", "cachet_v0.py", "main.py", "bulk_intake.py", "function_app.py"} <= set(_creates)),
+     not _rewrites and {"host.py", "folio_core.py", "cachet_core.py", "main.py", "bulk_intake.py", "function_app.py"} <= set(_creates)),
     ("24b G the delete alert: any Delete, Replace, Upsert or Patch on 'events' or 'sources' (CDBDataPlaneRequests, the museum database), "
      "refused or not - never 'leases' or 'visitor-events' - to the existing action group",
      "resource eventStoreDeletes 'Microsoft.Insights/scheduledQueryRules@2026-03-01' = if (eventStoreDeleteAlert)" in al_g
@@ -1214,7 +1215,7 @@ u57 = [
 for name, cond, *det in u57: check(name, cond, *det)
 # END
 
-# ---- BEGIN unit 69 (26 Oct 2026): the guide's voice - the visitor page reads Azure Speech on the Foundry resource with its own identity
+# ---- BEGIN: the guide's voice - the visitor page reads Azure Speech on the Foundry resource with its own identity
 _m69 = read(os.path.join(B, "main.bicep")); _r69 = mod("roles.bicep"); _c69 = mod("containerapps.bicep"); _f69 = mod("foundry.bicep")
 _rj69 = json.loads(read(os.path.join(B, "roles.json"))); _rd69 = read(os.path.join(B, "README.md"))
 _rv69 = _r69[_r69.index("resource raVisitorSpeech "):]; _rv69 = _rv69[:_rv69.index("\n}\n")]
@@ -1249,7 +1250,7 @@ u69 = [
 for name, cond, *det in u69: check(name, cond, *det)
 # END
 
-# ---- BEGIN unit 77 (27 Oct 2026): the voice where the region allows it (regions.json: speech, fastTranscription), and its alert
+# ---- BEGIN: the voice where the region allows it (regions.json: speech, fastTranscription), and its alert
 _m77 = read(os.path.join(B, "main.bicep")); _c77 = mod("containerapps.bicep"); _a77 = mod("alerts.bicep"); _rd77 = read(os.path.join(B, "README.md"))
 _al77 = _m77[_m77.index("module alerts 'modules/alerts.bicep'"):]; _al77 = _al77[:_al77.index("\n}\n")]
 _vd77 = _a77[_a77.index("resource voiceDegraded "):]; _vd77 = _vd77[:_vd77.index("\n}\n")]
@@ -1296,7 +1297,7 @@ u77 = [
      and "voiceAlert: voiceUsed == 'on'" in _al77 and "visitorAppName: names.caVisitor" in _al77),
     ("77 the README says it (the table's two columns, the parameter, the alert); nothing region-specific in the new template lines",
      "<!-- unit 77 BEGIN -->" in _rd77 and "<!-- unit 77 END -->" in _rd77 and "`visitorVoiceFastTranscription`" in _rd77 and "`alert-voice-degraded`" in _rd77
-     and not FRENCH.search(_vd77) and not FRENCH.search(_m77[_m77.index("// ---- unit 77 (27 Oct 2026)"):_m77.index("// ---- unit 77 END")])),
+     and not FRENCH.search(_vd77) and not FRENCH.search(_m77[_m77.index("// ---- unit 77 (27 Oct 2026)"):_m77.index("// ---- END")])),
 ]
 for name, cond, *det in u77: check(name, cond, *det)
 # END

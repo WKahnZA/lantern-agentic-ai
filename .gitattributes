@@ -1,8 +1,7 @@
-# .gitattributes - unit 60 (22 Oct 2026): GitHub's run green again. The PowerShell scripts keep Windows line ends on every
-# checkout, Linux included.
+# .gitattributes: GitHub's run green again. The PowerShell scripts keep Windows line ends on every checkout, Linux included.
 # Why: with no rule here, a commit from Windows (git's default there, core.autocrlf true) stored the scripts with LF, and
 # GitHub's Linux checkout kept LF. Three checks on script bytes failed there (gateway-budget.ps1, gateway-logging.ps1) and
-# passed on the dev box, whose Windows checkout writes CRLF.
+# passed on a workstation, whose Windows checkout writes CRLF.
 # From git's documentation (gitattributes: "text", "eol"):
 #   text eol=crlf   stored with LF; written with CRLF on every checkout, on any machine.
 #   -text           stored and written byte for byte, never converted. run-tests.ps1 is kept exactly as written.

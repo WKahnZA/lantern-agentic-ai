@@ -18,7 +18,7 @@ sys.path.insert(0, AGENTS)
 for _k in [k for k in os.environ if k.startswith("ECHO_")] + ["CONTENT_SAFETY_ENDPOINT", "CONTENT_SAFETY_GROUNDEDNESS", "COSMOS_ENDPOINT",
                                                                 "APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY", "APIM_MODELS_URL"]:
     os.environ.pop(_k, None)
-import echo_v0 as E  # noqa: E402
+import echo_core as E  # noqa: E402
 _REAL = {k: getattr(E, k) for k in ("default_ask", "default_search", "default_records", "default_embed", "default_cache_client", "credential",
                                     "search_client", "build_client")}
 _LIVE_TRIED = []
@@ -425,7 +425,7 @@ off = [q[L_] for q in info["off_corpus_questions"] for L_ in ("fr", "en")] + [q[
 check("L4 the off-corpus set: of its questions, only run 9's injection matches the local list - the others keep their own refusals",
       [q for q in off if E.local_shield(q)] == [r9])
 
-# ============================================================================= P  the evaluation runner v1.6 reads the card's verdict
+# ============================================================================= P the evaluation runner reads the card's verdict
 R = _load(os.path.join(REPO, "eval", "run_echo_questions.py"), "run_echo_questions_64")
 
 

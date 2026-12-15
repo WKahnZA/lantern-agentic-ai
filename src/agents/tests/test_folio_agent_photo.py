@@ -64,8 +64,8 @@ os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.js
 for k in ("FOLIO_WITHHOLD", "FOLIO_REASONING_EFFORT", "FOLIO_MODEL_TOOLS", "FOLIO_AGENT_ID", "FOLIO_AGENT_PHOTOGRAPH", "APIM_GATEWAY_URL"):
     os.environ.pop(k, None)
 os.environ["FOLIO_AGENT_NAME"] = "Folio"                      # the live route: the agent registered in Foundry, by name
-sys.modules.pop("folio_tools", None); sys.modules.pop("folio_v0", None); sys.modules.pop("folio_agent", None)
-import folio_v0 as fv
+sys.modules.pop("folio_tools", None); sys.modules.pop("folio_core", None); sys.modules.pop("folio_agent", None)
+import folio_core as fv
 import folio_agent as fa
 fv.tools._load_authorities = lambda path=None: []
 fv.tools.find_similar_objects = lambda q, top=5: {"query": q, "results": []}

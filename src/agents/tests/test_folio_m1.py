@@ -1,5 +1,5 @@
 """Offline tests for Folio in the M1 test (16 Oct 2026; design note m1-no-record-test-2026-10-15.md): the hold-back (folio_tools.py v0.1.1,
-FOLIO_WITHHOLD) and the archive entry read as the notice (folio_v0.notice_from - inputs b). The national catalogue, the research index,
+FOLIO_WITHHOLD) and the archive entry read as the notice (folio_core.notice_from - inputs b). The national catalogue, the research index,
 the authority list and identity are stubbed: no network, no Azure, nothing read from the machine.
 Run: python src/agents/tests/test_folio_m1.py
 """
@@ -100,14 +100,14 @@ check("the tools Folio registers are unchanged (names, order, docstrings)",
       [f.__name__ for f in t1.TOOLS] == ["lookup_authority", "normalise_date", "find_similar_objects", "search_national_catalogue"] and all(f.__doc__ and len(f.__doc__) > 60 for f in t1.TOOLS))
 
 
-# ---------------------------------------------------------------- the archive entry read as the notice (folio_v0, inputs b)
+# ---------------------------------------------------------------- the archive entry read as the notice (folio_core, inputs b)
 os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.json")   # never the machine's authority list
 REPO_T = os.path.dirname(os.path.dirname(AGENTS)); sys.path.insert(0, os.path.join(REPO_T, "data"))
 for k in ("FOLIO_AGENT_ID", "FOLIO_AGENT_NAME", "FOLIO_READ_IMAGES"):
     os.environ.pop(k, None)
 t2 = load("REF-OWN,OBJ-OWN")
-sys.modules.pop("folio_v0", None); sys.modules.pop("folio_agent", None)
-import folio_v0 as fv
+sys.modules.pop("folio_core", None); sys.modules.pop("folio_agent", None)
+import folio_core as fv
 entry = {"inventory": "MNAR 2026.40.1", "designation": "tableau : Portrait de fillette", "technique": "huile sur toile", "dimensions": "H. 65 ; L. 54,5",
          "author": "BOILLY Louis Léopold (1761-1845)", "date": "En 1807", "acquisition_mode": "achat en vente publique", "acquisition_date": "1999"}
 twin = {"inventory": "MNAR 2026.40.1", "dimensions": "H. 65 ; L. 54,5 cm", "has_image": True, "museum_name": "Musée National des Arts Réunis", "register_entry": entry}

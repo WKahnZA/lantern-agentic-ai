@@ -161,7 +161,7 @@ def run_watch(container, interval=20, dry_run=False):
     """Poll the log for anything written after start (server timestamp _ts) and project those objects.
     v1 polls; the M2 Azure Function uses the Cosmos DB change-feed trigger and calls project_object() unchanged."""
     since = int(time.time()) - 5
-    print(f"watching {container.id} every {interval}s - write an event (e.g. run folio_v0.py) and its object is re-projected into {RESEARCH_INDEX} within a minute. Ctrl+C to stop.")
+    print(f"watching {container.id} every {interval}s - write an event (e.g. run folio_core.py) and its object is re-projected into {RESEARCH_INDEX} within a minute. Ctrl+C to stop.")
     while True:
         rows = list(container.query_items("SELECT c.objectId, c._ts FROM c WHERE c._ts > @since",
                                           parameters=[{"name": "@since", "value": since}], enable_cross_partition_query=True))

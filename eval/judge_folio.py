@@ -45,16 +45,15 @@ try:
 except Exception:
     pass
 
-VERSION = "judge-folio-v1.1-2026-10-21"   # v1.1 (unit 53): the core in src/agents/judge_core.py, shared with Loupe; ONE rubric rule changes verdicts - an inscription Folio read on the photograph (« lue sur la photographie, à confirmer ») is "cannot tell", never the photograph_claim failure (the judge cannot see the photograph); options and output format unchanged
-# v1.0 line kept: VERSION = "judge-folio-v1.0-2026-10-16"
+VERSION = "judge-folio-v1.1-2026-10-21"   # the core in src/agents/judge_core.py, shared with Loupe; ONE rubric rule changes verdicts - an inscription Folio read on the photograph (« lue sur la photographie, à confirmer ») is "cannot tell", never the photograph_claim failure (the judge cannot see the photograph); options and output format unchanged
 API_VERSION = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
 DEFAULT_GLOB = os.path.join(HERE, "golden_set_score-v0.8.0*.json")
 DRY_OUT = os.path.join(HERE, "judge_folio-dry-run.json")
 MAX_USD = 3.00
 OUT_TOKENS_PER_FIELD = 90                      # a verdict line: three answers, a code, a reason of at most 25 words
-# unit 53 (21 Oct 2026): the judge's core - its prompt, its fixed answers, its failure modes and the parser of its JSON - moved
-# word for word to src/agents/judge_core.py, so Loupe (agent host v0.8.1, LOUPE_JUDGE) asks the same judge; this script's
-# options, files and checks are unchanged.
+# the judge's core - its prompt, its fixed answers, its failure modes and the parser of its JSON - moved word for word to
+# src/agents/judge_core.py, so Loupe (agent host, LOUPE_JUDGE) asks the same judge; this script's options, files and checks are
+# unchanged.
 import judge_core as jc                     # noqa: E402  (src/agents is on the path above)
 from judge_core import FAILURE_MODES, parse_verdicts   # noqa: E402  the names this script uses (FAITHFUL, GAP and SYSTEM: jc.<name>)
 
@@ -135,10 +134,10 @@ def evidence(item: dict) -> dict:
 
 
 def messages(item: dict) -> list[dict]:
-    return jc.messages(evidence(item), field_specs(item))      # unit 53: the shared core builds the same two messages
+    return jc.messages(evidence(item), field_specs(item))      # the shared core builds the same two messages
 
 
-# ----------------------------------------------------------------------------- the judges
+# -----------------------------------------------------------------------------
 def notice_text(notice: dict, keys=None) -> str:
     return gsr.fold(" ".join(str(v) for k, v in notice.items() if (keys is None or k in keys) and not gsr.empty(v)))
 
@@ -168,7 +167,7 @@ def stub_judge(item: dict) -> dict:
 
 
 class LiveJudge:
-    """The museum's judge deployment, reached as eval\\evaluate_answers.py reaches it (F-21)."""
+    """The museum's judge deployment, reached as eval\\evaluate_answers.py reaches it."""
     def __init__(self):
         from openai import AzureOpenAI
         from azure.identity import DefaultAzureCredential, get_bearer_token_provider
@@ -204,7 +203,7 @@ def estimate(items: list[dict], model: str) -> dict:
     return {"calls": len(items), "tokens_in": tin, "tokens_out": tout, "usd": round(gsr.cost(tin, tout, p), 4), "price": p, "price_source": src}
 
 
-# ----------------------------------------------------------------------------- calibration against the rules (v1.2)
+# ----------------------------------------------------------------------------- calibration against the rules
 def clear_cases(item: dict) -> list[tuple[str, str, str]]:
     """(field, check, expected) where the M2 runner's rules decide beyond doubt."""
     out = []
@@ -290,7 +289,7 @@ def run_judge(items: list[dict], judge, max_usd: float, price: dict | None) -> t
         try:
             got = judge(it)
             verdicts, usage = got if isinstance(got, tuple) else (got, {"in": 0, "out": 0})
-            verdicts = jc.inscription_rule(it["proposal"], verdicts)      # v1.1: an inscription read on the photograph - "cannot tell", never a failure
+            verdicts = jc.inscription_rule(it["proposal"], verdicts)      # an inscription read on the photograph - "cannot tell", never a failure
             err = None
         except Exception as ex:
             verdicts, usage, err = {}, {"in": None, "out": None}, f"{type(ex).__name__}: {str(ex)[:200]}"

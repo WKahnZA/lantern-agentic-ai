@@ -13,13 +13,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AGENTS = os.path.dirname(HERE)
 sys.path.insert(0, AGENTS)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(AGENTS)), "data"))
-# G-36 (16 Oct 2026): the checks set what they measure - the machine's own settings never reach them (each of TRACE_ENABLED,
-# FOLIO_READ_IMAGES and TRACE_SOURCES turned one check red), and the research index is never called: with the SDK installed and
-# the dev box signed in, the comparable-objects lookup made one live search call per run.
+# The checks set what they measure - the machine's own settings never reach them (each of TRACE_ENABLED, FOLIO_READ_IMAGES and
+# TRACE_SOURCES turned one check red), and the research index is never called: with the SDK installed and a workstation signed
+# in, the comparable-objects lookup made one live search call per run.
 for _k in ("TRACE_ENABLED", "TRACE_SOURCES", "TRACE_RETRY_SCHEDULE", "SOURCES_VIA_GATEWAY", "APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY",
            "FOLIO_READ_IMAGES", "FOLIO_WITHHOLD", "FOLIO_AGENT_NAME", "FOLIO_AGENT_ID", "FOUNDRY_PROJECT_ENDPOINT", "LICENSING_ENABLED",
            "CACHET_CONFIRM_FIRST_PD", "AUTHORITIES_FILE", "SEARCH_RESEARCH_ENDPOINT", "SEARCH_RESEARCH_INDEX",
-           "LOUPE_JUDGE", "TRACE_MODEL", "TRACE_AGENT_NAME"):   # units 52 and 53 (21 Oct 2026): the model steps' switches and Trace's agent - never the machine's
+           "LOUPE_JUDGE", "TRACE_MODEL", "TRACE_AGENT_NAME"):   # the model steps' switches and Trace's agent - never the machine's
     os.environ.pop(_k, None)
 for _m in ("azure.search.documents", "azure.ai.projects"):
     sys.modules[_m] = None      # never the real client, installed or not: the code's own "not installed" answer stands in
@@ -75,7 +75,7 @@ for etype in host.PERSON_ONLY + ("Published", "SomethingNew"):
 check("Published is not on the allow-list", "Published" not in host.AGENT_MAY_WRITE)
 check("no person-only event is on the allow-list", not set(host.PERSON_ONLY) & set(host.AGENT_MAY_WRITE))
 
-# 2 - Loupe v0
+# 2 - Loupe
 record_events = [{"seq": 2, "type": "MetadataImported", "payload": {"record": {"title": "La Vache qui s'abreuve", "author": "Berchem Nicolaes Pietersz (1620-1683)", "date": "En 1600"}}}]
 good = {"seq": 3, "payload": {"proposal": {
     "title_display": {"value": "La Vache qui s'abreuve", "confidence": 0.95, "source_fields": ["title"]},
@@ -106,7 +106,7 @@ check("pending: request newer than the last answer → waiting; answered → not
 check("pending: nothing requested → nothing waiting", host.pending(FakeContainer([])) == [])
 
 
-# ---- v0.2 (2 Oct, E-03): the corrected record, a person's feedback, the rights rule, Loupe's authority flag
+# ---- the corrected record, a person's feedback, the rights rule, Loupe's authority flag
 from load_events import current_record, latest_request  # noqa: E402
 evs = [{"type": "ObjectRegistered", "seq": 1}, {"type": "MetadataImported", "seq": 2, "payload": {"record": {"title": "A", "author": "X (1800-1870)", "date": "1850"}}},
        {"type": "RecordValidated", "seq": 5, "payload": {"decision": "correction", "record_after": {"title": "A corrected", "author": "X (1800-1870)", "date": "vers 1850"}}},
@@ -133,8 +133,8 @@ check("Loupe v0.1: wrong author form and impossible date -> authority_mismatch +
       codes == {"authority_mismatch", "date_outside_author_life"} and chk2["payload"]["verdict"] == "needs_attention")
 
 
-# ---- v0.3 host / Folio v0.4 (4 Oct, E-03b): the photograph is OFF by default; Loupe carries Folio's image flags
-import folio_v0 as folio  # noqa: E402
+# ---- host / Folio: the photograph is OFF by default; Loupe carries Folio's image flags
+import folio_core as folio  # noqa: E402
 check("photograph: off by default (FOLIO_READ_IMAGES unset) -> image_for returns None without touching storage", folio.READ_IMAGES is False and folio.image_for("ANY") is None)
 msg = folio._image_message("hello", b"\xff\xd8\xff")
 _native = hasattr(msg, "contents")
@@ -146,7 +146,7 @@ chk3 = host.run_loupe(FakeContainer(), "T1", [{"type": "MetadataImported", "seq"
 check("Loupe v0.3: Folio's image_mismatch becomes a checker flag -> needs attention", any(f["code"] == "image_mismatch" and f["field"] == "photograph" for f in chk3["payload"]["flags"]) and chk3["payload"]["verdict"] == "needs_attention")
 
 
-# ---- v0.5: every field from a source; the national catalogue; gaps; the English rendering
+# ---- every field from a source; the national catalogue; gaps; the English rendering
 import json as _json, trace_sources as _ts, folio_tools as tools
 _PORTAL = {"results": [{"reference": "M0500", "titre": "Lion au serpent", "auteur": "BARYE Antoine-Louis", "millesime_de_creation": "1835", "nom_officiel_musee": "musée X", "ville": "Lyon", "domaine": "sculpture"}]}
 _NOTICE = {"REF": "M0500", "TICO": "Lion au serpent", "AUTR": "BARYE Antoine-Louis (1795-1875)", "MILL": "1835", "TECH": "bronze", "DIMS": "H. 138 ; L. 178 cm", "HIST": "Commande de l'Etat ; dépôt 1902.", "NOMOFF": "musée X"}
@@ -195,9 +195,9 @@ codes5 = [(f["code"], f["field"]) for f in chk5["payload"]["flags"]]
 check("v0.5 Loupe: a declared gap is not a fault; a value without a source still is", ("no_source", "dimensions") not in codes5 and ("no_source", "school") in codes5 and ("no_source", "technique") not in codes5)
 
 
-# ---- v0.5: Trace in the host - off by default; on: ProvenanceAssessed always, ProvenanceDeferred when the source was unavailable
-import trace_v0 as _tr
-_ts.QUICK_RETRIES_S = ()          # 12 Oct night: the source-down checks below slept the real 2 + 10 + 30 s twice (89 s a run); the retry schedule itself is unchanged
+# ---- Trace in the host - off by default; on: ProvenanceAssessed always, ProvenanceDeferred when the source was unavailable
+import trace_core as _tr
+_ts.QUICK_RETRIES_S = ()          # the source-down checks below slept the real 2 + 10 + 30 s twice (89 s a run); the retry schedule itself is unchanged
 check("Trace: off by default (TRACE_ENABLED unset) -> run_trace returns None and pending_trace is empty", host.TRACE_ENABLED is False and host.run_trace(FakeContainer(), "T9", [], None) is None and host.pending_trace(FakeContainer()) == [])
 check("allow-list: the assistants may write ProvenanceAssessed and ProvenanceDeferred - never ProvenanceReviewed (a person's)", "ProvenanceAssessed" in host.AGENT_MAY_WRITE and "ProvenanceDeferred" in host.AGENT_MAY_WRITE and "ProvenanceReviewed" not in host.AGENT_MAY_WRITE)
 host.TRACE_ENABLED = True
@@ -226,7 +226,7 @@ due_rows = [{"objectId": "D1", "type": "ProvenanceDeferred", "seq": 5, "payload"
             {"objectId": "D3", "type": "ProvenanceDeferred", "seq": 5, "payload": {"attempt": 4, "final": True, "retry_after": None}},
             {"objectId": "D4", "type": "ProvenanceDeferred", "seq": 5, "payload": {"attempt": 1, "final": False, "retry_after": "2026-10-05T10:00:00Z"}}, {"objectId": "D4", "type": "ProvenanceAssessed", "seq": 6, "payload": {}}]
 check("pending_trace: due and not final and not since assessed -> retried; future, final or already re-assessed -> not", host.pending_trace(FakeContainer(rows=due_rows), now="2026-10-05T12:00:00Z") == ["D1"])
-# ---- v0.6: the curator's "Try the research again" -> Trace alone
+# ---- the curator's "Try the research again" -> Trace alone
 _req_rows = list(_rows) + [{"objectId": "T9", "seq": 3, "type": "MetadataProposed", "payload": {"image_seen": {"en": "a woman in a blue shawl"}}},
                            {"objectId": "T9", "seq": 4, "type": "AssistantsRequested", "actor": {"type": "person", "id": "margaux@demo"}, "payload": {"for": "trace", "reason": "la source a répondu ?"}}]
 _ts.JocondeSource.transport = staticmethod(_transport_ok)
@@ -240,7 +240,7 @@ done7 = host.process(fc7, "T9", quiet=True)
 check("v0.6 research asked again while Trace is off: the request is closed (AssistantsCompleted, nothing ran, a note) so it never waits for ever", [e["type"] for e in fc7.items] == ["AssistantsCompleted"] and done7["payload"]["ran"] == [] and "switched off" in done7["payload"]["note"])
 host.TRACE_ENABLED = True
 _orig = (host.run_trace, host.run_folio, host.run_loupe, host.run_cachet)
-def _boom(*a, **k): raise ModuleNotFoundError("No module named 'trace_v0'")
+def _boom(*a, **k): raise ModuleNotFoundError("No module named 'trace_core'")
 host.run_trace = _boom                                                                        # the three others stand in for the real assistants (no model here)
 host.run_folio = lambda c, ref, ev: {"id": f"{ref}:0003", "payload": {"proposal": {}, "data_quality_flags": []}}
 host.run_loupe = lambda c, ref, ev, prop: {"type": "ProposalChecked", "id": f"{ref}:0004", "payload": {"verdict": "clear", "flags": [], "checked_seq": 3}}
@@ -258,12 +258,12 @@ _tr.assess({"title": "Le Radeau de la Méduse", "author": "Géricault Théodore"
 check("Trace v0.1: the national catalogue is searched on the title alone (the maker and the picture stay in the query, not in the title search)", _seen_q.get("title") == "Le Radeau de la Méduse" and "Géricault" in _seen_q.get("q", ""))
 _ts.JocondeSource.transport = None
 
-# ---------------------------------------------------------------- Z2 (8 Oct 2026 night): the ledger is append-only - every writer CREATES, none replaces
+# ---------------------------------------------------------------- Z2: the ledger is append-only - every writer CREATES, none replaces
 # The assistant identities move to a Cosmos custom role (create + read + query + change feed + metadata; no replace, upsert, delete) -
-# infra/cosmos-append-only.ps1. This check pins the code side: no assistant or sequence module may call upsert_item, replace_item,
-# delete_item or patch_item. (load_events.load() may upsert: it is Alex's own loading under his own role, not an assistant's.)
+# infra/cosmos-append-only.ps1. This check pins the code side: no assistant or sequence module may call upsert_item, replace_item, delete_item or
+# patch_item. (load_events.load may upsert: it is own loading under his own role, not an assistant's.)
 import re as _re
-_writers = ["host.py", "folio_v0.py", "cachet_v0.py", "trace_v0.py", "licensing.py", os.path.join("..", "..", "functions", "function_app.py"),
+_writers = ["host.py", "folio_core.py", "cachet_core.py", "trace_core.py", "licensing.py", os.path.join("..", "..", "functions", "function_app.py"),
             os.path.join("..", "..", "functions", "publishing.py")]
 _bad = {}
 for _w in _writers:
@@ -282,7 +282,7 @@ if os.path.exists(_role):
           any(a.endswith("/items/create") for a in _acts) and any(a.endswith("/items/read") for a in _acts) and any(a.endswith("/executeQuery") for a in _acts)
           and not any(a.endswith(("/items/replace", "/items/upsert", "/items/delete", "/items/*", "/containers/*")) for a in _acts))
 
-# ---------------------------------------------------------------- v0.7.3: Folio's route in the host's own lines
+# ---------------------------------------------------------------- Folio's route in the host's own lines
 # The live check reads the host log (the Workbench does not show a proposal's runtime): the start-up line names the route as
 # folio_agent decides it, and each proposal's Folio line ends with the runtime its MetadataProposed event carries.
 import importlib, io as _io, contextlib as _cl
@@ -318,7 +318,7 @@ check("v0.7.3 a proposal with no runtime recorded: the line says 'runtime direct
 host.run_folio, host.run_loupe, host.run_cachet, host.TRACE_ENABLED = _orig
 
 
-# ---------------------------------------------------------------- v0.7.4 (16 Oct 2026): request traces (decision 9i, option b; app_telemetry.py)
+# ---------------------------------------------------------------- request traces
 # Per assistant run: its name, its outcome (ok, error, skipped), its duration and Loupe's verdict - nothing else; OFF unless the connection
 # string is set. What the host WOULD hand to OpenTelemetry is read through app_telemetry.capture() (the module's own output; no library here).
 import app_telemetry as _tel
@@ -331,7 +331,7 @@ _orig = (host.run_trace, host.run_folio, host.run_loupe, host.run_cachet, host.T
 host.run_folio = lambda c, ref, ev: {"id": f"{ref}:0003", "payload": {"proposal": {}, "data_quality_flags": []}}
 host.run_loupe = lambda c, ref, ev, prop: {"type": "ProposalChecked", "id": f"{ref}:0004", "payload": {"verdict": "needs_attention", "flags": [{"code": "no_source", "field": "title_display", "fr": "« La Vache » proposé sans champ source"}], "checked_seq": 3}}
 host.run_cachet = lambda c, ref, ev: None                                          # a person's rights decision stands -> nothing re-decided
-def _boom(*a, **k): raise ModuleNotFoundError("No module named 'trace_v0' (La Vache qui s'abreuve, T9)")
+def _boom(*a, **k): raise ModuleNotFoundError("No module named 'trace_core' (La Vache qui s'abreuve, T9)")
 host.run_trace = _boom
 host.TRACE_ENABLED = True
 _rows9 = list(_rows) + [{"objectId": "T9", "seq": 3, "type": "AssistantsRequested", "payload": {}}]
@@ -351,7 +351,7 @@ check("v0.7.4 each run's duration is its own (>= 0, under a second with the stan
       all(0 <= r["duration_ns"] < 1_000_000_000 for r in _sink) and [r["error"] for r in _sink] == [False, False, False, True])
 _blob = repr(_sink)
 check("v0.7.4 nothing traced carries the object's reference, its title, Loupe's flag text or the error's message",
-      not [w for w in ("T9", "Vache", "abreuve", "trace_v0", "ModuleNotFoundError", "proposé", "no_source") if w in _blob])
+      not [w for w in ("T9", "Vache", "abreuve", "trace_core", "ModuleNotFoundError", "proposé", "no_source") if w in _blob])
 host.run_folio = lambda c, ref, ev: (_ for _ in ()).throw(RuntimeError("model unavailable for T9"))
 _sink = []; _tel.capture(_sink)
 try:

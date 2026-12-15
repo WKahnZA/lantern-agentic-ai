@@ -12,7 +12,7 @@ Run on the LAPTOP in PowerShell (management plane; az login done; subscription s
   powershell -ExecutionPolicy Bypass -File .\infra\cosmos-append-only.ps1 -Rollback   re-grant Contributor to both (one minute)
 After -Apply: ask for the assistants on one object in the Workbench; the proposal must arrive as before (the host reads and
 creates). If the host prints a 403 ("Forbidden") in its log instead, run -Rollback and paste the line - the role lacks an action.
-Roles take up to five minutes to apply. Nothing here touches the Workbench's identity or Alex's own data-plane role.
+Roles take up to five minutes to apply. Nothing here touches the Workbench's identity or own data-plane role.
 #>
 param([switch]$Status, [switch]$Apply, [switch]$Rollback)
 $ErrorActionPreference = "Stop"

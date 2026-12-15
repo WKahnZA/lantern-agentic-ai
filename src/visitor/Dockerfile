@@ -4,8 +4,8 @@ WORKDIR /app
 COPY src/visitor/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY src/visitor/app ./app
-COPY src/agents/echo_v0.py ./app/agents/echo_v0.py
-# v0.6.11 (16 Oct 2026): the request traces' shared module (off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set)
+COPY src/agents/echo_core.py ./app/agents/echo_core.py
+# the request traces' shared module (off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set)
 COPY src/agents/app_telemetry.py ./app/agents/app_telemetry.py
 ENV PORT=8000
 EXPOSE 8000

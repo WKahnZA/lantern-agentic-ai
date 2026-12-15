@@ -1,0 +1,2238 @@
+{
+ "about": "A small sample museum for trying Lantern on a laptop (run-local.py): 16 objects at every stage - registered, drafted by the assistants, checked, edited, signed, published, withdrawn, missing or destroyed. The records marked isSynthetic are invented. The others are adapted from the Joconde national catalogue (Ministère de la Culture, Licence Ouverte 2.0).",
+ "events": [
+  {
+   "objectId": "M1111160020167",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "GDUT416",
+    "museum": "MNAR",
+    "source_museum": "musée du Louvre, département des Arts graphiques"
+   },
+   "id": "M1111160020167:0001"
+  },
+  {
+   "objectId": "M1111160020167",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "GDUT416",
+     "has_image": true,
+     "title": "La Vache qui s'abreuve (Hollstein 1)",
+     "author": "Berchem Nicolaes Pietersz (1620-1683)",
+     "date": "En 1600",
+     "domain": "estampe",
+     "technique": "eau-forte",
+     "dimensions": "H. 12 ; L. 16 cm",
+     "description": "Une vache s'abreuve à une mare.",
+     "history": "Collection Edmond de Rothschild",
+     "location": "Paris ; musée du Louvre"
+    },
+    "scope": "public",
+    "screen_flags": [],
+    "provenance_watch": [],
+    "source": "joconde"
+   },
+   "id": "M1111160020167:0002"
+  },
+  {
+   "objectId": "M1111160020167",
+   "seq": 3,
+   "type": "RightsSeeded",
+   "ts": "2026-09-22T12:02:00Z",
+   "actor": "loader",
+   "payload": {
+    "rights_hint": "PUBLIC_DOMAIN",
+    "basis": "author died 1683",
+    "licence": "CC0"
+   },
+   "id": "M1111160020167:0003"
+  },
+  {
+   "objectId": "M1111160020167",
+   "seq": 4,
+   "type": "MetadataProposed",
+   "ts": "2026-09-23T14:05:33.123456+00:00",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio - assistant de catalogage (niveau 2)"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "La Vache qui s'abreuve",
+      "confidence": 0.95,
+      "rationale": "Titre sans le numéro de catalogue",
+      "source_fields": [
+       "title"
+      ]
+     },
+     "author_display": {
+      "value": "Nicolaes Pietersz Berchem (1620–1683)",
+      "confidence": 0.9,
+      "rationale": "Ordre prénom-nom",
+      "source_fields": [
+       "author"
+      ]
+     },
+     "date_normalised": {
+      "value": "1600 (date impossible : l'auteur naît en 1620)",
+      "confidence": 0.4,
+      "rationale": "La date précède la naissance de l'auteur",
+      "source_fields": [
+       "date",
+       "author"
+      ]
+     },
+     "keywords": {
+      "value": [
+       "vache",
+       "abreuvoir",
+       "paysage"
+      ],
+      "confidence": 0.7,
+      "rationale": "D'après la description",
+      "source_fields": [
+       "description"
+      ]
+     }
+    },
+    "data_quality_flags": [
+     "date impossible ou incohérente avec les dates de vie de l'auteur : date indiquée 1600, auteur né en 1620",
+     "dimensions multiples à préciser : probablement feuille et montage/cadre, sans libellé distinct"
+    ],
+    "needs_human": true
+   },
+   "id": "M1111160020167:0004"
+  },
+  {
+   "objectId": "000SC016040",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 1234",
+    "museum": "MNAR"
+   },
+   "id": "000SC016040:0001"
+  },
+  {
+   "objectId": "000SC016040",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 1234",
+     "title": "Portrait d'homme",
+     "author": "anonyme",
+     "date": "1re moitié 17e siècle",
+     "history": "Saisie 1942 ; restitué 1950"
+    },
+    "scope": "public",
+    "screen_flags": [
+     "provenance"
+    ],
+    "provenance_watch": [
+     "Saisie"
+    ]
+   },
+   "id": "000SC016040:0002"
+  },
+  {
+   "objectId": "000SC016040",
+   "seq": 3,
+   "type": "RightsSeeded",
+   "ts": "2026-09-22T12:02:00Z",
+   "actor": "loader",
+   "payload": {
+    "rights_hint": "DEPOT"
+   },
+   "id": "000SC016040:0003"
+  },
+  {
+   "objectId": "FX-001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "FX-001",
+    "museum": "MNAR",
+    "isSynthetic": true
+   },
+   "id": "FX-001:0001"
+  },
+  {
+   "objectId": "FX-001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "FX-001",
+     "title": "Sans titre (photographie)",
+     "author": "Photographe vivant",
+     "date": "2004"
+    },
+    "scope": "staff",
+    "screen_flags": [],
+    "provenance_watch": [],
+    "source": "synthetic"
+   },
+   "id": "FX-001:0002"
+  },
+  {
+   "objectId": "FX-001",
+   "seq": 3,
+   "type": "RightsSeeded",
+   "ts": "2026-09-22T12:02:00Z",
+   "actor": "loader",
+   "payload": {
+    "rights_hint": "IN_COPYRIGHT"
+   },
+   "id": "FX-001:0003"
+  },
+  {
+   "objectId": "M1111160020167",
+   "seq": 5,
+   "type": "RightsDetermined",
+   "ts": "2026-09-30T11:20:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "cachet",
+    "display": "Cachet - assistant droits et licences (niveau 3)"
+   },
+   "payload": {
+    "rights_status": "PUBLIC_DOMAIN",
+    "rule": "R4",
+    "rule_version": "cachet-policy-v0-2026-09-30",
+    "basis": {
+     "author_death_year": 1683,
+     "term_years": 70
+    },
+    "needs_human": true,
+    "escalate_to": "RightsOfficer",
+    "metadata_licence": "Licence Ouverte 2.0 (notice) - publiable après validation",
+    "media_licence": "droits de la photographie à établir séparément (photographe / agence) - image publiable seulement avec cette licence",
+    "rightsstatements_uri": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "note": "Auteur décédé depuis plus de 70 ans.",
+    "decidedBy": "cachet"
+   },
+   "id": "M1111160020167:0005"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "SYN-0004",
+    "museum": "MNAR",
+    "isSynthetic": true
+   },
+   "id": "SYN-0004:0001"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "SYN-0004",
+     "title": "Buste (dépôt)",
+     "author": "anonyme",
+     "date": "1850"
+    },
+    "scope": "staff",
+    "screen_flags": [],
+    "provenance_watch": [],
+    "source": "synthetic"
+   },
+   "id": "SYN-0004:0002"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 3,
+   "type": "RightsDetermined",
+   "ts": "2026-09-30T12:00:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "cachet",
+    "display": "Cachet"
+   },
+   "payload": {
+    "rights_status": "BLOCKED_DEPOT",
+    "rule": "R1",
+    "rule_version": "cachet-policy-v0.1-2026-09-30",
+    "basis": {
+     "deposit": "dépôt du musée départemental, 1998"
+    },
+    "needs_human": true,
+    "escalate_to": "RightsOfficer",
+    "metadata_licence": "non publiable tant que les droits ne sont pas établis",
+    "metadata_licence_code": "TEXT_BLOCKED",
+    "media_licence": "image bloquée",
+    "media_licence_code": "MEDIA_BLOCKED",
+    "rightsstatements_uri": "http://rightsstatements.org/vocab/InC-OW-EU/1.0/",
+    "note": "Objet en dépôt.",
+    "note_en": "Object on deposit: the depositor decides.",
+    "decidedBy": "cachet"
+   },
+   "id": "SYN-0004:0003"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 4,
+   "type": "RightsDetermined",
+   "ts": "2026-09-30T12:30:00Z",
+   "actor": {
+    "type": "person",
+    "id": "julien@demo",
+    "display": "Julien Costa"
+   },
+   "payload": {
+    "rights_status": "BLOCKED_DEPOT",
+    "rule": "R1",
+    "rule_version": "cachet-policy-v0.1-2026-09-30",
+    "basis": {
+     "deposit": "dépôt du musée départemental, 1998"
+    },
+    "needs_human": false,
+    "metadata_licence_code": "TEXT_BLOCKED",
+    "media_licence_code": "MEDIA_BLOCKED",
+    "rightsstatements_uri": "http://rightsstatements.org/vocab/InC-OW-EU/1.0/",
+    "note": "Confirmé.",
+    "note_en": "Confirmed.",
+    "decidedBy": "julien@demo"
+   },
+   "id": "SYN-0004:0004"
+  },
+  {
+   "objectId": "FX-001",
+   "seq": 5,
+   "type": "MetadataProposed",
+   "ts": "2026-09-30T09:30:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Sans titre",
+      "confidence": 0.8,
+      "rationale": "Titre repris tel quel.",
+      "rationale_en": "Title kept as it is.",
+      "source_fields": [
+       "title"
+      ]
+     }
+    },
+    "data_quality_flags": [
+     {
+      "code": "photograph_needed",
+      "fr": "photographie nécessaire",
+      "en": "photograph needed"
+     }
+    ],
+    "needs_human": true
+   },
+   "id": "FX-001:0005"
+  },
+  {
+   "objectId": "FX-001",
+   "seq": 6,
+   "type": "RecordEdited",
+   "ts": "2026-09-30T10:00:00Z",
+   "actor": {
+    "type": "person",
+    "id": "samir@demo",
+    "display": "Samir Benhamou"
+   },
+   "payload": {
+    "proposal_seq": 5,
+    "decision": "edited",
+    "edits": {
+     "title_display": "Sans titre (photographie, 2004)"
+    },
+    "record_after": {
+     "inventory": "FX-001",
+     "title": "Sans titre (photographie, 2004)",
+     "author": "Photographe vivant",
+     "date": "2004"
+    },
+    "role": [
+     "DocumentationOfficer"
+    ]
+   },
+   "id": "FX-001:0006"
+  },
+  {
+   "objectId": "000SC016040",
+   "seq": 4,
+   "type": "ProvenanceReviewed",
+   "ts": "2026-09-30T10:30:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "outcome": "no_objection",
+    "note": "Restitution documentée en 1950.",
+    "watch_terms": [
+     "Saisie"
+    ],
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "000SC016040:0004"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 5,
+   "type": "MetadataProposed",
+   "ts": "2026-10-01T09:00:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Buste (dépôt)",
+      "confidence": 0.9,
+      "rationale": "x",
+      "rationale_en": "x",
+      "source_fields": [
+       "title"
+      ]
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true
+   },
+   "id": "SYN-0004:0005"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 6,
+   "type": "RecordValidated",
+   "ts": "2026-10-01T09:30:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "proposal_seq": 5,
+    "decision": "accepted_as_is",
+    "record_after": {
+     "inventory": "SYN-0004",
+     "title": "Buste (dépôt)",
+     "author": "anonyme",
+     "date": "1850"
+    },
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "SYN-0004:0006"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 7,
+   "type": "RecordEdited",
+   "ts": "2026-10-01T10:00:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "decision": "correction",
+    "reason": "Date corrigée d'après le dossier.",
+    "edits": {
+     "date": "vers 1850"
+    },
+    "record_after": {
+     "inventory": "SYN-0004",
+     "title": "Buste (dépôt)",
+     "author": "anonyme",
+     "date": "vers 1850"
+    },
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "SYN-0004:0007"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 8,
+   "type": "RecordValidated",
+   "ts": "2026-10-01T10:00:01Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "decision": "correction",
+    "reason": "Date corrigée d'après le dossier.",
+    "edits": {
+     "date": "vers 1850"
+    },
+    "record_after": {
+     "inventory": "SYN-0004",
+     "title": "Buste (dépôt)",
+     "author": "anonyme",
+     "date": "vers 1850"
+    },
+    "role": [
+     "Curator"
+    ],
+    "republish": false
+   },
+   "id": "SYN-0004:0008"
+  },
+  {
+   "objectId": "M1111160020167",
+   "seq": 6,
+   "type": "ProposalChecked",
+   "ts": "2026-10-02T09:00:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "loupe",
+    "display": "Loupe"
+   },
+   "agent": {
+    "name": "Loupe",
+    "model": "rules"
+   },
+   "payload": {
+    "checked_seq": 4,
+    "verdict": "needs_attention",
+    "flags": [
+     {
+      "code": "date_outside_author_life",
+      "field": "date_normalised",
+      "fr": "date proposée 1600 hors de la vie de l'auteur (1620–1683)",
+      "en": "proposed date 1600 outside the author's lifetime (1620–1683)"
+     }
+    ],
+    "checker": "loupe-v0-deterministic"
+   },
+   "id": "M1111160020167:0006"
+  },
+  {
+   "objectId": "M1111160020167",
+   "seq": 7,
+   "type": "AssistantsCompleted",
+   "ts": "2026-10-02T09:00:05Z",
+   "actor": {
+    "type": "agent",
+    "id": "agent-host",
+    "display": "Agent host"
+   },
+   "payload": {
+    "ran": [
+     "folio",
+     "loupe"
+    ],
+    "timings_s": {
+     "folio_s": 8.2,
+     "loupe_s": 0.01
+    },
+    "total_s": 8.4
+   },
+   "id": "M1111160020167:0007"
+  },
+  {
+   "objectId": "LOST-001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9001",
+    "museum": "MNAR"
+   },
+   "id": "LOST-001:0001"
+  },
+  {
+   "objectId": "LOST-001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9001",
+     "title": "Coupe en argent",
+     "author": "anonyme",
+     "date": "18e siècle"
+    },
+    "scope": "public",
+    "screen_flags": [],
+    "provenance_watch": []
+   },
+   "id": "LOST-001:0002"
+  },
+  {
+   "objectId": "LOST-001",
+   "seq": 3,
+   "type": "MetadataProposed",
+   "ts": "2026-10-01T09:00:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Coupe en argent",
+      "confidence": 0.9,
+      "rationale": "x",
+      "rationale_en": "x",
+      "source_fields": [
+       "title"
+      ]
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true
+   },
+   "id": "LOST-001:0003"
+  },
+  {
+   "objectId": "LOST-001",
+   "seq": 4,
+   "type": "ObjectStatusChanged",
+   "ts": "2026-10-02T11:00:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "collection_status": "MISSING",
+    "previous_status": "IN_COLLECTION",
+    "reason": "Non vue au récolement 2026 de la réserve 3.",
+    "reference": "PV récolement 2026-R3-014",
+    "keep_public": false,
+    "record_status_before": "PROPOSED",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "LOST-001:0004"
+  },
+  {
+   "objectId": "GONE-002",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9002",
+    "museum": "MNAR"
+   },
+   "id": "GONE-002:0001"
+  },
+  {
+   "objectId": "GONE-002",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9002",
+     "title": "Vase brisé",
+     "author": "anonyme",
+     "date": "1900"
+    },
+    "scope": "public",
+    "screen_flags": [],
+    "provenance_watch": []
+   },
+   "id": "GONE-002:0002"
+  },
+  {
+   "objectId": "GONE-002",
+   "seq": 3,
+   "type": "Published",
+   "ts": "2026-09-25T12:00:00Z",
+   "actor": {
+    "type": "system",
+    "id": "saga",
+    "display": "publishing sequence"
+   },
+   "payload": {},
+   "id": "GONE-002:0003"
+  },
+  {
+   "objectId": "GONE-002",
+   "seq": 4,
+   "type": "ObjectStatusChanged",
+   "ts": "2026-10-02T11:05:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "collection_status": "DESTROYED",
+    "previous_status": "IN_COLLECTION",
+    "reason": "Détruit dans le dégât des eaux du 28 septembre 2026.",
+    "reference": "Constat 2026-09-29",
+    "keep_public": false,
+    "record_status_before": "PUBLISHED",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "GONE-002:0004"
+  },
+  {
+   "objectId": "GONE-003",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9003",
+    "museum": "MNAR"
+   },
+   "id": "GONE-003:0001"
+  },
+  {
+   "objectId": "GONE-003",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9003",
+     "title": "Médaillon",
+     "author": "anonyme",
+     "date": "1820"
+    },
+    "scope": "public",
+    "screen_flags": [],
+    "provenance_watch": []
+   },
+   "id": "GONE-003:0002"
+  },
+  {
+   "objectId": "GONE-003",
+   "seq": 3,
+   "type": "Published",
+   "ts": "2026-09-25T12:00:00Z",
+   "actor": {
+    "type": "system",
+    "id": "saga",
+    "display": "publishing sequence"
+   },
+   "payload": {},
+   "id": "GONE-003:0003"
+  },
+  {
+   "objectId": "GONE-003",
+   "seq": 4,
+   "type": "ObjectStatusChanged",
+   "ts": "2026-10-02T11:10:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "collection_status": "STOLEN",
+    "previous_status": "IN_COLLECTION",
+    "reason": "Vol constaté le 1er octobre 2026, vitrine 12.",
+    "reference": "Plainte n° 2026-10-01-0042",
+    "keep_public": true,
+    "record_status_before": "PUBLISHED",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "GONE-003:0004"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 9,
+   "type": "AssistantsRequested",
+   "ts": "2026-10-03T09:00:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "reason": "Vérifier la datation après correction.",
+    "after": "asked_again",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "SYN-0004:0009"
+  },
+  {
+   "objectId": "SYN-0004",
+   "seq": 10,
+   "type": "MetadataProposed",
+   "ts": "2026-10-03T09:00:12Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Buste (dépôt)",
+      "confidence": 0.9,
+      "rationale": "x",
+      "rationale_en": "x",
+      "source_fields": [
+       "title"
+      ]
+     },
+     "author_display": {
+      "value": "BARYE Antoine-Louis",
+      "confidence": 0.85,
+      "rationale": "Forme d'autorité du musée.",
+      "rationale_en": "The museum's authority form.",
+      "source_fields": [
+       "author"
+      ],
+      "authority": {
+       "id": "MNAR-AUTH-0005",
+       "preferred": "BARYE Antoine-Louis",
+       "born": 1795,
+       "died": 1875,
+       "object_count": 15,
+       "identifiers": {}
+      }
+     },
+     "date_normalised": {
+      "value": "vers 1850",
+      "confidence": 0.8,
+      "rationale": "y",
+      "rationale_en": "y",
+      "source_fields": [
+       "date"
+      ],
+      "range": {
+       "earliest": 1845,
+       "latest": 1855,
+       "precision": "circa",
+       "display_en": "c. 1850",
+       "display_fr": "vers 1850"
+      }
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true,
+    "feedback": "Vérifier la datation après correction.",
+    "tools_used": [
+     {
+      "tool": "lookup_authority",
+      "query": "anonyme",
+      "by": "pre",
+      "en": "anonyme → no entry in the museum's authority list",
+      "fr": "anonyme → aucune entrée dans la liste d'autorité du musée"
+     },
+     {
+      "tool": "normalise_date",
+      "query": "vers 1850",
+      "by": "pre",
+      "en": "dating « vers 1850 » → c. 1850 (1845–1855)",
+      "fr": "datation « vers 1850 » → vers 1850 (1845–1855)"
+     },
+     {
+      "tool": "find_similar_objects",
+      "query": "Buste",
+      "by": "model",
+      "en": "3 comparable objects already catalogued : Buste de femme · Buste d'homme · Tête",
+      "fr": "3 objets comparables déjà catalogués : Buste de femme · Buste d'homme · Tête"
+     }
+    ]
+   },
+   "id": "SYN-0004:0010"
+  },
+  {
+   "objectId": "GONE-002",
+   "seq": 5,
+   "type": "Unpublished",
+   "ts": "2026-10-02T11:06:00Z",
+   "actor": {
+    "type": "system",
+    "id": "publishing-sequence",
+    "display": "Publishing sequence"
+   },
+   "payload": {
+    "public_doc_id": "GONE-002",
+    "reason": "left_collection_DESTROYED",
+    "blocked_by": [
+     "left_collection_DESTROYED"
+    ],
+    "saga": "publish-saga-v0.1-2026-10-03"
+   },
+   "id": "GONE-002:0005"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-09-22T12:01:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9010",
+    "museum": "MNAR",
+    "source_museum": "musée Condé"
+   },
+   "id": "PUB-001:0001"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-09-22T12:01:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9010",
+     "title": "Lion au serpent",
+     "author": "BARYE Antoine-Louis (1795-1875)",
+     "date": "1835",
+     "domain": "sculpture"
+    },
+    "scope": "public",
+    "screen_flags": [],
+    "provenance_watch": []
+   },
+   "id": "PUB-001:0002"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 3,
+   "type": "MetadataProposed",
+   "ts": "2026-10-05T09:00:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Lion au serpent",
+      "confidence": 0.95,
+      "rationale": "x",
+      "rationale_en": "x",
+      "source_fields": [
+       "title"
+      ]
+     },
+     "dimensions": {
+      "value": "H. 138 ; L. 178 cm",
+      "confidence": 0.8,
+      "rationale": "notice du catalogue national",
+      "rationale_en": "the national catalogue's record",
+      "source_fields": [
+       "national_catalogue"
+      ],
+      "citation": {
+       "source": "joconde",
+       "ref": "M0500",
+       "url": "https://www.pop.culture.gouv.fr/notice/joconde/M0500",
+       "holder": "musée X"
+      }
+     },
+     "inscription": {
+      "value": null,
+      "gap": true,
+      "gap_fr": "ni la notice ni la photographie ne donnent d'inscription",
+      "gap_en": "neither the record nor the photograph gives an inscription",
+      "confidence": 0.0,
+      "rationale": "",
+      "rationale_en": "",
+      "source_fields": []
+     },
+     "description": {
+      "value": "Un lion terrassant un serpent, groupe en bronze.",
+      "value_en": "A lion overpowering a snake, a bronze group.",
+      "confidence": 0.8,
+      "rationale": "photographie",
+      "rationale_en": "the photograph",
+      "source_fields": [
+       "photograph"
+      ]
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true,
+    "image_seen": {
+     "fr": "un bronze : un lion terrassant un serpent",
+     "en": "a bronze: a lion overpowering a snake"
+    },
+    "tools_used": [
+     {
+      "tool": "search_national_catalogue",
+      "query": "Lion au serpent",
+      "by": "pre",
+      "en": "national catalogue → found: « Lion au serpent », musée X (M0500) - its date, technique and dimensions may be proposed with that citation",
+      "fr": "catalogue national → trouvé"
+     }
+    ]
+   },
+   "id": "PUB-001:0003"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 4,
+   "type": "RightsDetermined",
+   "ts": "2026-10-05T09:00:05Z",
+   "actor": {
+    "type": "agent",
+    "id": "cachet",
+    "display": "Cachet"
+   },
+   "payload": {
+    "rights_status": "PUBLIC_DOMAIN",
+    "rule": "R4",
+    "rule_version": "cachet-policy-v0.1-2026-09-30",
+    "metadata_licence_code": "TEXT_PUBLISHABLE",
+    "media_licence_code": "MEDIA_SEPARATE",
+    "needs_human": true,
+    "escalate_to": "RightsOfficer",
+    "note": "x",
+    "note_en": "x",
+    "rightsstatements_uri": "https://creativecommons.org/publicdomain/mark/1.0/"
+   },
+   "id": "PUB-001:0004"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 5,
+   "type": "AssistantsCompleted",
+   "ts": "2026-10-05T09:00:06Z",
+   "actor": {
+    "type": "agent",
+    "id": "agent-host",
+    "display": "Agent host"
+   },
+   "payload": {
+    "ran": [
+     "folio",
+     "loupe",
+     "cachet"
+    ],
+    "timings_s": {
+     "folio_s": 11.6,
+     "loupe_s": 0.01,
+     "cachet_s": 0.02
+    },
+    "total_s": 11.6
+   },
+   "id": "PUB-001:0005"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 6,
+   "type": "RightsDetermined",
+   "ts": "2026-10-05T09:02:00Z",
+   "actor": {
+    "type": "person",
+    "id": "julien@demo",
+    "display": "Julien Costa"
+   },
+   "payload": {
+    "rights_status": "PUBLIC_DOMAIN",
+    "rule": "confirm",
+    "metadata_licence_code": "TEXT_PUBLISHABLE",
+    "media_licence_code": "MEDIA_SEPARATE",
+    "needs_human": false,
+    "note_en": "Confirmed."
+   },
+   "id": "PUB-001:0006"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 7,
+   "type": "RecordValidated",
+   "ts": "2026-10-05T09:03:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "proposal_seq": 3,
+    "decision": "accepted_as_is",
+    "record_after": {
+     "inventory": "RF 9010",
+     "title": "Lion au serpent",
+     "author": "BARYE Antoine-Louis (1795-1875)",
+     "date": "1835",
+     "domain": "sculpture"
+    },
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "PUB-001:0007"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 8,
+   "type": "Published",
+   "ts": "2026-10-05T09:03:40Z",
+   "actor": {
+    "type": "system",
+    "id": "publishing-sequence",
+    "display": "Publishing sequence"
+   },
+   "payload": {
+    "public_doc_id": "PUB-001",
+    "corpus_version": "pub-2026-10-05",
+    "rights_status": "PUBLIC_DOMAIN",
+    "validated_seq": 7,
+    "rights_seq": 6,
+    "republish": false,
+    "saga": "publish-saga-v0.1-2026-10-03",
+    "note": {
+     "fr": "x",
+     "en": "x"
+    }
+   },
+   "id": "PUB-001:0008"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 9,
+   "type": "RightsDetermined",
+   "ts": "2026-10-05T09:47:00Z",
+   "actor": {
+    "type": "person",
+    "id": "julien@demo",
+    "display": "Julien Costa"
+   },
+   "payload": {
+    "rights_status": "BLOCKED_DEPOT",
+    "rule": "override",
+    "metadata_licence_code": "TEXT_BLOCKED",
+    "media_licence_code": "MEDIA_BLOCKED",
+    "needs_human": false,
+    "note_en": "test deposit"
+   },
+   "id": "PUB-001:0009"
+  },
+  {
+   "objectId": "PUB-001",
+   "seq": 10,
+   "type": "Unpublished",
+   "ts": "2026-10-05T09:47:30Z",
+   "actor": {
+    "type": "system",
+    "id": "publishing-sequence",
+    "display": "Publishing sequence"
+   },
+   "payload": {
+    "public_doc_id": "PUB-001",
+    "reason": "text licence blocked",
+    "blocked_by": [
+     "text_blocked"
+    ],
+    "saga": "publish-saga-v0.1.1-2026-10-05"
+   },
+   "id": "PUB-001:0010"
+  },
+  {
+   "objectId": "FX-001",
+   "seq": 4,
+   "type": "RightsDetermined",
+   "ts": "2026-09-30T09:00:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "cachet",
+    "display": "Cachet - assistant droits et licences (niveau 3)"
+   },
+   "payload": {
+    "rights_status": "IN_COPYRIGHT",
+    "rule": "R3",
+    "rule_version": "cachet-policy-v0-2026-09-30",
+    "basis": {
+     "author_death_year": null,
+     "living": true
+    },
+    "needs_human": false,
+    "metadata_licence": "fictif - publiable après validation",
+    "media_licence": "image bloquée",
+    "rightsstatements_uri": "http://rightsstatements.org/vocab/InC/1.0/",
+    "note": "Œuvre protégée.",
+    "decidedBy": "cachet"
+   },
+   "id": "FX-001:0004"
+  },
+  {
+   "objectId": "TR-001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-05T16:00:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9101",
+    "museum": "MNAR"
+   },
+   "id": "TR-001:0001"
+  },
+  {
+   "objectId": "TR-001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-05T16:00:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9101",
+     "title": "Portrait de femme au châle bleu",
+     "author": "VALCOURT Étienne de (1665-1741)",
+     "date": "vers 1710",
+     "history": "Collection Rosenval, Paris, jusqu'en 1938 ; [aucune trace 1938–1946] ; galerie Dumont, Paris, 1947 ; achat par l'État, 1952"
+    },
+    "scope": "public",
+    "provenance_watch": []
+   },
+   "id": "TR-001:0002"
+  },
+  {
+   "objectId": "TR-001",
+   "seq": 3,
+   "type": "ProvenanceAssessed",
+   "ts": "2026-10-05T16:05:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "trace",
+    "display": "Trace"
+   },
+   "agent": {
+    "name": "Trace",
+    "model": "rules"
+   },
+   "payload": {
+    "chain": [
+     {
+      "text": "Collection Rosenval, Paris, jusqu'en 1938",
+      "kind": "ownership",
+      "years": [
+       1938
+      ],
+      "from": 1938,
+      "to": 1938,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9101",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": []
+     },
+     {
+      "text": "[aucune trace 1938–1946]",
+      "kind": "gap_note",
+      "years": [
+       1938,
+       1946
+      ],
+      "from": 1938,
+      "to": 1946,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9101",
+       "field": "history"
+      },
+      "grade": "incomplet",
+      "watch": []
+     },
+     {
+      "text": "saisie à Paris, 1941 ; MNR 1950",
+      "kind": "ownership",
+      "years": [
+       1941,
+       1950
+      ],
+      "from": 1941,
+      "to": 1950,
+      "source": {
+       "kind": "national_catalogue",
+       "ref": "M0500",
+       "url": "https://www.pop.culture.gouv.fr/notice/joconde/M0500",
+       "holder": "musée X",
+       "licence": "Licence Ouverte 2.0"
+      },
+      "grade": "probable",
+      "watch": [
+       "saisie",
+       "mnr"
+      ]
+     },
+     {
+      "text": "achat par l'État, 1952",
+      "kind": "acquisition",
+      "years": [
+       1952
+      ],
+      "from": 1952,
+      "to": 1952,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9101",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": []
+     }
+    ],
+    "gaps": [
+     {
+      "from": 1710,
+      "to": 1938,
+      "years": 228,
+      "touches_1933_1945": true,
+      "note": "between the making and the first known owner"
+     }
+    ],
+    "grade": "incomplet",
+    "watch": [
+     "mnr",
+     "saisie"
+    ],
+    "sources_consulted": [
+     {
+      "source": "joconde",
+      "status": "ok",
+      "at": "2026-10-05T16:04:58Z",
+      "n": 2,
+      "attempts": 1
+     }
+    ],
+    "external_status": "ok",
+    "unverified_externally": false,
+    "national_match": {
+     "ref": "M0500",
+     "holder": "musée X",
+     "citation": {
+      "source": "joconde",
+      "ref": "M0500",
+      "url": "https://www.pop.culture.gouv.fr/notice/joconde/M0500",
+      "holder": "musée X",
+      "licence": "Licence Ouverte 2.0 — Ministère de la Culture, base Joconde"
+     }
+    },
+    "image_used": true,
+    "query": "Portrait de femme au châle bleu Valcourt a woman in a blue shawl",
+    "needs_human": true,
+    "version": "trace-v0.1-2026-10-05",
+    "note": {
+     "en": "One record in the national catalogue matches this object (musée X, M0500). A gap or a watch term touches 1933-1945: a person must read this chain before the object is described publicly.",
+     "fr": "Une notice du catalogue national correspond à cet objet (musée X, M0500). Une lacune ou un terme de vigilance touche 1933-1945 : une personne doit lire cette chaîne avant toute description publique."
+    }
+   },
+   "id": "TR-001:0003"
+  },
+  {
+   "objectId": "TR-002",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-05T16:00:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9102",
+    "museum": "MNAR"
+   },
+   "id": "TR-002:0001"
+  },
+  {
+   "objectId": "TR-002",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-05T16:00:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9102",
+     "title": "Lion au serpent",
+     "author": "BARYE Antoine-Louis (1795-1875)",
+     "date": "1835",
+     "history": "Commande de l'État, 1835 ; dépôt au musée, 1902"
+    },
+    "scope": "public",
+    "provenance_watch": []
+   },
+   "id": "TR-002:0002"
+  },
+  {
+   "objectId": "TR-002",
+   "seq": 3,
+   "type": "ProvenanceAssessed",
+   "ts": "2026-10-05T16:06:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "trace",
+    "display": "Trace"
+   },
+   "agent": {
+    "name": "Trace",
+    "model": "rules"
+   },
+   "payload": {
+    "chain": [
+     {
+      "text": "Commande de l'État, 1835",
+      "kind": "acquisition",
+      "years": [
+       1835
+      ],
+      "from": 1835,
+      "to": 1835,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9102",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": []
+     },
+     {
+      "text": "dépôt au musée, 1902",
+      "kind": "acquisition",
+      "years": [
+       1902
+      ],
+      "from": 1902,
+      "to": 1902,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9102",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": []
+     }
+    ],
+    "gaps": [
+     {
+      "from": 1835,
+      "to": 1902,
+      "years": 67,
+      "touches_1933_1945": false
+     }
+    ],
+    "grade": "incomplet",
+    "watch": [],
+    "sources_consulted": [
+     {
+      "source": "joconde",
+      "status": "ok",
+      "at": "2026-10-05T16:05:58Z",
+      "n": 0,
+      "attempts": 1
+     }
+    ],
+    "external_status": "ok",
+    "unverified_externally": false,
+    "national_match": null,
+    "image_used": false,
+    "needs_human": true,
+    "version": "trace-v0.1-2026-10-05",
+    "note": {
+     "en": "No record of this object in the national catalogue (searched by title and maker); the chain rests on the museum's own files.",
+     "fr": "Aucune notice de cet objet dans le catalogue national ; la chaîne repose sur les dossiers du musée."
+    }
+   },
+   "id": "TR-002:0003"
+  },
+  {
+   "objectId": "TR-003",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-05T16:00:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9103",
+    "museum": "MNAR"
+   },
+   "id": "TR-003:0001"
+  },
+  {
+   "objectId": "TR-003",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-05T16:00:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9103",
+     "title": "Coupe",
+     "author": "anonyme",
+     "date": "1700",
+     "history": "don Martin, 1950"
+    },
+    "scope": "public",
+    "provenance_watch": []
+   },
+   "id": "TR-003:0002"
+  },
+  {
+   "objectId": "TR-003",
+   "seq": 3,
+   "type": "ProvenanceAssessed",
+   "ts": "2026-10-05T16:07:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "trace",
+    "display": "Trace"
+   },
+   "agent": {
+    "name": "Trace",
+    "model": "rules"
+   },
+   "payload": {
+    "chain": [
+     {
+      "text": "don Martin, 1950",
+      "kind": "acquisition",
+      "years": [
+       1950
+      ],
+      "from": 1950,
+      "to": 1950,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9103",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": []
+     }
+    ],
+    "gaps": [],
+    "grade": "probable",
+    "watch": [],
+    "sources_consulted": [
+     {
+      "source": "joconde",
+      "status": "unavailable",
+      "at": "2026-10-05T16:06:50Z",
+      "n": 0,
+      "attempts": 4,
+      "error": "joconde: HTTP 503"
+     }
+    ],
+    "external_status": "unavailable",
+    "unverified_externally": true,
+    "national_match": null,
+    "image_used": false,
+    "needs_human": true,
+    "version": "trace-v0.1-2026-10-05",
+    "note": {
+     "en": "The national catalogue could not be reached - not consulted this time; the chain rests on the museum's own files and is marked 'unverified externally'.",
+     "fr": "Le catalogue national n'a pas pu être consulté cette fois."
+    }
+   },
+   "id": "TR-003:0003"
+  },
+  {
+   "objectId": "TR-003",
+   "seq": 4,
+   "type": "ProvenanceDeferred",
+   "ts": "2026-10-05T16:07:01Z",
+   "actor": {
+    "type": "agent",
+    "id": "trace",
+    "display": "Trace"
+   },
+   "agent": {
+    "name": "Trace",
+    "model": "rules"
+   },
+   "payload": {
+    "attempt": 4,
+    "source": "joconde",
+    "reason": "joconde: HTTP 503",
+    "retry_after": null,
+    "final": true,
+    "schedule": "1h,24h,24h",
+    "version": "trace-v0.1-2026-10-05",
+    "note": {
+     "en": "The joconde could not be reached since the first attempt (4 attempts). The chain rests on the museum's own files; a curator may try the research again.",
+     "fr": "La source « joconde » n'a pas répondu depuis la première tentative (4 tentatives)."
+    }
+   },
+   "id": "TR-003:0004"
+  },
+  {
+   "objectId": "TR-003",
+   "seq": 5,
+   "type": "AssistantsRequested",
+   "ts": "2026-10-05T16:30:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "for": "trace",
+    "reason": "la source est revenue",
+    "after": "research_again",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "TR-003:0005"
+  },
+  {
+   "objectId": "TR-004",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-05T16:00:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9104",
+    "museum": "MNAR"
+   },
+   "id": "TR-004:0001"
+  },
+  {
+   "objectId": "TR-004",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-05T16:00:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9104",
+     "title": "Nature morte",
+     "author": "anonyme",
+     "date": "1900",
+     "history": "saisie 1942 ; restitution 1948"
+    },
+    "scope": "public",
+    "provenance_watch": [
+     "saisie"
+    ]
+   },
+   "id": "TR-004:0002"
+  },
+  {
+   "objectId": "TR-004",
+   "seq": 3,
+   "type": "ProvenanceReviewed",
+   "ts": "2026-10-05T16:10:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "outcome": "no_objection",
+    "note": "",
+    "watch_terms": [
+     "saisie"
+    ]
+   },
+   "id": "TR-004:0003"
+  },
+  {
+   "objectId": "TR-004",
+   "seq": 4,
+   "type": "ProvenanceAssessed",
+   "ts": "2026-10-05T16:20:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "trace",
+    "display": "Trace"
+   },
+   "agent": {
+    "name": "Trace",
+    "model": "rules"
+   },
+   "payload": {
+    "chain": [
+     {
+      "text": "saisie 1942",
+      "kind": "ownership",
+      "years": [
+       1942
+      ],
+      "from": 1942,
+      "to": 1942,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9104",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": [
+       "saisie"
+      ]
+     },
+     {
+      "text": "restitution 1948",
+      "kind": "ownership",
+      "years": [
+       1948
+      ],
+      "from": 1948,
+      "to": 1948,
+      "source": {
+       "kind": "museum_record",
+       "ref": "RF 9104",
+       "field": "history"
+      },
+      "grade": "assuré",
+      "watch": []
+     },
+     {
+      "text": "MNR 1950, dépôt",
+      "kind": "acquisition",
+      "years": [
+       1950
+      ],
+      "from": 1950,
+      "to": 1950,
+      "source": {
+       "kind": "national_catalogue",
+       "ref": "M0600",
+       "holder": "musée Y"
+      },
+      "grade": "probable",
+      "watch": [
+       "mnr"
+      ]
+     }
+    ],
+    "gaps": [],
+    "grade": "probable",
+    "watch": [
+     "mnr",
+     "saisie"
+    ],
+    "sources_consulted": [
+     {
+      "source": "joconde",
+      "status": "ok",
+      "at": "2026-10-05T16:19:58Z",
+      "n": 1,
+      "attempts": 1
+     }
+    ],
+    "external_status": "ok",
+    "unverified_externally": false,
+    "national_match": {
+     "ref": "M0600",
+     "holder": "musée Y",
+     "citation": {
+      "ref": "M0600",
+      "url": "https://www.pop.culture.gouv.fr/notice/joconde/M0600",
+      "licence": "Licence Ouverte 2.0"
+     }
+    },
+    "image_used": false,
+    "needs_human": true,
+    "version": "trace-v0.1-2026-10-05",
+    "note": {
+     "en": "x",
+     "fr": "x"
+    }
+   },
+   "id": "TR-004:0004"
+  },
+  {
+   "objectId": "INFO-0001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-06T08:00:00Z",
+   "actor": {
+    "type": "system",
+    "id": "loader",
+    "display": "Practical-information loader"
+   },
+   "payload": {
+    "inventory": "INFO-0001",
+    "museum": "MNAR",
+    "record_type": "info",
+    "category": "hours",
+    "isSynthetic": true
+   },
+   "id": "INFO-0001:0001"
+  },
+  {
+   "objectId": "INFO-0001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-06T08:00:01Z",
+   "actor": {
+    "type": "system",
+    "id": "loader",
+    "display": "Practical-information loader"
+   },
+   "payload": {
+    "record": {
+     "inventory": "INFO-0001",
+     "record_type": "info",
+     "category": "hours",
+     "title": "Horaires d'ouverture",
+     "author": "MNAR — Service des publics (fictional)",
+     "date": "2026-09-29",
+     "description": "Le musée est ouvert tous les jours sauf le mardi, de 10 h à 18 h.",
+     "description_en": "The museum is open every day except Tuesday, 10:00 to 18:00.",
+     "valid_to": null
+    },
+    "scope": "PUBLIC-CANDIDATE",
+    "record_type": "info",
+    "isSynthetic": true
+   },
+   "id": "INFO-0001:0002"
+  },
+  {
+   "objectId": "INFO-0001",
+   "seq": 3,
+   "type": "RightsDetermined",
+   "ts": "2026-10-06T08:00:02Z",
+   "actor": {
+    "type": "agent",
+    "id": "cachet",
+    "display": "Cachet"
+   },
+   "payload": {
+    "rights_status": "LICENSED_PUBLIC",
+    "rule": "R0",
+    "rule_version": "cachet-policy-v0.2-2026-10-05",
+    "basis": {
+     "institutional_text": true
+    },
+    "needs_human": false,
+    "metadata_licence_code": "TEXT_PUBLISHABLE",
+    "media_licence_code": "MEDIA_NONE",
+    "note": "Information pratique du musée",
+    "note_en": "The museum's own practical information",
+    "decidedBy": "cachet"
+   },
+   "id": "INFO-0001:0003"
+  },
+  {
+   "objectId": "INFO-0024",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-06T08:00:00Z",
+   "actor": {
+    "type": "system",
+    "id": "loader",
+    "display": "Practical-information loader"
+   },
+   "payload": {
+    "inventory": "INFO-0024",
+    "museum": "MNAR",
+    "record_type": "info",
+    "category": "exhibitions",
+    "isSynthetic": true
+   },
+   "id": "INFO-0024:0001"
+  },
+  {
+   "objectId": "INFO-0024",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-06T08:00:01Z",
+   "actor": {
+    "type": "system",
+    "id": "loader",
+    "display": "Practical-information loader"
+   },
+   "payload": {
+    "record": {
+     "inventory": "INFO-0024",
+     "record_type": "info",
+     "category": "exhibitions",
+     "title": "Exposition d'été",
+     "author": "MNAR — Service des publics (fictional)",
+     "date": "2026-06-01",
+     "description": "Exposition terminée.",
+     "valid_to": "2026-09-13"
+    },
+    "scope": "PUBLIC-CANDIDATE",
+    "record_type": "info",
+    "isSynthetic": true
+   },
+   "id": "INFO-0024:0002"
+  },
+  {
+   "objectId": "INFO-0024",
+   "seq": 3,
+   "type": "RecordValidated",
+   "ts": "2026-10-06T08:10:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "proposal_seq": null,
+    "decision": "validated_as_imported",
+    "record_after": {
+     "inventory": "INFO-0024",
+     "record_type": "info",
+     "category": "exhibitions",
+     "title": "Exposition d'été",
+     "valid_to": "2026-09-13"
+    }
+   },
+   "id": "INFO-0024:0003"
+  },
+  {
+   "objectId": "INFO-0024",
+   "seq": 4,
+   "type": "Published",
+   "ts": "2026-10-06T08:11:00Z",
+   "actor": {
+    "type": "system",
+    "id": "publishing-sequence",
+    "display": "Publishing sequence"
+   },
+   "payload": {
+    "public_doc_id": "INFO-0024"
+   },
+   "id": "INFO-0024:0004"
+  },
+  {
+   "objectId": "POOL-001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-06T09:00:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "POOL-001",
+    "museum": "MNAR",
+    "isDiscovery": true
+   },
+   "id": "POOL-001:0001"
+  },
+  {
+   "objectId": "POOL-001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-06T09:00:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "POOL-001",
+     "title": "Objet du jeu d'essai"
+    },
+    "scope": "public",
+    "isDiscovery": true
+   },
+   "id": "POOL-001:0002"
+  },
+  {
+   "objectId": "TR-002",
+   "seq": 4,
+   "type": "MetadataProposed",
+   "ts": "2026-10-06T09:44:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Lion au serpent",
+      "confidence": 0.9,
+      "rationale": "titre de la notice",
+      "source_fields": [
+       "title"
+      ]
+     },
+     "dimensions": {
+      "value": null,
+      "gap": true,
+      "confidence": 0.0,
+      "rationale": "plusieurs notices",
+      "gap_en": "3 national-catalogue records carry this title and this maker: a person must say which one is this object",
+      "gap_fr": "3 notices…",
+      "source_fields": [
+       "national_catalogue"
+      ]
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true,
+    "tools_used": [
+     {
+      "tool": "search_national_catalogue",
+      "query": "Lion au serpent",
+      "by": "pre",
+      "en": "national catalogue → 3 records carry this title and this maker: musée du Louvre M5037000813 (1835 · H. 135 ; L. 178) ; musée d'Orsay 000SC011019 (13.5 H ; 18.2 L ; 12 P) ; musée des beaux-arts 01370006395 — a person must say which one is this object; nothing is proposed from them until then",
+      "fr": "catalogue national → 3 notices portent ce titre et cet auteur …",
+      "candidates": [
+       {
+        "ref": "M5037000813",
+        "title": "Lion au serpent",
+        "author": "Barye Antoine-Louis (1795-1875)",
+        "holder": "musée du Louvre",
+        "date": "1835",
+        "dimensions": "H. 135 ; L. 178",
+        "technique": "bronze",
+        "denomination": "statue",
+        "url": "https://www.pop.culture.gouv.fr/notice/joconde/M5037000813"
+       },
+       {
+        "ref": "000SC011019",
+        "title": "LION AU SERPENT",
+        "author": "Barye Antoine-Louis (1795-1875)",
+        "holder": "musée d'Orsay",
+        "date": "",
+        "dimensions": "13.5 H ; 18.2 L ; 12 P",
+        "technique": "fonte, bronze, patine",
+        "denomination": "groupe relié",
+        "url": "https://www.pop.culture.gouv.fr/notice/joconde/000SC011019"
+       },
+       {
+        "ref": "01370006395",
+        "title": "Lion au serpent",
+        "author": "Barye Antoine-Louis (1795-1875)",
+        "holder": "musée des beaux-arts",
+        "date": "",
+        "dimensions": "",
+        "technique": "",
+        "denomination": "",
+        "url": "https://www.pop.culture.gouv.fr/notice/joconde/01370006395"
+       }
+      ]
+     }
+    ]
+   },
+   "id": "TR-002:0004"
+  },
+  {
+   "objectId": "TR-004",
+   "seq": 5,
+   "type": "AssistantsRequested",
+   "ts": "2026-10-06T09:50:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "reason": "musée du Louvre M0600",
+    "after": "national_record_chosen",
+    "national_ref": "M0600",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "TR-004:0005"
+  },
+  {
+   "objectId": "TR-004",
+   "seq": 6,
+   "type": "MetadataProposed",
+   "ts": "2026-10-06T09:50:20Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "dimensions": {
+      "value": "H. 40 ; L. 60",
+      "confidence": 0.95,
+      "rationale": "notice choisie",
+      "source_fields": [
+       "national_catalogue"
+      ],
+      "citation": {
+       "source": "joconde",
+       "ref": "M0600",
+       "url": "https://www.pop.culture.gouv.fr/notice/joconde/M0600",
+       "holder": "musée Y",
+       "licence": "Licence Ouverte 2.0",
+       "chosen_by": "Margaux Delaunay"
+      }
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true,
+    "tools_used": [
+     {
+      "tool": "national_record",
+      "query": "M0600",
+      "by": "person",
+      "en": "national catalogue → record M0600 chosen by Margaux Delaunay (musée Y) - its date, technique and dimensions proposed with that citation",
+      "fr": "catalogue national → notice M0600 choisie par Margaux Delaunay (musée Y)"
+     }
+    ]
+   },
+   "id": "TR-004:0006"
+  },
+  {
+   "objectId": "WK-001",
+   "seq": 1,
+   "type": "ObjectRegistered",
+   "ts": "2026-10-06T10:00:00Z",
+   "actor": "loader",
+   "payload": {
+    "inventory": "RF 9201",
+    "museum": "MNAR"
+   },
+   "id": "WK-001:0001"
+  },
+  {
+   "objectId": "WK-001",
+   "seq": 2,
+   "type": "MetadataImported",
+   "ts": "2026-10-06T10:00:01Z",
+   "actor": "loader",
+   "payload": {
+    "record": {
+     "inventory": "RF 9201",
+     "title": "Lion au serpent",
+     "author": "Barye Antoine-Louis (1795-1875)"
+    },
+    "scope": "public"
+   },
+   "id": "WK-001:0002"
+  },
+  {
+   "objectId": "WK-001",
+   "seq": 3,
+   "type": "MetadataProposed",
+   "ts": "2026-10-06T10:02:00Z",
+   "actor": {
+    "type": "agent",
+    "id": "folio",
+    "display": "Folio"
+   },
+   "agent": {
+    "name": "Folio",
+    "model": "gpt-5.4"
+   },
+   "payload": {
+    "proposal": {
+     "title_display": {
+      "value": "Lion au serpent",
+      "confidence": 0.9,
+      "rationale": "titre",
+      "source_fields": [
+       "title"
+      ]
+     }
+    },
+    "data_quality_flags": [],
+    "needs_human": true,
+    "tools_used": [
+     {
+      "tool": "search_national_catalogue",
+      "query": "Lion au serpent",
+      "by": "pre",
+      "en": "national catalogue → 2 records carry this title and this maker …",
+      "fr": "…",
+      "candidates": [
+       {
+        "ref": "M5037000813",
+        "holder": "musée du Louvre",
+        "date": "1835",
+        "dimensions": "H. 135 ; L. 178"
+       },
+       {
+        "ref": "000SC011019",
+        "holder": "musée d'Orsay",
+        "dimensions": "13.5 H ; 18.2 L ; 12 P"
+       }
+      ]
+     }
+    ]
+   },
+   "id": "WK-001:0003"
+  },
+  {
+   "objectId": "WK-001",
+   "seq": 4,
+   "type": "AssistantsRequested",
+   "ts": "2026-10-06T10:05:00Z",
+   "actor": {
+    "type": "person",
+    "id": "margaux@demo",
+    "display": "Margaux Delaunay"
+   },
+   "payload": {
+    "reason": "musée du Louvre M5037000813",
+    "after": "national_record_chosen",
+    "national_ref": "M5037000813",
+    "role": [
+     "Curator"
+    ]
+   },
+   "id": "WK-001:0004"
+  }
+ ]
+}

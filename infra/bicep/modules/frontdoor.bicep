@@ -1,8 +1,8 @@
-// frontdoor.bicep - the public edge: Front Door PREMIUM (global; outside the EU Data Boundary - recorded in environment.md
-// section 5 and ADR-007), private link to the internal Container Apps environment (no app is reachable from the internet
-// any other way), WAF in Prevention with Microsoft's managed rule sets (default rules + bot protection) and the guide's rate
-// limit (300 requests a minute per client address on /ask, as live since 13 Oct). No caching on the app routes.
-// 21 Oct 2026: it publishes the VISITOR PAGE ONLY - staff never come through Front Door (Alex, 21 Oct 2026: it is outside the EU Data Boundary; ADR-007).
+// frontdoor.bicep - the public edge: Front Door PREMIUM (global; outside the EU Data Boundary - recorded in environment.md section 5 and ADR-007),
+// private link to the internal Container Apps environment (no app is reachable from the internet any other way), WAF in Prevention with Microsoft's
+// managed rule sets (default rules + bot protection) and the guide's rate limit (300 requests a minute per client address on /ask, as live). No caching
+// on the app routes.
+// It publishes the VISITOR PAGE ONLY - staff never come through Front Door.
 // The Workbench has no public route: staff reach it on the environment's private address from the museum's network
 // (the landing zone's hub, the platform team's; staffdns.bicep: its private name).
 // After the first deployment the private-link connection waits for approval on the environment (README, step 6).

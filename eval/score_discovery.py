@@ -12,7 +12,7 @@ What it measures:
   time       seconds from AssistantsRequested to the proposal (the machine's part of the -60 %) - the researcher's minutes are
              timed by hand in the November sessions and typed in with --minutes <file>.
 Reads the record view written by `python data\\load_events.py --replay` (records_view.json) - or a JSON file of events with --events.
-    python eval\\score_discovery.py                              # dev box, repo root, after --replay
+    python eval\\score_discovery.py                              # workstation, repo root, after --replay
     python eval\\score_discovery.py --view records_view.json --answers data\\curated\\discovery_answers.json --out eval\\discovery_score.json
 Prints a table per object and the totals; writes the JSON for the measurement plan.
 """

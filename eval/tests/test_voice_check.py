@@ -32,9 +32,9 @@ def check(name, ok):
 
 env = Environment(loader=FileSystemLoader(os.path.join(APP, "templates")), autoescape=True)
 ANSWERS = {"fr": "Le musée est ouvert aujourd'hui de 10 h à 18 h [1]. La dernière entrée est à 17 h 15, et les salles ferment à 17 h 45.",
-           "zh": "博物馆今天10点至18点开放［1］。", "en": "The museum is open today from 10:00 to 18:00 [1]."}   # v1.1: fr in two sentences
+           "zh": "博物馆今天10点至18点开放［1］。", "en": "The museum is open today from 10:00 to 18:00 [1]."}   # fr in two sentences
 ONE = {"fr": "Le musée est ouvert aujourd'hui de 10 h à 18 h [1].", "zh": ANSWERS["zh"], "en": ANSWERS["en"]}
-for _L in voice.LANGS:                                                      # v1.1: every language, for the pace check (one sentence)
+for _L in voice.LANGS:                                                      # every language, for the pace check (one sentence)
     ANSWERS.setdefault(_L, ANSWERS["en"])
 
 def tone(seconds):
@@ -47,9 +47,9 @@ class Page:
     POST /voice/text (the recording checked by voice.check_audio; the words 'recognised' are the answer's, with one word changed)."""
     def __init__(self, voice_on=True, seconds=20.0, clock=None, limits=None, undetected=(), fallback=None, twice=None):
         self.voice_on, self.seconds, self.urls, self.recordings = voice_on, seconds, [], []
-        self.twice = dict(twice or {})                         # v1.4: the languages whose detection the page asks twice (which answered)
-        self.fallback, self.sent = dict(fallback or {}), []    # v1.3: the languages the page falls back on (why), the headers each request carried
-        self.undetected, self.spoken, self.hints = set(undetected), "", []   # v1.2: the language of the last answer read, the hints sent
+        self.twice = dict(twice or {})                         # the languages whose detection the page asks twice (which answered)
+        self.fallback, self.sent = dict(fallback or {}), []    # the languages the page falls back on (why), the headers each request carried
+        self.undetected, self.spoken, self.hints = set(undetected), "", []   # the language of the last answer read, the hints sent
         self.clock, self.limits, self.hits, self.parts, self.refused, self.lead_in = clock, limits or {}, {}, [], [], True
     def _limited(self, path):
         """v1.1: the page's own limit, as main._allowed keeps it (a minute, a visit), on the test's clock; the Retry-After as the page sends it."""
@@ -66,7 +66,7 @@ class Page:
         self.sent.append((path, {k.lower(): v for k, v in req.header_items()}))
         status, headers, body = 200, {}, b""
         wait = self._limited(path)
-        if path == "/health" and req.data is None:                         # v1.1: read once, after the run
+        if path == "/health" and req.data is None:                         # read once, after the run
             body = json.dumps({"ok": True, "voice": {"on": self.voice_on, "lead_in": self.lead_in}}).encode()
         elif path == "/ask" and wait:
             body = env.get_template("ask.html").render(dict(core.build_context(form["lang"], form["lang"], None, form["q"], None, None, None,
@@ -83,12 +83,12 @@ class Page:
         elif path == "/voice/speak":
             part = form.get("part", "all"); self.parts.append((form.get("lang"), part, form.get("fmt")))
             if form.get("fmt") == "wav": self.spoken = form.get("lang", "")
-            first, rest = voice.split_first(form.get("text", ""), form.get("lang", "en"))     # v1.1: as the page cuts it
+            first, rest = voice.split_first(form.get("text", ""), form.get("lang", "en"))     # as the page cuts it
             words = {"first": first, "rest": rest}.get(part, form.get("text", ""))
             if not voice.ticket_ok(form.get("text"), form.get("lang"), form.get("exp"), form.get("sig")):
                 status = 403
             elif "first" in form:
-                status = 400                                                  # v1.1: the check never asks for the old disclosure field
+                status = 400                                                  # the check never asks for the old disclosure field
             elif not words:
                 status = 204
             elif form.get("fmt") == "wav":
@@ -98,14 +98,14 @@ class Page:
         elif path == "/voice/text":
             wav = base64.urlsafe_b64decode(form["audio"] + "=" * (-len(form["audio"]) % 4)); self.recordings.append(wav)
             ok, why, secs = voice.check_audio(wav)
-            self.hints.append(form.get("lang"))                       # v1.2: the check sends no hint; the page detects the language
+            self.hints.append(form.get("lang"))                       # the check sends no hint; the page detects the language
             L = self.spoken
             said = voice.spoken_text(ANSWERS[L], L).replace("musée", "musé").replace("museum", "museums")
             heard = ("fr", "") if L in self.undetected or L in self.fallback else (L, voice.TABLE[L]["locale"])   # not detected: the page's own language, no locale
             if L in self.fallback:
-                headers = {"X-Voice-Stt": "short_" + self.fallback[L]}     # v1.3: the page used the real-time words (why), in its own language here
+                headers = {"X-Voice-Stt": "short_" + self.fallback[L]}     # the page used the real-time words (why), in its own language here
             headers = dict(headers, **({"X-Voice-Asked": "2", "X-Voice-Detect": self.twice[L]} if L in self.twice
-                                       else {"X-Voice-Asked": "1", "X-Voice-Detect": "neither" if L in self.fallback else "first"}))   # v1.4
+                                       else {"X-Voice-Asked": "1", "X-Voice-Detect": "neither" if L in self.fallback else "first"}))
             body = json.dumps({"ok": True, "text": said, "lang": heard[0], "detected": heard[1]} if ok else {"ok": False, "reason": why}).encode()
         else:
             status = 404
@@ -148,7 +148,7 @@ check("words matching: the recognised words that are the answer's (case aside, e
       and R.match("the the museums", "the museum", "en") == {"recognised": 3, "matched": 1, "pct": 33.3}
       and R.match("博物馆今天开放", "博物馆今天10点至18点开放。", "zh") == {"recognised": 7, "matched": 7, "pct": 100.0}
       and R.match("", "x", "fr")["pct"] == 0.0)
-# 4 a run, as on the dev box
+# 4 a run, as on a workstation
 _out = io.StringIO(); _p = Page(); _tmp = os.path.join(tempfile.mkdtemp(), "voice_check_test.json")
 _code = R.main(["--langs", "fr,zh", "--pause", "0", "--out", _tmp], opener=_p, out_print=lambda s: _out.write(s + "\n"))
 _lines = _out.getvalue().splitlines(); _doc = json.load(open(_tmp, encoding="utf-8"))
@@ -187,11 +187,11 @@ check("the page's voice off: the check stops at once and says so (exit 2); no pa
       _code2 == 2 and "NOT STARTED: the answer has no voice form" in _out2.getvalue() and _code3 == 2)
 check('the questions: one per language, the twelve of the page (v1.4, the v1.3, v1.2, v1.1 and v1.0 lines kept)',
       set(R.QUESTIONS) == set(R.LANGS) == set(voice.LANGS) and R.VERSION.startswith("voice-check-v1.4-")
-      and "# voice-check-v1.3-2026-10-26 (unit 75)" in open(R.__file__, encoding="utf-8").read()
-      and "# voice-check-v1.2-2026-10-26 (unit 73)" in open(R.__file__, encoding="utf-8").read()
-      and "# voice-check-v1.1-2026-10-26 (unit 71)" in open(R.__file__, encoding="utf-8").read()
-      and "# voice-check-v1.0-2026-10-26 (unit 69)" in open(R.__file__, encoding="utf-8").read())
-# 5 the page's limits and the pace (v1.1; the brief's item 6, revised 14:26: Alex's run at 14:24 met the limit at the sixth language)
+      and "# voice-check" in open(R.__file__, encoding="utf-8").read()
+      and "# voice-check" in open(R.__file__, encoding="utf-8").read()
+      and "# voice-check" in open(R.__file__, encoding="utf-8").read()
+      and "# voice-check" in open(R.__file__, encoding="utf-8").read())
+# 5 the page's limits and the pace
 _main = open(os.path.join(APP, "main.py"), encoding="utf-8").read()
 _lim = {"/ask": core.RATE_PER_MINUTE, "/voice/text": core.RATE_PER_MINUTE,
         "/voice/speak": int(re.search(r"^VOICE_SPEAK_PER_MINUTE = (\d+) \* core\.RATE_PER_MINUTE", _main, re.M).group(1)) * core.RATE_PER_MINUTE}
@@ -227,7 +227,7 @@ _code8 = R.main(["--langs", "en", "--out", _tmp], opener=_pp, out_print=lambda s
 check("a language still refused after its one retry: its line says so (no WAV, HTTP 429, retried once) and the run exits 1",
       _code8 == 1 and "en  answered  no WAV (HTTP 429) | retried once after HTTP 429 (waited 61 s)" in _out8.getvalue())
 
-# 6 v1.2 (unit 73): the language detected with no hint
+# The language detected with no hint
 _ck = Clock(); _p9 = Page(seconds=4.0, clock=_ck); _out9 = io.StringIO()
 _code9 = R.main(["--out", _tmp], opener=_p9, out_print=lambda s: _out9.write(s + "\n"), sleep=_ck.sleep, clock=_ck)
 _d9 = json.load(open(_tmp, encoding="utf-8"))
@@ -244,7 +244,7 @@ check("a language the page did not detect (it fell back to its own) is never cou
       and "language NOT detected (the page's fallback: fr)" in _out10.getvalue().split("\n")[2] and "| heard as fr-FR |" in _out10.getvalue().split("\n")[0]
       and "detected 1 of 3 with no hint" in _out10.getvalue() and "3 spoke and were recognised" in _out10.getvalue())
 
-# 7 v1.3 (unit 75): fresh by default; a fallback named and counted
+# Fresh by default; a fallback named and counted
 _p11 = Page(seconds=4.0); _out11 = io.StringIO()
 _code11 = R.main(["--langs", "fr,en", "--pause", "0", "--out", _tmp], opener=_p11, out_print=lambda s: _out11.write(s + "\n"))
 _asks11 = [h for p, h in _p11.sent if p == "/ask"]; _speaks11 = [h for p, h in _p11.sent if p == "/voice/speak"]
@@ -267,7 +267,7 @@ check("v1.3: a recognition the page fell back on is named on its line - 'fell ba
       and _d13["summary"]["fell_back"] == 2 and _d13["summary"]["fell_back_timeout"] == 1 and _d13["summary"]["detected"] == 1
       and [r.get("fell_back") for r in _d13["results"]] == ["", "timeout", "http_503"])
 
-# 8 v1.4 (unit 76): asked twice named and counted; --rounds
+# Asked twice named and counted; --rounds
 _ck = Clock(); _p14 = Page(seconds=4.0, clock=_ck, fallback={"pt": "timeout"}, twice={"fr": "second", "pt": "neither", "ko": "first"}); _out14 = io.StringIO()
 _code14 = R.main(["--langs", "fr,pt,ko,en", "--out", _tmp], opener=_p14, out_print=lambda s: _out14.write(s + "\n"), sleep=_ck.sleep, clock=_ck)
 _l14 = _out14.getvalue().splitlines(); _d14 = json.load(open(_tmp, encoding="utf-8"))

@@ -1,4 +1,4 @@
-"""trace_v0.py - Trace, the provenance research assistant (L2: recommends, never decides) - v0 scaffold, 5 Oct 2026.
+"""trace_core.py - Trace, the provenance research assistant (L2: recommends, never decides) - v0 scaffold, 5 Oct 2026.
 
 What v0 does, deterministically (v1.0, 21 Oct 2026: the model-based reading of free text is trace_model.py, behind TRACE_MODEL -
 research() below; with the switch off nothing here changes):
@@ -19,11 +19,11 @@ Events (payload shapes the Workbench and the scorer read): ProvenanceAssessed {c
   v1.0, with TRACE_MODEL on: ProvenanceAssessed also carries runtime, model_status, model_version, model_links (each with its
   quote), name_proposals, leads, suggestions, dropped, rules_only and model_usage (trace_model.py); v1.1 adds origin and
   standard_text; older events stay as they are.
-Try by hand (dev box):  python src\\agents\\trace_v0.py --title "Lion au serpent" --author "Barye" --history "Commande de l'Etat, 1835 ; dépôt au musée, 1902"
+Try by hand (dev box):  python src\\agents\\trace_core.py --title "Lion au serpent" --author "Barye" --history "Commande de l'Etat, 1835 ; dépôt au musée, 1902"
 """
 import argparse, datetime, json, os, re
 
-VERSION = "trace-v1.2.2-2026-10-22"   # v1.2.2 (22 Oct 2026, unit 52e - 52d's live re-measure, 17:00: the judge found 26 of 29 links supported, 89.6 %, M13 (c)'s 90 % missed by one link; the three not supported were roles): with TRACE_MODEL on, a deposit and a restitution say which side the holder is on - received_on_deposit or deposited, returned or received_back (trace_model.ROLES, 18; the rules check reads « déposé au X », « déposé par Y », « restitué par X », « restitué à Y »); the prompt v1.2.2 gives INPUTS.md's three cases as its examples. TRACE_MODEL stays off until Alex's re-measure.
+VERSION = "trace-v1.2.2-2026-10-22"   # 's 90 % missed by one link; the three not supported were roles): with TRACE_MODEL on, a deposit and a restitution say which side the holder is on - received_on_deposit or deposited, returned or received_back (trace_model.ROLES, 18; the rules check reads « déposé au X », « déposé par Y », « restitué par X », « restitué à Y »); the prompt gives INPUTS.md's three cases as its examples. TRACE_MODEL stays off until re-measure.
 # v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"   # v1.2.1 (22 Oct 2026, unit 52d - 52c's live re-measure: known links 16 of 25, 8 of the 9 "holder not in the quote" drops a holder written with a leading article, « le musée du Louvre » against the quote's « au musée du Louvre »): with TRACE_MODEL on, rule 1 tolerates ONE leading article - the link kept with the holder as the quote writes it, and counted (trace_model.keep_link, holder_article_dropped); the prompt v1.2.1 asks for the holder as the quote writes it. TRACE_MODEL stays off until Alex's re-measure.
 # v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"   # v1.2 (22 Oct 2026, unit 52c): with TRACE_MODEL on, every link's role comes from a closed list (trace_model.ROLES, one line each in the prompt) and a rule checks it against the quote's own words - the quote's role, or « role not stated in the quote »; never a role the quote does not support (the judge of 22 Oct: 4 of 26 kept links had the wrong role, all in the MNR chains). TRACE_MODEL off = v0.4 exactly, as before.
 # v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"   # v1.1 (21 Oct 2026, unit 52b): with TRACE_MODEL on, the chain begins with the object's origin when a text states it (else an explicit first gap, "origin not documented", counted by the rules like any gap) and is written in the profession's form (standard_text, French and English); the model is called through the gateway only (no Foundry agent - Alex, 21 Oct 13:23)
@@ -34,9 +34,9 @@ VERSION = "trace-v1.2.2-2026-10-22"   # v1.2.2 (22 Oct 2026, unit 52e - 52d's li
 ACTOR = {"type": "agent", "id": "trace", "display": "Trace - assistant de recherche de provenance (niveau 2)"}
 GAP_YEARS = 25
 WATCH_TERMS = ("saisie", "saisi", "spoliation", "spolié", "vente forcée", "aryanisation", "confisqué", "confiscation", "mnr", "err ", "jeu de paume", "récupération artistique")
-WINDOW = (1933, 1945)        # v0.4: the years whose changes of hands a person must read (the Washington Principles' period)
-RECOVERED_SERIES = re.compile(r"\b(MNR|OAR|RFR)\s*\d", re.I)   # v0.4: inventories of the national recovered-works series (Rose-Valland)
-CUSTODY = re.compile(r"\bd[ée]p[ôo]t\b|\bd[ée]pos[ée]e?s?\b|\ben d[ée]p[ôo]t\b", re.I)   # v0.4: a deposit is continuous custody until its next dated change
+WINDOW = (1933, 1945)        # the years whose changes of hands a person must read (the Washington Principles' period)
+RECOVERED_SERIES = re.compile(r"\b(MNR|OAR|RFR)\s*\d", re.I)   # inventories of the national recovered-works series (Rose-Valland)
+CUSTODY = re.compile(r"\bd[ée]p[ôo]t\b|\bd[ée]pos[ée]e?s?\b|\ben d[ée]p[ôo]t\b", re.I)   # a deposit is continuous custody until its next dated change
 RETRY_SCHEDULE = os.environ.get("TRACE_RETRY_SCHEDULE", "1h,24h,24h")
 
 
@@ -76,7 +76,7 @@ def link_from(passage: str, source: dict, grade: str) -> dict:
             "acquisition" if re.search(r"achat|acquis|don |legs|dation|dépôt|commande|entrée", passage, re.I) else
             "sale" if re.search(r"vente|adjug|enchères|galerie|marchand", passage, re.I) else "ownership")
     watch = [t.strip() for t in WATCH_TERMS if t in passage.lower()]
-    watch += [f"daté {y} (1933-1945)" for y in ys if WINDOW[0] <= y <= WINDOW[1]]   # v0.4: a passage dated in the window is read by a person
+    watch += [f"daté {y} (1933-1945)" for y in ys if WINDOW[0] <= y <= WINDOW[1]]   # a passage dated in the window is read by a person
     return {"text": passage, "kind": kind, "years": ys, "from": ys[0] if ys else None, "to": ys[-1] if ys else None,
             "source": source, "grade": "incomplet" if kind == "gap_note" else grade, "watch": watch}
 
@@ -99,7 +99,7 @@ def build_chain(notice: dict, national: dict | None, others: list | None = None)
             for p in split_links(str(national["record"].get(field) or "")):
                 if not any(same_passage(p, l["text"]) for l in own_links):   # the same passage in both texts is one link, the museum's
                     chain.append(link_from(p, dict(nsrc, field=field), "probable"))
-    for other in others or []:                                          # v0.3: a source added on the Sources page
+    for other in others or []:                                          # a source added on the Sources page
         if not other or not other.get("record"):
             continue
         cite = other.get("citation") or {}
@@ -122,7 +122,7 @@ def chain_rules(chain: list, notice: dict) -> tuple[list, list, list]:
     gaps = []
     for a, b in zip(dated, dated[1:]):
         start, end = (a["to"] or a["from"]), b["from"]
-        if CUSTODY.search(a["text"]):        # v0.4: held in deposit from that year until the next dated change - continuous custody, not a gap
+        if CUSTODY.search(a["text"]):        # held in deposit from that year until the next dated change - continuous custody, not a gap
             continue
         if end - start > GAP_YEARS:
             gaps.append({"from": start, "to": end, "years": end - start, "touches_1933_1945": start <= 1945 and end >= 1933})
@@ -131,7 +131,7 @@ def chain_rules(chain: list, notice: dict) -> tuple[list, list, list]:
         gaps.insert(0, {"from": made[0], "to": dated[0]["from"], "years": dated[0]["from"] - made[0], "touches_1933_1945": made[0] <= 1945 and dated[0]["from"] >= 1933, "note": "between the making and the first known owner"})
     watch = {w for l in chain for w in l["watch"]}
     inv = RECOVERED_SERIES.search(str(notice.get("inventory") or ""))
-    if inv:                                  # v0.4: an inventory of the recovered-works series is a 1933-1945 question by definition
+    if inv:                                  # an inventory of the recovered-works series is a 1933-1945 question by definition
         watch.add(f"inventaire {inv.group(1).upper()}")
     return chain, gaps, sorted(watch)
 
@@ -159,11 +159,11 @@ def default_hooks(consult=None, best_match=None, fetch=None):
     v1.0: moved out of assess() unchanged, so research() can keep each record it fetches for the model to read."""
     if consult is None or best_match is None:
         import trace_sources as ts
-        consult = consult or (lambda q, title=None: ts.consult(q, retries=ts.QUICK_RETRIES_S, title=title))   # the extract is searched on the title alone; v0.1.1 (12 Oct night): the quick retries come from trace_sources (2, 10, 30 s - unchanged), so a test can switch them off
+        consult = consult or (lambda q, title=None: ts.consult(q, retries=ts.QUICK_RETRIES_S, title=title))   # the extract is searched on the title alone; the quick retries come from trace_sources (2, 10, 30 s - unchanged), so a test can switch them off
         best_match = best_match or ts.best_match
         if fetch is None:
             def fetch(cand):
-                src = ts.source_for(cand.get("source"))      # v0.3: a built-in, or a source added on the Sources page
+                src = ts.source_for(cand.get("source"))      # a built-in, or a source added on the Sources page
                 rec = ts.timed_read(cand, src) if hasattr(ts, "timed_read") else src.fetch(cand["ref"])   # 52b: within the source's time on this work; its time in its line of the search log
                 return {"ref": cand["ref"], "record": rec, "citation": src.cite(rec) if rec else None, "holder": (rec or {}).get("holder") or cand.get("holder")} if rec else None
     return consult, best_match, fetch
@@ -197,7 +197,7 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
     query = " ".join(x for x in (title, author.split("(")[0].strip(), (image_description or "")[:80]) if x).strip()
     if query:
         try:
-            res = consult(query, title=title or None)       # the title as the museum wrote it; the maker's name decides the match (5 Oct: a title+maker string found nothing)
+            res = consult(query, title=title or None)       # the title as the museum wrote it; the maker's name decides the match (a title+maker string found nothing)
         except TypeError:                                  # a one-argument consult (tests, older fakes)
             res = consult(query)
     else:
@@ -207,7 +207,7 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
     external_status = "ok" if statuses and all(s == "ok" for s in statuses) else ("unavailable" if "unavailable" in statuses else ("not_connected" if statuses else "no_query"))
     national = None
     stored_names = {c.get("source") for c in consulted if c.get("stored")}
-    builtin_cands = [c for c in res.get("candidates") or [] if c.get("source") not in stored_names]   # v0.3: the national match sees what it always saw
+    builtin_cands = [c for c in res.get("candidates") or [] if c.get("source") not in stored_names]   # the national match sees what it always saw
     try:
         m = best_match(title, author or None, builtin_cands, record=notice) if title else None   # several records of one title and maker -> None (a person decides)
     except TypeError:                                                                                           # an older fake without the record argument
@@ -219,7 +219,7 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
             external_status = "unavailable"; consulted.append({"source": m.get("source", "joconde"), "status": "unavailable", "at": now_iso(), "error": type(ex).__name__})
             if type(ex).__name__ == "SourceTimeLimit":          # 52b: the record read ran out of the source's time - not consulted, with its time
                 consulted[-1].update(timed_out=True, error=str(ex)[:160])
-    others = []                                                      # v0.3: each added source is matched on its own, with the same rule
+    others = []                                                      # each added source is matched on its own, with the same rule
     for c in [c for c in consulted if c.get("stored") and c.get("status") == "ok"]:
         cands = [x for x in res.get("candidates") or [] if x.get("source") == c.get("source")]
         try:
@@ -254,7 +254,7 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
     elif external_status == "ok":
         notes_en.append("No record of this object in the national catalogue (searched by title and maker); the chain rests on the museum's own files.")
         notes_fr.append("Aucune notice de cet objet dans le catalogue national (recherche par titre et auteur) ; la chaîne repose sur les dossiers du musée.")
-    for o in others:                                                 # v0.3: a match in a source added on the Sources page
+    for o in others:                                                 # a match in a source added on the Sources page
         trial_en = " - from a source on trial" if o.get("trial") else ""
         trial_fr = " - d'une source à l'essai" if o.get("trial") else ""
         notes_en.append(f"One record in {o.get('label') or o.get('source')} matches this object ({o.get('ref')}){trial_en}; its ownership passages are added as 'probable' links with that citation.")
@@ -271,7 +271,7 @@ def _assess(notice: dict, image_description: str | None = None, consult=None, be
     payload = {"chain": chain, "gaps": gaps, "grade": grade, "watch": watch, "sources_consulted": consulted, "external_status": external_status,
                "unverified_externally": external_status != "ok", "national_match": {"ref": national.get("ref"), "holder": national.get("holder"), "citation": national.get("citation")} if national else None,
                "source_matches": [{"ref": o.get("ref"), "holder": o.get("holder"), "citation": o.get("citation"), "source": o.get("source"), "label": o.get("label"),
-                                   "trial": bool(o.get("trial"))} for o in others],  # v0.3
+                                   "trial": bool(o.get("trial"))} for o in others],
                "image_used": bool(image_description), "query": query, "needs_human": True, "version": VERSION,
                "note": {"en": " ".join(notes_en), "fr": " ".join(notes_fr)}}
     return payload

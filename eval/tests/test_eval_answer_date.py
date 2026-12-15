@@ -26,7 +26,7 @@ import evaluate_answers as ea         # noqa: E402
 import run_echo_questions as rq       # noqa: E402  the runner's own reader of the page (read_answer)
 for _n, _f in (("guide_clock", lambda *a, **k: None), ("answered_on", lambda *a, **k: None), ("day_line", lambda *a, **k: ""),
                ("_paris_here", lambda *a, **k: None)):
-    if not hasattr(ea, _n):                                      # an evaluator before v0.5: its checks fail here instead of stopping the suite
+    if not hasattr(ea, _n):                                      # an evaluator: its checks fail here instead of stopping the suite
         setattr(ea, _n, _f)
 
 failures, passed = [], []
@@ -110,7 +110,7 @@ check("the museum's time, not UTC: a run that ended at 23:30 UTC on 26 October w
       and ea.answered_on({"run_at": "2026-10-28T09:00:00Z"}, "2026-10-26", G) == {"day": "2026-10-26", "date": "Monday 26 October 2026", "from": "--answered-on"}
       and ea.answered_on({}, None, G) is None)
 sys.path.insert(0, os.path.join(REPO, "src", "agents"))
-import echo_v0 as E                   # noqa: E402  the guide: what it gave the model on that day
+import echo_core as E                   # noqa: E402  the guide: what it gave the model on that day
 check("the line that begins a practical answer's context is the guide's own for that day (today and tomorrow, museum time) and, in French, "
       "the same two dates as the guide writes them in French",
       ea.day_line("2026-10-26", "fr", G) == E.today_line("2026-10-26") + " (fr: lundi 26 octobre 2026 · mardi 27 octobre 2026)"
@@ -122,7 +122,7 @@ check("without the guide's code the same English line is written here (the answe
       and all(ea._paris_here(datetime.datetime(2026, m, 15, 12, tzinfo=datetime.timezone.utc)) == E.paris_now(datetime.datetime(2026, m, 15, 12, tzinfo=datetime.timezone.utc))
               for m in range(1, 13)))
 
-# ----------------------------------------------------------------------------- 2 the citation rule: « 27 » on a practical answer dated Monday 26 October
+# ----------------------------------------------------------------------------- 2 the citation rule: « 27 » on a practical answer dated Monday
 v04_ctx = HOURS["text"] + "\n\n" + CLOSING["text"]
 dated_ctx = ea.day_line("2026-10-26", "fr", G) + "\n\n" + v04_ctx
 check("run 12's answer against the two records alone (v0.4's context): the citation rule misses « 27 »; with the day first (v0.5): it passes",
@@ -182,7 +182,7 @@ check("the run's metadata says and the day; the cost line says the practical ans
       and "practical answers begin with the day the page answered, Monday 26 October 2026" in o_f
       and "the citation rule accepts that date's numbers (26, 27, 2026)" in o_f.split("== paste these lines ==")[1])
 
-# ----------------------------------------------------------------------------- 4 v0.4's files stand as measured
+# ----------------------------------------------------------------------------- 4 's files stand as measured
 v04 = os.path.join(TMP, "echo_eval_69.json")
 V04 = {"version": "echo-evaluate-answers-v0.4-2026-10-23", "threshold": 4.0, "context": "every cited record", "answers": [
     {"kind": "off_corpus", "lang": "fr", "question": RESULTS[0]["question"], "answer": RESULTS[0]["answer"], "groundedness": 2.0, "relevance": 2.0, "coherence": 5.0,

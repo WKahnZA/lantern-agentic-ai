@@ -1,8 +1,8 @@
-# restore-drill.ps1 - unit 24 (16 Oct 2026; tracker F-19). The restore drill as ONE script, timed: it restores the event store to a point
-# in time into a NEW account (in its own resource group), gives it a private door and the signed-in person a data role, replays the
-# events into the read model, and compares the restored store with the live one at the restore point (data\drill_compare.py).
+# restore-drill.ps1. The restore drill as ONE script, timed: it restores the event store to a point in time into a NEW account (in its own
+# resource group), gives it a private door and the signed-in person a data role, replays the events into the read model, and compares the
+# restored store with the live one at the restore point (data\drill_compare.py).
 # It prints and writes the MEASURED recovery times: RTO = declared -> restored, readable and proven; RPO = the restore point minus the
-# newest event the restored store holds. Steps A-C of operations-steps-2026-10-19.md part 6, same commands and names; D-G stay manual.
+# newest event the restored store holds. Steps A-C of operations-steps-.md part 6, same commands and names; D-G stay manual.
 # Needs: continuous backup on (cosmos-backup.ps1 -Apply) for at least a day. Billable while the drill account exists: -Cleanup deletes it.
 # The live store is only READ. Nothing is deployed to an app.
 # Dev box (the stores are private), in <repo>\infra:

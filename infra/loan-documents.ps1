@@ -1,6 +1,6 @@
-# loan-documents.ps1 - unit 48 (20 Oct 2026). The demonstration's one step for the signed loan and partnership agreements
-# (Workbench v5.41.3, docs/loan-agreements.md): the private container 'documents' in the demo's storage account, and Storage Blob Data
-# Contributor for the Workbench's identity (id-agents) on that container. Idempotent: run again, it changes nothing.
+# loan-documents.ps1. The demonstration's one step for the signed loan and partnership agreements: the private container 'documents'
+# in the demo's storage account, and Storage Blob Data Contributor for the Workbench's identity (id-agents) on that container.
+# Idempotent: run again, it changes nothing.
 # Production does not use this script: infra/bicep/modules/documents.bicep gives the agreements an account of their own.
 # No malware scan in the demonstration, by design (Defender for Storage is not on the demo subscription); documented, not tested.
 # Dev box or laptop (az login), in <repo>\infra:

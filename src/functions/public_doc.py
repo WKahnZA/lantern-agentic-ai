@@ -30,20 +30,20 @@ def valid_to(v):
 
 
 def _fold(text):
-    """For the test only: spaces collapsed, accents folded, lower-case (cachet_v0._fold)."""
+    """For the test only: spaces collapsed, accents folded, lower-case (cachet_core._fold)."""
     s = unicodedata.normalize("NFKD", " ".join(str(text or "").split()))
     return s.encode("ascii", "ignore").decode("ascii").lower()
 
 
 def _states_deposit(clause):
-    """cachet_v0.states_deposit (v0.5.1, 13 Oct 2026; unchanged in v0.5.2): the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
+    """cachet_core.states_deposit (v0.5.1, 13 Oct 2026; unchanged in v0.5.2): the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
     a clause that states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)
 
 
-# (v0.1.14, rule v0.5.2): the deposit field is Joconde's « Lieu de dépôt » - a PLACE. cachet_v0's reading, line for line
-# (deposit_place, deposit_received, deposit_clause, placed_at): test_cachet_policy compares them on the real records.
+# The deposit field is Joconde's « Lieu de dépôt » - a PLACE. cachet_core's reading, line for line (deposit_place,
+# deposit_received, deposit_clause, placed_at): test_cachet_policy compares them on the real records.
 def _field(rec, k):
     return [c for c in (" ".join(x.split()) for x in str(rec.get(k) or "").split(";")) if c]
 
@@ -53,7 +53,7 @@ def _key(text):
 
 
 def _holding(rec):
-    """cachet_v0.holding_museum: museum_name (MNAR, the stand-in) and the source museum (« musée des Augustins »), as keys."""
+    """cachet_core.holding_museum: museum_name (MNAR, the stand-in) and the source museum (« musée des Augustins »), as keys."""
     names = (str(rec.get(k) or "").split(" — ")[0] for k in ("museum_name", "source_museum", "museum_key", "source_museum_key"))
     return {k for k in map(_key, names) if k}
 
@@ -66,7 +66,7 @@ def _names_one_of(clauses, names):
 
 
 def _place(rec):
-    """cachet_v0.deposit_place: « dépôt ; Toulouse ; chambre de commerce » -> ['chambre de commerce', 'Toulouse']; None: no place."""
+    """cachet_core.deposit_place: « dépôt ; Toulouse ; chambre de commerce » -> ['chambre de commerce', 'Toulouse']; None: no place."""
     clauses = _field(rec, "deposit")
     i = next((n for n, c in enumerate(clauses) if _states_deposit(c)), None)
     if i is None:
@@ -78,7 +78,7 @@ def _place(rec):
 
 
 def _received(rec):
-    """cachet_v0.deposit_received: the legal status states the deposit, or the Lieu de dépôt is the museum itself on a work the
+    """cachet_core.deposit_received: the legal status states the deposit, or the Lieu de dépôt is the museum itself on a work the
     legal status does not make the museum's own (« propriété de l'Etat ; achat », notice 00000083429)."""
     legal = _field(rec, "legal_status")
     if any(_states_deposit(c) for c in legal):
@@ -100,11 +100,11 @@ def _names_depositor(clause):
 
 
 def deposit_mention(rec):
-    """13 Oct 2026: a deposited work's public record names the deposit, as a museum's does (Code du patrimoine L. 451-9 ff.: the
-    deposit contract fixes « les mentions à faire figurer dans la documentation »). v0.1.14 (rule v0.5.2): a deposit RECEIVED only -
-    the clause of the legal status that states it, in the record's own words; a bare 'dépôt' gives way to a clause that names the
-    deposit (fixture SYN-0004), then to the owner the legal status names (« Dépôt de l'Etat », notice 00000083429). None when the
-    work is not a deposit received - a work the museum placed elsewhere is its own (placed_mention). cachet_v0.deposit_clause's words."""
+    """A deposited work's public record names the deposit, as a museum's does (Code du patrimoine L. 451-9 ff. the deposit contract fixes « les
+    mentions à faire figurer dans la documentation »). a deposit RECEIVED only - the clause of the legal status that states it, in the
+    record's own words; a bare 'dépôt' gives way to a clause that names the deposit (fixture SYN-0004), then to the owner the legal status
+    names (« Dépôt de l'Etat », notice 00000083429). None when the work is not a deposit received - a work the museum placed elsewhere is
+    its own (placed_mention). cachet_core.deposit_clause's words."""
     if not _received(rec):
         return None
     legal, dep = _field(rec, "legal_status"), _field(rec, "deposit")
@@ -115,8 +115,8 @@ def deposit_mention(rec):
 
 
 def placed_mention(rec):
-    """v0.1.14 (13 Oct 2026, rule v0.5.2): the museum's own work deposited elsewhere says where it is - « Déposé à / Placed at :
-    chambre de commerce, Toulouse » (cachet_v0.placed_at's words); it is the public location, never a gallery room. None: no place
+    """the museum's own work deposited elsewhere says where it is - « Déposé à / Placed at:
+    chambre de commerce, Toulouse » (cachet_core.placed_at's words); it is the public location, never a gallery room. None: no place
     in the Lieu de dépôt, or the place is the museum itself."""
     place = _place(rec)
     if not place or _names_one_of(place, _holding(rec)):
@@ -128,17 +128,17 @@ def record_to_doc(rec, scope, synthetic, corpus_version="m1-2026-09"):
     """Identical to data/create_indexes.record_to_doc - keep the two in step (the test compares them)."""
     placed = placed_mention(rec)
     if rec.get("on_loan") and rec.get("location"):
-        location = rec["location"]                    # v0.1.7 (7 Oct): a work on loan says where it is
+        location = rec["location"]                    # a work on loan says where it is
     elif placed:
-        location = placed                             # v0.1.14 (13 Oct): a work placed elsewhere says where it is - no gallery room
+        location = placed                             # a work placed elsewhere says where it is - no gallery room
     elif synthetic and rec.get("location"):
         location = rec["location"]
     else:
         location = demo_location(rec)
     source_museum = "" if synthetic else (rec.get("museum_name") or rec.get("museum_key") or "")
-    inventory = str(rec.get("inventory") or "").split(";")[0].strip()                 # 8 Oct 2026: the number printed on the label - 8 of 9 false refusals on the first live run asked for it
+    inventory = str(rec.get("inventory") or "").split(";")[0].strip()                 # the number printed on the label - 8 of 9 false refusals on the first live run asked for it
     parts = [rec.get("title"), rec.get("author"), rec.get("date"), rec.get("domain"), rec.get("denomination"),
-             rec.get("technique"), deposit_mention(rec), placed,   # 13 Oct 2026: the deposit credit, or where the work is placed - where a label puts it, inside the 1,200 characters the guide reads
+             rec.get("technique"), deposit_mention(rec), placed,   # the deposit credit, or where the work is placed - where a label puts it, inside the 1,200 characters the guide reads
              rec.get("description"), rec.get("description_en"), rec.get("subject"), rec.get("history"),
              (f"N° d'inventaire : {inventory} · Inventory number: {inventory}" if inventory else None), DEMO_INSTITUTION,
              None if placed and location == placed else location]
@@ -152,8 +152,8 @@ def record_to_doc(rec, scope, synthetic, corpus_version="m1-2026-09"):
         "rights_status": "NOT_CLEARED", "scope": scope, "isSynthetic": bool(synthetic),
         "has_image": bool(rec.get("has_image")), "pop_url": rec.get("pop_url") or "", "attribution": attribution,
         "corpus_version": corpus_version,
-        "inventory": inventory,                        # 8 Oct 2026: the label's number, searchable through content, filterable here
-        "image_open": bool(rec.get("image_open")),   # 8 Oct 2026: the visitor may download the photograph free of charge with the credit line (set by the sequence)
+        "inventory": inventory,                        # the label's number, searchable through content, filterable here
+        "image_open": bool(rec.get("image_open")),   # the visitor may download the photograph free of charge with the credit line (set by the sequence)
         "record_type": (rec.get("record_type") or "object"), "category": rec.get("category") or "",
         "valid_to": valid_to(rec.get("valid_to")),
     }

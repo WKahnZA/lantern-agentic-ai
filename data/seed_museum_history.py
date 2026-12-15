@@ -1,18 +1,18 @@
-"""seed_museum_history.py - Lantern (sample museum: MNAR) - the museum in motion (9 October 2026)
+"""seed_museum_history.py - Lantern (sample museum: MNAR) - the museum in motion
 
 Today the demonstration collection reads as a system that has barely run: 126 public, 369 stuck at the rights officer (362 deposits
 + 7 undetermined), no cataloguing history beyond the pool, no licences. This script writes the EVENTS a working museum would have
 written - in the personas' names, dated now (the letters carry their own earlier dates), through the same rules and the same
 sequence as the live scenes - so the Workbench, the Boards and the visitor page show a museum three weeks after go-live.
 
-v1.1 (13 Oct 2026 - rule v0.5, Alex: deposits as a live museum handles them, nothing invented): the consent letters are
+the consent letters are
 withdrawn - a deposit is decided by copyright like any work, so --apply writes no letter; the withdrawal in --decide is a real-world
 one - a rights claim on one published work (an heir disputes the author's date of death), the rights officer re-decides it as
-undetermined with that reason, and the sequence withdraws it. The codes come from cachet_v0.licences(), as the Workbench's do.
+undetermined with that reason, and the sequence withdraws it. The codes come from cachet_core.licences(), as the Workbench's do.
 
-What is real and what is scripted (said plainly, recorded in docs/decisions-log.md 9 Oct):
-  consents     WITHDRAWN 13 Oct (rule v0.5) - was: one letter per depositor (fictional reference and date, labelled) -> DepositorConsentRecorded per work + a request to
-               the rights rule alone; Cachet v0.4 RE-DECIDES FOR REAL (public domain -> published; in copyright -> text only);
+What is real and what is scripted:
+  consents     WITHDRAWN  - was: one letter per depositor (fictional reference and date, labelled) -> DepositorConsentRecorded per work + a request to
+               the rights rule alone; Cachet RE-DECIDES FOR REAL (public domain -> published; in copyright -> text only);
                the two smallest depositors covering >= --hold-works works are HELD BACK so the in-tray is not empty
   enrichment   AssistantsRequested on N objects (the 30 reserve first-catalogued + already-public records re-read):
                Folio and Loupe RUN FOR REAL on the host (~15 s each, ~3 cents each) - transcripts and all
@@ -28,9 +28,9 @@ What is real and what is scripted (said plainly, recorded in docs/decisions-log.
 Never touched: the demo pool (data/demo/demo-set.json), the fixtures, the 20 evaluation records (data/eval/echo_questions.json),
 the practical-information entries, anything a person has already decided.
 
-Dev box, repo root, AFTER deploy-workbench and deploy-host (13 Oct: Workbench v5.29, host with rule v0.5):
+Dev box, repo root, AFTER deploy-workbench and deploy-host (Workbench, host with rule):
     python data\\seed_museum_history.py --plan                        what would be written (no write)
-    python data\\seed_museum_history.py --apply                       enrichment requests + licences (no letters since 13 Oct)
+    python data\\seed_museum_history.py --apply                       enrichment requests + licences
     python data\\seed_museum_history.py --apply --enrich 200          (default 200: the 30 reserve + 170 public records)
     ... wait for the host (~50 min for 200; watch:  az containerapp logs show -n ca-agents-museum-demo-frc -g rg-museum-demo --tail 20) ...
     python data\\seed_museum_history.py --decide --plan               what the curator persona would decide
@@ -45,9 +45,9 @@ import argparse, collections, datetime, json, os, random, re, sys, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(REPO, "src", "agents"))
 from load_events import get_container, now_iso, current_record
-import cachet_v0 as cachet
+import cachet_core as cachet
 
-VERSION = "seed-museum-history-v1.1.1-2026-10-13"   # v1.1.1: the depositor key reads a deposit as rule v0.5.1 does (a donor's loan ban is no deposit) · v1.1: no consent letters; the withdrawal is a rights claim (rule v0.5)
+VERSION = "seed-museum-history-v1.1.1-2026-10-13"   # the depositor key reads a deposit as rule does (a donor's loan ban is no deposit) · no consent letters; the withdrawal is a rights claim
 POOL_FILE = os.path.join(REPO, "data", "demo", "demo-set.json")
 EVAL_FILE = os.path.join(REPO, "data", "eval", "echo_questions.json")
 EVIDENCE_DIR = os.path.join(REPO, "data", "demo")
@@ -75,7 +75,7 @@ LICENCE_REQUESTS = [   # requester · organisation · use · format · territory
 def norm_depositor(raw: str) -> str:
     """The Workbench's depositor_key (main.py v5.24): the deposit clause of a compound status, lower-case, accents folded,
     'dépôt de/du/de la/des' and years removed, spaces squeezed. v1.1.1 (13 Oct 2026): the clause is the one the rule's test finds
-    (cachet_v0.states_deposit, v0.5.1) - « interdiction de prêt et de dépôt » (musée Condé) names no depositor."""
+    (cachet_core.states_deposit, v0.5.1) - « interdiction de prêt et de dépôt » (musée Condé) names no depositor."""
     parts = [x.strip() for x in str(raw or "").split(";") if x.strip()]
     raw = next((x for x in parts if cachet.states_deposit(x)), raw or "")
     t = unicodedata.normalize("NFKD", raw or "").encode("ascii", "ignore").decode("ascii").lower()
@@ -343,7 +343,7 @@ def plan_revocation(by_obj: dict, protected: set[str]) -> str | None:
 
 def apply_revocation(w: Writer, by_obj: dict, ref: str) -> dict:
     """The rights officer's decision on the claim, as the Workbench's Decide again writes it (v5.29): UNDETERMINED with a reason,
-    the codes from cachet_v0.licences() - text and photograph blocked, the undetermined statement, the travel permission."""
+    the codes from cachet_core.licences() - text and photograph blocked, the undetermined statement, the travel permission."""
     evs = by_obj[ref]; prev = (latest(evs, "RightsDetermined") or {}).get("payload") or {}
     m = meta_of(evs)
     basis = {"decided_by_person": True, "previous_rule": prev.get("rule"), "rights_claim": True}
@@ -398,7 +398,7 @@ def main() -> int:
                 apply_revocation(w, by_obj, rev)
         evidence.update({"phase": "decide", "decisions": plan and [{k: v for k, v in d.items() if k != 'proposal'} for d in plan], "revocation": rev, "written": w.by_type})
     else:
-        kept, held = [], []                                    # v1.1 (13 Oct, rule v0.5): no consent letters - plan_consents is no longer called
+        kept, held = [], []                                    # no consent letters - plan_consents is no longer called
         print("\n== consents: withdrawn 13 Oct 2026 (rule v0.5 - a deposit is decided by copyright like any work; no letter is written)")
         for g in kept[:15]:
             print(f"  {len(g['refs']):4}  {g['reference']}  {g['letter_date']}  {g['scope']:22}  {g['name'][:70]}")

@@ -1,7 +1,7 @@
 ﻿# visitor-voice.ps1 (26 Oct 2026, unit 69): the guide's voice on the visitor page - on or off, in one command.
 #   -State on   VOICE=on, and the two Speech settings the page needs: SPEECH_ENDPOINT (the Foundry resource's own address, from its
 #               custom subdomain) and SPEECH_RESOURCE_ID (its id - the Entra token's form names it). The page calls Speech with its
-#               own identity: run role-assignments.ps1 first (v8: Cognitive Services Speech User for id-visitor on the resource).
+#               own identity: run role-assignments.ps1 first.
 # State off VOICE=off - no microphone, no Listen button, the voice routes answer 404. Nothing else.
 # Each run makes a new revision (about a minute); the image, the scale and every other setting are kept. Then the page's /health says
 # the voice's state ("voice": on, the endpoint's kind, the token's form, the last failure's type).

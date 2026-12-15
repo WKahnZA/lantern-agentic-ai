@@ -1,7 +1,7 @@
-// staffdns.bicep - the Workbench's private name (unit 55, 21 Oct 2026: "Staff reach the Workbench from inside the network").
-// Staff never come through Front Door: it is outside the EU Data Boundary (Alex, 21 Oct 2026; ADR-007). The Container Apps
-// environment is internal, so its apps have private addresses only, and staff reach the Workbench from the museum's network
-// through the landing zone's hub. The spoke's connection to the hub and the museum's VPN or ExpressRoute are the platform team's:
+// staffdns.bicep - the Workbench's private name.
+// Staff never come through Front Door: it is outside the EU Data Boundary. The Container Apps environment is internal, so its
+// apps have private addresses only, and staff reach the Workbench from the museum's network through the landing zone's hub. The
+// spoke's connection to the hub and the museum's VPN or ExpressRoute are the platform team's:
 // a stated assumption, not built here. The name must resolve there: a private DNS zone named after the environment's default
 // domain, every name in it sent to the environment's private address, linked to the solution's VNet and, when main.bicep's
 // hubVnetId is set, to the hub's (where the museum's resolvers look); without it, the platform team forwards the zone.

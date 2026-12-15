@@ -5,7 +5,7 @@
 <title>{% block title %}{{ t('app.title') }}{% endblock %}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="{{ 'dark' if theme == 'dark' else 'light' }}">
-{% if auto_refresh %}<noscript><meta http-equiv="refresh" content="12"></noscript>{% endif %}{# v5.33: without script only - with it, the object page asks every 3 s #}
+{% if auto_refresh %}<noscript><meta http-equiv="refresh" content="12"></noscript>{% endif %}{# without script only - with it, the object page asks every 3 s #}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B2A49'/%3E%3Crect x='6' y='22' width='20' height='2' fill='%23C9A227'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/workbench.css?v={{ asset_v }}">
 <style>/* v5.31: busy = gold ring + spinner, no fade (a faded label fell to 3.4-4:1) */.btn.is-busy,button.is-busy{cursor:progress;box-shadow:0 0 0 2px var(--gold)}.btn.is-busy::after,button.is-busy::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.45em;vertical-align:-.1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:wb-spin .8s linear infinite}@keyframes wb-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.btn.is-busy::after,button.is-busy::after{animation:none}}</style>
@@ -35,8 +35,8 @@
   <a href="{{ (nav_counts.href if nav_counts and nav_counts.href else '/objects?lane=any') }}" class="{% if active_tab == 'proposals' %}on{% endif %}">{{ t('nav.proposals') }}{% if nav_counts and nav_counts.proposals %} <span class="tab-count" title="{{ nav_counts.proposals }} {{ t('nav.intray.help') }}">{{ nav_counts.proposals }}</span>{% endif %}</a>
   <a href="/events" class="{% if active_tab == 'register' %}on{% endif %}">{{ t('nav.register') }}</a>
   {% if user and (user.roles or [])|select('in', ['Curator', 'HeadOfCollections', 'Admin'])|list %}<a href="/plan" class="{% if active_tab == 'plan' %}on{% endif %}">{{ t('nav.plan') }}</a>{% endif %}
-  <span class="tabs-gap" aria-hidden="true"></span>{# v5.40.1 (20 Oct 2026, Alex): Sources and Dashboards sit at the right, away from the museum's own sections #}
-  {% if user and (user.roles or [])|select('in', ['Curator', 'HeadOfCollections', 'Admin'])|list %}<a href="/sources" class="{% if active_tab == 'sources' %}on{% endif %}">{{ t('nav.sources') }}</a>{% endif %}{# v5.37 #}
+  <span class="tabs-gap" aria-hidden="true"></span>{# Sources and Dashboards sit at the right, away from the museum's own sections #}
+  {% if user and (user.roles or [])|select('in', ['Curator', 'HeadOfCollections', 'Admin'])|list %}<a href="/sources" class="{% if active_tab == 'sources' %}on{% endif %}">{{ t('nav.sources') }}</a>{% endif %}
   <a href="/boards" class="{% if active_tab == 'boards' %}on{% endif %}">{{ t('nav.boards') }}</a>
 </nav>
 {% endif %}

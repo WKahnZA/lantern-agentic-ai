@@ -1,13 +1,13 @@
-"""Offline tests of Maquette v0 (src/workbench/app/maquette.py) - loan feasibility and groupings over the read model; no Azure, no model.
+"""Offline tests of Maquette (src/workbench/app/maquette.py) - loan feasibility and groupings over the read model; no Azure, no model.
 Run from the repo root:  python src\\workbench\\tests\\test_maquette.py
-The fixture is the design note's shortlist: Dutch landscape prints for a loan to a partner in the region - one incomplete provenance,
+One incomplete provenance,
 one deposit, one contested, one on loan, one in copyright, one work on paper, and "condition unknown" on every row."""
 import os, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.join(os.path.dirname(HERE), "app")
 sys.path.insert(0, APP)
 import maquette as M   # noqa: E402
-# G-36 (16 Oct 2026): the fictional tariff the checks are written against, whatever the machine holds - the museum's real
+# The fictional tariff the checks are written against, whatever the machine holds - the museum's real
 # app/data/loan-tariff.json, where it exists, replaces it in the app and turned 3 checks red.
 M.TARIFF_FILE = os.path.join(HERE, "no-such-dir", "loan-tariff.json")
 
@@ -59,7 +59,7 @@ def main():
     check("not validated, no rights -> CONDITIONAL with both reasons", {"not_validated", "no_rights"} <= {r["code"] for r in M.feasibility(RECS[7], "eu", TODAY)["reasons"]})
     check("a watch term not yet read -> CONDITIONAL", "provenance_unread" in [r["code"] for r in M.feasibility(RECS[9], "eu", TODAY)["reasons"]])
     check("every answer carries both languages and the version", all(r["fr"] and r["en"] for r in f6["reasons"]) and f6["version"] == M.VERSION)
-    # v0.2.3 (13 Oct 2026, rule v0.5.1): the musée Condé's « interdiction de prêt et de dépôt » - the donor's conditions forbid any loan
+    # the musée Condé's « interdiction de prêt et de dépôt » - the donor's conditions forbid any loan
     ban = {"rights_status": "PUBLIC_DOMAIN", "exhibition_code": "EXHIBIT_PROHIBITED", "metadata_licence_code": "TEXT_PUBLISHABLE",
            "basis": {"author_death_year": 1572, "loan_prohibited": "Interdiction de prêt et de dépôt"}}
     fb = M.feasibility(rec("C1", "Portrait", domain="peinture", technique="huile sur bois", rights=ban), "eu", TODAY)
@@ -72,7 +72,7 @@ def main():
           fb2["flag"] == "NO" and fb2["reasons"][0]["fr"] == "Prêt interdit (conditions du don)." and fb2["reasons"][0]["en"] == "Loan forbidden (donor's conditions).", fb2["reasons"][0])
     db = M.dossier([{"ref": "C1", "title": "Portrait", "feasibility": fb}], {"C1": rec("C1", "Portrait", domain="peinture", rights=ban)}, "eu", {"C1": "50000"})
     check("dossier: a work under a loan ban travels nothing, costs nothing and asks for no paperwork", db["travelling"] == 0 and db["rows"][0]["total"] == 0 and not db["rows"][0]["paperwork"])
-    # v0.2.4 (13 Oct 2026, rule v0.5.2): the Lieu de dépôt is a place - the museum's own work placed elsewhere is recalled first; it needs no owner's agreement
+    # the Lieu de dépôt is a place - the museum's own work placed elsewhere is recalled first; it needs no owner's agreement
     placed_pd = {"rights_status": "PUBLIC_DOMAIN", "exhibition_code": "EXHIBIT_FREE", "metadata_licence_code": "TEXT_PUBLISHABLE",
                  "basis": {"author_death_year": 1870, "placed_at": "chambre de commerce, Toulouse"}}
     fp = M.feasibility(rec("A1", "Paysage", domain="peinture", technique="huile sur toile", rights=placed_pd), "eu", TODAY)
@@ -114,7 +114,7 @@ def main():
     s = M.summary(sl)
     check("the shortlist carries a feasibility per row and the summary counts GO / CONDITIONAL / NO", all("feasibility" in r for r in sl) and s["total"] == len(sl) and s["GO"] + s["CONDITIONAL"] + s["NO"] == s["total"] and s["NO"] >= 1)
     check("a custom score function (the vector search's plug-in point) replaces the facet scoring", M.group("x", RECS, k=2, score_fn=lambda t, r: (1.0, [("vector", "0.91")]))[0]["why"] == [("vector", "0.91")])
-    # v0.2 (8 Oct 2026) - the dossier: paperwork from the conditions, money from the museum's tariff, never a valuation
+    # the dossier: paperwork from the conditions, money from the museum's tariff, never a valuation
     by_ref = {r["objectId"]: r for r in RECS}
     d = M.dossier(sl, by_ref, "Abu Dhabi", {sl[0]["ref"]: "120 000"} if sl else {})
     trav = [r for r in d["rows"] if r["travels"]]
@@ -131,7 +131,6 @@ def main():
     check("category: painting · sculpture · paper · other from domain and technique",
           M.category({"domain": "peinture", "technique": "huile sur toile"}) == "painting" and M.category({"domain": "sculpture", "technique": "bronze"}) == "sculpture"
           and M.category({"domain": "arts graphiques", "technique": "gravure"}) == "paper" and M.category({"domain": "archéologie"}) == "other")
-    # v0.2.1 (8 Oct, after the first live run of plan_candidates.py)
     def mk(ref, title, author, desc="", domain="peinture"):
         return {"objectId": ref, "status": "PUBLISHED", "rights_decision": {"rights_status": "PUBLIC_DOMAIN", "exhibition_code": "EXHIBIT_FREE"},
                 "record": {"title": title, "author": author, "description": desc, "domain": domain, "date": "1850"}}
@@ -147,7 +146,7 @@ def main():
     check("a theme of several words needs two of them: the cows and the shepherd stay, a bare 'paysage' does not", {r["ref"] for r in g} == {"P2", "P4"})
     g = M.group("nature morte", live, k=10)
     check("several versions of one title by one artist count once (two at most): five Trophées d'armes become two, the raisins stay", sum(1 for r in g if r["ref"].startswith("T")) == 3 and any(r["ref"] == "T5" for r in g))
-    # v0.3.0: years in the theme, English words, surnames only
+    # years in the theme, English words, surnames only
     def mk3(ref, title, author, date, domain="peinture", desc="", school="", technique="", period=""):
         return {"objectId": ref, "status": "PUBLISHED", "rights_decision": {"rights_status": "PUBLIC_DOMAIN", "exhibition_code": "EXHIBIT_FREE"},
                 "record": {"title": title, "author": author, "date": date, "domain": domain, "description": desc, "school": school, "technique": technique, "period": period}}

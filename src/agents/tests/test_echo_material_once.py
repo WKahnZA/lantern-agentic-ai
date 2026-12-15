@@ -16,7 +16,7 @@ _SOCK = []
 def _no_socket(*a, **k):
     _SOCK.append(a[:1]); raise OSError("offline test: no network")
 socket.create_connection = _no_socket
-import echo_v0 as E  # noqa: E402
+import echo_core as E  # noqa: E402
 _LIVE = []
 def _no_live(name):
     def _raise(*a, **k):
@@ -85,7 +85,7 @@ check("run 12's text, reproduced by v0.1.32's rule for a single title: the whole
       "(its last part, « scène (couple) », is not in the answer, so the record's words looked missing)",
       E.with_record_terms("It is oil paint on paper (« papier, peinture à l'huile ») [1].", [(1, E.field_value("technique", SWING))]) == RUN12[:-1] + " [1].")
 
-# ---------------------------------------------------------------- 2 v0.1.33 on run 12's question
+# ---------------------------------------------------------------- 2 on run 12's question
 r = ask(Q_SWING, "en", "It is oil paint on paper (« papier, peinture à l'huile ») [{n}].", SWING["title"])
 check("v0.1.33, run 12's question and the model's same draft: ONE quotation, the materials only - « It is oil paint on paper (« papier, peinture "
       "à l'huile ») [1]. », the record cited",

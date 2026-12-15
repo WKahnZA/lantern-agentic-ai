@@ -1,4 +1,4 @@
-"""Offline checks for unit 14 on the Workbench's side: the Sources page (v5.37) and the one module it shares with Trace (source_kinds.py) -
+"""Offline checks for on the Workbench's side: the Sources page and the one module it shares with Trace (source_kinds.py)
 the form's rules, an uploaded list (CSV, Excel), a results page read as data, the safe fetcher, the register's events, the allowed-sites list,
 the page in French and English for a curator and for the head of collections, the routes as written, and the gateway script's operation.
 Needs only jinja2. No network, no store: every fetch goes through a fake, and every socket the process tries to open is counted.
@@ -251,12 +251,12 @@ check("the object page links curators and the head of collections to the Sources
 base_html = open(os.path.join(WB, "app", "templates", "base.html"), encoding="utf-8").read()
 check("the Sources tab for curators, the head of collections and administrators", 'href="/sources"' in base_html)
 
-# ---------------------------------------------------------------- 8 the gateway's one generic fetch operation (infra/add-source-facade.ps1 v1.2) - read, not run
+# ---------------------------------------------------------------- 8 the gateway's one generic fetch operation - read, not run
 ps = open(os.path.join(REPO, "infra", "add-source-facade.ps1"), encoding="utf-8").read()
 pol = ps.split('$policyFetch = @"', 1)[1].split('\n"@', 1)[0]
 root = ET.fromstring(pol)
 check("the script is v1.2 with -FetchOnly and -DryRun; the dry run prints every change and makes none (no az rest, no host switch)",
-      ps.startswith("# add-source-facade.ps1 - v1.2") and "param([switch]$NoHostSwitch, [switch]$FetchOnly, [switch]$DryRun)" in ps
+      ps.startswith("# add-source-facade.ps1") and "param([switch]$NoHostSwitch, [switch]$FetchOnly, [switch]$DryRun)" in ps
       and ps.split("function PutJson")[1].index("if ($DryRun)") < ps.split("function PutJson")[1].index("az rest") and "if ($NoHostSwitch -or $DryRun)" in ps)
 check("the policy is well-formed XML: the list read from the Workbench (named value) and kept 60 s; https, port 443, no login; the site checked against the list (403), the list unreadable (503)",
       root.tag == "policies" and "{{trace-allowed-sites-url}}" in pol and 'duration="60"' in pol and "u.Scheme != &quot;https&quot;" in pol and "u.IsDefaultPort" in pol

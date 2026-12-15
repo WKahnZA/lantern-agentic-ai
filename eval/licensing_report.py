@@ -45,7 +45,7 @@ import argparse, contextlib, datetime, gzip, importlib.util, io, json, os, re, s
 from decimal import Decimal, ROUND_DOWN, ROUND_HALF_UP
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
-VERSION = "licensing-report-v1.3-2026-10-26"   # v1.3 (unit 70): request -> licence path by path, each a true median (statistics.median), as the board's two tiles (Workbench v5.42.10)
+VERSION = "licensing-report-v1.3-2026-10-26"   # request -> licence path by path, each a true median (statistics.median), as the board's two tiles
 # v1.2 line kept: VERSION = "licensing-report-v1.2-2026-10-19"   # v1.2 (unit 42): rights-ready, the photograph-next list, three photographed-share lines, a sourced yield range; rounded down
 # v1.1 line kept: VERSION = "licensing-report-v1.1-2026-10-16"   # v1.1 (unit 19): (d) gains a second line - the museum's own photography, an ESTIMATE on an assumption
 # v1.0 line kept: VERSION = "licensing-report-v1.0-2026-10-16"
@@ -55,7 +55,7 @@ RATE_CARD_FILE = os.path.join(REPO, "data", "fixtures", "licence-rate-card.json"
 WORKBENCH_MAIN = os.path.join(REPO, "src", "workbench", "app", "main.py")
 BACKUP_DIR = os.path.join(REPO, "data", "backup")
 PAGES_MARK = "# ----------------------------------------------------------------------------- pages"   # main.py: the end of the read model
-BRIEF_OBJECTS = 600000            # the brief: "A Paris-based national museum holds 600,000 objects"
+BRIEF_OBJECTS = 600000
 CENT = Decimal("0.01")
 # measurement plan M15 (2 Oct): "the Rmn-Grand Palais photo agency ... reported EUR 3.5 M revenue in 2022 (+24 % on 2021) on a catalogue of
 # ~1.5 million digitised images (Rapport d'activité 2022, p. 97)". The plan is read first; these figures are the check and the fallback.
@@ -66,7 +66,7 @@ OPEN_WORDS = ("cc0", "cc by", "cc-by", "licence ouverte", "open licence", "domai
 # in for it - an ASSUMPTION, labelled so wherever it is printed.
 DEFAULT_PHOTOGRAPHED = Decimal("0.08")
 PHOTOGRAPHED_DEFAULT_LABEL = "assumption: the museum supplies its figure (the brief's 8 % digitised with rich metadata stands in)"
-# a benchmark coverage: Paris Musées publishes 413,302 works online of collections of about a million (docs/revenue-scenarios v2 sources)
+# a benchmark coverage: Paris Musées publishes 413,302 works online of collections of about a million
 BENCHMARK_COVERAGE = {"share": Decimal("413302") / Decimal("1000000"), "who": "Paris Musées",
                       "basis": "413,302 works online of collections of about 1,000,000 (Paris Musées collections portal)"}
 # the yield as a RANGE, EUR per image per year: the base is the plan's M15 (the Rmn-Grand Palais photo agency); low and high are the
@@ -80,7 +80,7 @@ YIELD_BASE = {"eur": Decimal("181000") / Decimal("125000"), "exact": "181,000 ÷
 YIELD_HIGH = None   # the plan's M15 (the Rmn-Grand Palais photo agency, 2022) - read from the plan, REF_YIELD as the fallback
 LICENCE_EVENTS = ("LicenceRequested", "LicenceAssessed", "LicenceIssued", "LicenceDeclined", "LicenceRevoked")
 INVOICE_EVENTS = ("InvoiceIssued", "PaymentReceived")
-LOAN_EVENTS = ("LoanRequested", "LoanAgreed", "LoanDeclined", "LoanTermsRecorded", "PartnershipRecorded")   # v1.2 (unit 42): the loan register and its money
+LOAN_EVENTS = ("LoanRequested", "LoanAgreed", "LoanDeclined", "LoanTermsRecorded", "PartnershipRecorded")   # the loan register and its money
 WAIT_TIERS = ("RATE_CARD", "NEEDS_DEPOSITOR", "NEEDS_CONSENT", "NOT_LICENSABLE")                               # main.py licence_requests
 TIERS = ("OPEN_ACCESS", "RATE_CARD", "REFERRED", "NEEDS_DEPOSITOR", "NEEDS_CONSENT", "NOT_LICENSABLE")
 TIER_WORDS = {"OPEN_ACCESS": "open access", "RATE_CARD": "rate card", "REFERRED": "referred to the rights holder",
@@ -142,7 +142,7 @@ def whole(x) -> str:
 def about(x) -> Decimal:
     x = Decimal(x)
     step = Decimal(1000) if x >= 10000 else Decimal(100) if x >= 1000 else Decimal(10) if x >= 100 else Decimal(1)
-    return (x / step).quantize(Decimal(1), rounding=ROUND_DOWN) * step          # v1.2: rounded down, never up
+    return (x / step).quantize(Decimal(1), rounding=ROUND_DOWN) * step          # rounded down, never up
 
 
 def pct(x, places: int = 1) -> str:
@@ -345,7 +345,7 @@ def apply(rec: dict, e: dict) -> None:
     elif t == "MediaAttached":
         if p.get("licence"):
             rec["photo_licence"] = p.get("licence")
-        rec["has_photo"] = True                                          # v1.2: a photograph is attached (Workbench v5.40: its holder too)
+        rec["has_photo"] = True                                          # a photograph is attached (Workbench: its holder too)
         rec["photo_rights_holder"] = p.get("rights_holder") or None
     elif t in LOAN_EVENTS:                                               # v1.2: loan interest (a signal for the photograph-next list) and the money agreed
         rec.setdefault("loan_events", []).append(flat())
@@ -444,7 +444,7 @@ def eur_down(x) -> str:
     return "€" + f"{int(down(x)):,}"
 
 
-# ----------------------------------------------------------------------------- v1.2: the money on loans - main.py v5.40, replicated
+# ----------------------------------------------------------------------------- the money on loans - main.py, replicated
 def partnerships_of(recs) -> dict:
     """main.py partnerships_index(): each partnership at its highest version (then the later record time), whatever the copies - its income once."""
     best: dict = {}
@@ -749,8 +749,8 @@ def compute(events: list[dict], open_list: dict | None = None, plan: dict | None
     by_tier_issued = tally(x["d"].get("tier") for x in issued)
     in_force = [x for x in issued if not x["q"]["revoked"]]
     fees = sum((x["fee"] for x in in_force), Decimal("0.00"))
-    oa_h = [x["hours"] for x in rows if x["hours"] is not None and x["d"].get("issued_by_rule")]       # v1.3: issued by the assistant (open access)
-    rc_h = [x["hours"] for x in rows if x["hours"] is not None and not x["d"].get("issued_by_rule")]   # v1.3: signed by a person (rate card)
+    oa_h = [x["hours"] for x in rows if x["hours"] is not None and x["d"].get("issued_by_rule")]       # issued by the assistant (open access)
+    rc_h = [x["hours"] for x in rows if x["hours"] is not None and not x["d"].get("issued_by_rule")]   # signed by a person (rate card)
     repriced = {"checked": 0, "agree": 0, "differ": []}
     if card:
         for x in paid:
@@ -775,7 +775,7 @@ def compute(events: list[dict], open_list: dict | None = None, plan: dict | None
         "fees_eur": f"{fees:.2f}", "fees_note": "excl. VAT, licences in force (a revoked licence is not counted), at the museum's rate card",
         "fees_repriced_at_rate_card": {"checked": repriced["checked"], "agree": repriced["agree"], "differ": repriced["differ"],
                                        "rate_card": (card or {}).get("version")},
-        "hours_by_assistant": median_hours(oa_h), "n_by_assistant": len(oa_h),          # v1.3 (unit 70): path by path, as the board's two tiles
+        "hours_by_assistant": median_hours(oa_h), "n_by_assistant": len(oa_h),          # path by path, as the board's two tiles
         "hours_by_person": median_hours(rc_h), "n_by_person": len(rc_h),
         "hours_method": "path by path - issued by the assistant, signed by a person - each the true median of its own licences (statistics.median, to 0.1 h), as the board's two tiles (Workbench v5.42.10); no figure over both paths",
         "test_record_requests_left_out": len(test_rows)}
@@ -831,7 +831,7 @@ def compute(events: list[dict], open_list: dict | None = None, plan: dict | None
             "unmatched_payments": len(unmatched), "paid_licences_without_invoice": len(no_invoice),
             "paid_licences_without_invoice_eur": f"{no_invoice_fees:.2f}", "workbench_versions_seen": wb_versions, "numbering": numbering}
 
-    # (c2) v1.2 (unit 42, brief step 8): loans and partnerships, beside the licences - tracked; a figure only once something is recorded
+    # (c2) loans and partnerships, beside the licences - tracked; a figure only once something is recorded
     R["c2_loans"] = loans_money(real)
 
     # (d) potential at collection scale - an estimate
@@ -840,8 +840,8 @@ def compute(events: list[dict], open_list: dict | None = None, plan: dict | None
     if y and (y["revenue_eur"] != REF_YIELD["revenue_eur"] or y["images"] != REF_YIELD["images"]):
         notes.append(f"the plan's yield figures ({y['revenue_eur']} / {y['images']}) differ from this script's reference (3,500,000 / 1,500,000): the plan's are used")
     y = y or dict(REF_YIELD)
-    high = y["revenue_eur"] / y["images"]                                 # v1.2: the plan's M15 yield is the range's HIGH
-    per_image = YIELD_BASE["eur"]                                         # v1.2: the headline uses the BASE (docs/licensing-yield-benchmarks-2026-10-19.md)
+    high = y["revenue_eur"] / y["images"]                                 # the plan's M15 yield is the range's HIGH
+    per_image = YIELD_BASE["eur"]                                         # the headline uses the BASE
     yl = {"low": YIELD_LOW["eur"], "base": per_image, "high": high}
     source_txt = (f"{y['agency']}: €{(y['revenue_eur'] / 1000000).normalize():f} M revenue in {y['year']} on ~{(y['images'] / 1000000).normalize():f} "
                   f"million images (Rapport d'activité {y['year']}, p. {y['page']})")
@@ -868,7 +868,7 @@ def compute(events: list[dict], open_list: dict | None = None, plan: dict | None
                                  f"potential: {len(lic)} ÷ {n_coll} × {BRIEF_OBJECTS:,} × {YIELD_BASE['exact']} = "
                                  f"{eur_down(potential)} a year (about {eur_down(about(potential))}); low {eur_down(at_scale * yl['low'])}, high {eur_down(at_scale * high)}"],
                   "potential_eur_year_low": str(down(at_scale * yl["low"])), "potential_eur_year_high": str(down(at_scale * high))})
-        # v1.2 (unit 42): THREE lines - the rights-ready share x the museum's photographed share x 600,000 x the yield (a range)
+        # THREE lines - the rights-ready share x the museum's photographed share x 600,000 x the yield (a range)
         p_today = Decimal(str(photographed)) if photographed is not None else DEFAULT_PHOTOGRAPHED
         p_label = "the museum's figure (supplied)" if photographed is not None else PHOTOGRAPHED_DEFAULT_LABEL
         lines = []
@@ -996,12 +996,12 @@ def workbench_figures(ns: dict, events: list[dict], open_refs) -> dict:
          "declined": len(S("licences-declined", u)), "revoked": sum(1 for x in lic_rows if x["q"]["revoked"]),
          "fees_eur": round(sum(x["fee"] for x in S("licence-fees", u)), 2),
          "board_requests_with_test_records": len(S("licences", u_all))}
-    if "licence-hours-assistant" in ns["BOARD_SETS"]:                     # v1.3 (unit 70): Workbench v5.42.10's time per path, test records out
+    if "licence-hours-assistant" in ns["BOARD_SETS"]:                     # Workbench's time per path, test records out
         f["hours_by_assistant"] = median_hours([x["hours"] for x in S("licence-hours-assistant", u)])
         f["hours_by_person"] = median_hours([x["hours"] for x in S("licence-hours-person", u)])
-    if "lic-ready" in ns["BOARD_SETS"]:                                   # v1.2 (unit 42): Workbench v5.40's rights-ready tile
+    if "lic-ready" in ns["BOARD_SETS"]:                                   # Workbench's rights-ready tile
         f["ready_waiting"] = refs("lic-ready", u_all)
-    if "loan-money" in ns["BOARD_SETS"]:                                  # v1.2 (unit 42): Workbench v5.40's money on loans, test records out
+    if "loan-money" in ns["BOARD_SETS"]:                                  # Workbench's money on loans, test records out
         lm = ns["loan_money"](u)
         f.update({"loan_terms_recorded": lm["terms_recorded"], "loan_fees_eur": lm["fees_eur"], "loan_cost_recovered_eur": lm["cost_recovered_eur"],
                   "partnership_count": lm["partnership_count"], "partnership_income_eur": lm["partnership_income_eur"]})
@@ -1030,7 +1030,7 @@ def board_check(R: dict, events: list[dict], open_refs, main_path: str = WORKBEN
              ("issued by the assistant", b["issued_by_assistant"], f["issued_by_assistant"]),
              ("issued by a person", b["issued_by_person"], f["issued_by_person"]), ("declined", b["declined"], f["declined"]),
              ("revoked", b["revoked"], f["revoked"]), ("fees at the rate card", b["fees_eur"], f"{f['fees_eur']:.2f}")]
-    if "hours_by_assistant" in f:                                         # v1.3 (unit 70): the board's two time tiles
+    if "hours_by_assistant" in f:                                         # the board's two time tiles
         pairs += [("hours, request to licence issued by the assistant (median)", b["hours_by_assistant"], f["hours_by_assistant"]),
                   ("hours, request to licence signed by a person (median)", b["hours_by_person"], f["hours_by_person"])]
     if "ready_waiting" in f and R.get("a2_rights_ready"):
@@ -1075,7 +1075,7 @@ def console(R: dict) -> list[str]:
         if a["undated"]:
             L.append(f"  Licensable but undated (no readable time stamp): {a['undated']}")
     r2 = R.get("a2_rights_ready")
-    if r2 and r2["collection"]:                                           # v1.2 (unit 42)
+    if r2 and r2["collection"]:
         L += ["", "(a2) Rights-ready, waiting for a museum photograph  [measured by the system]"]
         L.append(f"  Rights-ready: {r2['rights_ready']:,} of {r2['collection']:,} works ({r2['share_pct']} %) - public domain, not a deposit")
         L.append(f"  Licensable now: {r2['licensable_now']:,} · waiting for a museum photograph: {r2['waiting_for_photograph']:,}"
@@ -1098,7 +1098,7 @@ def console(R: dict) -> list[str]:
         rp = b["fees_repriced_at_rate_card"]
         L.append(f"  Fees at the rate card: {eur(b['fees_eur'])} excl. VAT (licences in force)"
                  + (f"; {rp['agree']} of {rp['checked']} paid fees = today's card" if rp["checked"] else ""))
-        if b["n_by_assistant"] or b["n_by_person"]:                       # v1.3 (unit 70): path by path, as the board's two tiles
+        if b["n_by_assistant"] or b["n_by_person"]:                       # path by path, as the board's two tiles
             L.append(f"  Request to licence, median: issued by the assistant {hours_txt(b['hours_by_assistant'])} (n {b['n_by_assistant']}) · "
                      f"signed by a person {hours_txt(b['hours_by_person'])} (n {b['n_by_person']}) - each path its own, as the board's two tiles")
     if b["test_record_requests_left_out"]:
@@ -1147,7 +1147,7 @@ def console(R: dict) -> list[str]:
         L += ["  " + s for s in d["arithmetic"]]
         L.append(f"  source: {d['yield_source']} - {d['yield_read_from']}")
         ph = d.get("photographed")
-        if ph:                                                       # v1.2 (unit 42): the three photographed-share lines
+        if ph:                                                       # the three photographed-share lines
             L.append(f"  If the museum photographs its works  [{ph['label']}] - rights-ready {ph['rights_ready_share']} ({ph['rights_ready_label']})")
             for x in ph["lines"]:
                 L.append(f"    {x['line']:<9} {x['photographed_pct']:>7} % photographed ({x['photographed_basis']})  [{x['label']}]")
@@ -1201,7 +1201,7 @@ def markdown(R: dict) -> str:
             M.append("")
         M.append(f"Definition — the Workbench board's own: {a['definition']}.")
     r2 = R.get("a2_rights_ready")
-    if r2 and r2["collection"]:                                           # v1.2 (unit 42)
+    if r2 and r2["collection"]:
         M += ["", "## (a2) Rights-ready, waiting for a museum photograph — measured by the system", "",
               f"- **Rights-ready:** {r2['rights_ready']:,} of {r2['collection']:,} works ({r2['share_pct']} %): public domain, not a deposit.",
               f"- **Licensable now:** {r2['licensable_now']:,} · **waiting for a museum photograph:** {r2['waiting_for_photograph']:,} · public-domain deposits (the owner licenses): {r2['public_domain_deposits']:,}.",
@@ -1262,7 +1262,7 @@ def markdown(R: dict) -> str:
         M += [f"- {s}" for s in d["arithmetic"]]
         o = None
         ph = d.get("photographed")
-        if ph:  # v1.2
+        if ph:
             M += ["", f"**If the museum photographs its works ({ph['label']}).** Rights-ready share {ph['rights_ready_share']} ({ph['rights_ready_label']}).", "",
                   "| Line | Photographed | Basis | Low | Base | High |", "|---|---|---|---|---|---|"]
             M += [f"| {x['line']} | {x['photographed_pct']} % | {x['photographed_basis']} [{x['label']}] | {eur_down(Decimal(x['eur_year']['low']))} | "
@@ -1270,7 +1270,7 @@ def markdown(R: dict) -> str:
             M += ["", f"Yield, € per image a year (gross): low {ph['yield_eur_per_image_year']['low']} ({ph['yield_sources']['low']}); "
                       f"base {ph['yield_eur_per_image_year']['base']} ({ph['yield_sources']['base']}); high {ph['yield_eur_per_image_year']['high']} ({ph['yield_sources']['high']}). "
                       "Figures rounded down, never up. Open access instead: image fees on public-domain works about €0, paid services remain."]
-        if o:  # v1.1
+        if o:
             M += ["", f"**Second line — with the museum's own photography ({o['label']}).** Assumption: {o['assumption']}.", ""]
             M += [f"- {s}" for s in o["arithmetic"]]
             M.append("")
@@ -1364,7 +1364,7 @@ def fixture_events(invoices: bool = True) -> list[dict]:
     r = request(a1, "2026-10-12T09:00:00Z", "personal"); assess(a1, "2026-10-12T09:00:20Z", r, "OPEN_ACCESS", 0.0, True, False)
     issue(a1, "2026-10-12T09:00:30Z", r, "OPEN_ACCESS", 0.0, True)                                       # free, by the assistant: no invoice
     r = request(a1, "2026-10-13T08:00:00Z", "catalogue", "print"); assess(a1, "2026-10-13T08:00:20Z", r, "RATE_CARD", 40.0)
-    issue(a1, "2026-10-13T12:00:00Z", r, "RATE_CARD", 40.0, False)                                      # paid, signed before v5.36: no invoice
+    issue(a1, "2026-10-13T12:00:00Z", r, "RATE_CARD", 40.0, False)                                      # paid, signed: no invoice
     r = request(a1, "2026-10-15T08:00:00Z", "editorial", "print"); assess(a1, "2026-10-15T08:00:20Z", r, "RATE_CARD", 60.0)
     lid = issue(a1, "2026-10-16T10:00:00Z", r, "RATE_CARD", 60.0, False)
     invoice(a1, "2026-10-16T10:00:01Z", 1, lid, "60.00", "12.00", "72.00", "2026-10-16", "2026-11-15")
@@ -1419,7 +1419,7 @@ def fixture_events(invoices: bool = True) -> list[dict]:
     a10 = obj("A10")                                                      # on the list, decided before the list was built (week 41, by the list)
     rights(a10, "2026-10-01T10:00:00Z")
     obj("A11")                                                            # no decision
-    a12 = obj("A12")                                                      # 22:30 UTC on Sunday 4 Oct is Monday 5 Oct in Paris: week 41
+    a12 = obj("A12")                                                      # 22:30 UTC on Sunday is Monday in Paris: week 41
     rights(a12, "2026-09-30T10:00:00Z"); photo(a12, "2026-10-04T22:30:00Z")
     info = obj("INFO-0001", rtype="info")
     rights(info, "2026-10-01T10:00:00Z", "LICENSED_PUBLIC")
@@ -1656,7 +1656,7 @@ def _selftest_body(check, scratch: str) -> None:
                   ol, plan_dash, card, "2026-11-16")["a2_rights_ready"]["photograph_next"]
     check("(a2) v1.2 photograph next: the guide's citations rank A6 (2 questions) before A8 (a loan request); published ranks first (A8 once published)",
           [(x["objectId"], x["visitor_questions"], x["loan_requests"]) for x in nx] == [("A6", 2, 0), ("A8", 0, 1)] and [x["objectId"] for x in nx2] == ["A8", "A6"])
-    # (c2) v1.2 (unit 42, brief step 8): loans and partnerships, beside the licences
+    # (c2) loans and partnerships, beside the licences
     HC = {"type": "person", "id": "head@demo", "display": "Head of Collections Fixture", "roles": ["HeadOfCollections"]}
     le = lambda ref, n, t, **p: {"objectId": ref, "seq": n, "type": t, "ts": f"2026-11-12T10:{n:02d}:00Z", "actor": HC if n > 2 else SYSTEM, "payload": p}
     reg = lambda ref: [le(ref, 1, "ObjectRegistered", inventory=ref, museum="MNAR"), le(ref, 2, "MetadataImported", record={"title": f"Œuvre {ref}"})]

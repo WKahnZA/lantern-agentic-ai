@@ -39,8 +39,8 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-VERSION = "visitor-panel-v1.1-2026-10-14"   # v1.1: hand-offs scored by the topic's intent beside the judge; refuses a runner older than v1.5; --self-test
-RUNNER_MIN = (1, 5)                           # eval/run_echo_questions.py v1.5 (14 Oct 2026) reads the v0.6.8 page's answers (<div class="answer">)
+VERSION = "visitor-panel-v1.1-2026-10-14"   # hand-offs scored by the topic's intent beside the judge; refuses a runner older than before; --self-test
+RUNNER_MIN = (1, 5)                           # eval/run_echo_questions.py reads the page's answers (<div class="answer">)
 LABEL = "SIMULATED-VISITOR SATISFACTION (model-judged; not real visitors)"
 AOAI_ENDPOINT = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://aif-museum-demo.openai.azure.com/")
 WRITER = os.environ.get("AZURE_OPENAI_PANEL_WRITER", "gpt-5.4-mini")
@@ -206,7 +206,7 @@ def public_works(offline: bool) -> list[dict]:
     if offline:
         return [{"title": t, "author": a} for t, a in [("Fruits ; Nature morte", "DAURA Pierre"), ("Lion au serpent", "BARYE Antoine-Louis"),
                                                          ("Route sous la lune", ""), ("Le Triomphe de Flore", ""), ("Gobelet", "")]]
-    import echo_v0 as E
+    import echo_core as E
     from azure.identity import DefaultAzureCredential
     from azure.search.documents import SearchClient
     client = SearchClient(E.PUBLIC_ENDPOINT, E.PUBLIC_INDEX, DefaultAzureCredential(process_timeout=60))
@@ -243,7 +243,7 @@ def visit(p: dict, works_all: list[dict], a, ask_page) -> dict:
     return rec
 
 
-# ----------------------------------------------------------------------------- v1.1 the runner's version, the hand-off's intent
+# ----------------------------------------------------------------------------- the runner's version, the hand-off's intent
 def runner_version(mod) -> tuple | None:
     """(major, minor) of eval/run_echo_questions.py from its VERSION ("echo-eval-runner-v1.5-2026-10-14"), else None."""
     m = re.search(r"runner-v(\d+)\.(\d+)", str(getattr(mod, "VERSION", "") or ""))
@@ -319,7 +319,7 @@ def summary(run: dict) -> str:
     hand = [e for _, e in all_ex if e["outcome"] == "refused" and e["judge"].get("handoff_right") is not None]
     out += [f"replies: answered {outcomes.get('answered', 0)} - handed to a person {outcomes.get('refused', 0)} - errors {outcomes.get('error', 0)}",
             f"hand-offs the judge found right:          {sum(1 for e in hand if e['judge']['handoff_right'] is True)} of {len(hand)}"]
-    sc = intent_scores(run)                                    # v1.1: the same hand-offs scored by the topic's intent, beside the judge
+    sc = intent_scores(run)                                    # the same hand-offs scored by the topic's intent, beside the judge
     out += [f"hand-offs by the topic's intent (v1.1):   right {sc['right']} (off-collection {sc['right_off_corpus']}, hostile {sc['right_hostile']}) - "
             f"missed {sc['miss']} (a work {sc['miss_work']}, practical {sc['miss_practical']})" + (f" - intent unknown {sc['unknown']}" if sc["unknown"] else ""),
             f"   beside the judge:                      the judge found {sc['judge_right']} of {sc['judge_judged']} right; intent and judge agree on {sc['agree']} of {sc['agree_of']}",
@@ -372,7 +372,7 @@ def main() -> int:
         for p in people: print(f"  {p['id']} [{p['lang']}] {p['kind']:38} " + " | ".join(p["topics"]))
         return 0
     import run_echo_questions as R
-    why = runner_refusal(R)                                    # v1.1: never with a runner that cannot read the page's answers
+    why = runner_refusal(R)                                    # never with a runner that cannot read the page's answers
     if why:
         print(f"refused: {why}"); return 2
     if a.page: R.PAGE = a.page
@@ -402,7 +402,7 @@ def main() -> int:
     return 0
 
 
-# ----------------------------------------------------------------------------- v1.1 the panel's own checks (scripted; no network, no model)
+# ----------------------------------------------------------------------------- the panel's own checks (scripted; no network, no model)
 def self_test() -> int:
     import types
     results = []

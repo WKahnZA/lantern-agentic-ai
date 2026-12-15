@@ -9,8 +9,8 @@ Part 2 (only where the package is installed - the dev box): the same through the
 the spans carry the ids chosen at the start, the question's parent is the request, the event store is a CLIENT span, and the
 module's last check lets them through. Where the package is missing, part 2 prints "NOT RUN HERE" with its count.
 Unit 24c (22 Oct 2026, app telemetry v1.2.1 - F-01 live: the gateway and the model were in other traces): the header on urllib calls
-too (the answer cache's embeddings call through echo_v0.default_embed), to APIM_MODELS_URL's host as well, the guide's model loop
-reached from a page worker thread (echo_v0.run_on_model_loop), and the hook's state in the start-up line and in status().
+too (the answer cache's embeddings call through echo_core.default_embed), to APIM_MODELS_URL's host as well, the guide's model loop
+reached from a page worker thread (echo_core.run_on_model_loop), and the hook's state in the start-up line and in status().
 """
 import asyncio, concurrent.futures, importlib.util, json, os, re, sys, threading, types
 
@@ -127,7 +127,7 @@ check("the header: only while a span is current, only to the gateway's host (any
 SENT.clear()
 loop = asyncio.new_event_loop(); threading.Thread(target=loop.run_forever, daemon=True).start()
 with T.within(a):
-    asyncio.run_coroutine_threadsafe(AsyncClient().send(Req(GW)), loop).result(5)      # echo_v0.run_on_model_loop: the model's own loop thread
+    asyncio.run_coroutine_threadsafe(AsyncClient().send(Req(GW)), loop).result(5)      # echo_core.run_on_model_loop: the model's own loop thread
     asyncio.run(AsyncClient().send(Req(GW)))                                           # host.run_folio: asyncio.run(folio.propose(...))
     with concurrent.futures.ThreadPoolExecutor(1) as ex:
         ex.submit(Client().send, Req(GW)).result(5)                                    # a plain pool thread: no context travels there
@@ -232,7 +232,7 @@ store_off = Store(); seen.clear()
 host._run("Folio", _folio, store_off, "T9", [{"seq": 2, "type": "MetadataImported"}])
 check("telemetry off: the host passes the container itself, nothing is recorded and no header is sent", seen["container"] is store_off and SENT[-1] == (GW, {}))
 check('host.py: the block holds the change',
-      "# ---- BEGIN unit 24b (21 Oct 2026, builder conversation): one run, one trace" in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read())
+      "# ---- BEGIN: one run, one trace" in open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read())
 _glraw = open(os.path.join(os.path.dirname(os.path.dirname(AGENTS)), "infra", "gateway-logging.ps1"), "rb").read()
 _gl = _glraw.decode("utf-8-sig").replace("\r\n", "\n")
 _vars = {}
@@ -250,11 +250,11 @@ check("the gateway continues the trace only with W3C correlation: gateway-loggin
 Client.send, AsyncClient.send = ORIG
 fresh()
 
-# ----------------------------------------------------------------------------- 24c (22 Oct 2026): app telemetry v1.2.1
+# ----------------------------------------------------------------------------- 24c: app telemetry
 import contextvars, urllib.request                                                 # noqa: E402
 _sink24 = []
 T.capture(_sink24)                                                                # on, as the page is: begin() and child() give ids
-MODELS = "aigw-museum-prod.azure-api.net"                                         # unit 57's AI Gateway URL - another host (production)
+MODELS = "aigw-museum-prod.azure-api.net"                                         # 's AI Gateway URL - another host (production)
 os.environ["APIM_GATEWAY_URL"] = f"https://{GW}"
 os.environ["APIM_MODELS_URL"] = f"https://{MODELS.upper()}/visitor/models"
 st3 = T.install_trace_header(HTTPX, types.SimpleNamespace(urlopen=lambda *a, **k: None, Request=urllib.request.Request))
@@ -272,7 +272,7 @@ st4 = T.install_trace_header(HTTPX, types.SimpleNamespace(urlopen=lambda *a, **k
 os.environ.pop("APIM_GATEWAY_URL", None)
 st5 = T.install_trace_header(HTTPX, types.SimpleNamespace(urlopen=lambda *a, **k: None, Request=urllib.request.Request))
 check("24c the host match: APIM_MODELS_URL on the gateway's own host is one host; without APIM_GATEWAY_URL the hook stays off "
-      "(the guide reaches the gateway only through APIM_GATEWAY_URL - echo_v0.build_client)",
+      "(the guide reaches the gateway only through APIM_GATEWAY_URL - echo_core.build_client)",
       st4 == f"on (traceparent to {GW})" and st5 == "off (no APIM_GATEWAY_URL)")
 Client.send, AsyncClient.send = ORIG
 os.environ.pop("APIM_MODELS_URL", None)
@@ -312,8 +312,8 @@ check("24c urllib: the header on a call to the gateway made while a span is curr
           ("request", "00-" + "1" * 32 + "-" + "2" * 16 + "-01", None)]
       and OPENED[2][1] == emb and OPENED[0][2].get("Api-key") == "k" and "Traceparent" not in OPENED[3][2])
 
-# the answer cache's embeddings call itself (echo_v0.default_embed: urllib.request.urlopen), with the hook on the real urllib.request
-import echo_v0 as E                                                               # noqa: E402
+# the answer cache's embeddings call itself (echo_core.default_embed: urllib.request.urlopen), with the hook on the real urllib.request
+import echo_core as E                                                               # noqa: E402
 _real_urlopen = urllib.request.urlopen
 
 
@@ -340,14 +340,14 @@ try:
 finally:
     urllib.request.urlopen = _real_urlopen
     os.environ.pop("APIM_SUBSCRIPTION_KEY", None)
-check("24c the answer cache's embeddings call (echo_v0.default_embed, urllib): through the gateway it carries the question's "
+check("24c the answer cache's embeddings call (echo_core.default_embed, urllib): through the gateway it carries the question's "
       "traceparent - its gateway record joins the question's trace; outside a span, none",
       q8 is not None and q8.trace_id == a3.trace_id and st8 == f"on (traceparent to {GW})" and vec == [0.25, 0.5] and vec_out == [0.25, 0.5] and len(EMB) == 2
       and EMB[0][0].startswith(f"https://{GW}/models/openai/deployments/") and EMB[0][1].get("Traceparent") == T.traceparent(q8)
       and "Traceparent" not in EMB[1][1] and EMB[0][1].get("Api-key") == "test-key")
 
 # the guide's model loop, reached as the page reaches it: a worker thread given the request's context (Starlette's threadpool copies it),
-# then echo_v0.run_on_model_loop (asyncio.run_coroutine_threadsafe) - and a plain pool thread (the page's title translations: no context)
+# then echo_core.run_on_model_loop (asyncio.run_coroutine_threadsafe) - and a plain pool thread (the page's title translations: no context)
 SENT.clear()
 q9 = T.child(a3)
 with T.within(q9):
@@ -355,7 +355,7 @@ with T.within(q9):
 with concurrent.futures.ThreadPoolExecutor(1) as ex9:
     ex9.submit(ctx9.run, lambda: E.run_on_model_loop(AsyncClient().send(Req(GW)), 10)).result(15)
     ex9.submit(lambda: E.run_on_model_loop(AsyncClient().send(Req(GW)), 10)).result(15)
-check("24c the guide's model loop: a page worker thread given the request's context, then echo_v0.run_on_model_loop - the call "
+check("24c the guide's model loop: a page worker thread given the request's context, then echo_core.run_on_model_loop - the call "
       "carries the question's traceparent; from a pool thread with no context (the page's title translations) none: those are "
       "traces of their own, by design",
       q9 is not None and SENT == [(GW, {"traceparent": T.traceparent(q9)}), (GW, {})])
@@ -403,7 +403,7 @@ while getattr(urllib.request.urlopen, "_app_telemetry", False):                 
     urllib.request.urlopen = urllib.request.urlopen.__wrapped__
 fresh()
 # eval/gateway_trace_probe.py --local: the page's half on this machine, against a stand-in gateway on 127.0.0.1 (loopback only) - the
-# guide's model client stood in by a urllib call to its route (the real one runs where agent_framework is installed: the dev box)
+# guide's model client stood in by a urllib call to its route (the real one runs where agent_framework is installed: a workstation)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(AGENTS)), "eval"))
 import gateway_trace_probe as GP                                                  # noqa: E402
 _real_urlopen12 = urllib.request.urlopen
@@ -435,8 +435,8 @@ finally:
     T.capture(None)
 check("24c gateway_trace_probe.py --local: the page's half measured on this machine - the hook installed as start installs it, a question's span taken as the page takes it, the guide's calls against a stand-in gateway on 127.0.0.1: each carried the question span's traceparent (the real model client where it is installed - the dev box); its settings put back",
       any(l.startswith("app telemetry app-telemetry-v1.2.2-2026-10-22 · the header hook: on (traceparent to 127.0.0.1)") for l in lines12)
-      and any(l.startswith("the answer cache's embeddings call (echo_v0.default_embed: urllib): 1 call(s) - traceparent sent") for l in lines12)
-      and any(l.startswith("the guide's model client (echo_v0.default_ask: ") and ("the guide echo-v0.1.29" in l or "the guide echo-v0.1.30" in l or "the guide echo-v0.1.31" in l or "the guide echo-v0.1.32" in l or "the guide echo-v0.1.33" in l) for l in lines12)   # [67: v0.1.31 too] [69: v0.1.32 too] [72: v0.1.33 too]
+      and any(l.startswith("the answer cache's embeddings call (echo_core.default_embed: urllib): 1 call(s) - traceparent sent") for l in lines12)
+      and any(l.startswith("the guide's model client (echo_core.default_ask: ") and ("the guide echo-v0.1.29" in l or "the guide echo-v0.1.30" in l or "the guide echo-v0.1.31" in l or "the guide echo-v0.1.32" in l or "the guide echo-v0.1.33" in l) for l in lines12)
       and any(l.startswith("  as before (the guide v0.1.28's way - the class hook alone): 1 call(s) - traceparent NOT sent: None") for l in lines12)
       and any(l.startswith("    why: no hook ran for it - httpx's hooked send never saw this request") for l in lines12)
       and any(l.startswith("  with the fix (") and "1 call(s) - traceparent sent, the question span's" in l for l in lines12)
@@ -454,11 +454,11 @@ check("24c gateway-logging.ps1 v1.2: -Apply also sets W3C on the All APIs diagno
       and _glraw.startswith(b"\xef\xbb\xbf") and _glraw.count(b"\r\n") == _glraw.count(b"\n")
       and not [x for x in _vars.values() if len(x) > 1] and not _drive)
 
-# ----------------------------------------------------------------------------- 24d (22 Oct 2026): app telemetry v1.2.2, the guide v0.1.29
-# The guide's model calls with stand-ins for the framework (the real one runs on the dev box: the probe's --local), one for each cause
-# the dev box's --local left open (22 Oct 16:51: "traceparent NOT sent: None"): a client whose send is not httpx's (the class hook
-# cannot reach it) and a framework that sends from a task of its own (no span there) - and the model loop's task given no context.
-# Each first as before (TRACE_CARRY off: the guide v0.1.28's way, the class hook alone), then with the fix.
+# ----------------------------------------------------------------------------- 24d: app telemetry, the guide
+# The guide's model calls with stand-ins for the framework (the real one runs on a workstation: the probe's --local), one for each cause a
+# workstation's --local left open: a client whose send is not httpx's (the class hook cannot reach it) and a framework that sends from a
+# task of its own (no span there) - and the model loop's task given no context.
+# Each first as before (TRACE_CARRY off: the guide 's way, the class hook alone), then with the fix.
 fresh()
 Client.send, AsyncClient.send = ORIG
 while getattr(urllib.request.urlopen, "_app_telemetry", False):
@@ -655,7 +655,7 @@ Client.send, AsyncClient.send = ORIG
 os.environ.pop("APIM_GATEWAY_URL", None)
 fresh()
 
-# ----------------------------------------------------------------------------- part 2: the real library (the dev box)
+# ----------------------------------------------------------------------------- part 2: the real library
 REAL = []
 
 

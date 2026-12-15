@@ -1,5 +1,5 @@
 <!-- The models' gateway policy (ADR-005/010). The gateway signs in to Foundry with its own identity: no model key exists anywhere.
-     Unit 24b (21 Oct 2026): each key its own cap, and the caps together within the model deployment (main.bicep, gateway*TokensPerMinute):
+     Each key its own cap, and the caps together within the model deployment (main.bicep, gateway*TokensPerMinute):
      {0} tokens a minute for the visitor guide's key (caller-visitor), its own counter; {1} for every other key, one shared counter;
      {2} tokens a minute stay free on the deployment after the two caps and the allowance for direct calls. A caller over its cap gets 429. -->
 <policies>

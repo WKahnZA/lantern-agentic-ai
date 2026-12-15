@@ -1,6 +1,6 @@
-# whatif-prod.ps1 - unit 23 (16 Oct 2026); unit 34 (19 Oct 2026): any region. A WHAT-IF of the production templates against a
-# subscription: it shows what WOULD be created and changes nothing. There is no deploy switch in this script, on purpose: the
-# production target state is never deployed to the demo subscription (Alex, 16 Oct 18:56).
+# whatif-prod.ps1; any region. A WHAT-IF of the production templates against a subscription: it shows what WOULD be created and
+# changes nothing. There is no deploy switch in this script, on purpose: the production target state is never deployed to the demo
+# subscription.
 # It (1) works out the region from prod.bicepparam (else main.bicep's default) and its codes and partner from regions.json - and
 # stops with a plain message if a code is missing, (2) checks the sign-in, (3) reads the three model versions from a running
 # Foundry resource (read-only), (4) runs a READ-ONLY region pre-flight: one line per item, OK or MISSING with what to change,
@@ -27,7 +27,7 @@ $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
 
-# ---- (1) the region: prod.bicepparam, else main.bicep's default; codes and partner from regions.json (unit 34)
+# ---- (1) the region: prod.bicepparam, else main.bicep's default; codes and partner from regions.json
 function Read-Setting([string]$Text, [string]$Pattern) {
     $hit = [regex]::Match($Text, $Pattern)
     if ($hit.Success) { return $hit.Groups[1].Value }
@@ -164,7 +164,7 @@ $env:MUSEUM_MONTHLY_BUDGET = "$Budget"
 $env:MUSEUM_BUDGET_START = (Get-Date -Day 1).ToString("yyyy-MM-01")
 $env:MUSEUM_DEPLOY_APPS = "false"
 $env:MUSEUM_HUB_VNET_ID = ""   # unit 55: no hub in the what-if (the Workbench's private zone is linked to the solution VNet only)
-# unit 57: the AI Gateway's project URLs and keys come from the Foundry portal after the deployment - empty in the what-if (before the portal step)
+# the AI Gateway's project URLs and keys come from the Foundry portal after the deployment - empty in the what-if (before the portal step)
 $env:MUSEUM_AIGW_VISITOR_URL = ""
 $env:MUSEUM_AIGW_STAFF_URL = ""
 $env:MUSEUM_AIGW_VISITOR_KEY = ""

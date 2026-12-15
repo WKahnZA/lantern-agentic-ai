@@ -12,10 +12,8 @@
 # Safe to run twice: existing assignments are reported as "already exists" and skipped.
 #   az login --tenant 00000000-0000-0000-0000-000000000000
 #   powershell -ExecutionPolicy Bypass -File .\role-assignments.ps1
-# The boundary (ADR-003): of the two search services id-visitor reads the PUBLIC one ONLY (Search Index Data READER). It never
-# gets a role on the RESEARCH service or on Cosmos DB - nothing in this file grants one, and the boundary check at the end counts
-# both. On Storage it READS the images container only (v7 line, assigned 9 Oct by v8.1) - nothing on the account, nothing to
-# write. It also gets Cognitive Services OpenAI User on the models and, when the resource exists, Cognitive Services User on
+# The boundary (ADR-003): of the two search services id-visitor reads the PUBLIC one ONLY (Search Index Data READER). It never gets a role on the RESEARCH service or on Cosmos DB - nothing in this file grants one, and the boundary check at the end counts both. On Storage it READS the
+# images container only - nothing on the account, nothing to write. It also gets Cognitive Services OpenAI User on the models, when the resource exists, Cognitive Services User on
 # Content Safety.
 # Cosmos DB (Z2, infra/cosmos-append-only.ps1 -Apply): id-agents and id-saga hold the custom role MNAR Ledger
 # Append-Only, not Built-in Data Contributor. The Cosmos block below grants Built-in Data Contributor ONLY to an identity with no
@@ -48,7 +46,7 @@ function CountOf($jsonText) {
     return @($obj).Count
 }
 
-# v8.1: the built-in roles this script relies on, pinned by GUID (display names get renamed; GUIDs do not). Resolve-Role checks the
+# the built-in roles this script relies on, pinned by GUID (display names get renamed; GUIDs do not). Resolve-Role checks the
 # subscription's role definitions once per role and returns the GUID - a role that does not exist under either name stops the run.
 $RoleIds = @{   # only GUIDs verified against learn.microsoft.com / the Microsoft azure-skills reference on 9 Oct 2026; every other role resolves by name
     "Foundry User" = "53ca6127-db72-4b80-b1b0-d745d6d5456d"   # was "Azure AI User" - renamed; same GUID (Microsoft Foundry RBAC reference)
@@ -82,18 +80,18 @@ function Grant($principal, $role, $scope, $label) {
 }
 
 Write-Host "`n== Azure RBAC (management plane) =="
-# agents: models + the Foundry Agent Service role + research index (READ since v4) + images (read; write since v6)
+# agents: models + the Foundry Agent Service role + research index (READ) + images (read; write)
 Grant $agents  "Cognitive Services OpenAI User"      $foundry  "id-agents  -> Foundry models"
-# v8 (8 Oct night): the registered agent runs under the same identity - Agent Service checks the Foundry User data actions on the resource
-# (v8.1: the role was "Azure AI User" until its rename; pinned by GUID in $RoleIds so the name no longer matters).
+# the registered agent runs under the same identity - Agent Service checks the Foundry User data actions on the resource (the role was
+# "Azure AI User" until its rename; pinned by GUID in $RoleIds so the name no longer matters).
 Grant $agents  "Foundry User"                        $foundry  "id-agents  -> Foundry Agent Service (the registered cataloguing agent)"
-# v4 (23 Sept evening): the agent host READS the research index; only id-saga writes indexes (ADR-007 amendment, item 3).
+# the agent host READS the research index; only id-saga writes indexes (ADR-007 amendment, item 3).
 Write-Host "tighten: removing the Contributor role v2 granted id-agents on RESEARCH (no-op if absent)"
 $hadContrib = CountOf (az role assignment list --assignee-object-id $agents --role "Search Index Data Contributor" --scope $research --query "[].id" -o json | Out-String)
 if ($hadContrib -gt 0) { az role assignment delete --assignee-object-id $agents --role "Search Index Data Contributor" --scope $research -o none } else { Write-Host "  (none to remove)" -ForegroundColor DarkGray }
 Grant $agents  "Search Index Data Reader"            $research "id-agents  -> RESEARCH index (read only)"
-# v6 (4 Oct): the Workbench attaches a photograph at intake and Folio reads it (E-03b) - the identity needs to WRITE blobs too.
-# Contributor includes Reader; the Reader assignment from v2 is left in place (harmless, and removing it is not worth a failure).
+# the Workbench attaches a photograph at intake and Folio reads it - the identity needs to WRITE blobs too.
+# Contributor includes Reader; the Reader assignment is left in place (harmless, and removing it is not worth a failure).
 Grant $agents  "Storage Blob Data Reader"            $storage  "id-agents  -> Storage (images, read)"
 Grant $agents  "Storage Blob Data Contributor"       $storage  "id-agents  -> Storage (images, write - intake photos)"
 # saga: models (embeddings), BOTH indexes (it is the only writer of PUBLIC)
@@ -105,15 +103,15 @@ Grant $saga    "Search Index Data Contributor"       $public   "id-saga    -> PU
 Grant $visitor "Cognitive Services OpenAI User"      $foundry  "id-visitor -> Foundry models"
 Grant $visitor "Search Index Data Reader"            $public   "id-visitor -> PUBLIC index (read only)"
 Grant $visitor "Storage Blob Data Reader"            "$storage/blobServices/default/containers/images"  "id-visitor -> Storage images container (read; v7)"
-# v8.2 (26 Oct 2026, unit 69): the guide's voice - the visitor page turns the visitor's spoken question into words and reads the guide's
-# answer aloud with Azure Speech on the same Foundry resource, with its own identity (no key; the browser never gets a token). Speech
-# User allows the Speech data actions only. Then: infra\visitor-voice.ps1 -State on.
+# the guide's voice - the visitor page turns the visitor's spoken question into words and reads the guide's answer aloud with Azure
+# Speech on the same Foundry resource, with its own identity (no key; the browser never gets a token). Speech User allows the Speech
+# data actions only. Then: infra\visitor-voice.ps1 -State on.
 Grant $visitor "Cognitive Services Speech User"      $foundry  "id-visitor -> Foundry Speech (the guide's voice; v8.2)"
 
-# v6 (4 Oct, E-07): the visitor guide's two companion resources. Created by Alex in the portal or with az (see docs/environment.md
-# section 3, E-07 row); until they exist this block prints "not found yet" and moves on - rerun the script after creating them.
-# Content Safety exists since 12 Oct. Translator is opt-in (create-echo-resources.ps1 -WithTranslator) and the guide translates
-# with the model (ADR-009), so while trsl-museum-demo-frc does not exist its "not found yet" line is expected - nothing to create.
+# the visitor guide's two companion resources. Created by in the portal or with az (see docs/environment.md section 3, row); until
+# they exist this block prints "not found yet" and moves on - rerun the script after creating them.
+# Content Safety exists. Translator is opt-in (create-echo-resources.ps1 -WithTranslator) and the guide translates with the model
+# (ADR-009), so while trsl-museum-demo-frc does not exist its "not found yet" line is expected - nothing to create.
 $translator = "$base/Microsoft.CognitiveServices/accounts/trsl-museum-demo-frc"
 $safety     = "$base/Microsoft.CognitiveServices/accounts/cs-museum-demo-frc"
 foreach ($res in @(@($translator, "Translator", "Cognitive Services User"), @($safety, "Content Safety", "Cognitive Services User"))) {
@@ -154,7 +152,7 @@ $cosmosAfter = az cosmosdb sql role assignment list -g $rg -a cosmos-museum-demo
 if ($cosmosAfter -match "ERROR") { Write-Host "Cosmos role list failed: $cosmosAfter" -ForegroundColor Red }
 else {
     $names = @{ $agents = "id-agents"; $saga = "id-saga"; $visitor = "id-visitor" }
-    # v5: ConvertFrom-Json returns one array object when piped; iterate the parsed array explicitly
+    # ConvertFrom-Json returns one array object when piped; iterate the parsed array explicitly
     $parsed = ConvertFrom-Json -InputObject $cosmosAfter
     foreach ($row in @($parsed)) {
         $who = if ($names.ContainsKey($row.principalId)) { $names[$row.principalId] } else { "other (owner or unknown)" }

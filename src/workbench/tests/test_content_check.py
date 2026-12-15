@@ -6,7 +6,7 @@ import base64, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); WB = os.path.dirname(HERE)
 sys.path.insert(0, WB)
 for k in ("CONTENT_SAFETY_ENDPOINT", "INTAKE_SCREEN_THRESHOLDS", "INTAKE_SCREEN_TIMEOUT_S"):
-    os.environ.pop(k, None)                          # the suite sets what it measures (a dev box may carry these)
+    os.environ.pop(k, None)                          # the suite sets what it measures (a workstation may carry these)
 from app import content_check as CC
 
 ok = 0; fails = []

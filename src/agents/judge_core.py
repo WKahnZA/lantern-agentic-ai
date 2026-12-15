@@ -18,7 +18,7 @@ Pure functions: no Azure, no network (tested offline - src/agents/tests/test_lou
 from __future__ import annotations
 import json, re, unicodedata
 
-VERSION = "judge-core-v1.1-2026-10-21"      # the F-15 judge's prompt and parser as judge-folio-v1.0 (16 Oct) wrote them - unchanged; v1.1: the inscription rule (inscription_rule)
+VERSION = "judge-core-v1.1-2026-10-21"      # the judge's prompt and parser as judge-folio-wrote them - unchanged; the inscription rule (inscription_rule)
 
 FAITHFUL = ("yes", "no", "cannot_tell", "n/a")          # n/a: a field left empty
 GAP = ("sound", "unsound", "n/a")
@@ -85,9 +85,9 @@ def max_tokens(n_fields: int) -> int:
     return OUT_TOKENS_PER_FIELD * max(1, n_fields) + 800
 
 
-# ----------------------------------------------------------------------------- a live proposal (Loupe, host v0.8.1)
+# ----------------------------------------------------------------------------- a live proposal
 OUT_TOKENS_PER_FIELD = 90
-# Folio's eleven fields (Bar v2), in the order the M2 runner reads them (eval/golden_set_run.py FIELD_RULES)
+# Folio's eleven fields, in the order the M2 runner reads them (eval/golden_set_run.py FIELD_RULES)
 FIELDS = ("title_display", "author_display", "date_normalised", "technique", "dimensions", "period", "school", "subject",
           "inscription", "description", "keywords")
 PHOTO_FIELDS = ("description", "keywords", "technique", "subject")      # what a photograph may give, to folio-v0.7.x (rules 11-12)
@@ -172,7 +172,7 @@ PHOTO_TO_CONFIRM = "the photograph, to confirm"
 
 
 def photo_inscription(proposal: dict) -> bool:
-    """Folio's inscription read on the photograph and marked « lue sur la photographie, à confirmer » (folio_v0.inscriptions_read:
+    """Folio's inscription read on the photograph and marked « lue sur la photographie, à confirmer » (folio_core.inscriptions_read:
     read_from "photograph", to_confirm, the photograph its source)."""
     spec = (proposal or {}).get("inscription")
     if not isinstance(spec, dict) or not spec.get("to_confirm"):

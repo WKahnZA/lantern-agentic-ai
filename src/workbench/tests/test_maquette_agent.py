@@ -1,10 +1,10 @@
-"""Offline checks for unit 57 (Workbench v5.42.4, 21 Oct 2026; Alex 18:55, "C: production only"): Maquette's model step as a Foundry
+"""Offline checks for: Maquette's model step as a Foundry
 agent in the staff project, behind MAQUETTE_AGENT_NAME - unset in the demo, where nothing changes.
 Run from the repo root:  python src\\workbench\\tests\\test_maquette_agent.py
 No Azure, no network (sockets blocked, loopback aside; every attempt counted). The embeddings, the research index and the model are
-unit 53's stand-ins (tests/recorded/maquette_groups.json); the agent's wire (maquette_agent.request) and its token (bearer) are fakes.
+'s stand-ins (tests/recorded/maquette_groups.json); the agent's wire (maquette_agent.request) and its token (bearer) are fakes.
 
-What is pinned: off = unit 53's route (no agent call, nothing deleted); the definition (the instructions verbatim, no tools, the model
+What is pinned: off = 's route (no agent call, nothing deleted); the definition (the instructions verbatim, no tools, the model
 '<connection>/<deployment>' with FOUNDRY_MODEL_CONNECTION); on = the agent first ({project}/openai/v1: a conversation, then a response
 with agent_reference), the same rules' cut after, the page's runtime foundry-agent:<name>; a time-out or a refusal ends the step as
 before; any other failure, an empty or malformed answer -> the gateway, the page says what was tried; AGENT_DELETE_CONVERSATIONS: the
@@ -74,7 +74,7 @@ def check(name, cond, detail=""):
         failures.append(name)
 
 
-# ----------------------------------------------------------------------------- the stand-ins: unit 53's services, the agent's wire
+# ----------------------------------------------------------------------------- the stand-ins: 's services, the agent's wire
 CALLS: list[dict] = []; TOKENS: list[str] = []; MODEL_SCRIPT: list = []
 AGENT_CALLS: list[dict] = []; AGENT_SCRIPT: list = []; AGENT_TOKENS: list[str] = []
 HOLD = {"event": None}

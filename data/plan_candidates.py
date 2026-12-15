@@ -1,4 +1,4 @@
-"""plan_candidates.py - Lantern (sample museum: MNAR) - which exhibition themes does THIS collection answer with 7-10 works? (8 Oct 2026)
+"""plan_candidates.py - Lantern (sample museum: MNAR) - which exhibition themes does THIS collection answer with 7-10 works?
 
 The planning assistant (src/workbench/app/maquette.py) groups works by what they share - artist, school, technique, domain, period,
 the words of their titles and descriptions. Whether a theme returns seven works or none depends on the records the museum holds,

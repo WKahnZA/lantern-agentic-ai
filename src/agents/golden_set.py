@@ -1,17 +1,17 @@
-"""golden_set.py - Lantern (sample museum: MNAR) - the cataloguing golden set (tracker F-12)
+"""golden_set.py - Lantern (sample museum: MNAR) - the cataloguing golden set
 
 Proposes the reference records Folio's accuracy is measured against (measurement plan M2): well-catalogued records a curator
 already finished - complete title, author with dates (or an explicit anonymous with school/period), date, a description of a
 sentence or more, technique and dimensions, ideally some history. Scores every record in the event store for completeness,
 keeps a mix of domains, excludes anything already proposed (the demo pool, GDUT416), the fixtures and provenance-watch
-records, and writes the candidates for Alex to strike out.
+records, and writes the candidates for to strike out.
 
     python src\\agents\\golden_set.py --propose 30            # score, choose 30 candidates across domains, write data/eval/golden-candidates.csv
     python src\\agents\\golden_set.py --propose 30 --print    # same, and print the table
     python src\\agents\\golden_set.py --strike REF REF ...   # set keep=N on these refs (+REF sets Y back); prints the count
     python src\\agents\\golden_set.py --freeze               # data/eval/golden-candidates.csv with keep=Y rows → data/eval/golden-set.json (the frozen reference)
 
-Runs on the dev box (Cosmos DB via DefaultAzureCredential). Nothing is written to the event store.
+Runs on a workstation (Cosmos DB via DefaultAzureCredential). Nothing is written to the event store.
 """
 import argparse, csv, json, os, re, sys
 

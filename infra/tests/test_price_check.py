@@ -632,7 +632,7 @@ tp2 = [sum(r["eur"][i] for r in R2.values() if r["set"] == "prod") for i in rang
 check(f"read copy (reference): the production total rises by exactly the Cosmos DB line (EUR {R['cosmos']['eur'][1]:.2f} a month expected)",
       all(near(tp2[i] - tp[i], R["cosmos"]["eur"][i]) for i in range(3)) and all(R2[k]["eur"] == R[k]["eur"] for k in R if k != "cosmos"))
 
-# ------------------------------------------------------------------ 11. the script itself, where PowerShell exists (the dev box)
+# ------------------------------------------------------------------ 11. the script itself, where PowerShell exists
 def run_ps(ps, rec_path, out_dir, extra=()):
     md, res = os.path.join(out_dir, "cost-model-v2.md"), os.path.join(out_dir, "result.json")
     p = subprocess.run([ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SCRIPT, "-Recorded", rec_path, "-AsOf", "2026-10-19", "-OutFile", md, "-ResultFile", res, *extra],

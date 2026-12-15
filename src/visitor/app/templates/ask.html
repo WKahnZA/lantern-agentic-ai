@@ -1,4 +1,4 @@
-{# v0.6.7: the question card - included by page.html and by fragment.html (re-drawn with the work it is pinned to and any notice) -#}
+{# the question card - included by page.html and by fragment.html (re-drawn with the work it is pinned to and any notice) #}
 <section class="ask-card" aria-labelledby="ask-h">
     <h2 id="ask-h" class="ask-h {% if front %}visually-hidden{% endif %}">{% if not front %}{{ t('ask_another') }}{% else %}{{ t('title') }}{% endif %}</h2>
     {% if notice %}<p class="notice" role="status" tabindex="-1">{{ notice }}</p>{% endif %}
@@ -7,13 +7,13 @@
       {% if ref %}<input type="hidden" name="ref" value="{{ ref }}">{% endif %}
       <input type="hidden" name="lang" value="{{ lang or 'auto' }}">
       <label for="q" class="visually-hidden">{{ t('lead') }}</label>
-      <div class="field{% if voice %} has-voice{% endif %}">{# v0.7.3 (unit 75, item 3b; Alex 20:41: "if i want to type there's no way to press \"enter\" there's just the mic button?"): BOTH ways to ask, always, inside the box - with the voice on the microphone (shown by visitor.js where the browser can record; a stop button while it listens), then the send arrow at the end (faded and inactive while the box is empty, its word "Ask" read aloud); Enter and a phone keyboard's Send key send (the arrow is the form's submit button). v0.7.2 (unit 73): one control, swapped as the visitor typed #}
+      <div class="field{% if voice %} has-voice{% endif %}">{# BOTH ways to ask, always, inside the box - with the voice on the microphone (shown by visitor.js where the browser can record; a stop button while it listens), then the send arrow at the end (faded and inactive while the box is empty, its word "Ask" read aloud); Enter and a phone keyboard's Send key send (the arrow is the form's submit button). one control, swapped as the visitor typed #}
         <input id="q" name="q" type="text" maxlength="{{ max_chars }}" required autocomplete="off" enterkeyhint="send" placeholder="{{ t('voice_placeholder') if voice else t('placeholder') }}" value="{{ question if not result else '' }}" dir="auto" aria-describedby="q-hint">{% if voice %}
         <button type="button" id="micb" class="mic" aria-pressed="false" data-msgs="{{ voice.msgs }}" data-max="{{ voice.max_s }}" hidden><span class="b-l">{{ t('voice_speak') }}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z"/></svg><svg class="ico stop" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="2"/></svg></button>
         <span class="lvl" aria-hidden="true"></span><span id="vstatus" class="visually-hidden" role="status" aria-live="polite"></span>{% endif %}
         <button type="submit" id="askb" class="send" data-working="{{ t('working') }}"><span class="b-l">{{ t('ask') }}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
       </div>
-      <p id="q-hint" class="q-hint">{{ t('privacy_hint') }}</p>{# v0.6.10 (decision 9g): the one short hint, directly under the box, which names it as its description; nowhere else on the page #}
+      <p id="q-hint" class="q-hint">{{ t('privacy_hint') }}</p>{# the one short hint, directly under the box, which names it as its description; nowhere else on the page #}
     </form>
     {% if fixed %}<p class="langline">{{ t('lang_current', name=lang_name) }} · <a data-lang="auto" href="{{ lang_href('auto') }}">{{ t('lang_same') }}</a></p>{% endif %}
     {% if front %}

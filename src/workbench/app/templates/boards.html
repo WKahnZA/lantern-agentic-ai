@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ t('board.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.34 (14 Oct 2026; Alex: "make the dashboard click through to get more information where applicable"): a tile that stands for a set of
-   things is one link to the list of exactly those things (board.links, from BOARD_SETS); a tile with no honest list stays a plain box #}
+{# "make the dashboard click through to get more information where applicable"): a tile that stands for a set of things is one link to
+   the list of exactly those things (board.links, from BOARD_SETS); a tile with no honest list stays a plain box #}
 {% macro tile(key, cls='') -%}
 {%- set href = (board.links or {}).get(key) if key else none -%}
 {%- if href -%}<a class="kpi{% if cls %} {{ cls }}{% endif %} drill" href="{{ href }}" id="tile-{{ key }}">{{ caller() }}<span class="kpi-cue" aria-hidden="true">{{ t('board.cue') }}</span></a>
@@ -49,7 +49,7 @@
 <section class="card board">
   <h2>{{ t('board.sec.rights') }}</h2>
   <p class="muted small help">{{ t('board.help.rights') }}</p>
-  {# v5.33 (14 Oct 2026; Alex: "I don't see a deposits tile in the museum dashboards"): each tile has a short title above its explanation;
+  {# "I don't see a deposits tile in the museum dashboards"): each tile has a short title above its explanation;
      the works placed elsewhere are a tile beside the deposits received, no longer a line under the tiles #}
   <div class="kpis board-kpis">
     {% call tile('deposits', 'titled') %}<b>{{ r.deposits }}</b><strong class="kpi-title">{{ t('board.deposits.title') }}</strong><span class="kpi-note">{{ t('board.deposits') }}</span>{% endcall %}
@@ -114,7 +114,7 @@
     {% call tile('loans-declined') %}<b>{{ museum.partnerships.declined }}</b><span>{{ t('board.partners.declined') }}</span>{% endcall %}
     {% call tile('loans-feasible') %}<b>{{ museum.partnerships.feasible_decided }}</b><span>{{ t('board.partners.feasible') }}</span>{% endcall %}
     {% call tile('on-loan') %}<b>{{ museum.partnerships.on_loan }}</b><span>{{ t('board.partners.on_loan') }}</span>{% endcall %}
-    {# v5.40 (unit 42): the money the agreements record - a dash and "tracked, nothing recorded yet" until the first record, never a zero #}
+    {# the money the agreements record - a dash and "tracked, nothing recorded yet" until the first record, never a zero #}
     {% call tile('loan-money') %}<b>{{ museum.partnerships.money_tile if museum.partnerships.money_tile is not none else '—' }}</b><span>{{ t('board.partners.money') if museum.partnerships.money_tile is not none else t('board.partners.money.none') }}</span>{% endcall %}
     {% call tile('loan-terms-missing') %}<b>{{ museum.partnerships.terms_missing }}</b><span>{{ t('board.partners.terms_missing') }}</span>{% endcall %}
     {% call tile('loan-partnerships') %}<b>{{ museum.partnerships.partnership_tile if museum.partnerships.partnership_tile is not none else '—' }}</b><span>{{ t('board.partners.partnerships') if museum.partnerships.partnership_tile is not none else t('board.partners.partnerships.none') }}</span>{% endcall %}
@@ -134,9 +134,9 @@
     {% call tile('licences-card') %}<b>{{ museum.licensing.issued_card }}</b><span>{{ t('board.licensing.card') }}</span>{% endcall %}
     {% call tile('licences-declined') %}<b>{{ museum.licensing.declined }}</b><span>{{ t('board.licensing.declined') }}</span>{% endcall %}
     {% call tile('licence-fees') %}<b>{{ '%.0f'|format(museum.licensing.fees_eur or 0) }}</b><span>{{ t('board.licensing.fees') }}</span>{% endcall %}
-    {# v5.36 (L-08): licence revenue - invoiced / received, excluding VAT, test records left out; '—' until the first invoice #}
+    {# (L-08): licence revenue - invoiced / received, excluding VAT, test records left out; '—' until the first invoice #}
     {% call tile('licence-revenue') %}<b>{{ museum.licensing.revenue_tile or '—' }}</b><span>{{ t('board.licensing.revenue') }}</span>{% endcall %}
-    {# v5.42.10 (unit 70): the time to licence, path by path - each the median of its own licences, with their number #}
+    {# the time to licence, path by path - each the median of its own licences, with their number #}
     {% set lh = museum.licensing %}
     {% call tile('licence-hours-assistant') %}<b>{% if lh.hours_by_assistant is not none %}{{ lh.hours_by_assistant }} h{% else %}—{% endif %}</b><span>{% if lh.hours_by_assistant is not none %}{{ t('board.licensing.hours.assistant', n=lh.n_by_assistant) }}{% else %}{{ t('board.licensing.hours.assistant.none') }}{% endif %}</span>{% endcall %}
     {% call tile('licence-hours-person') %}<b>{% if lh.hours_by_person is not none %}{{ lh.hours_by_person }} h{% else %}—{% endif %}</b><span>{% if lh.hours_by_person is not none %}{{ t('board.licensing.hours.person', n=lh.n_by_person) }}{% else %}{{ t('board.licensing.hours.person.none') }}{% endif %}</span>{% endcall %}

@@ -1,4 +1,4 @@
-// v5.40.2 (20 Oct 2026): a photograph that storage cannot serve never shows a broken-image icon.
+// a photograph that storage cannot serve never shows a broken-image icon.
 // The card, row or page keeps its initial tile instead. Loaded in <head>, before any image, and listening in the
 // capture phase because an image's error event does not bubble. No inline handler, so a strict CSP still allows it.
 (function () {

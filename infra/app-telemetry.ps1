@@ -1,28 +1,26 @@
-# app-telemetry.ps1 - v1.0 (16 Oct 2026; decision 9i, option b - the request traces)
-# v1.1 (21 Oct 2026, unit 48; Alex 07:50: "add traces"): the Workbench too (v5.41.4, its identity id-agents, as the host's), so
-# alert-p95-workbench has traces to read. -Apply now leaves an app whose setting is already on as it is: no new revision for it.
-# Switches the request traces of the visitor page (v0.6.11) and the agent host (v0.7.4) on or off. Both read ONE setting,
-# APPLICATIONINSIGHTS_CONNECTION_STRING, through the shared module src/agents/app_telemetry.py; without it they send nothing.
+# app-telemetry.ps1 - the Workbench too (its identity id-agents, as the host's), so alert-p95-workbench has traces to read. -Apply now leaves an app whose setting is already on as it is: no new
+# revision for it.
+# Switches the request traces of the visitor page and the agent host on or off. Both read ONE setting, APPLICATIONINSIGHTS_CONNECTION_STRING, through the shared module
+# src/agents/app_telemetry.py; without it they send nothing.
 # What leaves when on (the module's closed list, nothing else): per request the route template, status, duration and version;
 # per question the time to answer, language, cache state and outcome; per assistant run its name, outcome, duration and Loupe's
 # verdict. Never a question's words, an answer, a cookie, an address, a work's reference or an error message.
 #   appi-museum-demo-frc            Application Insights (CAF abbreviation appi), France Central, workspace-based on the one Log
 #                                   Analytics workspace log-museum-demo-frc - its retention applies; the operator workbook's
 #                                   section 7 reads AppRequests / AppDependencies there. IP masking stays at its default (on).
-#   appinsights-connection-string   the connection string as a Key Vault secret in kv-museum-demo-frc (written from the dev box: the
+#   appinsights-connection-string   the connection string as a Key Vault secret in kv-museum-demo-frc (written from a workstation: the
 #                                   vault is private) - and on each app as a Key Vault REFERENCE read with the app's own identity
 #                                   (id-visitor / id-agents): Key Vault Secrets User on that one secret, or a get policy if the vault
 #                                   uses access policies. The value is never printed.
-# Run from the repository root on the dev box (signed in; the vault is reachable only inside the VNet):
+# Run from the repository root on a workstation (signed in; the vault is reachable only inside the VNet):
 #   .\infra\app-telemetry.ps1 -Probe    read only (the default): what exists, what is missing, what each app has now
 #   .\infra\app-telemetry.ps1 -Create   creates what is missing: the component, the secret, the two identities' read access
 #   .\infra\app-telemetry.ps1 -Apply    puts the setting on both apps (a new revision each), then reads the page's /health
 #   .\infra\app-telemetry.ps1 -Off      removes the setting from both apps (a new revision each); the component and the secret stay
-# Order: deploy-visitor.ps1 and deploy-host.ps1 with v0.6.11 / v0.7.4 first - on the older images the setting does nothing - and,
-# before that, on the dev box: pip install azure-monitor-opentelemetry==1.8.11, then the suites (test_app_telemetry.py part 2 runs
-# against the real library). The deploy scripts keep the setting on every later run (they set only their own variables).
+# Order: deploy-visitor.ps1 and deploy-host.ps1 with / first - on the older images the setting does nothing, before that, on a workstation: pip install azure-monitor-opentelemetry==1.8.11, then
+# the suites (test_app_telemetry.py part 2 runs against the real library). The deploy scripts keep the setting on every later run (they set only their own variables).
 # Cost: about $0 a month at demonstration volume (a few MB a month in the workspace).
-# Checked for this build (16 Oct 2026, not run): cli/azure/monitor/app-insights/component (create --workspace;
+# Checked for this build: cli/azure/monitor/app-insights/component (create --workspace;
 # extension application-insights) - cli/azure/resource (show: properties.ConnectionString, properties.DisableLocalAuth) - cli/azure/keyvault/secret (set) - cli/azure/containerapp/secret (set with
 # keyvaultref:<uri>,identityref:<id>) - cli/azure/containerapp (update --set-env-vars / --remove-env-vars; secretref:) - the
 # Key Vault Secrets User role (4633458b-17de-408a-b874-0445c86b69e6) at the scope of one secret.

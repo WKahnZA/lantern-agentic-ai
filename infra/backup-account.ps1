@@ -1,8 +1,8 @@
-# backup-account.ps1 - v1.0.2 (; v1.0.2: the DNS record checked.
+# backup-account.ps1 - (the DNS record checked.
 #   in the zone the network resolves through, and a name check from this machine): the Sweden Central backup account for the nightly export, in ONE script.
-# It does operations-steps-2026-10-19.md section 3 ("Set up C") in one go: the account (no public access, no keys, TLS 1.2),
-# versioning, the container 'events', a private endpoint in snet-pe beside the dev box (France Central) with its DNS record,
-# and your own data role. Run it on the dev box, in <repo>\infra. Safe to run again: it only creates what is missing.
+# It does operations-steps-.md section 3 ("Set up C") in one go: the account (no public access, no keys, TLS 1.2), versioning, the container 'events', a
+# private endpoint in snet-pe beside a workstation (France Central) with its DNS record, and your own data role. Run it on a workstation, in <repo>\infra.
+# Safe to run again: it only creates what is missing.
 #   powershell -ExecutionPolicy Bypass -File backup-account.ps1          checks, changes nothing
 #   powershell -ExecutionPolicy Bypass -File backup-account.ps1 -Apply   creates what is missing
 param([switch]$Apply)
@@ -84,7 +84,8 @@ else {
   }
 }
 
-# 4. The private endpoint in snet-pe, beside the dev box (France Central; the account is in Sweden Central)
+# 4. The private endpoint in snet-pe, beside a workstation (France Central; the account is in Sweden
+#    Central)
 $q = 'privateLinkServiceConnections[0].privateLinkServiceConnectionState.status'
 $r = AzRun @('network', 'private-endpoint', 'show', '-n', $pe, '-g', $rg, '--query', $q, '-o', 'tsv')
 if ($r.ok) { Write-Host "  OK       private endpoint $pe ($($r.out))" }
@@ -101,8 +102,8 @@ else {
   }
 }
 
-# 5. Its DNS record, in the blob zone this network actually resolves through (v1.0.2: v1.0.1 only checked that a
-#    zone group existed; on 19 Oct the dev box could not resolve the account's name, so the record was not in that zone)
+# 5. Its DNS record, in the blob zone this network actually resolves through (only checked that a zone group existed; a
+#    workstation could not resolve the account's name, so the record was not in that zone)
 $zq = 'privateDnsZoneConfigs[0].privateDnsZoneId'
 $zones = AzRun @('network', 'private-dns', 'zone', 'list', '--query', "[?name=='$zone'].id", '-o', 'tsv')
 $zid = ''

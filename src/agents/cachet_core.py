@@ -1,4 +1,4 @@
-"""cachet_v0.py - Lantern (sample museum: MNAR) - tracker E-05 (first cut, 30 Sept 2026)
+"""cachet_core.py - Lantern (sample museum: MNAR) - tracker E-05 (first cut, 30 Sept 2026)
 
 CACHET, the Rights & Licensing assistant (autonomy level 3: ACTS WITHIN POLICY - decides by rule, a person can override).
 Reads one object's events, applies the museum's rights policy to the RECORD's own fields, and appends ONE event:
@@ -55,10 +55,10 @@ true for R1b, R3b and R6 (a person must act; a deposit does not set it) and for 
 (CONFIRM_FIRST_PD, default true - "a person confirms the first time" per the design note).
 
 Run on the dev box (Cosmos DB is private), signed in with az login:
-    python src/agents/cachet_v0.py --ref SYN-0001 --dry-run       # decide, print, write nothing
-    python src/agents/cachet_v0.py --ref SYN-0001                 # decide and append RightsDetermined
-    python src/agents/cachet_v0.py --fixtures --dry-run           # all synthetic fixtures: decision vs the fixture's expected outcome
-    python src/agents/cachet_v0.py --all --dry-run                # the whole collection: distribution of decisions, no writes
+    python src/agents/cachet_core.py --ref SYN-0001 --dry-run       # decide, print, write nothing
+    python src/agents/cachet_core.py --ref SYN-0001                 # decide and append RightsDetermined
+    python src/agents/cachet_core.py --fixtures --dry-run           # all synthetic fixtures: decision vs the fixture's expected outcome
+    python src/agents/cachet_core.py --all --dry-run                # the whole collection: distribution of decisions, no writes
 Then:  python data/load_events.py --replay   (rights_status changes from NOT_CLEARED for the decided objects)
 """
 from __future__ import annotations
@@ -71,14 +71,14 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "data"))
 
 AGENT_ID = "cachet"
 ACTOR = {"type": "agent", "id": AGENT_ID, "display": "Cachet - assistant droits et licences (niveau 3)"}
-RULE_VERSION = "cachet-policy-v0.6-2026-10-19"   # v0.6 (19 Oct, unit 42): the photograph's rights holder (MediaAttached + the museum's policy) - media_rights_holder, media_cleared
+RULE_VERSION = "cachet-policy-v0.6-2026-10-19"   # the photograph's rights holder (MediaAttached + the museum's policy) - media_rights_holder, media_cleared
 # v0.5.3 line kept: RULE_VERSION = "cachet-policy-v0.5.3-2026-10-16"   # v0.5.3 (16 Oct; built 15 Oct 19:41, rebuilt 16 Oct - decisions page 3: "3 yes, hold, target after count"): a work v0.5.2 sends to a person is read again - the death year in « Précisions sur l'auteur » and the date fields in full (« av JC », part of a century) - then the same rules decide; a death in 1926-1955 is held with a person (« mort pour la France », CPI L. 123-10); what stays with a person says why; every other decision unchanged · v0.5.2 (13 Oct): the deposit field is a PLACE (Joconde's Lieu de dépôt) - 7 of the 8 Augustins "deposits" are the museum's own works placed elsewhere (basis.placed_at; loans and licences by copyright, the museum decides), 1 is the State's work deposited at the museum (credit « Dépôt de l'Etat »); image-rights and out-of-commerce decisions say In Copyright (InC), not the EU orphan-work statement · v0.5.1 (13 Oct): one deposit test - a clause states a deposit when it begins with "dépôt"/"depot" or says "en dépôt", never when it states a prohibition (the musée Condé's « interdiction de prêt et de dépôt » read as a deposit: 362 "deposits", 72 %); a donor's loan ban is recorded (basis.loan_prohibited, EXHIBIT_PROHIBITED) and blocks neither publication nor licences · v0.5 (13 Oct, Alex's decision: deposits as a live museum handles them - nothing invented): a deposit no longer blocks anything - the copyright rules decide as for any work; the decision records the deposit clause and its note; a loan needs the owner's agreement (EXHIBIT_NEEDS_DEPOSITOR); a consent letter on file changes no decision · v0.4 (9 Oct, withdrawn by v0.5): an invented gate - R1 blocked every deposit until a depositor's consent letter was on file · v0.3: the exhibition/travel permission on every decision (the loans piece of the brief's licensing agent)
 # The third permission on every decision (design note revenue-path-licences-loans.md section 2): may the work leave and be shown
 # elsewhere? Public exhibition is an act of representation (CPI L. 122-2 - counsel confirms the reading); a deposit travels only with
 # the depositor's consent; an identifiable person's portrait is shown only with that person's consent (Code civil art. 9).
 EXHIBITION = {"PUBLIC_DOMAIN": "EXHIBIT_FREE", "IN_COPYRIGHT": "EXHIBIT_NEEDS_RIGHTS_HOLDER", "PENDING_OOC_6_MONTHS": "EXHIBIT_NEEDS_RIGHTS_HOLDER",
               "BLOCKED_DEPOT": "EXHIBIT_NEEDS_DEPOSITOR", "QUARANTINE_IMAGE_RIGHTS": "EXHIBIT_NEEDS_CONSENT", "UNDETERMINED": "EXHIBIT_UNDETERMINED",
-              "LICENSED_PUBLIC": "EXHIBIT_NA"}   # 2 Oct: reads the current (corrected) record - the rules are unchanged   # v0.1: English notes and licence codes in the event
+              "LICENSED_PUBLIC": "EXHIBIT_NA"}   # reads the current (corrected) record - the rules are unchanged   # English notes and licence codes in the event
 CONFIRM_FIRST_PD = os.environ.get("CACHET_CONFIRM_FIRST_PD", "1") != "0"
 TERM_YEARS = 70
 
@@ -88,9 +88,9 @@ RS = {
     "IN_COPYRIGHT": "http://rightsstatements.org/vocab/InC/1.0/",
     "UNDETERMINED": "http://rightsstatements.org/vocab/UND/1.0/",
     "BLOCKED_DEPOT": "http://rightsstatements.org/vocab/UND/1.0/",
-    "QUARANTINE_IMAGE_RIGHTS": "http://rightsstatements.org/vocab/InC/1.0/",   # v0.5.2: In Copyright - the photograph is protected; a person's image rights add a consent (Code civil art. 9)
-    "PENDING_OOC_6_MONTHS": "http://rightsstatements.org/vocab/InC/1.0/",      # v0.5.2: In Copyright - the out-of-commerce procedure (CPI L. 138-1) runs on a protected work
-}   # v0.5.2 (13 Oct 2026): InC-OW-EU ("EU Orphan Work") is for works registered as orphan works (EUIPO database) - none of these are
+    "QUARANTINE_IMAGE_RIGHTS": "http://rightsstatements.org/vocab/InC/1.0/",   # In Copyright - the photograph is protected; a person's image rights add a consent (Code civil art. 9)
+    "PENDING_OOC_6_MONTHS": "http://rightsstatements.org/vocab/InC/1.0/",      # In Copyright - the out-of-commerce procedure (CPI L. 138-1) runs on a protected work
+}   # InC-OW-EU ("EU Orphan Work") is for works registered as orphan works (EUIPO database) - none of these are
 ATTRIBUTION_REAL = ("Source : base Joconde, Ministère de la Culture, sous Licence Ouverte / Open Licence 2.0 - "
                     "notice adaptée pour la démonstration ; détenteur réel : {source_museum}")
 ATTRIBUTION_SYN = "Objet fictif (fixture de démonstration) - Musée National des Arts Réunis, musée fictif"
@@ -110,15 +110,15 @@ class Decision:
     note_en: str = ""                  # English — the Workbench shows the reader's language (both are written into the event)
     metadata_licence_code: str = ""    # TEXT_PUBLISHABLE | TEXT_BLOCKED
     media_licence_code: str = ""       # MEDIA_SEPARATE | MEDIA_BLOCKED | MEDIA_BLOCKED_CONSENT | MEDIA_THIRD_PARTY
-    media_rights_holder: str = ""      # v0.6: museum | open_licence | third_party | unknown | none - from the latest MediaAttached ("" = not read)
-    media_cleared: bool = False        # v0.6: the photograph may be given or licensed by the museum (an open licence, or its own under its policy)
-    exhibition_code: str = ""          # v0.3 (7 Oct): may the WORK travel and be shown elsewhere? EXHIBIT_FREE | EXHIBIT_NEEDS_RIGHTS_HOLDER |
+    media_rights_holder: str = ""      # museum | open_licence | third_party | unknown | none - from the latest MediaAttached ("" = not read)
+    media_cleared: bool = False        # the photograph may be given or licensed by the museum (an open licence, or its own under its policy)
+    exhibition_code: str = ""          # may the WORK travel and be shown elsewhere? EXHIBIT_FREE | EXHIBIT_NEEDS_RIGHTS_HOLDER |
                                        # EXHIBIT_NEEDS_DEPOSITOR | EXHIBIT_NEEDS_CONSENT | EXHIBIT_UNDETERMINED | EXHIBIT_NA (information) - what a loan reads
                                        # v0.5.1: EXHIBIT_PROHIBITED - the donor's conditions forbid any loan (never replaces EXHIBIT_NA)
                                        # v0.5.2: a work placed elsewhere (basis.placed_at) keeps the copyright code - the museum owns it; it is recalled before a loan
 
 
-# ----------------------------------------------------------------------------- reading the record (no model in v0)
+# ----------------------------------------------------------------------------- reading the record
 def death_year(author: str | None) -> int | None:
     """The author's death year if the string carries life dates; 9999 = living ("(1962-)"); None = unknown."""
     if not author:
@@ -327,8 +327,8 @@ def loan_ban_clause(record: dict) -> str | None:
 # docs/design-notes/m3-judgement-sample-2026-10-14.md): « La Roche-sur-Yon,1828 ; Paris,1886 », « ?, 1793 ; ?, 1855 ; un des meilleurs
 # graveurs… », « PUECH : Gavernac, 03/12/1854 ; Rodez, 12/1942 ; nationalité : Française », « Paris, 1820 ; ?, après 1893 »; dates
 # « 712 av JC-332 av JC (?),332 av JC-31 av JC (?) », « 1ère moitié 19e siècle », « 1859 avant », « 1835 vers,? ».
-READ_AGAIN = True            # False gives v0.5.2's decisions exactly - the tests switch it off to prove that nothing else changes
-MORT_POUR_LA_FRANCE = "hold"  # decisions page 3b, Alex's call ("hold", ours; or "flag"): a death year read in today's window (1926-1955
+READ_AGAIN = True            # False gives 's decisions exactly - the tests switch it off to prove that nothing else changes
+MORT_POUR_LA_FRANCE = "hold"
                               # in 2026) keeps the work with a person - "flag" decides it public domain and asks a person to check instead
 PRECISIONS = "Précisions sur l'auteur"
 DATE_FIELDS = (("date", "Millésime de création"), ("period", "Période de création"))
@@ -572,7 +572,7 @@ def read_again(record: dict, today: datetime.date, first: Decision) -> Decision:
     return _why(record, today, first, life, latest, date_problem)
 
 
-_LEAD = ("Dates d'auteur inconnues ou attribution incertaine : recherche diligente nécessaire ; aucune publication.",     # v0.5.2's R6 note, kept
+_LEAD = ("Dates d'auteur inconnues ou attribution incertaine : recherche diligente nécessaire ; aucune publication.",     # 's R6 note, kept
          "Author dates unknown or attribution uncertain: a diligent search is needed; no publication.")                  # where it is true
 
 
@@ -720,7 +720,7 @@ def _rules(record: dict, today: datetime.date | None = None, reading: dict | Non
     """The rules R0-R6 (v0.5.2). v0.5.3: `reading` hands them what read_again found - death_year, work_year, work_year_latest,
     attributed; without it every value is read as v0.5.2 reads it."""
     today = today or datetime.date.today()
-    pd_cutoff = today.year - (TERM_YEARS + 1)      # died in or before this year -> 70 full years elapsed on 1 January
+    pd_cutoff = today.year - (TERM_YEARS + 1)      # died in or before this year -> 70 full years elapsed
     author = record.get("author")
     flag = str(record.get("rights_flag") or record.get("artist_under_rights") or "").strip().lower() in ("true", "oui", "1", "yes")
     r = reading or {}
@@ -729,14 +729,14 @@ def _rules(record: dict, today: datetime.date | None = None, reading: dict | Non
     wy = r["work_year"] if "work_year" in r else work_year(record)
     attributed = r["attributed"] if "attributed" in r else is_attributed(author)
 
-    # R0 (5 Oct 2026, ADR-012 amendment 3) - the museum's own practical information (hours, tickets, access ...) is institutional
-    # text: publishable under the museum's own licence, no judgement needed - it still passes the curator's validation like a record
+    # R0 (ADR-012 amendment 3) - the museum's own practical information (hours, tickets, access...) is institutional text:
+    # publishable under the museum's own licence, no judgement needed - it still passes the curator's validation like a record
     if str(record.get("record_type") or "").lower() == "info":
         return Decision("LICENSED_PUBLIC", "R0", {"institutional_text": True, "category": record.get("category"), "last_updated": record.get("date") or record.get("last_updated")},
                         needs_human=False, note="Information pratique du musée : texte institutionnel, publiable sous la licence du musée ; expire selon sa date de validité.",
                         note_en="The museum's own practical information: institutional text, publishable under the museum's licence; expires on its validity date.")
-    # R1 - a deposit: recorded on the decision by decide() (v0.5) - the rules below decide it as any other work
-    # R1b - a photograph of an identifiable person: the image needs the person's consent whatever the copyright says
+    # R1 - a deposit: recorded on the decision by decide - the rules below decide it as any other work R1b - a
+    # photograph of an identifiable person: the image needs the person's consent whatever the copyright says
     if is_museum_photo_of_person(record):
         return Decision("QUARANTINE_IMAGE_RIGHTS", "R1b", {"domain": record.get("domain"), "reason": "personne identifiable"},
                         needs_human=True, escalate_to="RightsOfficer",
@@ -801,7 +801,7 @@ def licences(d: Decision, record: dict, synthetic: bool, source_museum: str | No
     comments = " ".join(str(record.get(k) or "") for k in ("comments", "description")).lower()
     third_party_photo = "photograph" in comments and any(k in comments for k in ("sous droits", "studio", "agence", "©"))
     photo = None
-    if "_media" in record:                       # v0.6: latest_record() attaches the latest MediaAttached (None = no photograph)
+    if "_media" in record:                       # latest_record attaches the latest MediaAttached (None = no photograph)
         import licensing
         photo = licensing.photo_rights(record.get("_media"), licensing.photo_policy(), licensing.studio_credit())
         d.media_rights_holder = photo["holder"]
@@ -826,10 +826,10 @@ def licences(d: Decision, record: dict, synthetic: bool, source_museum: str | No
         if photo and photo["holder"] == "museum":
             d.media_licence = "photographie de l'atelier du musée - politique du musée au cas par cas : une personne l'établit avant toute licence"
     d.rightsstatements_uri = RS[d.rights_status]
-    d.exhibition_code = EXHIBITION.get(d.rights_status, "EXHIBIT_UNDETERMINED")   # the third permission - the loans piece (E-05b, 7 Oct)
-    if d.basis.get("loan_prohibited") and d.exhibition_code != "EXHIBIT_NA":    # v0.5.1: the donor's conditions - the work never travels
+    d.exhibition_code = EXHIBITION.get(d.rights_status, "EXHIBIT_UNDETERMINED")   # the third permission - the loans piece
+    if d.basis.get("loan_prohibited") and d.exhibition_code != "EXHIBIT_NA":    # the donor's conditions - the work never travels
         d.exhibition_code = "EXHIBIT_PROHIBITED"
-    elif d.basis.get("deposit") and d.exhibition_code != "EXHIBIT_NA":          # v0.5: a deposited work travels only with its owner's agreement
+    elif d.basis.get("deposit") and d.exhibition_code != "EXHIBIT_NA":          # a deposited work travels only with its owner's agreement
         d.exhibition_code = "EXHIBIT_NEEDS_DEPOSITOR"
     return d
 
@@ -837,9 +837,9 @@ def licences(d: Decision, record: dict, synthetic: bool, source_museum: str | No
 # ----------------------------------------------------------------------------- events
 def latest_record(events: list[dict]) -> tuple[dict, dict]:
     from load_events import current_record
-    rec, imported = current_record(events)          # 2 Oct: the corrected record when a curator corrected it, else the imported one
+    rec, imported = current_record(events)          # the corrected record when a curator corrected it, else the imported one
     media = [e for e in events if e.get("type") == "MediaAttached"]
-    rec = {**rec, "_media": dict(max(media, key=lambda e: int(e.get("seq") or 0)).get("payload") or {}) if media else None}   # v0.6: the photograph's rights
+    rec = {**rec, "_media": dict(max(media, key=lambda e: int(e.get("seq") or 0)).get("payload") or {}) if media else None}   # the photograph's rights
     if not imported:
         raise SystemExit("no MetadataImported event - run load_events.py first")
     registered = next((e for e in events if e["type"] == "ObjectRegistered"), {})
@@ -898,7 +898,7 @@ def main() -> int:
             print(f"{ref}: {d.rights_status:15} {d.rule}  human={d.needs_human!s:5} {d.basis}{verdict}\n    {d.note}")
         if not args.dry_run and (args.ref or args.write or args.fixtures):
             ev = make_event(ref, evs, d, meta)
-            container.create_item(ev)                                  # 8 Oct night (Z2): create, never upsert - the ledger is append-only
+            container.create_item(ev)                                  # (Z2): create, never upsert - the ledger is append-only
             print(f"    event written: {ev['id']}  RightsDetermined  seq={ev['seq']}")
     print(f"\ndecisions: {json.dumps(dist, ensure_ascii=False)}  · rule version {RULE_VERSION}" + (f"  · fixture mismatches: {mismatches}" if args.fixtures else ""))
     if args.dry_run:

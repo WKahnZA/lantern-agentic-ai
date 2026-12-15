@@ -1,6 +1,6 @@
-"""folio_agent.py - Folio's definition in Azure AI Foundry Agent Service (v0.1, 8 October 2026; ADR-005 amendment, option B).
+"""folio_agent.py - Folio's definition in Azure AI Foundry Agent Service (ADR-005 amendment, option B).
 
-What this is. The cataloguing assistant has one standing text (folio_v0.INSTRUCTIONS) and four tools (folio_tools.TOOLS).
+What this is. The cataloguing assistant has one standing text (folio_core.INSTRUCTIONS) and four tools (folio_tools.TOOLS).
 Until tonight that definition lived only in the host's code: every proposal built an Agent Framework agent inside the
 process and called the model deployment directly (or through the gateway). This module registers THE SAME definition as
 an agent in the Foundry project (`proj-museum-demo`) - so the portal shows it: instructions, tools, model, every run with
@@ -10,10 +10,10 @@ assistants, the ledger and the permission boundary (the assistant identity canno
 
 Three settings, all absent until Friday's steps - nothing changes until then:
   FOUNDRY_PROJECT_ENDPOINT   the project (default: the sample project)
-  FOLIO_AGENT_ID             the registered agent's id - when set, folio_v0.propose() tries the hosted agent FIRST and falls
+  FOLIO_AGENT_ID             the registered agent's id - when set, folio_core.propose() tries the hosted agent FIRST and falls
                              back to today's direct call if the hosted path is unavailable or fails (never a dead demo);
                              the proposal event says which runtime produced it (`runtime`)
-  AZURE_CLIENT_ID            already on the host (id-agents) - needs "Azure AI User" on the Foundry resource (role script v8)
+  AZURE_CLIENT_ID            already on the host (id-agents) - needs "Azure AI User" on the Foundry resource
 
 Dev box (Friday, one time; registration needs: python -m pip install azure-ai-projects):
   python src\\agents\\folio_agent.py --dry-run     prints the definition that would be registered - no network
@@ -23,18 +23,18 @@ Dev box (Friday, one time; registration needs: python -m pip install azure-ai-pr
   python src\\agents\\folio_agent.py --remove      deletes it and the json
   then  .\\infra\\register-agents.ps1               puts FOLIO_AGENT_ID (and the project endpoint) on the host; -Status / -Remove
 
-v0.3 (12 Oct 2026 night) - THE RUN PATH, as Microsoft Learn documents it for azure-ai-projects 2.x ("Use function calling with
+THE RUN PATH, as Microsoft Learn documents it for azure-ai-projects 2.x ("Use function calling with
 Microsoft Foundry agents", checked 12 Oct; the library's changelog: the agent reference travels as extra_body "agent_reference"
 since 2.0.0): project.get_openai_client() -> conversations.create() -> responses.create(input, conversation,
 extra_body={"agent_reference": {"name": "Folio", "type": "agent_reference"}}) -> each function_call is run HERE with the code's own
 tools and returned as function_call_output on the same conversation -> output_text. One more setting turns it on:
   FOLIO_AGENT_NAME           the registered agent's NAME (2.x agents are named and versioned) - when set, the hosted route uses
-                             this path; folio_v0 needs no change (the run object answers .run(message) -> .text like the
-                             framework's agent). A picture message is refused here (text only), so folio_v0 retries the same
+                             this path; folio_core needs no change (the run object answers .run(message) -> .text like the
+                             framework's agent). A picture message is refused here (text only), so folio_core retries the same
                              route with text, as it already does for a framework build that refuses pictures.
 The host image does not carry azure-ai-projects yet (a package added to the host is a probe build first - its openai pin
-moved to 3.x in 2.5.0); without it the hosted route says so in one line and the direct route answers. The dev box has it:
-  $env:FOLIO_AGENT_NAME = "Folio"   then   python src\agents\folio_v0.py --ref <ref> --dry-run   (the proposal says
+moved to 3.x in 2.5.0); without it the hosted route says so in one line and the direct route answers. The workstation has it:
+  $env:FOLIO_AGENT_NAME = "Folio"   then   python src\agents\folio_core.py --ref <ref> --dry-run   (the proposal says
   runtime foundry-agent:Folio, and the portal shows the run with its tool calls).
 
 nothing changes while these are unset, as in.
@@ -42,7 +42,7 @@ the demo): the agent per project - its registration and runs use FOUNDRY_PROJECT
 (main.bicep sets it), and two settings join:
   FOUNDRY_MODEL_CONNECTION   at registration (infra\\register-agents.ps1 -Register): the staff project's ApiManagement connection
                              (production: models-gateway) - the agent's model is then '<connection>/<deployment>', and Agent Service
-                             routes its model calls through API Management. Unset: the deployment's own name, as registered on 13 Oct.
+                             routes its model calls through API Management. Unset: the deployment's own name, as registered.
   AGENT_DELETE_CONVERSATIONS on (production only): when a proposal's run ends - written, or abandoned for the next route - its stored
                              responses and its conversation are deleted, in a background thread the proposal never waits for, so the
                              agent state in the museum's Cosmos DB lasts only while a run lasts (the GDPR data map). Off (the demo): the
@@ -59,13 +59,13 @@ REPO_ROOT = os.path.dirname(os.path.dirname(HERE))                        # <rep
 sys.path.insert(0, HERE)
 import folio_tools as tools
 
-AGENT_VERSION = "folio-agent-v0.6-2026-10-21"   # v0.6 (unit 57): the model through the staff project's gateway connection at registration (FOUNDRY_MODEL_CONNECTION); each run's responses and conversation deleted when the run ends (AGENT_DELETE_CONVERSATIONS) - both unset in the demo
+AGENT_VERSION = "folio-agent-v0.6-2026-10-21"   # the model through the staff project's gateway connection at registration (FOUNDRY_MODEL_CONNECTION); each run's responses and conversation deleted when the run ends (AGENT_DELETE_CONVERSATIONS) - both unset in the demo
 # v0.5 line kept: AGENT_VERSION = "folio-agent-v0.5-2026-10-16"   # v0.5 (unit 18): the hosted run can send the photograph with the first message (an input_image part, behind FOLIO_AGENT_PHOTOGRAPH), so a live proposal reads the inscriptions; a refusal falls back to text only on the same conversation
 # v0.4 line kept: AGENT_VERSION = "folio-agent-v0.4-2026-10-13"   # v0.4: the definition built with azure-ai-projects 2.x's own shapes - FunctionTool(name, description, parameters, strict) and PromptAgentDefinition(model, instructions, tools); v0.3 took AzureFunctionDefinition for the tools (dev box dry run, 13 Oct 16:48: "unexpected keyword argument 'name'") · v0.3: the run path (Responses + agent reference, tools run here) behind FOLIO_AGENT_NAME ·  v0.2: registration against azure.ai.projects 2.x as the dev box really has it (name + versions: agents.create_version / get / list_versions / delete), read from the probe of 12 Oct, never from memory
 AGENT_NAME = "Folio"
 PROJECT_ENDPOINT = os.environ.get("FOUNDRY_PROJECT_ENDPOINT",
                                   "https://aif-museum-demo.services.ai.azure.com/api/projects/proj-museum-demo").rstrip("/")
-AGENT_REF_NAME = os.environ.get("FOLIO_AGENT_NAME", "").strip()           # v0.3: the 2.x way - by name
+AGENT_REF_NAME = os.environ.get("FOLIO_AGENT_NAME", "").strip()           # the 2.x way - by name
 AGENT_ID = os.environ.get("FOLIO_AGENT_ID", "").strip() or AGENT_REF_NAME   # what the proposal's runtime names (foundry-agent:<it>)
 def photograph_on() -> bool:
     """v0.5 (unit 18): FOLIO_AGENT_PHOTOGRAPH - send the object's photograph to the Foundry agent with the first message (an input_image
@@ -146,10 +146,10 @@ def tool_definitions(fns=None) -> list[dict]:
 
 def definition() -> dict:
     """What gets registered: the standing instructions verbatim, the four tools, the model, the versions as metadata."""
-    import folio_v0 as folio                                              # lazily: folio_v0 imports this module at load
+    import folio_core as folio                                              # lazily: folio_core imports this module at load
     return {
         "name": AGENT_NAME,
-        "model": model_for(folio.DEPLOYMENT),                              # v0.6 (unit 57): '<connection>/<deployment>' in production
+        "model": model_for(folio.DEPLOYMENT),                              # '<connection>/<deployment>' in production
         "description": ("MNAR cataloguing assistant (level 2): proposes an improved record from the museum's own sources - "
                         "every field cited or declared a gap; a curator decides. Writes a proposal event, never a publication."),
         "instructions": folio.INSTRUCTIONS,
@@ -190,7 +190,7 @@ def build_hosted(run_instructions: str, agent_tools: list | None):
     kept its own name) - several spellings are tried, the first that builds wins and LAST_PATH says which. Raises
     HostedAgentUnavailable when none does: the caller falls back to the direct call."""
     global LAST_PATH
-    if AGENT_REF_NAME:                                           # v0.3: the documented 2.x path
+    if AGENT_REF_NAME:                                           # the documented 2.x path
         try:
             import azure.ai.projects  # noqa: F401
         except ImportError as ex:
@@ -251,9 +251,9 @@ class HostedRun:
     documented path). Answers like the framework's agent: `await run(message)` -> an object with `.text`.
     - the standing instructions and the tool DEFINITIONS are the registered agent's; this notice's data goes in the FIRST
       message of the conversation (the section of run_instructions from "=== DONNÉES DE CETTE NOTICE");
-    - every function_call is executed HERE with the code's own tools (the recorded wrappers folio_v0 passes, so the Workbench
+    - every function_call is executed HERE with the code's own tools (the recorded wrappers folio_core passes, so the Workbench
       still lists the model's lookups) and returned as function_call_output on the same conversation;
-    - a later run (folio_v0's "not valid JSON" retry) continues the same conversation, without repeating the data;
+    - a later run (folio_core's "not valid JSON" retry) continues the same conversation, without repeating the data;
     - the conversation is kept (the portal shows it with its tool calls - the evidence for appendix A20);
     - the network calls run in a worker thread, so the host's loop is never blocked.
     v0.6 (unit 57): with AGENT_DELETE_CONVERSATIONS on (production), close() deletes the run's responses and conversation, and
@@ -269,12 +269,12 @@ class HostedRun:
         self.client = None
         self.conversation = None
         self.rounds = 0
-        self.picture = None              # v0.5 (unit 18): the photograph's bytes - folio_v0 sets it when FOLIO_AGENT_PHOTOGRAPH is on
-        self.picture_refused = False     # the service refused the picture: the run went on text only (folio_v0 then drops the photograph's rights)
+        self.picture = None              # the photograph's bytes - folio_core sets it when FOLIO_AGENT_PHOTOGRAPH is on
+        self.picture_refused = False     # the service refused the picture: the run went on text only (folio_core then drops the photograph's rights)
         self.data_sent = False           # this notice's data went with a first message that the service took
-        self.response_ids = []           # v0.6 (unit 57): what close() deletes
+        self.response_ids = []           # what close deletes
         self.deleted = None
-        self.closer = None               # v0.6 (unit 57): the background thread that deletes (close_later)
+        self.closer = None               # the background thread that deletes (close_later)
 
     async def run(self, message):
         if not isinstance(message, str):
@@ -288,7 +288,7 @@ class HostedRun:
         try:
             return self._run_once(message)
         except BaseException:
-            self.close_later()  # v0.6: a failed run leaves no state behind (when the switch is on)
+            self.close_later()  # a failed run leaves no state behind (when the switch is on)
             raise
 
     def close(self) -> dict | None:
@@ -315,8 +315,8 @@ class HostedRun:
             self.conversation = self.client.conversations.create()
         first = ((self.data + "\n\n" + message) if self.data else message) if not self.data_sent else message
         if self.picture is not None and not self.data_sent:
-            # v0.5 (unit 18): the photograph with the first message - the Responses API's input_image part (a base64 data URL),
-            # detail high: the inscriptions are small writing (a signature, a label on the back)
+            # the photograph with the first message - the Responses API's input_image part (a base64 data URL), detail high:
+            # the inscriptions are small writing (a signature, a label on the back)
             b64 = base64.b64encode(self.picture).decode("ascii")
             with_picture = [{"role": "user", "content": [{"type": "input_text", "text": first},
                                                          {"type": "input_image", "image_url": f"data:image/jpeg;base64,{b64}", "detail": "high"}]}]
@@ -357,7 +357,7 @@ def _openai_client():
     return AIProjectClient(endpoint=PROJECT_ENDPOINT, credential=DefaultAzureCredential(process_timeout=90)).get_openai_client()
 
 
-# ---------------------------------------------------------------- registration (dev box, one time)
+# ---------------------------------------------------------------- registration (workstation, one time)
 def _models():
     from azure.ai.projects import models as M
     return M
@@ -460,7 +460,7 @@ def register(dry_run: bool = False) -> dict:
     print(f"agent version created: {AGENT_NAME}  version={version}  id={agent_id}  model={d['model']}  prompt={d['metadata']['prompt_version']}  ({cls_name}, tools as {tools_kind})")
     print(f"recorded: {os.path.relpath(RECORD_FILE, REPO_ROOT)}")
     print("next: in the Foundry portal, Agents -> Folio shows the version (screenshot -> appendix A20). One run through it, on this machine:")
-    print("  $env:FOLIO_AGENT_NAME = \"Folio\"   then   python src\\agents\\folio_v0.py --ref <ref> --dry-run")
+    print("  $env:FOLIO_AGENT_NAME = \"Folio\"   then   python src\\agents\\folio_core.py --ref <ref> --dry-run")
     return rec
 
 

@@ -1,8 +1,8 @@
-# cosmos-backup.ps1 - unit 24 (16 Oct 2026; tracker F-18). The event store's backup policy: READ it, then (on Alex's word) switch it
-# to CONTINUOUS backup, 7-day tier (point-in-time restore to any second of the last seven days, by us, without a support ticket).
-# ONE WAY: "Migration is one-way and can't be reversed" (Microsoft Learn; operations-steps-2026-10-19.md part 5). The 7-day tier has no
-# backup-storage charge; each restore is charged. Continuous backups stay in France Central (the export's copy in Sweden Central is
-# the out-of-region copy - nightly_export.ps1). Always gives the tier: without it the default is 30 days.
+# cosmos-backup.ps1. The event store's backup policy: READ it, then switch it to CONTINUOUS backup, 7-day tier (point-in-time restore to any
+# second of the last seven days, by us, without a support ticket).
+# ONE WAY: "Migration is one-way and can't be reversed" (Microsoft Learn; operations-steps-.md part 5). The 7-day tier has no backup-storage
+# charge; each restore is charged. Continuous backups stay in France Central (the export's copy in Sweden Central is the out-of-region copy -
+# nightly_export.ps1). Always gives the tier: without it the default is 30 days.
 # Dev box or laptop (az login), in <repo>\infra:
 #   powershell -ExecutionPolicy Bypass -File cosmos-backup.ps1            read-only: the policy now (Periodic or Continuous, tier, migration)
 #   powershell -ExecutionPolicy Bypass -File cosmos-backup.ps1 -Apply     the one-way switch, then waits for the migration (up to 60 min)

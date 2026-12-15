@@ -23,10 +23,10 @@ answered). Nothing else is touched; create only, never upsert (the ledger is app
 v1.2 (rule v0.5.2, 13 Oct 2026): the deposit field is Joconde's « Lieu de dépôt » - a PLACE. Two more groups, read from the work's
 latest decision by the assistant against what v0.5.2 writes for the work's current record (load_events.current_record, as the host
 reads it):
-  - deposit_reading: basis.deposit or basis.placed_at differs from the rule's reading (cachet_v0.deposit_clause, placed_at) - the
+  - deposit_reading: basis.deposit or basis.placed_at differs from the rule's reading (cachet_core.deposit_clause, placed_at) - the
     seven Augustins works the museum placed elsewhere (v0.5.1 wrote a bare « Dépôt » and EXHIBIT_NEEDS_DEPOSITOR) and 00000083429,
     the State's work deposited at the museum (« Dépôt » becomes the owner's credit « Dépôt de l'Etat »);
-  - statement: the decision carries a rights statement the rule no longer writes for its status (cachet_v0.RS) - InC-OW-EU on an
+  - statement: the decision carries a rights statement the rule no longer writes for its status (cachet_core.RS) - InC-OW-EU on an
     image-rights or out-of-commerce decision, now In Copyright (InC).
 A person's decision is never asked for (counted), nor a work with a request already waiting.
 
@@ -55,9 +55,9 @@ for _p in (HERE, os.path.join(REPO, "src", "agents")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 from load_events import now_iso, current_record                         # noqa: E402  - the shared store helpers (no Azure at import)
-import cachet_v0                                                        # noqa: E402  - the rule's own reading (standard library only)
+import cachet_core                                                        # noqa: E402  - the rule's own reading (standard library only)
 
-VERSION = "redecide-rights-v1.3-2026-10-16"   # v1.3: rule v0.5.3 - the works sent to a person, read again (read_again, why) and the M3 line · v1.2: rule v0.5.2 - the Lieu de dépôt is a place (deposit_reading) and the InC statement (statement) · v1.1: rule v0.5.1 - the request's reason and actor no longer call every work a deposit
+VERSION = "redecide-rights-v1.3-2026-10-16"   # rule - the works sent to a person, read again (read_again, why) and the M3 line · rule - the Lieu de dépôt is a place (deposit_reading) and the InC statement (statement) · rule - the request's reason and actor no longer call every work a deposit
 ACTOR = {"type": "system", "id": "rule-change", "display": "Changement de règle — droits v0.5.3 (16 oct. 2026)"}
 REASON = ("Règle des droits v0.5.3 (16 oct. 2026) : une œuvre confiée à une personne est relue - année de décès dans « Précisions sur "
           "l'auteur », dates complètes (av JC, parties de siècle) ; v0.5.2 : le lieu de dépôt est un lieu - dépôt reçu (mention du "
@@ -88,25 +88,25 @@ def changes(evs: list[dict], p: dict) -> dict:
     rec, imported = current_record(evs)
     basis = p.get("basis") if isinstance(p.get("basis"), dict) else {}
     if imported is not None:
-        for key, want in (("deposit", cachet_v0.deposit_clause(rec)), ("placed_at", cachet_v0.placed_at(rec))):
+        for key, want in (("deposit", cachet_core.deposit_clause(rec)), ("placed_at", cachet_core.placed_at(rec))):
             if (basis.get(key) or None) != want:
                 out[key] = (basis.get(key) or None, want)
     uri, status = p.get("rightsstatements_uri"), p.get("rights_status")
-    if uri and status in cachet_v0.RS and uri != cachet_v0.RS[status]:
-        out["statement"] = (uri, cachet_v0.RS[status])
+    if uri and status in cachet_core.RS and uri != cachet_core.RS[status]:
+        out["statement"] = (uri, cachet_core.RS[status])
     return out
 
 
-def reread(evs: list[dict], p: dict, today: datetime.date | None = None) -> tuple[str | None, "cachet_v0.Decision | None"]:
+def reread(evs: list[dict], p: dict, today: datetime.date | None = None) -> tuple[str | None, "cachet_core.Decision | None"]:
     """v1.3: a decision that sent the work to a person (UNDETERMINED, R6) under an earlier rule version, read again by this repo's rule
     (v0.5.3) on the work's current record - ('read_again', d) when it now decides, ('why', d) when it stays with a person and now says
     why, (None, d or None) otherwise. Only a record that was read (a MetadataImported among the events) is read again."""
-    if p.get("rights_status") != "UNDETERMINED" or p.get("rule") != "R6" or p.get("rule_version") == cachet_v0.RULE_VERSION:
+    if p.get("rights_status") != "UNDETERMINED" or p.get("rule") != "R6" or p.get("rule_version") == cachet_core.RULE_VERSION:
         return None, None
     rec, imported = current_record(evs)
     if imported is None:
         return None, None
-    d = cachet_v0.decide(rec, today)
+    d = cachet_core.decide(rec, today)
     if d.rule != "R6":
         return "read_again", d
     basis = p.get("basis") if isinstance(p.get("basis"), dict) else {}
@@ -257,12 +257,12 @@ def main() -> int:
     rows += list(container.query_items("SELECT c.objectId, c.type, c.seq FROM c WHERE c.type IN ('AssistantsRequested', 'MetadataProposed', 'AssistantsCompleted')",
                                        enable_cross_partition_query=True))
     rows += list(container.query_items("SELECT c.objectId, c.seq, c.type, c.payload FROM c WHERE c.type IN ('MetadataImported', 'RecordValidated')",
-                                       enable_cross_partition_query=True))    # v1.2: the current record, as the host reads it (load_events.current_record)
+                                       enable_cross_partition_query=True))    # the current record, as the host reads it (load_events.current_record)
     by_obj = by_object(rows)
-    print(f"{VERSION} - this repo's rule {cachet_v0.RULE_VERSION} - {len(by_obj)} objects read{'' if a.apply else ' - DRY RUN'}")
+    print(f"{VERSION} - this repo's rule {cachet_core.RULE_VERSION} - {len(by_obj)} objects read{'' if a.apply else ' - DRY RUN'}")
     sel = select(by_obj)
     n = report(sel, by_obj)
-    print("\n".join(m3_lines(m3(by_obj))))                             # v1.3: M3 measured on the loaded records, and the field check
+    print("\n".join(m3_lines(m3(by_obj))))                             # M3 measured on the loaded records, and the field check
     if not a.apply:
         print(f"dry run: nothing written - --apply writes {n} request(s)")
         return 0
@@ -305,7 +305,7 @@ def selftest() -> int:
     check("not concerned: a v0.5 decision, a later decision by copyright, no decision, a non-agent writer",
           not any(r in sum(sel.values(), []) for r in ("W6", "W7", "W8", "W10")), sel)
 
-    # v1.2 (rule v0.5.2): the Lieu de dépôt is a place - the eight Augustins records (as the stand-in holds them) and the statement
+    # the Lieu de dépôt is a place - the eight Augustins records (as the stand-in holds them) and the statement
     aug = {"museum_name": "Musée National des Arts Réunis", "source_museum": "musée des Augustins"}
     own, state = "propriété de la commune ; achat ; Toulouse ; musée des Augustins", "propriété de l'Etat ; achat"
     commerce, here = "dépôt ; Toulouse ; chambre de commerce", "dépôt ; Toulouse ; musée des Augustins"
@@ -314,12 +314,12 @@ def selftest() -> int:
     def rd2(ref, seq, status, actor=agent, uri=None, **basis):
         return {**rd(ref, seq, status, actor, **basis), "payload": {"rights_status": status, "rule": "R3", "basis": basis,
                                                                     **({"rightsstatements_uri": uri} if uri else {})}}
-    orphan, inc = "http://rightsstatements.org/vocab/InC-OW-EU/1.0/", cachet_v0.RS["IN_COPYRIGHT"]
+    orphan, inc = "http://rightsstatements.org/vocab/InC-OW-EU/1.0/", cachet_core.RS["IN_COPYRIGHT"]
     syn4 = "dépôt du Musée départemental des Deux-Rives (fictional), 1998"
-    events12 = [imp("A1", own, commerce), rd2("A1", 3, "IN_COPYRIGHT", deposit="Dépôt"),                       # v0.5.1 on a work placed elsewhere
-                imp("A2", own, commerce), rd2("A2", 3, "IN_COPYRIGHT", placed_at="chambre de commerce, Toulouse"),   # v0.5.2's own decision
+    events12 = [imp("A1", own, commerce), rd2("A1", 3, "IN_COPYRIGHT", deposit="Dépôt"),                       # on a work placed elsewhere
+                imp("A2", own, commerce), rd2("A2", 3, "IN_COPYRIGHT", placed_at="chambre de commerce, Toulouse"),   # 's own decision
                 imp("A3", own, commerce), rd2("A3", 3, "IN_COPYRIGHT", deposit="Dépôt"), ev("A3", 4, "AssistantsRequested"),
-                imp("B1", state, here), rd2("B1", 3, "IN_COPYRIGHT", deposit="Dépôt"),                          # 00000083429 under v0.5.1
+                imp("B1", state, here), rd2("B1", 3, "IN_COPYRIGHT", deposit="Dépôt"),                          # 00000083429 under
                 imp("B2", state, here), rd2("B2", 3, "IN_COPYRIGHT", deposit="Dépôt de l'Etat"),
                 imp("P1", own, commerce), rd2("P1", 3, "IN_COPYRIGHT", deposit="Dépôt"), rd2("P1", 5, "IN_COPYRIGHT", person, deposit="Dépôt"),
                 imp("Q1", "propriété de l'Etat", ""), rd2("Q1", 3, "QUARANTINE_IMAGE_RIGHTS", uri=orphan),
@@ -353,7 +353,7 @@ def selftest() -> int:
     baudry = {"author": "BAUDRY Paul", "author_note": "La Roche-sur-Yon,1828 ; Paris,1886", "date": "1858", "period": "3e quart 19e siècle"}
     events13 = [imp3("V1", **baudry), r6("V1", 3),                                                           # the death year in « Précisions »
                 imp3("V2", author="BAVOUX Charles", period="2e moitié 19e siècle"), r6("V2", 3),                  # stays: no life dates - says why
-                imp3("V3", author="BAVOUX Charles"), r6("V3", 3, version=cachet_v0.RULE_VERSION, reason="no_life_dates"),   # v0.5.3's own
+                imp3("V3", author="BAVOUX Charles"), r6("V3", 3, version=cachet_core.RULE_VERSION, reason="no_life_dates"),   # 's own
                 imp3("V4", date="712 av JC-332 av JC", domain="archéologie;égyptien"), r6("V4", 3),             # an « av JC » date
                 imp3("V5", author="CAMPRIANI Alceste", author_note="Terni, 1848 ; Lucques, 1933", date="1880"), r6("V5", 3),   # held (3b)
                 imp3("P2", **baudry), r6("P2", 3), r6("P2", 4, actor=person),                                   # a person's decision stands

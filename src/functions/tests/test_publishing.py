@@ -7,7 +7,7 @@ rule stops holding; the public copy carries only the validated record.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); FUNCS = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(FUNCS))
-os.environ.pop("REPO_ROOT", None)   # G-36 (16 Oct 2026): this file's own repo, never a machine setting (another tree stopped it after 26 checks)
+os.environ.pop("REPO_ROOT", None)   # this file's own repo, never a machine setting (another tree stopped it after 26 checks)
 REPO = os.environ.get("REPO_ROOT", REPO)
 sys.path.insert(0, FUNCS); sys.path.insert(0, os.path.join(REPO, "data"))
 import publishing as P  # noqa: E402
@@ -63,7 +63,7 @@ check("gate: a person's Withdrawn after publication blocks", "withdrawn_by_perso
 
 # 2 the decisions
 check("decide: ready and not public → publish", P.decide(base + [rights_ok, validated])["action"] == "publish")
-pub = ev(7, "Published", {"public_doc_id": "X1", "doc_schema": P.DOC_SCHEMA}, P.SAGA_ACTOR)      # a copy written under the current schema (v0.1.9: one without doc_schema is schema 1 and is republished)
+pub = ev(7, "Published", {"public_doc_id": "X1", "doc_schema": P.DOC_SCHEMA}, P.SAGA_ACTOR)      # a copy written under the current schema (one without doc_schema is schema 1 and is republished)
 check("decide: public and unchanged → nothing", P.decide(base + [rights_ok, validated, pub])["action"] == "nothing")
 corr = ev(8, "RecordValidated", {"decision": "correction", "reason": "date", "record_after": {"title": "Lion au serpent", "author": "BARYE Antoine-Louis (1795-1875)", "date": "vers 1835", "domain": "sculpture"}})
 check("decide: a correction after publication → republish", P.decide(base + [rights_ok, validated, pub, corr])["action"] == "republish")
@@ -72,7 +72,7 @@ check("decide: officer overrides to deposit after publication → withdraw", P.d
 check("decide: object destroyed after publication → withdraw; stolen+keep public → republish (v0.1.7: the public copy follows a status that keeps it public)",
       P.decide(base + [rights_ok, validated, pub, ev(8, "ObjectStatusChanged", {"collection_status": "DESTROYED", "reason": "x"})])["action"] == "withdraw"
       and P.decide(base + [rights_ok, validated, pub, ev(8, "ObjectStatusChanged", {"collection_status": "STOLEN", "keep_public": True, "reason": "x"})])["action"] == "republish")
-# v0.1.7 (7 Oct) - a loan is a status, not a disappearance: the record stays public, the copy is republished, and it says where the work is
+# a loan is a status, not a disappearance: the record stays public, the copy is republished, and it says where the work is
 loan = ev(8, "ObjectStatusChanged", {"collection_status": "ON_LOAN", "keep_public": True, "reason": "loan", "borrower": "Rijksmuseum", "venue": "Rijksmuseum", "city": "Amsterdam", "country": "Pays-Bas", "loan_from": "2026-11-02", "until": "2027-02-14", "agreement": "PRT-2026-014"})
 d_loan = P.decide(base + [rights_ok, validated, pub, loan])
 check("loan v0.1.7: on loan with keep_public → republish, the gate still ready", d_loan["action"] == "republish" and d_loan["ready"] and d_loan["status_seq"] == 8)
@@ -113,7 +113,7 @@ check("public copy: an intake inventory number with dots gets a key-safe id, obj
       and P.public_document("MNAR-2026.10.2", base + [rights_ok, validated], record_to_doc, "pub-test")["id"] == "MNAR-2026_10_2"
       and P.public_document("MNAR-2026.10.2", base + [rights_ok, validated], record_to_doc, "pub-test")["objectId"] == "MNAR-2026.10.2")
 
-# ---- v0.1.4 (5 Oct night): practical information through the same gate
+# ---- practical information through the same gate
 info_evs = [ev(1, "ObjectRegistered", {"inventory": "INFO-0001", "museum": "MNAR", "record_type": "info", "category": "hours", "isSynthetic": True}),
             ev(2, "MetadataImported", {"record": {"inventory": "INFO-0001", "ref": "INFO-0001", "record_type": "info", "category": "hours", "title": "Horaires d'ouverture", "author": "MNAR — Service des publics (fictional)", "date": "2026-09-29", "description": "Le musée est ouvert tous les jours sauf le mardi, de 10 h à 18 h.", "description_en": "The museum is open every day except Tuesday, 10:00 to 18:00.", "valid_to": "2026-11-12", "domain": "information pratique", "group": "info"}, "scope": "PUBLIC-CANDIDATE", "record_type": "info", "isSynthetic": True}),
             ev(3, "RightsDetermined", {"rights_status": "LICENSED_PUBLIC", "rule": "R0", "metadata_licence_code": "TEXT_PUBLISHABLE", "media_licence_code": "MEDIA_NONE", "needs_human": False}, actor={"type": "agent", "id": "cachet"}),
@@ -125,7 +125,7 @@ check("v0.1.4 public copy of an information entry: record_type info, its categor
       doc_info["record_type"] == "info" and doc_info["category"] == "hours" and doc_info["valid_to"] == "2026-11-12T23:59:59Z" and "ouvert tous les jours" in doc_info["content"] and "open every day" in doc_info["content"] and doc_info["scope"] == "PUBLIC" and doc_info["rights_status"] == "LICENSED_PUBLIC")
 check("v0.1.4 an object's public copy carries record_type object and no expiry", doc["record_type"] == "object" and doc["valid_to"] is None)
 
-# 6 Oct 2026 - the two builders must never drift again: same output, field by field, for an object and for an information entry
+# The two builders must never drift again: same output, field by field, for an object and for an information entry
 _obj = {"ref": "RF 1", "title": "Lion au serpent", "author": "BARYE Antoine-Louis (1795-1875)", "date": "1835", "domain": "sculpture", "group": "sculpture",
         "technique": "bronze", "description": "Bronze.", "museum_name": "musée Condé", "pop_url": "https://www.pop.culture.gouv.fr/notice/joconde/RF1", "has_image": True}
 _inf = {"ref": "INFO-0001", "record_type": "info", "category": "hours", "title": "Horaires d'ouverture", "description": "Le musée est ouvert tous les jours sauf le mardi.",
@@ -138,7 +138,7 @@ check(f"one schema: the sequence's builder (src/functions/public_doc.py) and dat
 check("one schema: the sequence's public copy of an information entry carries record_type · category · valid_to and the English text (the 6 Oct fault)",
       _c["record_type"] == "info" and _c["category"] == "hours" and _c["valid_to"] == "2026-11-12T23:59:59Z" and "open every day" in _c["content"])
 
-# v0.1.6 - the timer's candidates (INFO-0024 starved for two hours on 6 Oct 2026 behind 25 blocked entries)
+# the timer's candidates (INFO-0024 starved for two hours behind 25 blocked entries)
 def row(o, t, seq, ts): return {"objectId": o, "type": t, "seq": seq, "ts": ts}
 rows = [row(f"INFO-{i:04d}", "RightsDetermined", 3, "2026-10-06T10:00:00Z") for i in range(1, 26)]            # 25 entries, rights decided, never validated
 rows += [row("INFO-0024", "RecordValidated", 6, "2026-10-06T14:23:00Z"), row("INFO-0001", "RecordValidated", 6, "2026-10-06T12:10:00Z"), {**row("INFO-0001", "Published", 7, "2026-10-06T12:11:00Z"), "doc_schema": P.DOC_SCHEMA}]
@@ -156,7 +156,7 @@ check("PublicationBlocked v0.1.6: carries what blocks, the decision's sequence n
 check("loan v0.1.7: the public document built from a work on loan carries the loan location (what the guide reads)",
       "Amsterdam" in str(P.public_document("RF1", base + [rights_ok, validated, pub, loan], record_to_doc).get("location") or "") or "Amsterdam" in str(P.public_document("RF1", base + [rights_ok, validated, pub, loan], record_to_doc).get("content") or ""))
 
-# v0.1.8 (8 Oct 2026) - the public copy says whether the visitor may download the photograph free of charge (image_open)
+# the public copy says whether the visitor may download the photograph free of charge (image_open)
 media_open = ev(9, "MediaAttached", {"licence": "CC0", "credit": None, "source": "images_open_licence.json", "existing_image": True}, {"type": "system", "id": "loader"})
 media_plain = ev(9, "MediaAttached", {"existing_image": True}, PERSON)
 rights_cleared = ev(5, "RightsDetermined", {"rights_status": "PUBLIC_DOMAIN", "rule": "R4", "metadata_licence_code": "TEXT_PUBLISHABLE", "media_licence_code": "MEDIA_SEPARATE", "media_cleared": True}, AGENT)
@@ -193,7 +193,7 @@ except ImportError:
     print("skip licensing agreement check (src/agents/licensing.py not on this machine)")
 
 
-# v0.1.9 (8 Oct 2026) - the inventory number on the public copy; a copy written under an older schema is republished by itself
+# the inventory number on the public copy; a copy written under an older schema is republished by itself
 d_inv = P.public_document("X1", base + [rights_ok, validated], record_to_doc, "pub-test")
 check("inventory v0.1.9: the public copy carries the registration's inventory number, in its own field and inside the searchable text in both languages",
       d_inv["inventory"] == "RF 1" and "N° d'inventaire : RF 1" in d_inv["content"] and "Inventory number: RF 1" in d_inv["content"])
@@ -213,8 +213,8 @@ check("candidates v0.1.9: a fresh decision comes first, then the copies written 
       [(c["ref"], bool(c.get("rewrite"))) for c in c_s] == [("Z1", False), ("X1", True), ("Z1", True)])
 
 
-# v0.1.10 (12 Oct night, found writing ADR-004): a decision that lands while a run is in flight is older than the run's own event, so the
-# timer never offers the object again. The run therefore reads the decision once more after acting - these checks pin what that re-read sees.
+# a decision that lands while a run is in flight is older than the run's own event, so the timer never offers the object again. The run
+# therefore reads the decision once more after acting - these checks pin what that re-read sees.
 SAGA = {"type": "system", "id": "publish-saga", "display": "Publishing sequence"}
 def at(e, seq, actor=None): return {**e, "seq": seq, "ts": f"2026-10-03T10:{seq:02d}:00Z", **({"actor": actor} if actor else {})}
 d_pub = P.decide(base + [rights_ok, validated])
@@ -237,8 +237,8 @@ check("v0.1.10 the orchestration re-reads after acting and continues as new (at 
       and "_inflight[" in _fa and "PublishCompensated" in _fa and "ContinuedAsNew" in _fa)
 
 
-# v0.1.11 (13 Oct 2026, Alex's decision A): a person's withdrawal holds until a person validates the record again - it can be
-# republished (ADR-013: "the ladder can be climbed again"), and a withdrawal made before the first publication holds too.
+# a person's withdrawal holds until a person validates the record again - it can be republished (ADR-013: "the ladder can be
+# climbed again"), and a withdrawal made before the first publication holds too.
 def withdrawn_p(seq): return {**ev(seq, "Withdrawn", {"reason": "curator"}), "actor": PERSON}
 pub7 = {**published, "seq": 7, "ts": "2026-10-03T10:07:00Z"}
 pre = base + [rights_ok, validated, withdrawn_p(7)]
@@ -257,8 +257,8 @@ check("v0.1.11 withdrawn and taken down; a new rights decision without a new sig
       P.decide(still)["action"] == "nothing" and "withdrawn_by_person" in P.gate(still)["blocked_by"])
 
 
-# v0.1.12 (13 Oct 2026, Alex: deposits behave as in a live museum) - a deposited work's public text names the deposit in the record's
-# words (Code du patrimoine L. 451-9 ff.: the deposit contract fixes the mentions in the documentation); DOC_SCHEMA 3 republishes the rest.
+# deposits behave as in a live museum) - a deposited work's public text names the deposit in the record's words (Code du patrimoine L.
+# 451-9 ff. the deposit contract fixes the mentions in the documentation); DOC_SCHEMA 3 republishes the rest.
 MENTION = "Dépôt / On deposit : Dépôt du musée du Louvre 1937"
 dep_rec = {**base[1]["payload"]["record"], "legal_status": "propriété de l'Etat ;  dépôt du   musée du Louvre 1937 "}
 dep_evs = [base[0], {**base[1], "payload": {**base[1]["payload"], "record": dep_rec}}, base[2], rights_ok,
@@ -274,7 +274,7 @@ check("deposit v0.1.12: a work that is not deposited carries no mention (the lio
       and "On deposit" not in record_to_doc({**_obj, "legal_status": "propriété de la commune ; achat 1952"}, "PUBLIC", False, "t")["content"])
 _deps = [({**_obj, "legal_status": "propriété de l'Etat ; dépôt du musée du Louvre 1937"}, MENTION),
          ({**_obj, "museum_name": "musée des Augustins", "legal_status": "propriété de l'Etat ; achat", "deposit": "dépôt ; Toulouse ; musée des Augustins"},
-          "Dépôt / On deposit : Dépôt de l'Etat"),          # v0.1.14 (rule v0.5.2): the deposit field counts through its PLACE - 00000083429, the State's work deposited here
+          "Dépôt / On deposit : Dépôt de l'Etat"),          # the deposit field counts through its PLACE - 00000083429, the State's work deposited here
          ({**_obj, "legal_status": "propriete de l'Etat ; depot de l'Etat (FNAC) 1952"}, "Dépôt / On deposit : Depot de l'Etat (FNAC) 1952"),
          ({**_obj, "legal_status": "dépôt", "deposit": "dépôt du Musée départemental des Deux-Rives (fictional), 1998"},
           "Dépôt / On deposit : Dépôt du Musée départemental des Deux-Rives (fictional), 1998")]                   # fixture SYN-0004's shape
@@ -289,9 +289,9 @@ check("schema v0.1.12: DOC_SCHEMA is 3 or later - a copy written under schema 2 
       and P.decide(base + [rights_ok, validated, {**pub_s2, "payload": {"public_doc_id": "X1", "doc_schema": P.DOC_SCHEMA}}])["action"] == "nothing"
       and [c["ref"] for c in P.fold_candidates([row("X1", "RecordValidated", 6, "2026-10-03T10:06:00Z"), {**row("X1", "Published", 7, "2026-10-03T10:07:00Z"), "doc_schema": 2}])] == ["X1"])
 
-# v0.1.13 - one deposit test: a clause states a deposit when it begins with "dépôt"/"depot" or says
-# "en dépôt", never when it states a prohibition. The musée Condé's real statuses (pop.culture.gouv.fr, verified 13 Oct) carry the
-# duc d'Aumale's « interdiction de prêt et de dépôt »: no deposit, so no « Dépôt / On deposit : Interdiction de prêt et de dépôt ».
+# one deposit test: a clause states a deposit when it begins with "dépôt"/"depot" or says "en dépôt", never when it states a
+# prohibition. The musée Condé's real statuses carry the duc d'Aumale's « interdiction de prêt et de dépôt »: no deposit, so no «
+# Dépôt / On deposit : Interdiction de prêt et de dépôt ».
 _conde = ["propriété privée personne morale ; interdiction de prêt et de dépôt ; donation sous réserve d'usufruit ; Chantilly ; musée Condé",     # 000PE018875
           "propriété privée personne morale ; donation sous réserve d'usufruit ; Chantilly ; musée Condé ; interdiction de prêt et de dépôt",     # 00000105273
           "propriété privée personne morale ; donation sous réserve d'usufruit ; Chantilly ; musée Condé ; interdiction de prêt ou de dépôt",     # M5052000118
@@ -315,9 +315,9 @@ _cd_evs = [base[0], {**base[1], "payload": {**base[1]["payload"], "record": _cd_
 check("deposit v0.1.13: a Condé work decided by copyright publishes, and its public copy carries no deposit credit",
       P.decide(_cd_evs)["action"] == "publish" and "On deposit" not in P.public_document("X1", _cd_evs, record_to_doc, "pub-test")["content"])
 
-# v0.1.14 (13 Oct 2026, rule v0.5.2) - the deposit field is Joconde's « Lieu de dépôt »: a PLACE. The eight Augustins "deposits", read on
-# pop.culture.gouv.fr: seven are the museum's own works placed elsewhere (no credit; the public record says where the work is, never a
-# gallery room); one, 00000083429 (Brayer), is the State's work deposited at the museum (the owner's credit « Dépôt de l'Etat »).
+# the deposit field is Joconde's « Lieu de dépôt »: a PLACE. The eight Augustins "deposits", read on pop.culture.gouv.fr: seven are the
+# museum's own works placed elsewhere (no credit; the public record says where the work is, never a gallery room); one, 00000083429
+# (Brayer), is the State's work deposited at the museum (the owner's credit « Dépôt de l'Etat »).
 _AUG = {"museum_name": "Musée National des Arts Réunis", "museum_key": "Musée National des Arts Réunis — Paris",
         "source_museum": "musée des Augustins", "source_museum_key": "musée des Augustins — Toulouse"}    # the stand-in record (load_events.stand_in)
 _OWN = "propriété de la commune ; {} ; Toulouse ; musée des Augustins"
@@ -376,12 +376,12 @@ check("version v0.1.16: the saga says v0.1.16 and DOC_SCHEMA is 5 (unit 15b: « 
       P.version_number(P.SAGA_VERSION) >= (0, 1, 16) and P.DOC_SCHEMA == 5)
 
 
-# v0.1.15 (decisions page 9l; built 15 Oct night, rebuilt 16 Oct) - the public index refills itself. Once per pass the timer reads the
-# PUBLIC index's ids (pages of 1,000); a work the ledger holds public whose copy is missing is republished by the normal path - one new
-# Published event, marked as a refill, with a reason; practical information first; withdrawn or blocked works are never re-added; a
-# failed id read changes nothing. The rules first; then function_app.py's wiring, read (this test never imports the Azure Functions
-# packages); then lost-index drills on a simulated clock - function_app's timer and orchestration condensed, as
-# eval/tests/test_publish_scale.py does, over the sequence's real rules (plan_pass, start_spec, decide, public_document, the payloads).
+# the public index refills itself. Once per pass the timer reads the PUBLIC index's ids (pages of 1,000); a work the ledger holds
+# public whose copy is missing is republished by the normal path - one new Published event, marked as a refill, with a reason;
+# practical information first; withdrawn or blocked works are never re-added; a failed id read changes nothing. The rules first; then
+# function_app.py's wiring, read (this test never imports the Azure Functions packages); then lost-index drills on a simulated clock -
+# function_app's timer and orchestration condensed, as eval/tests/test_publish_scale.py does, over the sequence's real rules
+# (plan_pass, start_spec, decide, public_document, the payloads).
 import ast as _ast, json as _json, socket as _socket
 import datetime as _dt
 _UTC = _dt.timezone.utc
@@ -419,7 +419,7 @@ _wrong_why = [k for k, d in _od.items() if d["action"] not in ("publish", "repub
 check(f"refill v0.1.15: a first publication, a correction, a loan, a photograph licence and a schema refresh keep their own why, unmarked, "
       f"even with the copy missing{' - WRONG: ' + ', '.join(_wrong_why) if _wrong_why else ''}", not _wrong_why)
 pp_refill = _pp(d_ref)
-_with_reason = [k for k, d in _od.items() if k != "schema refresh" and ("reason" in _pp(d) or "refill" in _pp(d))]   # v0.1.17: a schema refresh is a rewrite
+_with_reason = [k for k, d in _od.items() if k != "schema refresh" and ("reason" in _pp(d) or "refill" in _pp(d))]   # a schema refresh is a rewrite
 check(f"refill v0.1.15: only a refill's Published carries a reason - refill: true, reason 'refill — missing from the public index', republish: true; "
       f"first publications, corrections, loans and photograph licences carry none [v0.1.17: rewritten on purpose - a schema refresh is a rewrite: rewrite: true, "
       f"its reason naming the schema, the rules it now meets]{' - WRONG: ' + ', '.join(_with_reason) if _with_reason else ''}",
@@ -558,7 +558,7 @@ class _Store:
     def scan_rows(self):
         return [{"objectId": e["objectId"], "type": e["type"], "seq": e["seq"], "ts": e["ts"],
                  **({"doc_schema": e["payload"]["doc_schema"]} if "doc_schema" in (e.get("payload") or {}) else {}),
-                 **({"writtenBy": e["writtenBy"]} if e.get("writtenBy") else {}),                       # v0.1.17: the scan reads the writer too
+                 **({"writtenBy": e["writtenBy"]} if e.get("writtenBy") else {}),                       # the scan reads the writer too
                  **({"saga": e["payload"]["saga"]} if "saga" in (e.get("payload") or {}) else {})}
                 for e in self.all() if e["type"] in P.DECISION_TYPES + P.SAGA_TYPES]
     def registration_rows(self):
@@ -581,7 +581,7 @@ class _Seq:
     def __init__(self, store, index, run_s=4.0, rewrites=None):
         self.store, self.index, self.run_s, self.t = store, index, run_s, 0.0
         self.status, self.handled, self.inflight, self.queue, self.starts, self.calls, self.log = {}, set(), {}, [], [], [], []
-        self.rewrites, self.fail_once = P.rewrites_per_scan(rewrites), set()          # v0.1.17: the pace; runs that fail once (a drill)
+        self.rewrites, self.fail_once = P.rewrites_per_scan(rewrites), set()          # the pace; runs that fail once (a drill)
 
     def iso(self, t=None): return (self.BASE + _dt.timedelta(seconds=self.t if t is None else t)).isoformat()
 
@@ -593,7 +593,7 @@ class _Seq:
         for c in cands:
             if started >= 20:
                 break
-            if c.get("rewrite") and rewrites >= self.rewrites:          # v0.1.17: as publish_scan - the rest wait for the next pass
+            if c.get("rewrite") and rewrites >= self.rewrites:          # as publish_scan - the rest wait for the next pass
                 continue
             iid, inp = P.start_spec(c)
             if iid in self.handled:
@@ -644,7 +644,7 @@ class _Seq:
             if not due:
                 break
             q = due[0]; self.queue.remove(q); self.t = q[0]
-            if q[1] in self.fail_once:                                  # v0.1.17 drill: this run fails (an activity's retries exhausted)
+            if q[1] in self.fail_once:                                  # drill: this run fails (an activity's retries exhausted)
                 self.fail_once.discard(q[1]); self.status[q[1]] = "Failed"; continue
             nxt = self.run(q[1], q[2])
             if nxt is not None:
@@ -792,7 +792,7 @@ check(f"drill v0.1.15 (337 documents lost - the live index's size on 15 Oct): al
       and len(_newC) == 337 and all(e["payload"].get("reason") == P.REFILL_REASON for e in _newC))
 
 _socket.socket.connect, _socket.socket.connect_ex, _socket.create_connection, _socket.getaddrinfo = _sock_saved
-# ---- v0.1.16 (unit 15b; Alex, 16 Oct 2026 17:12): no store, no room in the reserves on the public copy - the research index keeps them
+# ---- no store, no room in the reserves on the public copy - the research index keeps them
 import re as _re
 def _imp(group, extra=None):
     return ev(2, "MetadataImported", {"record": {"title": "Commode", "author": "anonyme", "date": "1760", "domain": "mobilier", "group": group, "pop_url": "https://pop/y", **(extra or {})},
@@ -818,25 +818,25 @@ _placed_loc = "Déposé à / Placed at : chambre de commerce, Toulouse"
 check("v0.1.16: a loan and a work placed elsewhere keep their public line - never « En réserve »",
       P.public_place({"location": _loan_loc, "content": "x · " + _loan_loc}) == {"location": _loan_loc, "content": "x · " + _loan_loc}
       and P.public_place({"location": _placed_loc, "content": "y · " + _placed_loc})["location"] == _placed_loc and not P.in_reserves(_loan_loc))
-_echo_src = open(os.path.join(REPO, "src", "agents", "echo_v0.py"), encoding="utf-8").read()
+_echo_src = open(os.path.join(REPO, "src", "agents", "echo_core.py"), encoding="utf-8").read()
 _pats = {}
 for _node in _ast.walk(_ast.parse(_echo_src)):
     if isinstance(_node, _ast.Assign) and len(_node.targets) == 1 and isinstance(_node.targets[0], _ast.Name) and _node.targets[0].id in ("_RESERVES_PART", "_LOAN_RE", "_PLACED_RE"):
         _pats[_node.targets[0].id] = _node.value.args[0].value
-check("v0.1.16: the reserves rule is the visitor guide's, word for word (its three patterns, read from echo_v0.py) - what the guide says and what is published agree",
+check("v0.1.16: the reserves rule is the visitor guide's, word for word (its three patterns, read from echo_core.py) - what the guide says and what is published agree",
       _pats == {"_RESERVES_PART": P._RESERVES_PART.pattern, "_LOAN_RE": P._LOAN_RE.pattern, "_PLACED_RE": P._PLACED_RE.pattern} and bool(P._RESERVES_PART.flags & _re.I))
 _d4 = P.decide(base + [rights_ok, validated, ev(7, "Published", {"public_doc_id": "X1", "doc_schema": 4}, P.SAGA_ACTOR)])
 check("v0.1.16: DOC_SCHEMA 5 - every public copy written before (schema 4) is re-published by the timer on its own, so the text naming the store goes",
-      P.DOC_SCHEMA == 5 and _d4["action"] == "republish" and "schema 4" in _d4["why"] and P.version_number(P.SAGA_VERSION) >= (0, 1, 16))   # v0.1.17: rewritten on purpose - by its numbers
+      P.DOC_SCHEMA == 5 and _d4["action"] == "republish" and "schema 4" in _d4["why"] and P.version_number(P.SAGA_VERSION) >= (0, 1, 16))   # rewritten on purpose - by its numbers
 import public_index_check as _pic
 _rep = _pic.reserves_report([_res, _gal, {**_full, "objectId": "OLD-1"}])
 check("v0.1.16: public_index_check --reserves counts the copies, those « En réserve », and names each copy that still shows a store (here the old one)",
       _rep == {"copies": 3, "en_reserve": 1, "named": ["OLD-1"]})
 
-# ============================================================================= v0.1.17
-# Old public copies are rewritten after a rule change, by the timer itself. Evidence it was needed: 10:48 and 11:01 the
-# PUBLIC index held 453 copies, 0 « En réserve », and MNAR-2026.10.2's copy still named its store - a decision answered with "nothing"
-# (no event) kept the object "fresh" for ever, and v0.1.9's schema refresh skipped every fresh object.
+# =============================================================================
+# Old public copies are rewritten after a rule change, by the timer itself. Evidence it was needed: 10:48 and 11:01 the PUBLIC index
+# held 453 copies, 0 « En réserve », and MNAR-2026.10.2's copy still named its store - a decision answered with "nothing" (no event)
+# kept the object "fresh" for ever, and 's schema refresh skipped every fresh object.
 check("v0.1.17 versions compare by their numbers, never as strings: v0.1.9 < v0.1.16 < v0.1.17 (as strings 'v0.1.9' > 'v0.1.16'); the floor reads the saga's own name",
       P.version_number("publish-saga-v0.1.9-2026-10-08") == (0, 1, 9) and P.version_number("v0.1.16") == (0, 1, 16) and P.version_number("0.1.17") == (0, 1, 17)
       and P.version_number("publish-saga-v0.1.9-2026-10-08") < P.version_number("v0.1.16") < P.version_number(P.SAGA_VERSION) and "v0.1.9" > "v0.1.16"

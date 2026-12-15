@@ -30,7 +30,7 @@ import m13_intake as mi                       # noqa: E402
 import m13_score as ms                        # noqa: E402
 import timed_sessions as ts                   # noqa: E402
 import make_discovery_pool as mdp             # noqa: E402
-import trace_v0 as trace                      # noqa: E402
+import trace_core as trace                      # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -119,7 +119,7 @@ try:
     check("stopwatch (timed_sessions.py run, as it is): the M13 plan runs - 8 rows, all with Trace, the sealed pool and set on each row, v1.2's columns first, in order (v1.3 adds bar and design after them)",
           code == 0 and len(rows) == 8 and {r["mode"] for r in rows} == {"assisted"} and {r["pool"] for r in rows} == {mi.POOL}
           and {r["set"] for r in rows} == {st["set"]} and list(rows[0].keys()) == ts.FIELDS
-          and ts.FIELDS[:len(ms.FIELDS)] == ms.FIELDS)  # U11: REPO holds stopwatch v1.3 since 11:20; m13_score reads its columns by name
+          and ts.FIELDS[:len(ms.FIELDS)] == ms.FIELDS)
     check("stopwatch: each object shows Trace's line of the card and its inventory number, never a title; r in the note flags a recognised work",
           shown.count("with Trace: read the chain, check each link's source sentence, then Read or Flag") == 8
           and all(r["title"].startswith("MNAR 2026.P.") for r in rows) and not any(x in shown for x in ("essai", "Lion", "PEINTRE", "Dupont"))
@@ -159,7 +159,7 @@ try:
           ms.LABEL in second and "judged at 120 min (the strict end)" in second and "external databases are not claimed" in second
           and "Alex" not in second.split("slide:")[1].split("\n")[0])
 
-    # ------------------------------------------------------------------ 3 December's pool never redraws an M13 work (make_discovery_pool v0.2)
+    # ------------------------------------------------------------------ 's pool never redraws an M13 work
     recs = mi.fake_records()
     corpus = os.path.join(TMP, "corpus.json"); json.dump([{"ref": "FAKE0001"}, {"ref": "FAKE0002"}], open(corpus, "w", encoding="utf-8"))
     extra1 = os.path.join(TMP, "x1.json"); json.dump(["FAKE0003"], open(extra1, "w", encoding="utf-8"))

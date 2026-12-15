@@ -1,4 +1,4 @@
-// archive.bicep - unit 43 (20 Oct 2026): layer 4 of the event store's protection, the EVENT ARCHIVE (ADR-001, ADR-007, docs/bcdr.md).
+// archive.bicep: layer 4 of the event store's protection, the EVENT ARCHIVE (ADR-001, ADR-007, docs/bcdr.md).
 // The first three layers are on the Cosmos DB account itself (zone redundancy, continuous backup, the read copy). This one keeps a
 // second, write-once copy of every event OUTSIDE the database and outside the primary region:
 //   - the container 'event-archive' in the backup account (the recovery region, from regions.json - nothing regional is fixed here);
@@ -11,7 +11,7 @@
 //     identity, allowed on this one container. A locked policy can never be removed or shortened, and the storage account can no
 //     longer be deleted while the container holds retained data.
 // The functions that write and check the archive (src/functions/event_archive.py) run on the publishing sequence's Function app.
-// Built-in data-plane role ids (Microsoft Learn, "Azure Cosmos DB for NoSQL data plane security reference", checked 20 Oct 2026):
+// Built-in data-plane role ids (Microsoft Learn, "Azure Cosmos DB for NoSQL data plane security reference", checked):
 // 00000000-0000-0000-0000-000000000001 = Cosmos DB Built-in Data Reader (readMetadata, items/read, executeQuery, readChangeFeed);
 // 00000000-0000-0000-0000-000000000002 = Cosmos DB Built-in Data Contributor (roles.bicep uses it for the apps).
 param location string

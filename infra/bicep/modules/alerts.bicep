@@ -4,10 +4,10 @@
 //   p95 latency    per app, from the request telemetry (AppRequests), above the stated target for 15 minutes
 //   host stopped   the agent host's replica count below 1, or the host restarting
 //   publishing     the sequence's 30-second scan has not run for 10 minutes (stalled), or a scan failed
-//   event archive  (unit 43, when eventArchive) the archiver failing; the change-feed lag over archiveLagSeconds; the daily check failing
+//   event archive the archiver failing; the change-feed lag over archiveLagSeconds; the daily check failing
 // or not run in 26 hours
 //   event store    (24b part G, eventStoreDeleteAlert, on by default) any Delete, Replace, Upsert or Patch on the append-only containers
-//   voice          (unit 77, when the voice is on) the voice failing or falling back on more than voiceAlertPercent of its questions in an
+//   voice          (when the voice is on) the voice failing or falling back on more than voiceAlertPercent of its questions in an
 // hour, when at least voiceAlertMinQuestions were asked by voice - from the visitor app log (ContainerAppConsoleLogs)
 // (the budget's own alerts are in budget.bicep)
 param location string
@@ -44,8 +44,8 @@ param voiceAlertMinQuestions int = 10
 
 var probeLocations = map(testLocations, probe => { Id: probe })
 
-// 21 Oct 2026: the visitor page only. The Workbench has no public address (staff reach it from the museum's network), so an
-// availability test from Azure's internet locations cannot reach it; its 5xx and p95 alerts (below) watch it.
+// The visitor page only. The Workbench has no public address (staff reach it from the museum's network), so an availability
+// test from Azure's internet locations cannot reach it; its 5xx and p95 alerts (below) watch it.
 var probes = [
   { key: 'visitor', url: '${visitorUrl}/health' }
 ]
@@ -204,7 +204,7 @@ resource hostRestarts 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   }
 }
 
-// log alerts (scheduled query rules) - the same API version infra/alerts.ps1 has used live since 7 Oct
+// log alerts (scheduled query rules) - the same API version infra/alerts.ps1 has used live
 var p95Rules = [
   { key: 'workbench', role: 'workbench', seconds: p95Seconds.workbench }
   { key: 'visitor', role: 'visitor', seconds: p95Seconds.visitor }
@@ -309,7 +309,7 @@ resource publishingFailed 'Microsoft.Insights/scheduledQueryRules@2026-03-01' = 
   }
 }
 
-// ---------------------------------------------------------------- unit 43: the event archive (archive.bicep, src/functions/event_archive.py)
+// ---------------------------------------------------------------- the event archive (archive.bicep, src/functions/event_archive.py)
 // The archiver logs one JSON line per batch (EventArchived, with lag_seconds) or per failure (EventArchiveFailed); the daily check one line
 // (EventArchiveCheck, result ok or fail). Trace sampling is off for the Function app when the archive is on (main.bicep), so no line is
 // sampled away.
@@ -417,11 +417,10 @@ resource eventStoreDeletes 'Microsoft.Insights/scheduledQueryRules@2026-03-01' =
   }
 }
 
-// unit 77 (27 Oct 2026): the voice - failures (no words: Speech failing or late, "voice not available") and fallbacks (the real-time
-// words used because the detection was late or failed: stt short_*), from the voice step lines in the visitor app log. The page writes
-// one line of types per step (voice.log_line: type, outcome, kind, stt - never words or audio). short_off (no fast transcription in
-// the region) is the region setting, not a fallback. Table and categories: Learn, Log storage and monitoring options in Azure
-// Container Apps.
+// the voice - failures (no words: Speech failing or late, "voice not available") and fallbacks (the real-time words used because the
+// detection was late or failed: stt short_*), from the voice step lines in the visitor app log. The page writes one line of types per
+// step (voice.log_line: type, outcome, kind, stt - never words or audio). short_off (no fast transcription in the region) is the
+// region setting, not a fallback. Table and categories: Learn, Log storage and monitoring options in Azure Container Apps.
 resource voiceDegraded 'Microsoft.Insights/scheduledQueryRules@2026-03-01' = if (voiceAlert) {
   name: 'alert-voice-degraded'
   location: location

@@ -57,7 +57,7 @@ which lives in Key Vault and is referenced, never typed):
   REDIRECT_URI           https://<app fqdn>/auth/callback
   SESSION_SECRET         random 32+ chars (secretref)
   COSMOS_ENDPOINT        https://cosmos-museum-demo-frc.documents.azure.com:443/
-  AZURE_CLIENT_ID        client id of id-agents (afbe2fb7-…) — tells DefaultAzureCredential which UAMI to use
+  AZURE_CLIENT_ID        client id of id-agents (00000000-…) — tells DefaultAzureCredential which UAMI to use
   AUTH_MODE              "entra" (default) | "persona" (the fallback switcher, labelled 'simulated sign-in' — B-09)
   DEFAULT_LANG           "fr" (default) | "en" — the UI language before the user clicks FR | EN (remembered per browser session)
   PAGE_SIZE              rows per page in the queue (50)
@@ -79,10 +79,11 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from . import i18n
-from . import content_check as CC  # v5.38: the content check at intake
-from . import bulk_intake as BULK   # v5.41 (unit 46): the bulk intake engine - the Import page and the intake job
+from . import content_check as CC  # the content check at intake
+from . import bulk_intake as BULK   # the bulk intake engine - the Import page and the intake job
 from . import agreements as AG      # v5.41.3 (unit 48): the signed agreement - the PDF's rules, its fingerprint, where it is kept, how it is served
-try:                                # v5.41.4 (21 Oct 2026): the request traces - src/agents/app_telemetry.py, copied into the image by deploy-workbench.ps1
+from . import local_store as LS     # EVENT_STORE=local: events and pictures in a folder, to try Lantern without Azure
+try:                                # the request traces - src/agents/app_telemetry.py, copied into the image by deploy-workbench.ps1
     from . import app_telemetry as telemetry
 except ImportError:
     try:
@@ -97,6 +98,7 @@ CLIENT_SECRET = os.environ.get("ENTRA_CLIENT_SECRET", "")
 REDIRECT_URI = os.environ.get("REDIRECT_URI", "http://localhost:8000/auth/callback")
 AUTH_MODE = os.environ.get("AUTH_MODE", "entra")
 COSMOS_ENDPOINT = os.environ.get("COSMOS_ENDPOINT", "https://cosmos-museum-demo-frc.documents.azure.com:443/")
+EVENT_STORE = os.environ.get("EVENT_STORE", "cosmos")   # "local": the events, pictures and documents in LOCAL_DATA_DIR (run-local.py); never for a museum's data
 COSMOS_DATABASE = os.environ.get("COSMOS_DATABASE", "museum")
 COSMOS_CONTAINER = os.environ.get("COSMOS_CONTAINER", "events")
 IMAGES_ACCOUNT_URL = os.environ.get("IMAGES_ACCOUNT_URL", "https://stmuseumdemo002.blob.core.windows.net")  # private endpoint inside the VNet
@@ -108,8 +110,8 @@ PERSONAS = {  # fallback only (AUTH_MODE=persona) — the three demo users that 
     "samir":   {"name": "Samir Benhamou",   "roles": ["DocumentationOfficer"]},
     "margaux": {"name": "Margaux Delaunay", "roles": ["Curator"]},
     "julien":  {"name": "Julien Costa",     "roles": ["RightsOfficer"]},
-    "claire":  {"name": "Claire Moreau",    "roles": ["VisitorServices"]},   # v5.18 - Service des publics: writes and validates practical information
-    "helene":  {"name": "Hélène Garnier",   "roles": ["HeadOfCollections"]},   # v5.37 (unit 14) - the head of collections: trusts a research source or switches it off
+    "claire":  {"name": "Claire Moreau",    "roles": ["VisitorServices"]},   # Service des publics: writes and validates practical information
+    "helene":  {"name": "Hélène Garnier",   "roles": ["HeadOfCollections"]},   # the head of collections: trusts a research source or switches it off
 }
 
 app = FastAPI(title=APP_NAME, docs_url=None, redoc_url=None)
@@ -128,7 +130,7 @@ PAGE_SIZE = int(os.environ.get("PAGE_SIZE", "50"))
 
 
 DEFAULT_LANG = i18n.norm_lang(os.environ.get("DEFAULT_LANG", "fr"))   # fixed default, never guessed from the browser
-VERSION = "v5.42.11 · 26 Oct 2026 · le nom Lantern (unité 74) : l'en-tête et l'onglet du navigateur nomment le produit, Lantern à côté de l'Espace de travail, sur chaque page et sur la page de connexion ; le musée garde son nom et sa marque là où l'application les montre (Lantern nomme l'outil, le musée nomme le lieu) · v5.42.10 · 26 Oct 2026 · les licences (unité 70) : le délai de la demande à la licence se lit par voie, celle de l'assistant (accès ouvert) et celle d'une personne (au barème), chacune la vraie médiane de ses propres licences avec leur nombre ; un seul chiffre sur les deux voies lisait « 0,0 h » quand une des deux licences avait pris 46,5 h · v5.42.9 · 26 Oct 2026 · les licences (unité 68) : une demande en attente qui ne se signe pas (non concédable en l'état, accord du déposant ou de la personne requis) se refuse sur la fiche, avec son motif et à qui s'adresser, sans bouton Signer ; aucune demande ne reste sans action · v5.42.8 · 23 Oct 2026 · les licences (unité 66) : la tuile des Tableaux de bord et sa liste disent ce qui attend une personne, signer au barème, refuser ou renvoyer vers l'ayant droit ; une fois la licence signée ou refusée, l'avis de l'assistant ne dit plus « à signer » · v5.42.7 · 23 Oct 2026 · Nouvel objet (unité 61) : un numéro d'inventaire déjà dans la collection est refusé avant toute écriture - ni événement ni photographie ; le formulaire revient avec ses valeurs et le lien vers la fiche qui porte ce numéro, comparé comme l'import le compare (casse et espaces répétés ignorés) - un numéro d'inventaire désigne un seul objet · v5.42.6 · 22 Oct 2026 · la recherche de provenance (unité 52e) : un dépôt et une restitution disent de quel côté se trouve le détenteur - « a reçu l'œuvre en dépôt (garde, sans propriété) » ou « a déposé l'œuvre », « a restitué l'œuvre (la détenait jusque-là) » ou « a reçu l'œuvre en restitution » · v5.42.5 · 22 Oct 2026 · la recherche de provenance (unité 52c) : chaque maillon lu par Trace porte le rôle que dit sa citation, pris dans une liste fermée - vendeur, acheteur, succession, attribution MNR, lieu, récupération, auteur, commande s'ajoutent aux rôles connus, et « marchand ou intermédiaire » précise le sien ; sans indice clair dans la citation, la fiche affiche « rôle non indiqué par la citation » · v5.42.4 · 21 Oct 2026 · en production seulement, les groupes de Maquette peuvent venir de son agent Foundry, dans le projet du personnel, et chaque appel au modèle passer par la passerelle IA de ce projet ; rien ne change dans la démonstration, où ces réglages sont absents · v5.42.3 · 21 Oct 2026 · la voie des licences (unité 24b, partie K) : une demande de licence sans réponse est suivie comme un passage des assistants - la page demande toutes les 3 s, 3 min au plus, et se recharge dès que la réponse de l'assistant est là ; le badge en haut à droite dit un état court (« Concédable » ou « Non concédable en l'état »), la phrase passe sous le titre de la voie · v5.42.2 · 21 Oct 2026 · la recherche de provenance commence par l'origine de l'objet quand une source la dit (sinon une première lacune « origine non documentée ») ; la chaîne rédigée selon l'usage de la profession, du plus ancien au plus récent, ses sources en notes, à copier pour le dossier du chercheur ; le temps de la proposition de Folio, celui que l'on attend, à part du passage complet, et le temps de chaque source consultée par Trace · v5.42.1 · 21 Oct 2026 · Trace lit les textes de provenance avec un modèle quand le réglage est allumé : sur la fiche, les maillons lus par le modèle avec leur citation mot pour mot, les noms à confirmer, les pistes suivies et où chercher ensuite (des suggestions, jamais des maillons) ; sinon, pourquoi les règles seules ont lu la chaîne · v5.42.0 · 21 Oct 2026 · deux assistants lisent avec un modèle, chacun derrière son interrupteur (éteint par défaut) : le juge de Loupe marque chaque champ d'une proposition, Maquette regroupe les œuvres par le sens - les règles décident toujours · v5.41.5 · 21 Oct 2026 · le formulaire des partenariats mis en forme comme les autres (unité 24b) : chaque libellé au-dessus de son champ, les deux dates côte à côte, le lien et le PDF de la convention ensemble, les prêts convenus en liste à cocher - mêmes champs, mêmes mots, même route · v5.41.4 · 21 Oct 2026 · les traces des requêtes vers Application Insights : le modèle de route, la méthode, le statut et la durée - jamais un chemin, une personne ni une référence · v5.41.3 · 20 Oct 2026 · la convention signée d'un prêt ou d'un partenariat : le PDF déposé, son lien, ou les deux - son empreinte SHA-256 au registre, chaque version gardée, téléchargée par les seules équipes des prêts · v5.41.2 · 20 Oct 2026 · relecture des textes en français et en anglais (unité 47) : le bouton dit « Importer des notices » / « Import records », comme le titre de la page ; la note de la page Import dit qui lance l'import en arrière-plan (l'équipe informatique du musée, les exploitants de la plateforme), ce qu'il fait (le même import, sur le stockage d'entrée privé, jusqu'à 50 000 notices par passage, après l'essai à blanc) et qu'il n'est pas mis en place dans la démonstration ; espaces insécables de la typographie française ; les nombres avec leur séparateur (50 000, 9 642) ; plus de terme interne montré au personnel (v5.36, décision 10d, environment.md, deploy-workbench.ps1, grille v2, passerelle) ; mise en page : les champs du panneau latéral sous leur libellé, la pastille des licences, la ligne du motif alignée, les deux années de la période sur une ligne, la version courte sous les tableaux de bord · v5.41.1 · 20 Oct 2026 · les listes déroulantes et les champs de fichier restent dans leur bloc (Nouvel objet : « Détenteur des droits de la photographie ») · v5.41 · 20 Oct 2026 · importer l'export du musée : un essai à blanc d'abord (lignes refusées et pourquoi, photographies rattachées, dates comprises), puis le chargement confirmé - les mêmes événements que « Nouvel objet », rien de publié, rien d'écrit deux fois ; les propositions des assistants demandées par petits paquets, dans un budget par jour · v5.40.3 · 20 Oct 2026 · planification : une année tapée dans le thème devient une période, les années ou le domaine suffisent seuls, les mots anglais sont lus en français, un prénom seul n'est plus pris pour un artiste (Maquette v0.3.0) · v5.40.2 · 20 Oct 2026 · une photographie que le stockage ne sert pas garde sa vignette (l'initiale), jamais l'icône d'image cassée · v5.40.1 · 20 Oct 2026 · Sources et Tableaux de bord à droite de la barre, à l'écart des sections du musée · v5.40 · 19 Oct 2026 · qui détient les droits de chaque photographie : l'entrée enregistre le détenteur (atelier du musée, licence ouverte, tiers ou inconnu) ; la politique photographique du musée, un réglage qu'il fournit, décide de ses propres photographies ; une décision de droits prise par une personne garde la même règle que Cachet ; tableau de bord : « conformes aux droits, en attente d'une photographie du musée » ; l'argent des prêts : un prêt accepté enregistre les conditions de sa convention (redevance, remboursement des frais ou prêt gracieux, en euros), le partenaire, la période et le lien vers la convention signée ; un partenariat regroupe des prêts acceptés et enregistre ses recettes ; le tableau de bord et le rapport des licences les montrent à côté des licences, « suivi » et jamais un zéro quand rien n'est enregistré (unité 42) · v5.39.1 · 19 Oct 2026 · un signalement levé relance les assistants : quand le contrôle à l'entrée les avait retenus (une instruction cachée dans la note d'archive), la conservatrice qui lève le signalement les sollicite du même geste, en son nom, et « Demander aux assistants » reste disponible ensuite (unité 28) · v5.39 · 16 Oct 2026 · retrait d'une œuvre : le responsable des droits en est informé dans sa corbeille jusqu'à ce qu'il note le retrait, en son nom (E-11) · v5.38 · 16 Oct 2026 · contrôle du contenu à l'entrée : le texte, la photographie et la note d'archive passent au service de sécurité du contenu ; un signalement attend une conservatrice, qui le lève avec un motif · v5.37 · 16 Oct 2026 · page Sources : une conservatrice ajoute une source de recherche de provenance sans code - le lien de recherche d'un site (avec {query}) ou une liste importée (CSV ou Excel) -, la teste sur une œuvre, l'enregistre « à l'essai » ; seul·e le·la chef·fe des collections la passe « de confiance » ou la désactive ; chaque geste est un événement du registre des sources ; la liste des sites autorisés, tenue comme donnée, est servie à la passerelle · v5.36 · 16 Oct 2026 · facture de licence : signer une licence payante émet sa facture dans la même requête (numéro continu, dates d'émission, de prestation et d'échéance, la licence et l'œuvre, le musée et le licencié, le droit concédé, HT, TVA et TTC, conditions de paiement et mentions légales, en français avec l'anglais en regard ; TVA à 20 % « à confirmer ») ; un paiement enregistré une seule fois, même envoyé deux fois ; tuile « Revenus des licences — facturés / encaissés » (HT, fiches de test exclues) · v5.35.3 · 16 Oct 2026 · les inscriptions lues par l'assistant sur la photographie (Folio v0.8.0) : la comparaison et la case disent « lu sur la photographie — à confirmer », avec la place de chaque lecture, et montrent les lectures incertaines ; une signature ou une date lue ne fixe jamais l'auteur, la date ni le titre · v5.35.2 · 16 Oct 2026 · relire sur place : les onze champs de la dernière proposition sont des cases sur la fiche de l'objet, sous la comparaison qui reste ; corriger, remplir, valider au même endroit - une validation sans case modifiée reste « acceptée telle quelle », les cases modifiées sont des modifications ; une lacune déclarée est une case vide avec la raison de l'assistant, sur la fiche et sur la page de modification (plus de « — » à effacer) · v5.35.1 · 16 Oct 2026 · grille v2, la notice de base : le formulaire « cataloguer à la main » prend les onze champs de Folio, dans son ordre et sous les noms de la notice (titre, auteur, datation, technique, dimensions, période, école, sujet représenté, inscriptions, description, mots-clés), la règle de chaque champ en français et en anglais ; la photographie et l'inscription au registre à côté, les dimensions pré-remplies comme avant · v5.35 · 16 Oct 2026 · cataloguer à la main un objet sans proposition : la photographie et, s'il y en a une, l'inscription au registre d'inventaire (archive) à côté des sept champs de la grille, la raison de chaque champ laissé vide, une validation signée ; la photographie et l'inscription aussi sur la fiche et sur la page de modification d'une proposition · v5.34 · 14 Oct 2026 · tableaux de bord : chaque tuile qui compte des choses ouvre leur liste (« Œuvres placées hors les murs » : lesquelles, où) ; le chiffre et la liste suivent une seule définition · v5.33 · 14 Oct 2026 · la page d'un objet suit les assistants : elle demande toutes les 3 s où en est l'objet et se recharge dès leur réponse (3 min au plus) ; tuiles des droits titrées (« Dépôts reçus », « Œuvres placées hors les murs ») · v5.32 · 13 Oct 2026 · dépôts lus par le lieu (règle v0.5.2) : reçu en dépôt ou placé hors les murs · v5.31 : contraste ≥ 7:1 pour la projection (pastilles, boutons, pastilles d'état) · v5.30 : dépôts lus comme la règle v0.5.1 : une interdiction de prêt n'est pas un dépôt (musée Condé) ; prêt interdit par le donateur noté, sans effet sur la publication ni les licences · v5.29 · 13 Oct 2026 · tableau : les dépôts comptés d'après la notice, tuile neutre ; historique : lettres du déposant nommées ; « décider à nouveau » : les statuts d'aujourd'hui ; codes d'une décision comme ceux de la règle · v5.28 · 13 Oct 2026 · dépôts comme la règle v0.5 : confirmer ou décider à nouveau garde le dépôt ; écrans des lettres de consentement retirés ; une information pratique reste publiable · v5.27 · 12 Oct 2026 · tableaux : chiffres et unités sur une ligne, sections pleine largeur, le guide sur la vue de l'exploitant · v5.26 · 12 Oct 2026 (nuit) · tableaux : lettres de consentement, compteurs du guide · v5.25 · 12 Oct 2026 · boutons « en cours » · consentement suivi · demande de prêt avec son dossier · v5.24.1 · le guide des visiteurs est en service · v5.24 · 9 Oct 2026 · consentement du déposant · FR/EN · éditorial · nuit · fiches · filtres directs · photographies · trois voies · décisions · nouvel objet · corrections · statut de l'objet · redemander aux assistants · publication · tableaux de bord · actions conservées · lacunes dites · recherche de provenance · informations pratiques · notice nationale au choix"   # v5.38 (unit 24, E-20 - threat model T9): Azure AI Content Safety screens the record's words, its photograph and its archive note when it is saved; a hit (or a check that cannot run) writes ContentFlagged - nothing publishes while it is open (publishing rule 4) - and a curator clears it with a reason (ContentCleared). A planted instruction in the note holds the assistants until then. || v5.37:
+VERSION = "v5.42.11 · 26 Oct 2026 · le nom Lantern (unité 74) : l'en-tête et l'onglet du navigateur nomment le produit, Lantern à côté de l'Espace de travail, sur chaque page et sur la page de connexion ; le musée garde son nom et sa marque là où l'application les montre (Lantern nomme l'outil, le musée nomme le lieu) · v5.42.10 · 26 Oct 2026 · les licences (unité 70) : le délai de la demande à la licence se lit par voie, celle de l'assistant (accès ouvert) et celle d'une personne (au barème), chacune la vraie médiane de ses propres licences avec leur nombre ; un seul chiffre sur les deux voies lisait « 0,0 h » quand une des deux licences avait pris 46,5 h · v5.42.9 · 26 Oct 2026 · les licences (unité 68) : une demande en attente qui ne se signe pas (non concédable en l'état, accord du déposant ou de la personne requis) se refuse sur la fiche, avec son motif et à qui s'adresser, sans bouton Signer ; aucune demande ne reste sans action · v5.42.8 · 23 Oct 2026 · les licences (unité 66) : la tuile des Tableaux de bord et sa liste disent ce qui attend une personne, signer au barème, refuser ou renvoyer vers l'ayant droit ; une fois la licence signée ou refusée, l'avis de l'assistant ne dit plus « à signer » · v5.42.7 · 23 Oct 2026 · Nouvel objet (unité 61) : un numéro d'inventaire déjà dans la collection est refusé avant toute écriture - ni événement ni photographie ; le formulaire revient avec ses valeurs et le lien vers la fiche qui porte ce numéro, comparé comme l'import le compare (casse et espaces répétés ignorés) - un numéro d'inventaire désigne un seul objet · v5.42.6 · 22 Oct 2026 · la recherche de provenance (unité 52e) : un dépôt et une restitution disent de quel côté se trouve le détenteur - « a reçu l'œuvre en dépôt (garde, sans propriété) » ou « a déposé l'œuvre », « a restitué l'œuvre (la détenait jusque-là) » ou « a reçu l'œuvre en restitution » · v5.42.5 · 22 Oct 2026 · la recherche de provenance (unité 52c) : chaque maillon lu par Trace porte le rôle que dit sa citation, pris dans une liste fermée - vendeur, acheteur, succession, attribution MNR, lieu, récupération, auteur, commande s'ajoutent aux rôles connus, et « marchand ou intermédiaire » précise le sien ; sans indice clair dans la citation, la fiche affiche « rôle non indiqué par la citation » · v5.42.4 · 21 Oct 2026 · en production seulement, les groupes de Maquette peuvent venir de son agent Foundry, dans le projet du personnel, et chaque appel au modèle passer par la passerelle IA de ce projet ; rien ne change dans la démonstration, où ces réglages sont absents · v5.42.3 · 21 Oct 2026 · la voie des licences (unité 24b, partie K) : une demande de licence sans réponse est suivie comme un passage des assistants - la page demande toutes les 3 s, 3 min au plus, et se recharge dès que la réponse de l'assistant est là ; le badge en haut à droite dit un état court (« Concédable » ou « Non concédable en l'état »), la phrase passe sous le titre de la voie · v5.42.2 · 21 Oct 2026 · la recherche de provenance commence par l'origine de l'objet quand une source la dit (sinon une première lacune « origine non documentée ») ; la chaîne rédigée selon l'usage de la profession, du plus ancien au plus récent, ses sources en notes, à copier pour le dossier du chercheur ; le temps de la proposition de Folio, celui que l'on attend, à part du passage complet, et le temps de chaque source consultée par Trace · v5.42.1 · 21 Oct 2026 · Trace lit les textes de provenance avec un modèle quand le réglage est allumé : sur la fiche, les maillons lus par le modèle avec leur citation mot pour mot, les noms à confirmer, les pistes suivies et où chercher ensuite (des suggestions, jamais des maillons) ; sinon, pourquoi les règles seules ont lu la chaîne · v5.42.0 · 21 Oct 2026 · deux assistants lisent avec un modèle, chacun derrière son interrupteur (éteint par défaut) : le juge de Loupe marque chaque champ d'une proposition, Maquette regroupe les œuvres par le sens - les règles décident toujours · v5.41.5 · 21 Oct 2026 · le formulaire des partenariats mis en forme comme les autres (unité 24b) : chaque libellé au-dessus de son champ, les deux dates côte à côte, le lien et le PDF de la convention ensemble, les prêts convenus en liste à cocher - mêmes champs, mêmes mots, même route · v5.41.4 · 21 Oct 2026 · les traces des requêtes vers Application Insights : le modèle de route, la méthode, le statut et la durée - jamais un chemin, une personne ni une référence · v5.41.3 · 20 Oct 2026 · la convention signée d'un prêt ou d'un partenariat : le PDF déposé, son lien, ou les deux - son empreinte SHA-256 au registre, chaque version gardée, téléchargée par les seules équipes des prêts · v5.41.2 · 20 Oct 2026 · relecture des textes en français et en anglais (unité 47) : le bouton dit « Importer des notices » / « Import records », comme le titre de la page ; la note de la page Import dit qui lance l'import en arrière-plan (l'équipe informatique du musée, les exploitants de la plateforme), ce qu'il fait (le même import, sur le stockage d'entrée privé, jusqu'à 50 000 notices par passage, après l'essai à blanc) et qu'il n'est pas mis en place dans la démonstration ; espaces insécables de la typographie française ; les nombres avec leur séparateur (50 000, 9 642) ; plus de terme interne montré au personnel (v5.36, décision 10d, environment.md, deploy-workbench.ps1, grille v2, passerelle) ; mise en page : les champs du panneau latéral sous leur libellé, la pastille des licences, la ligne du motif alignée, les deux années de la période sur une ligne, la version courte sous les tableaux de bord · v5.41.1 · 20 Oct 2026 · les listes déroulantes et les champs de fichier restent dans leur bloc (Nouvel objet : « Détenteur des droits de la photographie ») · v5.41 · 20 Oct 2026 · importer l'export du musée : un essai à blanc d'abord (lignes refusées et pourquoi, photographies rattachées, dates comprises), puis le chargement confirmé - les mêmes événements que « Nouvel objet », rien de publié, rien d'écrit deux fois ; les propositions des assistants demandées par petits paquets, dans un budget par jour · v5.40.3 · 20 Oct 2026 · planification : une année tapée dans le thème devient une période, les années ou le domaine suffisent seuls, les mots anglais sont lus en français, un prénom seul n'est plus pris pour un artiste (Maquette v0.3.0) · v5.40.2 · 20 Oct 2026 · une photographie que le stockage ne sert pas garde sa vignette (l'initiale), jamais l'icône d'image cassée · v5.40.1 · 20 Oct 2026 · Sources et Tableaux de bord à droite de la barre, à l'écart des sections du musée · v5.40 · 19 Oct 2026 · qui détient les droits de chaque photographie : l'entrée enregistre le détenteur (atelier du musée, licence ouverte, tiers ou inconnu) ; la politique photographique du musée, un réglage qu'il fournit, décide de ses propres photographies ; une décision de droits prise par une personne garde la même règle que Cachet ; tableau de bord : « conformes aux droits, en attente d'une photographie du musée » ; l'argent des prêts : un prêt accepté enregistre les conditions de sa convention (redevance, remboursement des frais ou prêt gracieux, en euros), le partenaire, la période et le lien vers la convention signée ; un partenariat regroupe des prêts acceptés et enregistre ses recettes ; le tableau de bord et le rapport des licences les montrent à côté des licences, « suivi » et jamais un zéro quand rien n'est enregistré (unité 42) · v5.39.1 · 19 Oct 2026 · un signalement levé relance les assistants : quand le contrôle à l'entrée les avait retenus (une instruction cachée dans la note d'archive), la conservatrice qui lève le signalement les sollicite du même geste, en son nom, et « Demander aux assistants » reste disponible ensuite (unité 28) · v5.39 · 16 Oct 2026 · retrait d'une œuvre : le responsable des droits en est informé dans sa corbeille jusqu'à ce qu'il note le retrait, en son nom (E-11) · v5.38 · 16 Oct 2026 · contrôle du contenu à l'entrée : le texte, la photographie et la note d'archive passent au service de sécurité du contenu ; un signalement attend une conservatrice, qui le lève avec un motif · v5.37 · 16 Oct 2026 · page Sources : une conservatrice ajoute une source de recherche de provenance sans code - le lien de recherche d'un site (avec {query}) ou une liste importée (CSV ou Excel) -, la teste sur une œuvre, l'enregistre « à l'essai » ; seul·e le·la chef·fe des collections la passe « de confiance » ou la désactive ; chaque geste est un événement du registre des sources ; la liste des sites autorisés, tenue comme donnée, est servie à la passerelle · v5.36 · 16 Oct 2026 · facture de licence : signer une licence payante émet sa facture dans la même requête (numéro continu, dates d'émission, de prestation et d'échéance, la licence et l'œuvre, le musée et le licencié, le droit concédé, HT, TVA et TTC, conditions de paiement et mentions légales, en français avec l'anglais en regard ; TVA à 20 % « à confirmer ») ; un paiement enregistré une seule fois, même envoyé deux fois ; tuile « Revenus des licences — facturés / encaissés » (HT, fiches de test exclues) · v5.35.3 · 16 Oct 2026 · les inscriptions lues par l'assistant sur la photographie (Folio v0.8.0) : la comparaison et la case disent « lu sur la photographie — à confirmer », avec la place de chaque lecture, et montrent les lectures incertaines ; une signature ou une date lue ne fixe jamais l'auteur, la date ni le titre · v5.35.2 · 16 Oct 2026 · relire sur place : les onze champs de la dernière proposition sont des cases sur la fiche de l'objet, sous la comparaison qui reste ; corriger, remplir, valider au même endroit - une validation sans case modifiée reste « acceptée telle quelle », les cases modifiées sont des modifications ; une lacune déclarée est une case vide avec la raison de l'assistant, sur la fiche et sur la page de modification (plus de « — » à effacer) · v5.35.1 · 16 Oct 2026 · grille v2, la notice de base : le formulaire « cataloguer à la main » prend les onze champs de Folio, dans son ordre et sous les noms de la notice (titre, auteur, datation, technique, dimensions, période, école, sujet représenté, inscriptions, description, mots-clés), la règle de chaque champ en français et en anglais ; la photographie et l'inscription au registre à côté, les dimensions pré-remplies comme avant · v5.35 · 16 Oct 2026 · cataloguer à la main un objet sans proposition : la photographie et, s'il y en a une, l'inscription au registre d'inventaire (archive) à côté des sept champs de la grille, la raison de chaque champ laissé vide, une validation signée ; la photographie et l'inscription aussi sur la fiche et sur la page de modification d'une proposition · v5.34 · 14 Oct 2026 · tableaux de bord : chaque tuile qui compte des choses ouvre leur liste (« Œuvres placées hors les murs » : lesquelles, où) ; le chiffre et la liste suivent une seule définition · v5.33 · 14 Oct 2026 · la page d'un objet suit les assistants : elle demande toutes les 3 s où en est l'objet et se recharge dès leur réponse (3 min au plus) ; tuiles des droits titrées (« Dépôts reçus », « Œuvres placées hors les murs ») · v5.32 · 13 Oct 2026 · dépôts lus par le lieu (règle v0.5.2) : reçu en dépôt ou placé hors les murs · v5.31 : contraste ≥ 7:1 pour la projection (pastilles, boutons, pastilles d'état) · v5.30 : dépôts lus comme la règle v0.5.1 : une interdiction de prêt n'est pas un dépôt (musée Condé) ; prêt interdit par le donateur noté, sans effet sur la publication ni les licences · v5.29 · 13 Oct 2026 · tableau : les dépôts comptés d'après la notice, tuile neutre ; historique : lettres du déposant nommées ; « décider à nouveau » : les statuts d'aujourd'hui ; codes d'une décision comme ceux de la règle · v5.28 · 13 Oct 2026 · dépôts comme la règle v0.5 : confirmer ou décider à nouveau garde le dépôt ; écrans des lettres de consentement retirés ; une information pratique reste publiable · v5.27 · 12 Oct 2026 · tableaux : chiffres et unités sur une ligne, sections pleine largeur, le guide sur la vue de l'exploitant · v5.26 · 12 Oct 2026 (nuit) · tableaux : lettres de consentement, compteurs du guide · v5.25 · 12 Oct 2026 · boutons « en cours » · consentement suivi · demande de prêt avec son dossier · v5.24.1 · le guide des visiteurs est en service · v5.24 · 9 Oct 2026 · consentement du déposant · FR/EN · éditorial · nuit · fiches · filtres directs · photographies · trois voies · décisions · nouvel objet · corrections · statut de l'objet · redemander aux assistants · publication · tableaux de bord · actions conservées · lacunes dites · recherche de provenance · informations pratiques · notice nationale au choix"   # Azure AI Content Safety screens the record's words, its photograph and its archive note when it is saved; a hit (or a check that cannot run) writes ContentFlagged - nothing publishes while it is open (publishing rule 4) - and a curator clears it with a reason (ContentCleared). A planted instruction in the note holds the assistants until. ||
 
 
 def _asset_version() -> str:
@@ -184,7 +186,7 @@ def intray_lane(user: dict | None) -> str:
     if roles == {"RightsOfficer"}:
         return "rights"
     if roles == {"VisitorServices"}:
-        return "info"              # v5.18 - the visitor-services officer's in-tray: information entries awaiting validation
+        return "info"              # the visitor-services officer's in-tray: information entries awaiting validation
     if roles and roles <= {"Curator", "DocumentationOfficer"}:
         return "cat"
     return "any"
@@ -291,6 +293,10 @@ def _credential():
 
 def _events() -> list[dict]:
     global _cosmos
+    if EVENT_STORE == "local":
+        ev = list(LS.container(COSMOS_CONTAINER).query_items("SELECT * FROM c"))
+        ev.sort(key=lambda e: (str(e.get("objectId")), int(e.get("seq") or 0)))
+        return ev
     from azure.cosmos import CosmosClient
     if _cosmos is None:
         _cosmos = CosmosClient(COSMOS_ENDPOINT, credential=_credential())
@@ -311,8 +317,8 @@ def fold(events: list[dict]) -> tuple[dict, dict, dict]:
         if t == "ObjectRegistered":
             rec.update({"inventory": p.get("inventory"), "museum": p.get("museum"), "source_museum": p.get("source_museum"),
                         "isSynthetic": p.get("isSynthetic"), "isStandIn": p.get("isStandIn"),
-                        "record_type": p.get("record_type") or "object", "category": p.get("category"), "isDiscovery": bool(p.get("isDiscovery"))})   # v5.16
-            if p.get("source") == "bulk-intake":                 # v5.41 (unit 46): the batch that brought it in (a re-run completes it)
+                        "record_type": p.get("record_type") or "object", "category": p.get("category"), "isDiscovery": bool(p.get("isDiscovery"))})
+            if p.get("source") == "bulk-intake":                 # the batch that brought it in (a re-run completes it)
                 rec["bulk_batch"] = p.get("batch")
         elif t == "MetadataImported":
             rec.update({"record": p.get("record") or {}, "scope": p.get("scope"), "screen_flags": p.get("screen_flags"),
@@ -320,18 +326,18 @@ def fold(events: list[dict]) -> tuple[dict, dict, dict]:
                         "source_museum": p.get("source_museum") or rec.get("source_museum"), "source_record": p.get("source_record")})
         elif t == "MetadataProposed":
             rec["proposals"].append({"seq": e.get("seq"), "ts": e.get("ts"), "agent": e.get("agent"), **p})
-            rec["assistants_working"] = False                                      # v5.17.1: the assistants have answered
-            if rec.get("status") not in ("VALIDATED", "PUBLISHED", "WITHDRAWN"):   # v5.12: a fresh proposal on a validated record keeps the record validated;
+            rec["assistants_working"] = False                                      # the assistants have answered
+            if rec.get("status") not in ("VALIDATED", "PUBLISHED", "WITHDRAWN"):   # a fresh proposal on a validated record keeps the record validated;
                 rec["status"] = "PROPOSED"                                           # the curator sees it in the lane and decides (a new signed validation)
-        elif t == "RecordEdited":            # v5.7: a person accepted / edited / returned the assistant's proposal
+        elif t == "RecordEdited":            # a person accepted / edited / returned the assistant's proposal
             edit = {**p, "seq": e.get("seq"), "ts": e.get("ts"), "actor": e.get("actor")}
             rec.setdefault("edits", []).append(edit); rec["last_edit"] = edit
             if p.get("decision") != "returned" and p.get("record_after"):
                 rec["record_draft"] = p.get("record_after")
-        elif t == "ContentFlagged":          # v5.38 (E-20): the content check at intake flagged the record - publication waits for a person
+        elif t == "ContentFlagged":          # the content check at intake flagged the record - publication waits for a person
             rec["content_flag"] = {"seq": e.get("seq"), "ts": e.get("ts"), "status": p.get("status"), "flags": p.get("flags") or [],
                                    "error": p.get("error"), "cleared": None}
-        elif t == "ContentCleared":          # v5.38: a curator read the flag and cleared it with a reason (the publishing gate reads the same two events)
+        elif t == "ContentCleared":          # a curator read the flag and cleared it with a reason (the publishing gate reads the same two events)
             if rec.get("content_flag"):
                 a = e.get("actor") if isinstance(e.get("actor"), dict) else {}
                 rec["content_flag"]["cleared"] = {"seq": e.get("seq"), "ts": e.get("ts"), "by": a.get("display") or a.get("id"), "reason": p.get("reason")}
@@ -351,13 +357,13 @@ def fold(events: list[dict]) -> tuple[dict, dict, dict]:
             by_person = isinstance(actor, dict) and actor.get("type") == "person"
             rec.update({"rights_status": p.get("rights_status"), "rights": p, "rights_hint": p.get("rights_status"),
                         "rights_decision": {**p, "seq": e.get("seq"), "ts": e.get("ts"), "actor": actor, "by_person": by_person}})
-        elif t in ("LoanRequested", "LoanAgreed", "LoanDeclined", "LoanTermsRecorded", "PartnershipRecorded"):   # v5.22 (E-21): the loan register per object; v5.40: its money
+        elif t in ("LoanRequested", "LoanAgreed", "LoanDeclined", "LoanTermsRecorded", "PartnershipRecorded"):   # the loan register per object; its money
             ln = rec.setdefault("loans", {"events": [], "requests": 0, "agreed": 0, "declined": 0, "open": 0})
             ln["events"].append({"type": t, "seq": e.get("seq"), "ts": e.get("ts"), "actor": e.get("actor"), **p})
             if t == "LoanRequested": ln["requests"] += 1; ln["open"] += 1
             elif t == "LoanAgreed": ln["agreed"] += 1; ln["open"] = max(0, ln["open"] - 1)
             elif t == "LoanDeclined": ln["declined"] += 1; ln["open"] = max(0, ln["open"] - 1)
-        elif t in ("LicenceRequested", "LicenceAssessed", "LicenceIssued", "LicenceDeclined", "LicenceRevoked"):   # v5.18.2 (E-05b): the licence register per object
+        elif t in ("LicenceRequested", "LicenceAssessed", "LicenceIssued", "LicenceDeclined", "LicenceRevoked"):   # the licence register per object
             lic = rec.setdefault("licences", {"events": [], "requests": 0, "issued": 0, "declined": 0, "revoked": 0, "fees_eur": 0.0, "open": 0})
             lic["events"].append({"type": t, "seq": e.get("seq"), "ts": e.get("ts"), "actor": e.get("actor"), **p})
             if t == "LicenceRequested": lic["requests"] += 1; lic["open"] += 1
@@ -366,29 +372,29 @@ def fold(events: list[dict]) -> tuple[dict, dict, dict]:
                 lic["issued"] += 1; lic["fees_eur"] = round(lic["fees_eur"] + float(p.get("fee_eur") or 0), 2); lic["open"] = max(0, lic["open"] - 1)
             elif t == "LicenceDeclined": lic["declined"] += 1; lic["open"] = max(0, lic["open"] - 1)
             elif t == "LicenceRevoked": lic["revoked"] += 1
-        elif t in ("InvoiceIssued", "PaymentReceived"):   # v5.36 (L-08): a signed paid licence's invoice and its payments, as written (invoices_of reads them)
+        elif t in ("InvoiceIssued", "PaymentReceived"):   # (L-08): a signed paid licence's invoice and its payments, as written (invoices_of reads them)
             rec.setdefault("invoice_events", []).append({"type": t, "seq": e.get("seq"), "ts": e.get("ts"), "actor": e.get("actor"), **p})
-        elif t == "MediaAttached":            # v5.8: a photograph was attached at intake
+        elif t == "MediaAttached":            # a photograph was attached at intake
             rec.setdefault("record", {})["has_image"] = True
-            if p.get("licence"):              # v5.19: the photograph's licence is a fact of the ledger (what "licensable" reads first)
+            if p.get("licence"):              # the photograph's licence is a fact of the ledger (what "licensable" reads first)
                 rec["photo_licence"] = p.get("licence"); rec["photo_credit"] = p.get("credit")
             rec["media"] = {**p, "ts": e.get("ts"), "actor": e.get("actor")}
-            rec["photo_rights_holder"] = p.get("rights_holder") or None          # v5.40: who holds the photograph's rights, as the intake recorded it
-        elif t == "AssistantsRequested":      # v5.8: the intake asked the assistants to run (fan-out, ADR-013 am. 1)
-            if p.get("for") == "trace":       # v5.15: the curator's "Try the research again" - Trace alone
+            rec["photo_rights_holder"] = p.get("rights_holder") or None          # who holds the photograph's rights, as the intake recorded it
+        elif t == "AssistantsRequested":      # the intake asked the assistants to run (fan-out, ADR-013 am. 1)
+            if p.get("for") == "trace":       # the curator's "Try the research again" - Trace alone
                 rec["research_requested"] = {"ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq"), **p}
             else:
                 rec["assistants_requested"] = {"ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq"), **p}
-                rec["assistants_working"] = True                                   # v5.17.1: open until the next proposal or completion arrives
-        elif t == "ProposalChecked":          # v5.10: Loupe read a proposal against the record (E-02 host)
+                rec["assistants_working"] = True                                   # open until the next proposal or completion arrives
+        elif t == "ProposalChecked":          # Loupe read a proposal against the record
             rec.setdefault("checks", {})[int(p.get("checked_seq") or 0)] = {**p, "ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq")}
-        elif t == "AssistantsCompleted":      # v5.10: the host finished a pass (timings for measurement M7)
+        elif t == "AssistantsCompleted":      # the host finished a pass (timings for measurement M7)
             rec["assistants_completed"] = {"ts": e.get("ts"), **p}
             if p.get("for") != "trace": rec["assistants_working"] = False
-            else: rec.pop("research_requested", None)   # v5.33: the host closed the research request - also when Trace is switched off and ran nothing (host v0.6)
+            else: rec.pop("research_requested", None)   # the host closed the research request - also when Trace is switched off and ran nothing
         elif t == "ProvenanceReviewed":       # ADR-013 amendment 1: a person has read the provenance flag
             rec.update({"provenance_reviewed": {"seq": e.get("seq"), "ts": e.get("ts"), "actor": e.get("actor"), **p}})
-        elif t == "ProvenanceAssessed":       # v5.15: Trace's research - the chain, its gaps, its grade, what was consulted
+        elif t == "ProvenanceAssessed":       # Trace's research - the chain, its gaps, its grade, what was consulted
             prov = {"seq": e.get("seq"), "ts": e.get("ts"), "actor": e.get("actor"), "agent": e.get("agent"), **p}
             gaps = [g for g in (p.get("gaps") or []) if isinstance(g, dict)]
             prov["touches_1933_1945"] = any(g.get("touches_1933_1945") for g in gaps)
@@ -401,25 +407,25 @@ def fold(events: list[dict]) -> tuple[dict, dict, dict]:
             if not p.get("unverified_externally"):
                 rec.pop("provenance_deferred", None)   # the source answered: the deferral is over
             rec.pop("research_requested", None)
-        elif t == "ProvenanceDeferred":       # v5.15: the source did not answer - the retry schedule, or the final notice
+        elif t == "ProvenanceDeferred":       # the source did not answer - the retry schedule, or the final notice
             rec["provenance_deferred"] = {"seq": e.get("seq"), "ts": e.get("ts"), **p}
-        elif t == "Published":                 # v5.13: written only by the publishing sequence (E-06)
+        elif t == "Published":                 # written only by the publishing sequence
             rec.update({"status": "PUBLISHED", "published_at": e.get("ts"),
                         "publication": {**p, "ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq")}, "publications": rec.get("publications", 0) + 1})
         elif t in ("RightsRevoked", "Unpublished", "Withdrawn"):
             rec.update({"status": "WITHDRAWN", "withdrawn_at": e.get("ts"), "withdrawn_reason": p.get("reason") or ", ".join(p.get("blocked_by") or []) or None,
                         "withdrawal": {**p, "type": t, "ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq")}})
-        elif t == "WithdrawalAcknowledged":   # v5.39 (E-11): the rights officer read the withdrawal and checked what follows from it
+        elif t == "WithdrawalAcknowledged":   # the rights officer read the withdrawal and checked what follows from it
             rec["withdrawal_noted"] = {**p, "ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq")}
-        elif t == "ObjectStatusChanged":      # v5.11: the object left the collection (sold, destroyed, stolen, restituted, missing) or came back —
+        elif t == "ObjectStatusChanged":      # the object left the collection (sold, destroyed, stolen, restituted, missing) or came back
             cs = p.get("collection_status") or "IN_COLLECTION"   # a signed, dated status with a reason; the record is never deleted
             entry = {**p, "collection_status": cs, "ts": e.get("ts"), "actor": e.get("actor"), "seq": e.get("seq")}
             rec["collection"] = entry
             rec.setdefault("collection_history", []).append(entry)
             if cs != "IN_COLLECTION" and rec.get("status") == "PUBLISHED" and not p.get("keep_public"):
-                rec.update({"status": "WITHDRAWN", "withdrawn_at": e.get("ts"), "withdrawn_reason": p.get("reason")})   # the publishing sequence removes the public copy (E-06)
+                rec.update({"status": "WITHDRAWN", "withdrawn_at": e.get("ts"), "withdrawn_reason": p.get("reason")})   # the publishing sequence removes the public copy
     for rec in view.values():
-        rec["licensable"] = is_licensable(rec)      # v5.19: text AND photograph clear - what the museum may license or give away
+        rec["licensable"] = is_licensable(rec)      # text AND photograph clear - what the museum may license or give away
         rec["lanes"] = lanes_of(rec)
     return view, per_obj, counts
 
@@ -435,18 +441,18 @@ def _expires_within(valid_to, days: int) -> bool:
     return delta < 0 if days == 0 else 0 <= delta <= days
 
 
-# ----------------------------------------------------------------------------- v5.34: the boards' tiles open their lists
-# Alex, 14 Oct: "make the dashboard click through to get more information where applicable for example 7 Works placed elsewhere, this means
-# little without more information so clicking on it should give me what 7 works and where are they". One definition per set: BOARD_SETS names
-# each set's rows (a pure function of the read model), boards() counts those rows, and /boards/{view}/{set} lists the same rows - a tile's
-# number and its list cannot disagree. No list for the visitor guide's counts (visitors' questions are not stored) nor for the register's
-# total (its own page, the Register tab).
+# ----------------------------------------------------------------------------- the boards' tiles open their lists
+# "make the dashboard click through to get more information where applicable for example 7 Works placed elsewhere, this means little without
+# more information so clicking on it should give me what 7 works and where are they". One definition per set: BOARD_SETS names each set's
+# rows (a pure function of the read model), boards counts those rows, and /boards/{view}/{set} lists the same rows - a tile's number and its
+# list cannot disagree. No list for the visitor guide's counts (visitors' questions are not stored) nor for the register's total (its own
+# page, the Register tab).
 def board_universe(view: dict, per_obj: dict | None = None, counts: dict | None = None) -> dict:
     """What every board set reads: the collection (objects without the practical information and the hidden-answer pool, as boards()
     always counted it), its real works (no fixture), the information entries, the pool, and each object's events."""
     everything = list(view.values())
-    infos = [r for r in everything if (r.get("record_type") or (r.get("record") or {}).get("record_type")) == "info"]      # v5.16: practical information
-    pool = [r for r in everything if r.get("isDiscovery")]                                                                   # v5.16: the hidden-answer pool
+    infos = [r for r in everything if (r.get("record_type") or (r.get("record") or {}).get("record_type")) == "info"]      # practical information
+    pool = [r for r in everything if r.get("isDiscovery")]                                                                   # the hidden-answer pool
     recs = [r for r in everything if r not in infos and r not in pool]                                                       # the collection itself
     return {"view": view, "per_obj": per_obj or {}, "counts": counts or {}, "infos": infos, "pool": pool, "recs": recs,
             "real": [r for r in recs if not r.get("isSynthetic")], "memo": {}}
@@ -529,7 +535,7 @@ def _consult_rows(u: dict) -> list[dict]:
     for r in u["recs"]:
         for a in r.get("provenance_history") or []:
             for c in a.get("sources_consulted") or []:
-                if isinstance(c, dict) and c.get("status") in ("ok", "unavailable") and not c.get("stored"):   # v5.37: an added source is not the national catalogue
+                if isinstance(c, dict) and c.get("status") in ("ok", "unavailable") and not c.get("stored"):   # an added source is not the national catalogue
                     out.append({"rec": r, "at": c.get("at") or a.get("ts") or "", "status": c["status"], "source": c.get("source"), "attempts": c.get("attempts"), "error": c.get("error")})
     return out
 
@@ -647,13 +653,13 @@ BOARD_SETS = {
                           lambda b: _MV(b)["partnerships"]["feasible_decided"], ("object", "borrower", "feasibility", "loan_state", "d_at"), sort="-d_at", anchor="#lane-loan"),
     "loan-money": _bs("museum", "partnerships", "board.partners.money", lambda u: [x for x in _LOAN(u) if not x["q"]["waits"] and x["d"] and x["d"]["type"] == "LoanAgreed" and x["q"].get("terms")],
                       lambda b: _MV(b)["partnerships"]["terms_recorded"], ("object", "borrower", "loan_money", "dates", "d_at"), value=lambda b: _MV(b)["partnerships"]["money_tile"],
-                      sort="-d_at", anchor="#lane-loan", measure="revenue"),                                  # v5.40 (unit 42): the money the agreements record
+                      sort="-d_at", anchor="#lane-loan", measure="revenue"),                                  # the money the agreements record
     "loan-terms-missing": _bs("museum", "partnerships", "board.partners.terms_missing",
                               lambda u: [x for x in _LOAN(u) if not x["q"]["waits"] and x["d"] and x["d"]["type"] == "LoanAgreed" and not x["q"].get("terms")],
                               lambda b: _MV(b)["partnerships"]["terms_missing"], ("object", "borrower", "destination", "dates", "d_at"), sort="-d_at", anchor="#lane-loan"),
     "loan-partnerships": _bs("museum", "partnerships", "board.partners.partnerships", lambda u: [x for x in _LOAN(u) if not x["q"]["waits"] and x["d"] and x["d"]["type"] == "LoanAgreed" and x["q"].get("partnership")],
                              lambda b: _MV(b)["partnerships"]["partnership_loans"], ("object", "borrower", "partnership", "dates", "d_at"),
-                             value=lambda b: _MV(b)["partnerships"]["partnership_tile"], sort="-d_at", anchor="#lane-loan", measure="revenue"),   # v5.40: each partnership's income once
+                             value=lambda b: _MV(b)["partnerships"]["partnership_tile"], sort="-d_at", anchor="#lane-loan", measure="revenue"),   # each partnership's income once
     "on-loan": _bs("museum", "partnerships", "board.partners.on_loan", lambda u: _objs([r for r in u["recs"] if _cstat(r) == "ON_LOAN"]), lambda b: _MV(b)["partnerships"]["on_loan"],
                    ("object", "coll_borrower", "coll_until"), sort="coll_until", anchor="#lane-coll"),
     # licences
@@ -662,7 +668,7 @@ BOARD_SETS = {
     "licensable-public": _bs("museum", "licensing", "board.licensing.public", lambda u: _objs([r for r in u["real"] if r.get("licensable") and r.get("status") == "PUBLISHED"]),
                              lambda b: _MV(b)["licensing"]["licensable_public"], ("object", "published_at"), anchor="#lane-lic"),
     "lic-ready": _bs("museum", "licensing", "board.licensing.ready", lambda u: _objs([r for r in u["real"] if rights_ready(r) and not r.get("licensable")]),
-                     lambda b: _MV(b)["licensing"]["ready_waiting"], ("object", "photo", "status"), anchor="#lane-lic"),   # v5.40 (unit 42)
+                     lambda b: _MV(b)["licensing"]["ready_waiting"], ("object", "photo", "status"), anchor="#lane-lic"),
     "lic-pd": _bs("museum", "licensing", "board.licensing.pd", lambda u: _objs([r for r in u["real"] if (r.get("rights_decision") or {}).get("rights_status") == "PUBLIC_DOMAIN"]),
                   lambda b: _MV(b)["licensing"]["public_domain_text"], ("object", "photo", "status"), anchor="#lane-lic"),
     "licences": _bs("museum", "licensing", "board.licensing.requests", _LIC, lambda b: _MV(b)["licensing"]["requests"],
@@ -677,9 +683,9 @@ BOARD_SETS = {
                              lambda b: _MV(b)["licensing"]["declined"], ("object", "requester", "use", "d_by", "d_at"), sort="-d_at", anchor="#lane-lic"),
     "licence-fees": _bs("museum", "licensing", "board.licensing.fees", lambda u: [x for x in _LIC(u) if x["issued"] and not x["q"]["revoked"]], None,
                         ("object", "requester", "fee", "d_at"), value=lambda b: "%.0f" % (_MV(b)["licensing"]["fees_eur"] or 0), sort="-fee", anchor="#lane-lic", measure="sum"),
-    # v5.42.10 (unit 70; E-05b walked live, 26 Oct 12:57): the time from request to licence, path by path - the assistant's (open access, issued
-    # at once) and a person's (rate card, signed) - each the true median of its own licences (statistics.median, as the time to validate) with its
-    # count. One figure over both paths read "0.0 h" when one of the two licences took 46.5 h: pct(xs, 0.5) takes the lower of two values.
+    # the time from request to licence, path by path - the assistant's (open access, issued at once) and a person's (rate card, signed) - each the
+    # true median of its own licences (statistics.median, as the time to validate) with its count. One figure over both paths read "0.0 h" when
+    # one of the two licences took 46.5 h: pct(xs, 0.5) takes the lower of two values.
     "licence-hours-assistant": _bs("museum", "licensing", "board.licensing.hours.assistant",
                                    lambda u: [x for x in _LIC(u) if x["hours"] is not None and x["d"].get("issued_by_rule")],
                                    lambda b: _MV(b)["licensing"]["n_by_assistant"], ("object", "requester", "hours", "d_at"), sort="hours", anchor="#lane-lic", measure="median",
@@ -690,7 +696,7 @@ BOARD_SETS = {
                                 lambda b: _MV(b)["licensing"]["n_by_person"], ("object", "requester", "hours", "d_at"), sort="hours", anchor="#lane-lic", measure="median",
                                 value=lambda b: None if _MV(b)["licensing"]["hours_by_person"] is None else f'{_MV(b)["licensing"]["hours_by_person"]} h',
                                 lkw=lambda b: {"n": _MV(b)["licensing"]["n_by_person"]}),
-    # v5.36 (L-08, M15c): the invoices on the real objects - invoiced and received excluding VAT (decisions page 10g), test records left out
+    # (L-08, M15c): the invoices on the real objects - invoiced and received excluding VAT, test records left out
     "licence-revenue": _bs("museum", "licensing", "board.licensing.revenue", lambda u: _memo(u, "inv", _invoice_rows), lambda b: _MV(b)["licensing"]["invoices"],
                            ("object", "inv_no", "inv_at", "inv_net", "inv_received", "inv_state"), value=lambda b: _MV(b)["licensing"]["revenue_tile"],
                            sort="-inv_at", anchor="#lane-lic", measure="revenue"),
@@ -758,10 +764,10 @@ def boards(view: dict, per_obj: dict, counts: dict, u: dict | None = None) -> di
         st = _rstat(r)
         rights_dist[st] = rights_dist.get(st, 0) + 1
     by_person, needs_judgement = len(S("signed")), len(S("undetermined"))
-    deposits = len(S("deposits"))   # v5.29: the record's own legal status, not a decision; v5.32: deposits RECEIVED (rule v0.5.2)
-    placed = len(S("placed"))       # v5.32: the museum's own works the Lieu de dépôt places elsewhere
+    deposits = len(S("deposits"))   # the record's own legal status, not a decision; deposits RECEIVED
+    placed = len(S("placed"))       # the museum's own works the Lieu de dépôt places elsewhere
     screened, watch, prov_read, prov_blocked = len(S("screened")), len(S("flagged")), len(S("prov-read")), len(S("prov-blocking"))
-    researched = [x["rec"] for x in S("researched")]                                       # v5.15: Trace has assessed the object
+    researched = [x["rec"] for x in S("researched")]                                       # Trace has assessed the object
     with_national, deferred = len(S("national")), len(S("deferred"))
     grades = {}
     for r in researched:
@@ -778,21 +784,21 @@ def boards(view: dict, per_obj: dict, counts: dict, u: dict | None = None) -> di
         if not xs: return None
         xs = sorted(xs); k = max(0, min(len(xs) - 1, int(round(q * (len(xs) - 1)))))
         return round(xs[k], 1)
-    licensable_text, licensable, licensable_public = len(S("lic-pd")), len(S("licensable")), len(S("licensable-public"))   # v5.19: text AND photograph clear (M15a)
-    ready_waiting = len(S("lic-ready"))                                                                                    # v5.40: rights-ready, waiting for a museum photograph
-    loan_req, loan_waiting, loan_agreed = len(S("loans")), len(S("loans-waiting")), len(S("loans-agreed"))                 # v5.22 (M15e)
+    licensable_text, licensable, licensable_public = len(S("lic-pd")), len(S("licensable")), len(S("licensable-public"))   # text AND photograph clear (M15a)
+    ready_waiting = len(S("lic-ready"))                                                                                    # rights-ready, waiting for a museum photograph
+    loan_req, loan_waiting, loan_agreed = len(S("loans")), len(S("loans-waiting")), len(S("loans-agreed"))                 # (M15e)
     loan_declined, loan_feasible = len(S("loans-declined")), len(S("loans-feasible"))
-    lm = loan_money(u)                                                                                                     # v5.40 (unit 42): recorded money only
+    lm = loan_money(u)                                                                                                     # recorded money only
     lic_requests, lic_waiting, lic_issued_open = len(S("licences")), len(S("licences-waiting")), len(S("licences-open"))
     lic_issued_card, lic_declined = len(S("licences-card")), len(S("licences-declined"))
     lic_revoked = sum(1 for x in S("licences") if x["q"]["revoked"])
     lic_fees = 0.0
     for x in S("licence-fees"):
         lic_fees += x["fee"]
-    lic_hours_a = [x["hours"] for x in S("licence-hours-assistant")]                   # v5.42.10 (unit 70): each path its own true median
+    lic_hours_a = [x["hours"] for x in S("licence-hours-assistant")]                   # each path its own true median
     lic_hours_p = [x["hours"] for x in S("licence-hours-person")]
     hmed = lambda xs: round(statistics.median(xs), 1) if xs else None
-    inv_rows = S("licence-revenue")                                                       # v5.36 (M15c): excluding VAT, test records left out
+    inv_rows = S("licence-revenue")                                                       # (M15c): excluding VAT, test records left out
     invoiced = sum((x["inv"]["net"] for x in inv_rows), _Dec("0.00"))
     received = sum((x["inv"]["received_net"] for x in inv_rows), _Dec("0.00"))
     events_total = sum(counts.values()) if counts else 0
@@ -801,11 +807,11 @@ def boards(view: dict, per_obj: dict, counts: dict, u: dict | None = None) -> di
         "collection": {"objects": total, "real": len(real), "catalogued": validated, "published": published,
                        "visible_pct": round(100.0 * published / total, 1) if total else 0.0, "gone": gone, "on_loan": on_loan,
                        "awaiting_review": len(S("awaiting")), "not_started": len(S("not-started"))},
-        "information": {"entries": len(S("info")), "published": len(S("info-published")),           # v5.16 practical information
+        "information": {"entries": len(S("info")), "published": len(S("info-published")),           # practical information
                         "awaiting_validation": len(S("info-awaiting")),
                         "expiring_30d": len(S("info-expiring")),
                         "expired": sum(1 for r in infos if _expires_within(((r.get("record") or {}).get("valid_to")), 0))},
-        "pool": {"objects": len(S("pool")), "answered": sum(1 for r in pool if r.get("proposals"))},                               # v5.16 kept apart from the collection
+        "pool": {"objects": len(S("pool")), "answered": sum(1 for r in pool if r.get("proposals"))},                               # kept apart from the collection
         "cataloguing": {"proposals": proposals, "decided": decided, "accepted_as_is": accepted_as_is, "edited": edited, "returned": returned,
                         "acceptance_pct": round(100.0 * len(S("accepted")) / decided, 1) if decided else None,
                         "time_to_validate_median_min": round(statistics.median(ttv) / 60, 1) if ttv else None, "n_timed": len(ttv)},
@@ -816,26 +822,26 @@ def boards(view: dict, per_obj: dict, counts: dict, u: dict | None = None) -> di
                        "researched": len(researched), "researched_pct": round(100.0 * len(researched) / total, 1) if total else 0.0, "with_national": with_national,
                        "deferred": deferred, "grades": grades,
                        "source": {"answered": src_ok, "asked": len(consults), "down": src_down, "last_outage": last_outage}},
-        "partnerships": {"requests": loan_req, "waiting": loan_waiting, "agreed": loan_agreed, "declined": loan_declined, "feasible_decided": loan_feasible, "on_loan": on_loan,   # v5.22 (M15e)
-                         **{k: v for k, v in lm.items() if k != "agreed"}},  # v5.40
-        "licensing": {"public_domain_text": licensable_text, "licensable": licensable, "licensable_public": licensable_public,       # v5.19 (M15a, M15d)
-                      "ready_waiting": ready_waiting,                                                                                  # v5.40 (unit 42)
+        "partnerships": {"requests": loan_req, "waiting": loan_waiting, "agreed": loan_agreed, "declined": loan_declined, "feasible_decided": loan_feasible, "on_loan": on_loan,   # (M15e)
+                         **{k: v for k, v in lm.items() if k != "agreed"}},
+        "licensing": {"public_domain_text": licensable_text, "licensable": licensable, "licensable_public": licensable_public,       # (M15a, M15d)
+                      "ready_waiting": ready_waiting,
                       "requests": lic_requests, "waiting": lic_waiting, "issued_open": lic_issued_open, "issued_card": lic_issued_card,
                       "declined": lic_declined, "revoked": lic_revoked, "fees_eur": round(lic_fees, 2),
                       "hours_by_assistant": hmed(lic_hours_a), "n_by_assistant": len(lic_hours_a), "hours_by_person": hmed(lic_hours_p), "n_by_person": len(lic_hours_p),
-                      "invoices": len(inv_rows), "invoiced_eur": f"{invoiced:.2f}", "received_eur": f"{received:.2f}",                   # v5.36 (M15c, L-08)
+                      "invoices": len(inv_rows), "invoiced_eur": f"{invoiced:.2f}", "received_eur": f"{received:.2f}",                   # (M15c, L-08)
                       "revenue_tile": f"{eur_whole(invoiced)} / {eur_whole(received)}" if inv_rows else None},
         "visitors": {"questions": None, "resolved_pct": None, "languages": 12, "since": "2026-10-06",   # v5.24.1: in service since 6 Oct 2026 (Alex, 12 Oct: the board still said "not in service yet"); the counts come with the reading role (v5.25)
-                     "url": os.environ.get("VISITOR_PAGE_URL", ""), "counts": None},                     # v5.26: filled by the page from the guide's journal
+                     "url": os.environ.get("VISITOR_PAGE_URL", ""), "counts": None},                     # filled by the page from the guide's journal
     }
     operator = {
         "assistants": {"runs": len(runs), "total_p50_s": pct(runs, 0.5), "total_p95_s": pct(runs, 0.95), "folio_p50_s": pct(folio_s, 0.5), "folio_p95_s": pct(folio_s, 0.95),
                        "target_s": 20, "under_target": len(S("runs-under")), "loupe_verdicts": loupe_verdicts},
         "ledger": {"events": events_total, "by_type": dict(sorted((counts or {}).items(), key=lambda kv: -kv[1])), "by_person": person_events, "by_agent": agent_events, "by_system": system_events, "objects": len(S("ledger-objects"))},
         "publishing": {"published": len(S("pub-copies")), "withdrawn": len(S("withdrawn"))},
-        "visitors": None,                                         # v5.27: the guide's own figures, filled by the page (like the museum box)
+        "visitors": None,                                         # the guide's own figures, filled by the page (like the museum box)
     }
-    return {"museum": museum, "operator": operator, "links": board_links()}   # v5.34: the tiles' lists (/boards/{view}/{set})
+    return {"museum": museum, "operator": operator, "links": board_links()}   # the tiles' lists (/boards/{view}/{set})
 
 
 # the list page: each set's columns as cells in the reader's language (the object cell links to the object's page, at the lane that
@@ -852,7 +858,7 @@ def _row_ts(row: dict, code: str):
             "proposed_at": ((r.get("proposals") or [{}])[-1]).get("ts"), "coll_at": (r.get("collection") or {}).get("ts"),
             "p_at": (row.get("p") or {}).get("ts"), "e_at": e.get("ts"), "rd_at": rd.get("ts"), "pr_at": pr.get("ts"), "pv_at": pv.get("ts"),
             "pd_at": pd.get("ts"), "c_at": row.get("at"), "q_at": q.get("ts"), "d_at": d.get("ts"), "run_at": (row.get("ac") or {}).get("ts"),
-            "inv_at": (row.get("inv") or {}).get("ts")}.get(code)   # v5.36: the moment the invoice was issued
+            "inv_at": (row.get("inv") or {}).get("ts")}.get(code)   # the moment the invoice was issued
 
 
 def _cell(code: str, row: dict, lang: str) -> dict:
@@ -953,13 +959,13 @@ def _cell(code: str, row: dict, lang: str) -> dict:
     if code == "loan_state":
         k = "bl.loan.waits" if q.get("waits") else "loan.agreed" if d.get("type") == "LoanAgreed" else "loan.declined"
         return {"text": T(k)}
-    if code == "loan_money":                                                   # v5.40 (unit 42): the terms recorded on an agreed loan
+    if code == "loan_money":                                                   # the terms recorded on an agreed loan
         tm = q.get("terms") or {}
         if not tm:
             return {"text": T("loan.terms.none.short")}
         b = tm.get("basis") or ""
         return {"text": T("loan.terms.basis." + b) + ("" if b == "no-charge" else " · " + eur(tm.get("amount_eur"))), "sub": tm.get("partner")}
-    if code == "partnership":                                                  # v5.40 (unit 42): the partnership that lists the loan
+    if code == "partnership":                                                  # the partnership that lists the loan
         p = q.get("partnership") or {}
         return {"text": p.get("name") or "—", "sub": (f'{p.get("partnership_id")} · {eur(p.get("income_eur"))}' if p else None)}
     if code == "feasibility":
@@ -971,7 +977,7 @@ def _cell(code: str, row: dict, lang: str) -> dict:
         return {"text": i18n.label("licuse", q.get("use"), lang)}
     if code == "tier":
         a = q.get("assessment") or {}
-        # v5.42.8 (unit 66): once a person has signed or declined, the tier without 'to sign'
+        # once a person has signed or declined, the tier without 'to sign'
         return {"text": i18n.label("lictier.decided" if d else "lictier", a.get("tier"), lang) if a else "—"}
     if code == "lic_state":
         if q.get("waits"):
@@ -986,7 +992,7 @@ def _cell(code: str, row: dict, lang: str) -> dict:
         return {"text": f"{float(row['fee'] if row.get('fee') is not None else d.get('fee_eur') or 0):.2f} €", "num": True}
     if code == "hours":
         return {"text": f"{round(row['hours'], 1)} h", "num": True}
-    if code in ("inv_no", "inv_net", "inv_received", "inv_state"):   # v5.36: the revenue list - an invoice per row, amounts excluding VAT
+    if code in ("inv_no", "inv_net", "inv_received", "inv_state"):   # the revenue list - an invoice per row, amounts excluding VAT
         inv = row.get("inv") or {}
         if code == "inv_no":
             return {"text": inv.get("no") or "—", "nowrap": True}
@@ -1083,7 +1089,7 @@ def lanes_of(rec: dict) -> dict:
     val_seq = int((rec.get("validation") or {}).get("seq") or 0)
     edit_seq = int(last_edit.get("seq") or 0)
     if st in ("VALIDATED", "PUBLISHED"):
-        cat = "review" if (last_prop_seq > val_seq and last_prop_seq > edit_seq) else "done"   # v5.12: a proposal newer than the validation waits for the curator
+        cat = "review" if (last_prop_seq > val_seq and last_prop_seq > edit_seq) else "done"   # a proposal newer than the validation waits for the curator
     elif last_edit and edit_seq > last_prop_seq and last_edit.get("decision") == "returned":
         cat = "returned"           # sent back to the assistant: waits for a new proposal, not for a person
     elif last_edit and edit_seq > last_prop_seq:
@@ -1102,7 +1108,7 @@ def lanes_of(rec: dict) -> dict:
     else:
         rights = "decided"
     pr = rec.get("provenance_reviewed") or {}
-    raised = int(rec.get("provenance_must_read_seq") or 0)                   # v5.15: Trace raised a watch term or a 1933-1945 gap at this seq
+    raised = int(rec.get("provenance_must_read_seq") or 0)                   # Trace raised a watch term or a 1933-1945 gap at this seq
     read_counts = bool(pr) and int(pr.get("seq") or 0) >= raised             # a reading older than what Trace raised does not count
     if pr.get("outcome") == "flagged":
         prov = "blocked"           # a person read it and objects: publication stays blocked until resolved
@@ -1112,21 +1118,21 @@ def lanes_of(rec: dict) -> dict:
         prov = "flag"
     else:
         prov = "clear"
-    gone = ((rec.get("collection") or {}).get("collection_status") or "IN_COLLECTION") not in ("IN_COLLECTION", "ON_LOAN")   # v5.21: a loan keeps the record in the queues
+    gone = ((rec.get("collection") or {}).get("collection_status") or "IN_COLLECTION") not in ("IN_COLLECTION", "ON_LOAN")   # a loan keeps the record in the queues
     nxt = []
     is_info = (rec.get("record_type") or (rec.get("record") or {}).get("record_type")) == "info"
-    if st not in ("PUBLISHED", "WITHDRAWN") and not gone:      # v5.11: an object that left the collection leaves the work queues too;
+    if st not in ("PUBLISHED", "WITHDRAWN") and not gone:      # an object that left the collection leaves the work queues too;
         if cat in ("review", "edited"): nxt.append(("cat", "Curator"))                       # its record stays and may still be corrected
-        if is_info and cat == "pending" and st not in ("VALIDATED",): nxt.append(("info", "VisitorServices"))   # v5.18: validate the information as written
+        if is_info and cat == "pending" and st not in ("VALIDATED",): nxt.append(("info", "VisitorServices"))   # validate the information as written
         if rights == "review": nxt.append(("rights", (rd or {}).get("escalate_to") or "RightsOfficer"))
         if prov == "flag": nxt.append(("prov", "Curator"))
     wd, noted = rec.get("withdrawal") or {}, rec.get("withdrawal_noted") or {}
     if st == "WITHDRAWN" and wd and int(noted.get("seq") or 0) < int(wd.get("seq") or 0):
-        nxt.append(("rights", "RightsOfficer"))    # v5.39 (E-11): every withdrawal is told to the rights officer, in the in-tray, until noted
+        nxt.append(("rights", "RightsOfficer"))    # every withdrawal is told to the rights officer, in the in-tray, until noted
     lic = rec.get("licences") or {}
-    if lic.get("open") and not gone and licence_waits_for_person(rec):     # v5.19: a licence request the assistant assessed and a person must sign or decline
+    if lic.get("open") and not gone and licence_waits_for_person(rec):     # a licence request the assistant assessed and a person must sign or decline
         nxt.append(("lic", "RightsOfficer"))
-    if (rec.get("loans") or {}).get("open") and not gone:                  # v5.22: a partner's loan request waits for the head of collections
+    if (rec.get("loans") or {}).get("open") and not gone:                  # a partner's loan request waits for the head of collections
         nxt.append(("loan", "HeadOfCollections"))
     return {"cat": cat, "rights": rights, "prov": prov, "next": nxt, "gone": gone}
 
@@ -1154,14 +1160,14 @@ def loan_requests(rec: dict) -> list[dict]:
         out.append({"seq": seq, "ts": e.get("ts"), "actor": e.get("actor"), "borrower": e.get("borrower"), "venue": e.get("venue"), "city": e.get("city"), "country": e.get("country"),
                     "loan_from": e.get("loan_from"), "until": e.get("until"), "exhibition": e.get("exhibition"), "purpose": e.get("purpose"), "decision": decided.get(seq), "waits": seq not in decided,
                     "dossier_id": e.get("dossier_id"), "dossier": e.get("dossier"), "this_work": e.get("this_work"),
-                    "terms": {**tm, "amount_text": eur(tm.get("amount_eur"))} if tm else None,   # v5.40
-                    "partnership": member.get((str(rec.get("objectId")), seq)) if agreed else None})   # v5.25: a request registered from the dossier carries it
+                    "terms": {**tm, "amount_text": eur(tm.get("amount_eur"))} if tm else None,
+                    "partnership": member.get((str(rec.get("objectId")), seq)) if agreed else None})   # a request registered from the dossier carries it
     return out
 
 
 def _loan_rows_with_feasibility(rec: dict) -> list[dict]:
     """The page's rows: an open request shows Maquette's feasibility computed now; a decided one shows the snapshot the person saw."""
-    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app) - 8 Oct 2026: 'import maquette' alone raised ModuleNotFoundError live
+    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app): 'import maquette' alone raised ModuleNotFoundError live
     except (ImportError, KeyError): import maquette   # the offline tests import the file by path (an exec'd slice has no package: KeyError)
     rows = loan_requests(rec)
     for q in rows:
@@ -1169,7 +1175,7 @@ def _loan_rows_with_feasibility(rec: dict) -> list[dict]:
     return rows
 
 
-# ----------------------------------------------------------------------------- licences (v5.19, E-05b) - what the Workbench derives from the Licence* events
+# ----------------------------------------------------------------------------- licences - what the Workbench derives from the Licence* events
 LICENCE_USES = ("personal", "education", "research", "editorial", "catalogue", "commercial", "advertising", "film_tv")   # mirrors src/agents/licensing.USES
 LICENCE_FORMATS = ("web", "print", "high_resolution")
 LICENCE_TERRITORIES = ("france", "eu", "world")
@@ -1202,8 +1208,8 @@ def open_licence_refs() -> set[str]:
     return _open_refs
 
 
-# v5.40 (19 Oct 2026, unit 42): who holds each photograph's rights - the same rule as src/agents/licensing.photo_rights (the render test
-# compares the two for every holder and policy, so they cannot drift). The museum's photography policy is a setting it supplies.
+# who holds each photograph's rights - the same rule as src/agents/licensing.photo_rights (the render test compares the two for every
+# holder and policy, so they cannot drift). The museum's photography policy is a setting it supplies.
 PHOTO_HOLDERS = ("museum", "open_licence", "third_party", "unknown")
 PHOTO_POLICIES = ("case-by-case", "studio-owned")
 PHOTO_OPEN_WORDS = ("cc0", "cc by", "cc-by", "licence ouverte", "open licence", "domaine public", "public domain")
@@ -1287,25 +1293,24 @@ def licence_requests(rec: dict) -> list[dict]:
                     "format": e.get("format"), "territory": e.get("territory"), "duration_months": e.get("duration_months"), "purpose": e.get("purpose"),
                     "assessment": a, "decision": d, "revoked": bool(d and d.get("licence_id") in revoked),
                     "waits": bool(a) and not d and not a.get("issued_by_rule") and a.get("tier") in ("RATE_CARD", "NEEDS_DEPOSITOR", "NEEDS_CONSENT", "NOT_LICENSABLE") and bool(a.get("needs_human"))})
-    return _with_invoices(rec, out)   # v5.36: each signed paid licence with its invoice
+    return _with_invoices(rec, out)   # each signed paid licence with its invoice
 
 
 def licence_waits_for_person(rec: dict) -> bool:
     return any(r["waits"] for r in licence_requests(rec))
 
 
-# ----------------------------------------------------------------------------- v5.36 BEGIN - the licence invoice: read model
-# Tracker L-08, M15's revenue leg (decisions log 15 Oct 21:04; decisions page item 10). Signing a paid licence writes InvoiceIssued in the
-# same request (the routes, after the pages); PaymentReceived records a payment once even if the form is posted twice; the museum board
-# counts the revenue excluding VAT (10g), test records left out. eval/licensing_report.py replicates money, paris_date and invoices_of and
-# runs BOARD_SETS["licence-revenue"] to check the board: change them together. Pure functions, no Azure: the render test and the report
-# exec this part of the file.
-from decimal import Decimal as _Dec, ROUND_HALF_UP as _HALF_UP, ROUND_DOWN as _DOWN   # v5.40: money on loans is shown rounded down, never up
+# ----------------------------------------------------------------------------- BEGIN - the licence invoice: read model
+# Tracker L-08, M15's revenue leg. Signing a paid licence writes InvoiceIssued in the same request (the routes, after the pages);
+# PaymentReceived records a payment once even if the form is posted twice; the museum board counts the revenue excluding VAT (10g), test
+# records left out. eval/licensing_report.py replicates money, paris_date and invoices_of and runs BOARD_SETS["licence-revenue"] to check
+# the board: change them together. Pure functions, no Azure: the render test and the report exec this part of the file.
+from decimal import Decimal as _Dec, ROUND_HALF_UP as _HALF_UP, ROUND_DOWN as _DOWN   # money on loans is shown rounded down, never up
 
 INVOICE_EVENTS = ("InvoiceIssued", "PaymentReceived")
 INVOICE_STATES = ("paid", "overdue", "part", "due")
 PAYMENT_METHODS = ("transfer", "cheque", "card", "other")
-LICENSEE_COUNTRIES = ("FR", "EU", "OTHER")          # what the form offers; only a licensee in France is invoiced for now (decisions page 10d)
+LICENSEE_COUNTRIES = ("FR", "EU", "OTHER")          # what the form offers; only a licensee in France is invoiced for now
 _CENT = _Dec("0.01")
 _rate_card: dict | None = None
 
@@ -1530,7 +1535,7 @@ def payment_problem(inv: dict | None, amount: _Dec | None, day: str, today: str)
     except ValueError:
         return "pay.err.date"
     return "pay.err.date" if day > today else None
-# ----------------------------------------------------------------------------- v5.36 END (read model)
+# ----------------------------------------------------------------------------- END (read model)
 
 _refreshing = False
 
@@ -1569,15 +1574,15 @@ def read_model(force: bool = False) -> dict:
     return _cache
 
 
-# v5.33 (14 Oct 2026; Alex: "ask the agents again doesn't refresh once the agent is finished - I had to press refresh myself"). The working
-# page reloaded every 12 s from the shared copy above: re-read by the person's own request, then kept 30 s, then served stale while the whole
-# register is re-read behind the scenes - Folio's answer at 26 s first showed on the reload at about 48 s, and the reload at 36 s still said
-# "working". While a run is open, the object page and its status endpoint read that object's own events now (one query on the object id)
-# and lay them over the shared copy; the page asks every 3 s, reloads as soon as something new is there, and stops after 3 minutes.
+# "ask the agents again doesn't refresh once the agent is finished - I had to press refresh myself"). The working page reloaded every 12 s
+# from the shared copy above: re-read by the person's own request, then kept 30 s, then served stale while the whole register is re-read
+# behind the scenes - Folio's answer at 26 s first showed on the reload at about 48 s, and the reload at 36 s still said "working". While a
+# run is open, the object page and its status endpoint read that object's own events now (one query on the object id) and lay them over the
+# shared copy; the page asks every 3 s, reloads as soon as something new is there, and stops after 3 minutes.
 WATCH_SECONDS = 180          # how long an object page watches for the assistants' answer, from the request
 WATCH_EVERY_S = 3            # how often it asks
-RUN_DONE = ("cat_asked", "cat_chosen", "cat_returned", "prov_research", "registered", "content_asked",   # v5.39.1: a clear that asked the assistants   # the banners that follow a request for the assistants
-            "lic_requested")   # v5.42.3 (unit 24b part K): a licence request - the page reads the object's own events and watches for the answer
+RUN_DONE = ("cat_asked", "cat_chosen", "cat_returned", "prov_research", "registered", "content_asked",   # a clear that asked the assistants   # the banners that follow a request for the assistants
+            "lic_requested")   # a licence request - the page reads the object's own events and watches for the answer
 
 
 def last_seq(events: list | None) -> int:
@@ -1646,7 +1651,7 @@ def title_of(rec: dict, lang: str = "fr") -> str:
         return str(r["title_en"]).strip()
     return (r.get("title") or rec.get("inventory") or rec["objectId"]).strip()
 
-# ----------------------------------------------------------------------------- v5.40 BEGIN (19 Oct 2026, unit 42, brief step 8) - the money on a loan, and a partnership's income: read model
+# ----------------------------------------------------------------------------- BEGIN (brief step 8) - the money on a loan, and a partnership's income: read model
 # "A loan agreement records its terms: fee or cost recovery (EUR), the partner, the period, and a link to the agreement document. A partnership
 # (several loans or an exhibition) groups loans and records its income. Both reach the board and the licensing report's revenue section, beside
 # the licences ('tracked', never shown as zero when nothing is recorded)." The loan path stays as it was (the request, Maquette's feasibility,
@@ -1700,7 +1705,7 @@ def loan_terms_from_form(form: dict, q: dict, has_file: bool = False) -> tuple[d
     if err:
         return None, err
     link = agreement_link(g("agreement_url"))
-    if g("agreement_url") and not link:                   # v5.41.3: a link typed wrong is still refused
+    if g("agreement_url") and not link:                   # a link typed wrong is still refused
         return None, "loan.terms.err.link"
     if not link and not has_file:
         return None, "agreement.err.none"
@@ -1725,7 +1730,7 @@ def partnerships_index(recs) -> dict:
 def _plus_years(d, n: int):
     try:
         return d.replace(year=d.year + n)
-    except ValueError:                                    # 29 February in a year that has none
+    except ValueError:                                    # in a year that has none
         return d.replace(year=d.year + n, day=28)
 
 
@@ -1794,7 +1799,7 @@ def partnership_from_form(form: dict, picked, agreed: list[dict], known: dict, s
     if err:
         return None, err
     link = agreement_link(g("agreement_url"))
-    if g("agreement_url") and not link:                   # v5.41.3: a link typed wrong is still refused
+    if g("agreement_url") and not link:                   # a link typed wrong is still refused
         return None, "loan.terms.err.link"
     if not link and not has_file:
         return None, "agreement.err.none"
@@ -1830,7 +1835,7 @@ def loan_money(u: dict) -> dict:
             "partnership_count": len(idx), "partnership_loans": len(inp), "partnership_income_eur": f"{income:.2f}" if idx else None,
             "partnership_per_year_eur": f"{sum((money(y) for y in years), _Dec('0.00')):.2f}" if idx and None not in years else None,
             "partnership_tile": eur_down(income) if idx else None}
-# ----------------------------------------------------------------------------- v5.40 END (read model)
+# ----------------------------------------------------------------------------- END (read model)
 
 
 # ----------------------------------------------------------------------------- pages
@@ -1848,7 +1853,7 @@ def _warm_up() -> None:
 def health():
     return {"status": "ok", "component": "ca-workbench-museum-demo-frc", "version": VERSION, "auth_mode": AUTH_MODE, "default_lang": DEFAULT_LANG,
             "identity": "user-assigned id-agents via AZURE_CLIENT_ID" if os.environ.get("AZURE_CLIENT_ID") else "DefaultAzureCredential (local)",
-            "visitor_counts": "on" if os.environ.get("VISITOR_LOG_WORKSPACE_ID") else "off"}          # v5.26: the board's visitor box reads the guide's journal
+            "visitor_counts": "on" if os.environ.get("VISITOR_LOG_WORKSPACE_ID") else "off"}          # the board's visitor box reads the guide's journal
 
 # ----------------------------------------------------------------------------- photographs (staff consultation copies)
 _img_cache: dict[str, tuple[bytes, str]] = {}
@@ -1860,6 +1865,8 @@ PREFETCH_THUMBS = os.environ.get("PREFETCH_THUMBS", "1") != "0"     # warm every
 
 def _images():
     global _blob_cc
+    if EVENT_STORE == "local":
+        return LS.blobs(IMAGES_CONTAINER)
     if _blob_cc is None:
         from azure.storage.blob import ContainerClient
         _blob_cc = ContainerClient(IMAGES_ACCOUNT_URL, IMAGES_CONTAINER, credential=_credential())
@@ -1904,7 +1911,7 @@ def image(request: Request, ref: str, kind: str):
             name = None
             if kind == "thumb" and cc.get_blob_client(f"{ref}/thumb.jpg").exists():
                 name = f"{ref}/thumb.jpg"
-            if name is None:                 # v5.13.3: no thumbnail (an intake photograph stored without one) -> serve the original
+            if name is None:                 # no thumbnail (an intake photograph stored without one) -> serve the original
                 blobs = [b.name for b in cc.list_blobs(name_starts_with=f"{ref}/original")]
                 if not blobs:
                     raise FileNotFoundError(key)
@@ -1923,7 +1930,7 @@ def image(request: Request, ref: str, kind: str):
                         pass
                     data, ctype = small, "image/jpeg"
         except Exception as exc:
-            _img_missing[key] = time.time()       # v5.40.2: logged once per image per 10 minutes, so a storage fault shows in the log
+            _img_missing[key] = time.time()       # logged once per image per 10 minutes, so a storage fault shows in the log
             import logging as _lg
             _lg.getLogger("workbench.images").warning("image %s not served: %s", key, type(exc).__name__)
             raise HTTPException(status_code=404)
@@ -1991,9 +1998,9 @@ def boards_page(request: Request, which: str = "museum"):
     m = read_model()
     b = boards(m["view"], m["events"], m["counts"])
     which = "operator" if which == "operator" else "museum"
-    vc = visitor_counts()                                            # v5.26: None unless VISITOR_LOG_WORKSPACE_ID is set and readable
+    vc = visitor_counts()                                            # None unless VISITOR_LOG_WORKSPACE_ID is set and readable
     b["museum"]["visitors"]["counts"] = vc
-    b["operator"]["visitors"] = vc                                   # v5.27: the operator tab shows the guide too (Alex, 12 Oct)
+    b["operator"]["visitors"] = vc                                   # the operator tab shows the guide too
     return render(request, "boards.html", board=b, which=which, museum=b["museum"], operator=b["operator"], active_tab="boards",
                   insights_url=os.environ.get("INSIGHTS_WORKBOOK_URL", ""), version=VERSION, asof=model_asof(m))
 
@@ -2026,9 +2033,9 @@ def loan_form(request: Request, ref: str, borrower: str = "", venue: str = "", c
     m = read_model(); rec = m["view"].get(ref)
     if not rec:
         raise HTTPException(404)
-    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app) - 8 Oct 2026: 'import maquette' alone raised ModuleNotFoundError live
+    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app): 'import maquette' alone raised ModuleNotFoundError live
     except (ImportError, KeyError): import maquette   # the offline tests import the file by path (an exec'd slice has no package: KeyError)
-    values = request.session.pop("loan_values", None) or {k: v for k, v in (("borrower", borrower), ("venue", venue), ("city", city), ("country", country), ("loan_from", loan_from), ("until", until), ("exhibition", exhibition)) if v}   # v5.23: the dossier's link prefills the partner's request
+    values = request.session.pop("loan_values", None) or {k: v for k, v in (("borrower", borrower), ("venue", venue), ("city", city), ("country", country), ("loan_from", loan_from), ("until", until), ("exhibition", exhibition)) if v}   # the dossier's link prefills the partner's request
     return render(request, "loan.html", rec=rec, title=title_of(rec, lang_of(request)), csrf=csrf_token(request), values=values,
                   error=request.session.pop("flash_error", None), feas=maquette.feasibility(rec, country.strip() or "eu"), active_tab="plan" if country else "queue")
 
@@ -2070,7 +2077,7 @@ async def loan_decide(request: Request, ref: str, req_seq: int, action: str = Fo
     q = next((x for x in loan_requests(rec) if x["seq"] == req_seq), None)
     if not q or not q["waits"]:
         request.session["flash_error"] = i18n.t(lang_of(request), "lic.err.state"); return RedirectResponse(f"/objects/{ref}#lane-loan", status_code=303)
-    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app) - 8 Oct 2026: 'import maquette' alone raised ModuleNotFoundError live
+    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app): 'import maquette' alone raised ModuleNotFoundError live
     except (ImportError, KeyError): import maquette   # the offline tests import the file by path (an exec'd slice has no package: KeyError)
     feas = maquette.feasibility(rec, q.get("country") or "eu")
     snapshot = {"flag": feas["flag"], "codes": [x["code"] for x in feas["reasons"]], "version": feas["version"]}
@@ -2098,7 +2105,7 @@ async def loan_terms_submit(request: Request, ref: str, req_seq: int):
     v5.41.3 (unit 48): the signed agreement's PDF may be uploaded with the terms (or instead of the link); without a new upload, the file
     on record carries forward."""
     user = require_user(request)
-    if AG.too_long(request.headers.get("content-length")):     # v5.41.3: more than one agreement and its form - refused unread
+    if AG.too_long(request.headers.get("content-length")):     # more than one agreement and its form - refused unread
         request.session["flash_error"] = i18n.t(lang_of(request), "agreement.err.size"); return RedirectResponse(f"/objects/{ref}#lane-loan", status_code=303)
     form = await request.form()
     _check(request, user, "loan", form.get("csrf", ""))
@@ -2108,7 +2115,7 @@ async def loan_terms_submit(request: Request, ref: str, req_seq: int):
     q = next((x for x in loan_requests(rec) if x["seq"] == req_seq), None)
     if not q or (q.get("decision") or {}).get("type") != "LoanAgreed":
         request.session["flash_error"] = i18n.t(lang_of(request), "lic.err.state"); return RedirectResponse(f"/objects/{ref}#lane-loan", status_code=303)
-    up, prev = _upload_of(form), (q.get("terms") or {}).get("agreement_file")    # v5.41.3
+    up, prev = _upload_of(form), (q.get("terms") or {}).get("agreement_file")
     payload, err = loan_terms_from_form({k: form.get(k) for k in LOAN_TERM_FIELDS}, q, has_file=up is not None or bool(prev))
     if not err and (up is not None or prev):
         f, err = await _agreement_take(up, "loans", ref, req_seq, prev, user)
@@ -2140,7 +2147,7 @@ def partnerships_page(request: Request, id: str = ""):
     rows = [{**p, "per_year": per_year_eur(p.get("income_eur"), p.get("period_from"), p.get("period_to")), "income_text": eur(p.get("income_eur")),
              "loans": [{"ref": x.get("ref"), "seq": x.get("request_seq"), "title": titles.get(f"{x.get('ref')}:{x.get('request_seq')}") or x.get("ref")} for x in p.get("members") or []]}
             for p in sorted(idx.values(), key=lambda p: (str(p.get("period_from") or ""), str(p.get("partnership_id"))), reverse=True)]
-    docs = _ptn_agreement_view(recs, lang)                 # v5.41.3 (unit 48): each partnership's signed PDF, its versions, its state
+    docs = _ptn_agreement_view(recs, lang)                 # each partnership's signed PDF, its versions, its state
     rows = [{**p, "agreement": docs.get(str(p.get("partnership_id")))} for p in rows]
     return render(request, "partnerships.html", active_tab="plan", version=VERSION, rows=rows, agreed=agreed, edit=edit, values=values, picked=picked,
                   csrf=csrf_token(request), can_loan=can(user, "loan"), error=request.session.pop("flash_error", None), ok=request.session.pop("flash_ok", None),
@@ -2154,7 +2161,7 @@ async def partnerships_submit(request: Request):
     import urllib.parse
     user = require_user(request)
     lang = lang_of(request)
-    if AG.too_long(request.headers.get("content-length")):     # v5.41.3: more than one agreement and its form - refused unread
+    if AG.too_long(request.headers.get("content-length")):     # more than one agreement and its form - refused unread
         request.session["flash_error"] = i18n.t(lang, "agreement.err.size"); return RedirectResponse("/partnerships#ptn-form", status_code=303)
     form = await request.form()
     _check(request, user, "loan", form.get("csrf", ""))
@@ -2162,7 +2169,7 @@ async def partnerships_submit(request: Request):
     idx = partnerships_index(recs)
     picked = form.getlist("loan")
     now = datetime.datetime.now(datetime.timezone.utc)
-    up, prev = _upload_of(form), (idx.get(str(form.get("partnership_id") or "")) or {}).get("agreement_file")    # v5.41.3
+    up, prev = _upload_of(form), (idx.get(str(form.get("partnership_id") or "")) or {}).get("agreement_file")
     payload, err = partnership_from_form({k: form.get(k) for k in PARTNERSHIP_FIELDS}, picked, agreed_loans(recs, idx, lang), idx,
                                          now.strftime("%Y%m%d-%H%M%S"), now_iso(), has_file=up is not None or bool(prev))
     if not err and (up is not None or prev):
@@ -2193,6 +2200,8 @@ _AG_STATE: dict = {}                                       # path -> (when check
 
 def _documents():
     global _doc_store
+    if _doc_store is None and EVENT_STORE == "local":
+        _doc_store = AG.AzureBlobs(LS.blobs(DOCUMENTS_CONTAINER))
     if _doc_store is None:
         from azure.storage.blob import ContainerClient
         _doc_store = AG.AzureBlobs(ContainerClient(DOCUMENTS_ACCOUNT_URL, DOCUMENTS_CONTAINER, credential=_credential()))
@@ -2285,7 +2294,7 @@ def partnership_agreement(request: Request, pid: str, v: int = 0):
     if deny:
         raise HTTPException(status_code=deny)
     return _agreement_response(request, user, _ptn_files(list(read_model()["view"].values()), pid), v, f"partnership {pid}")
-# ----------------------------------------------------------------------------- v5.41.3 END
+# ----------------------------------------------------------------------------- END
 
 
 # ----------------------------------------------------------------------------- v5.42.0 BEGIN (21 Oct 2026, unit 53): Maquette groups by meaning (MAQUETTE_MODEL)
@@ -2319,7 +2328,7 @@ def plan_page(request: Request, theme: str = "", destination: str = "eu", k: int
     user = require_user(request)
     if not can(user, "plan"):
         raise HTTPException(403, i18n.t(lang_of(request), "err.role"))
-    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app) - 8 Oct 2026: 'import maquette' alone raised ModuleNotFoundError live
+    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app): 'import maquette' alone raised ModuleNotFoundError live
     except (ImportError, KeyError): import maquette   # the offline tests import the file by path (an exec'd slice has no package: KeyError)
     m = read_model()
     period = None
@@ -2329,12 +2338,12 @@ def plan_page(request: Request, theme: str = "", destination: str = "eu", k: int
     except ValueError:
         period = None
     rows, summ, doss = [], None, None
-    theme_period = maquette.theme_period(theme) if (theme.strip() and not period) else None  # v5.40.3: a year typed in the theme is a period
-    refs = maquette.parse_refs(works) if hasattr(maquette, "parse_refs") else []                # v5.42.0 (unit 53): a group taken to the dossier
+    theme_period = maquette.theme_period(theme) if (theme.strip() and not period) else None  # a year typed in the theme is a period
+    refs = maquette.parse_refs(works) if hasattr(maquette, "parse_refs") else []                # a group taken to the dossier
     if refs:
         rows = maquette.rows_for_refs(refs, list(m["view"].values()), destination.strip() or "eu")
         summ = maquette.summary(rows)
-    elif theme.strip() or period or domain.strip():                                          # v5.40.3: a period or a domain alone runs the search
+    elif theme.strip() or period or domain.strip():                                          # a period or a domain alone runs the search
         rows = maquette.shortlist(theme.strip(), list(m["view"].values()), destination=destination.strip() or "eu", k=max(1, min(int(k or 10), 50)),
                                   period=period, domain=domain.strip() or None)
         summ = maquette.summary(rows)
@@ -2342,13 +2351,13 @@ def plan_page(request: Request, theme: str = "", destination: str = "eu", k: int
         values = {key[2:]: val for key, val in request.query_params.items() if key.startswith("v_") and val.strip()}
         doss = maquette.dossier(rows, m["view"], destination.strip() or "eu", values)
     meaning = maquette_meaning(maquette, theme.strip(), list(m["view"].values()), period, domain.strip() or None, lang_of(request), destination.strip() or "eu") \
-        if (theme.strip() and not refs) else None                                              # v5.42.0 (unit 53): MAQUETTE_MODEL
+        if (theme.strip() and not refs) else None                                              # MAQUETTE_MODEL
     loans = maquette.loans_overview(list(m["view"].values()), loan_requests)
     return render(request, "plan.html", rows=rows, summary=summ, dossier=doss, loans=loans, theme=theme, destination=destination, k=k, domain=domain, year_from=year_from, year_to=year_to,
                   theme_period=theme_period, meaning=meaning, works=",".join(refs),
                   title_of=(lambda r, _l=lang_of(request): title_of(r, _l)), active_tab="plan", maquette_version=maquette.VERSION,
                   can_loan_request=can(user, "loan_request"), can_loan=can(user, "loan"),
-                  csrf=csrf_token(request) if can(user, "loan_request") else "",                       # v5.25: the dossier's request form
+                  csrf=csrf_token(request) if can(user, "loan_request") else "",                       # the dossier's request form
                   flash_ok=request.session.pop("flash_ok", None), flash_error=request.session.pop("flash_error", None))
 
 
@@ -2383,7 +2392,7 @@ def _plan_loan(request: Request, user: dict, form) -> RedirectResponse:
     except ValueError:
         period = None
     back = "/plan?" + urllib.parse.urlencode({"theme": theme, "destination": destination, "k": k, "domain": g("domain"), "year_from": g("year_from"), "year_to": g("year_to"),
-                                              **({"works": g("works")} if g("works") else {})})   # v5.42.0: a group's works come back with it
+                                              **({"works": g("works")} if g("works") else {})})   # a group's works come back with it
     v = {key: g(key) for key in ("borrower", "venue", "city", "country", "loan_from", "until", "exhibition", "purpose")}
     v["country"] = v["country"] or destination
     v["exhibition"] = v["exhibition"] or theme
@@ -2395,7 +2404,7 @@ def _plan_loan(request: Request, user: dict, form) -> RedirectResponse:
             request.session["flash_error"] = i18n.t(lang, "info.err.date")
             return RedirectResponse(back + "#dossier-request", status_code=303)
     m = read_model()
-    rows = plan_rows(maquette, g("works"), theme, list(m["view"].values()), destination, k, period, g("domain") or None)   # v5.40.3; v5.42.0: or a group's works
+    rows = plan_rows(maquette, g("works"), theme, list(m["view"].values()), destination, k, period, g("domain") or None)   # or a group's works
     values = {key[2:]: val for key, val in form.items() if key.startswith("v_") and str(val).strip()}
     doss = maquette.dossier(rows, m["view"], destination, values)
     travel = [d for d in doss["rows"] if d["travels"]]
@@ -2428,14 +2437,14 @@ def plan_csv(request: Request, theme: str = "", destination: str = "eu", k: int 
     if not can(user, "plan"):
         raise HTTPException(403)
     import csv, io
-    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app) - 8 Oct 2026: 'import maquette' alone raised ModuleNotFoundError live
+    try: from . import maquette          # the container runs the app as a package (uvicorn app.main:app): 'import maquette' alone raised ModuleNotFoundError live
     except (ImportError, KeyError): import maquette   # the offline tests import the file by path (an exec'd slice has no package: KeyError)
     m = read_model(); lang = lang_of(request)
-    try:                                                                                     # v5.40.3: as the page reads them
+    try:                                                                                     # as the page reads them
         period = (int(year_from or 0), int(year_to or 2100)) if (year_from.strip() or year_to.strip()) else None
     except ValueError:
         period = None
-    rows = plan_rows(maquette, works, theme.strip(), list(m["view"].values()), destination.strip() or "eu", max(1, min(int(k or 10), 50)), period, domain.strip() or None)   # v5.42.0: or a group's works
+    rows = plan_rows(maquette, works, theme.strip(), list(m["view"].values()), destination.strip() or "eu", max(1, min(int(k or 10), 50)), period, domain.strip() or None)   # or a group's works
     values = {key[2:]: val for key, val in request.query_params.items() if key.startswith("v_") and val.strip()}
     doss = maquette.dossier(rows, m["view"], destination.strip() or "eu", values)
     by_ref = {d["ref"]: d for d in doss["rows"]}
@@ -2468,13 +2477,13 @@ def events_page(request: Request, limit: int = 100):
 
 @app.get("/objects/{ref}", response_class=HTMLResponse)
 def object_detail(request: Request, ref: str):
-    if ref == "new":                       # v5.8.2: routes match in declaration order — the intake page is declared further down
+    if ref == "new":                       # routes match in declaration order — the intake page is declared further down
         return intake_form(request)
     user = require_user(request)
     m = read_model()
     rec, events = m["view"].get(ref), m["events"].get(ref, [])
     if rec is None or request.query_params.get("done") in RUN_DONE or watch_left(open_run(rec, events)) or watch_left(open_licence_request(events)):
-        try:                                                # v5.33: a run open (or just asked for): the page is built from the object's own events, read now
+        try:                                                # a run open (or just asked for): the page is built from the object's own events, read now
             fresh, evs = fresh_object(ref)
             if fresh:
                 rec, events = fresh, evs
@@ -2483,20 +2492,20 @@ def object_detail(request: Request, ref: str):
     if not rec:
         raise HTTPException(status_code=404, detail=i18n.t(lang_of(request), "err.notfound"))
     run = open_run(rec, events)
-    lic = open_licence_request(events)                              # v5.42.3 (24b part K): an unanswered licence request is watched the same way
+    lic = open_licence_request(events)                              # (24b part K): an unanswered licence request is watched the same way
     if lic and (not run or watch_left(lic) > watch_left(run)):
         run = lic
     watch = {"left": watch_left(run), "seq": last_seq(events), "every": WATCH_EVERY_S} if run else None
     lang = lang_of(request)
-    record, info_note = info_display(rec.get("record") or {}, lang)   # v5.18.1: a practical-information entry in the reader's language
+    record, info_note = info_display(rec.get("record") or {}, lang)   # a practical-information entry in the reader's language
     checks = rec.get("checks") or {}
     proposals = [{**p, "rows": i18n.proposal_rows(record, p.get("proposal") or {}, lang),
                   "flags": [i18n.flag_text(fl, lang) for fl in (p.get("data_quality_flags") or [])],
                   "check": checks.get(int(p.get("seq") or 0)),
-                  "tools": [i18n.tool_text(u, lang) for u in (p.get("tools_used") or [])]} for p in rec.get("proposals", [])]   # v5.12: what Folio looked up; v5.13.4: the template shows the latest first
+                  "tools": [i18n.tool_text(u, lang) for u in (p.get("tools_used") or [])]} for p in rec.get("proposals", [])]   # what Folio looked up; the template shows the latest first
     flash_error = request.session.pop("flash_error", None)
     return render(request, "object.html", rec=rec, record=record, rec_status=rec.get("status"), proposals=proposals,
-                  watch=watch, auto_refresh=bool(watch and watch["left"]),   # v5.33: the 3-s watch, and the 12-s reload only without script; 3 minutes at most
+                  watch=watch, auto_refresh=bool(watch and watch["left"]),   # the 3-s watch, and the 12-s reload only without script; 3 minutes at most
                   lanes=rec.get("lanes") or lanes_of(rec), rx=i18n.rights_texts(rec.get("rights_decision"), lang_of(request)),
                   source_museum=rec.get("source_museum"), events=events, title=title_of(rec, lang), info_note=info_note, active_tab="queue",
                   can_cat=can(user, "cat"), can_validate=can(user, "validate"), can_info=can(user, "info"), can_rights=can(user, "rights"), can_prov=can(user, "prov"), can_content=can(user, "content"),
@@ -2505,7 +2514,7 @@ def object_detail(request: Request, ref: str):
                   can_loan=can(user, "loan"), can_loan_request=can(user, "loan_request"), loan_rows=_loan_rows_with_feasibility(rec),
                   csrf=csrf_token(request), done=request.query_params.get("done"), flash_error=flash_error,
                   rights_statuses=list(DECISION_STATUSES),
-                  can_loan_doc=can(user, "loan_doc"), agreement_view=_loan_agreement_view(rec, lang))   # v5.41.3 (unit 48)
+                  can_loan_doc=can(user, "loan_doc"), agreement_view=_loan_agreement_view(rec, lang))
 
 
 def _loan_agreement_view(rec: dict, lang: str) -> dict:
@@ -2536,53 +2545,53 @@ def object_working(request: Request, ref: str):
         return JSONResponse({"error": "store"}, status_code=503, headers=NO_STORE)
     if not rec:
         return JSONResponse({"error": "not found"}, status_code=404, headers=NO_STORE)
-    return JSONResponse({"seq": last_seq(evs), "working": bool(open_run(rec, evs) or open_licence_request(evs))}, headers=NO_STORE)   # v5.42.3: or a licence request
+    return JSONResponse({"seq": last_seq(evs), "working": bool(open_run(rec, evs) or open_licence_request(evs))}, headers=NO_STORE)   # or a licence request
 
 # ----------------------------------------------------------------------------- decisions (E-04, first half — v5.7)
-WORKBENCH_EVENTS = ("RecordEdited", "RecordValidated", "RightsDetermined", "ProvenanceReviewed", "Withdrawn", "WithdrawalAcknowledged",   # v5.39 (E-11)   # v5.28: DepositorConsentRecorded no longer written (a letter changes no decision)
+WORKBENCH_EVENTS = ("RecordEdited", "RecordValidated", "RightsDetermined", "ProvenanceReviewed", "Withdrawn", "WithdrawalAcknowledged",   # DepositorConsentRecorded no longer written (a letter changes no decision)
                     "ObjectRegistered", "MetadataImported", "MediaAttached", "AssistantsRequested",
                     "ObjectStatusChanged",
-                    "LicenceRequested", "LicenceIssued", "LicenceDeclined",   # v5.18.2:
-                    "InvoiceIssued", "PaymentReceived",   # v5.36 (L-08): a signed paid licence's invoice, in the same request, and the payments recorded against it
+                    "LicenceRequested", "LicenceIssued", "LicenceDeclined",
+                    "InvoiceIssued", "PaymentReceived",   # (L-08): a signed paid licence's invoice, in the same request, and the payments recorded against it
                     "LoanRequested", "LoanAgreed", "LoanDeclined",
-                    "LoanTermsRecorded", "PartnershipRecorded",   # v5.40 (unit 42): the money an agreed loan's convention records; a partnership's loans and income
-                    "ContentFlagged", "ContentCleared")   # v5.22: a partner's loan request and the head of collections' answer (E-21); the feasibility is derived live (Maquette), never a stored agent event a person's licence events (E-05b); LicenceAssessed is the assistant's, LicenceRevoked the assistant's after a revocation   # allow-list: never Published
-LANE_ROLES = {"info": {"VisitorServices", "Curator", "HeadOfCollections", "Admin"},   # v5.18 - practical information: write it, validate it as written
+                    "LoanTermsRecorded", "PartnershipRecorded",   # the money an agreed loan's convention records; a partnership's loans and income
+                    "ContentFlagged", "ContentCleared")   # a partner's loan request and the head of collections' answer; the feasibility is derived live (Maquette), never a stored agent event a person's licence events; LicenceAssessed is the assistant's, LicenceRevoked the assistant's after a revocation   # allow-list: never Published
+LANE_ROLES = {"info": {"VisitorServices", "Curator", "HeadOfCollections", "Admin"},   # practical information: write it, validate it as written
               "cat": {"Curator", "HeadOfCollections", "DocumentationOfficer", "Admin"},
               "intake": {"DocumentationOfficer", "Curator", "HeadOfCollections", "Admin"},
-              "import": {"DocumentationOfficer", "HeadOfCollections", "Admin"},   # v5.41 (unit 46): the Import page - a batch of the museum's records
+              "import": {"DocumentationOfficer", "HeadOfCollections", "Admin"},   # the Import page - a batch of the museum's records
               "validate": {"Curator", "HeadOfCollections", "Admin"},          # gate 1 — a curator's signature
               "rights": {"RightsOfficer", "HeadOfCollections", "Admin"},
               "prov": {"Curator", "HeadOfCollections", "Admin"},
-              "content": {"Curator", "HeadOfCollections", "Admin"},       # v5.38 (E-20): read a content flag and clear it with a reason
-              "collection": {"Curator", "HeadOfCollections", "Admin"},        # v5.11 — the object's status: left the collection / back
-              "lic": {"RightsOfficer", "HeadOfCollections", "Admin"},          # v5.19 — sign or decline a rate-card licence
-              "lic_request": {"RightsOfficer", "VisitorServices", "HeadOfCollections", "Admin"},   # v5.19 — register a request (the image service types it from the mailbox)
-              "plan": {"Curator", "HeadOfCollections", "Admin"},                  # v5.20 — plan an exhibition / assess a loan (Maquette, read-only)
-              "loan": {"Curator", "HeadOfCollections", "Admin"},                  # v5.22 — agree or decline a loan (the head of collections; the curator in the demonstration)
-              "loan_request": {"Curator", "HeadOfCollections", "VisitorServices", "Admin"},   # v5.22 — register a partner's request (the loans office types it)
+              "content": {"Curator", "HeadOfCollections", "Admin"},       # read a content flag and clear it with a reason
+              "collection": {"Curator", "HeadOfCollections", "Admin"},        # the object's status: left the collection / back
+              "lic": {"RightsOfficer", "HeadOfCollections", "Admin"},          # sign or decline a rate-card licence
+              "lic_request": {"RightsOfficer", "VisitorServices", "HeadOfCollections", "Admin"},   # register a request (the image service types it from the mailbox)
+              "plan": {"Curator", "HeadOfCollections", "Admin"},                  # plan an exhibition / assess a loan (Maquette, read-only)
+              "loan": {"Curator", "HeadOfCollections", "Admin"},                  # agree or decline a loan (the head of collections; the curator in the demonstration)
+              "loan_request": {"Curator", "HeadOfCollections", "VisitorServices", "Admin"},   # register a partner's request (the loans office types it)
               "loan_doc": {"Curator", "HeadOfCollections", "VisitorServices", "Admin"},       # v5.41.3 (unit 48) — open a signed agreement's PDF (those who agree or register loans)
-              "src_add": {"Curator", "HeadOfCollections"},                         # v5.37 (unit 14) — add and test a research source (source_kinds.ADD_ROLES)
-              "src_trust": {"HeadOfCollections"}}                                  # v5.37 — trust a source or switch it off (source_kinds.TRUST_ROLES)
-# v5.11 — an object is never deleted. When it is sold (after déclassement), destroyed, stolen, restituted or not found at the
+              "src_add": {"Curator", "HeadOfCollections"},                         # add and test a research source (source_kinds.ADD_ROLES)
+              "src_trust": {"HeadOfCollections"}}                                  # trust a source or switch it off (source_kinds.TRUST_ROLES)
+# an object is never deleted. When it is sold (after déclassement), destroyed, stolen, restituted or not found at the
 # inventory check, a person records a dated status with a reason; the record and every earlier decision stay in the register.
 # Leaving statuses first, "back in the collection" last (it is the only option offered once an object has left).
-COLLECTION_STATUSES = ("ON_LOAN", "MISSING", "STOLEN", "DESTROYED", "RESTITUTED", "DEACCESSIONED", "IN_COLLECTION")   # v5.21: a loan is a status, not a disappearance (E-21)
+COLLECTION_STATUSES = ("ON_LOAN", "MISSING", "STOLEN", "DESTROYED", "RESTITUTED", "DEACCESSIONED", "IN_COLLECTION")   # a loan is a status, not a disappearance
 LOAN_FIELDS = ("borrower", "venue", "city", "country", "loan_from", "until", "agreement")
-# v5.29 (13 Oct 2026) - what Confirm's override and Decide again may set: the statuses a decision can carry today, and ORPHAN - a person's
-# own determination after a diligent search. Not the catalogue hints (DEPOT, UNKNOWN), NOT_CLEARED or the withdrawn BLOCKED_DEPOT; every
-# label stays in i18n, so older decisions still read.
+# what Confirm's override and Decide again may set: the statuses a decision can carry today, and ORPHAN - a person's own determination
+# after a diligent search. Not the catalogue hints (DEPOT, UNKNOWN), NOT_CLEARED or the withdrawn BLOCKED_DEPOT; every label stays in
+# i18n, so older decisions still read.
 DECISION_STATUSES = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "UNDETERMINED", "QUARANTINE_IMAGE_RIGHTS", "PENDING_OOC_6_MONTHS", "LICENSED_PUBLIC", "ORPHAN")
-RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")   # v5.28: as cachet_v0.licences (ADR-011, found 12 Oct)
-# v5.18.2 (7 Oct) - the third permission on a rights decision: may the work travel and be shown elsewhere? Mirrors cachet_v0.EXHIBITION
-# (the render test compares R0 field by field); a loan reads it (design note revenue-path-licences-loans.md section 2). v5.30: a donor's
-# loan ban (basis.loan_prohibited) gives EXHIBIT_PROHIBITED in licence_codes, as cachet_v0.licences does.
+RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")   # as cachet_core.licences
+# the third permission on a rights decision: may the work travel and be shown elsewhere? Mirrors cachet_core.EXHIBITION (the render test
+# compares R0 field by field); a loan reads it. a donor's loan ban (basis.loan_prohibited) gives EXHIBIT_PROHIBITED in licence_codes, as
+# cachet_core.licences does.
 EXHIBITION = {"PUBLIC_DOMAIN": "EXHIBIT_FREE", "IN_COPYRIGHT": "EXHIBIT_NEEDS_RIGHTS_HOLDER", "PENDING_OOC_6_MONTHS": "EXHIBIT_NEEDS_RIGHTS_HOLDER",
               "BLOCKED_DEPOT": "EXHIBIT_NEEDS_DEPOSITOR", "QUARANTINE_IMAGE_RIGHTS": "EXHIBIT_NEEDS_CONSENT", "UNDETERMINED": "EXHIBIT_UNDETERMINED",
               "LICENSED_PUBLIC": "EXHIBIT_NA"}
-# v5.29 (13 Oct 2026) - cachet_v0.RS as it stands, for every status the rule writes; NOT_CLEARED and ORPHAN are the Workbench's own.
-# v5.32 (rule v0.5.2): image rights and out of commerce say In Copyright (InC); the EU orphan-work statement stays for ORPHAN only -
-# a person's own determination after a diligent search, which is what that statement is for
+# cachet_core.RS as it stands, for every status the rule writes; NOT_CLEARED and ORPHAN are the Workbench's own.
+# image rights and out of commerce say In Copyright (InC); the EU orphan-work statement stays for ORPHAN only - a person's own
+# determination after a diligent search, which is what that statement is for
 RS_URI = {"PUBLIC_DOMAIN": "https://creativecommons.org/publicdomain/mark/1.0/", "LICENSED_PUBLIC": "https://creativecommons.org/licenses/by/4.0/",
           "IN_COPYRIGHT": "http://rightsstatements.org/vocab/InC/1.0/", "UNDETERMINED": "http://rightsstatements.org/vocab/UND/1.0/",
           "BLOCKED_DEPOT": "http://rightsstatements.org/vocab/UND/1.0/", "QUARANTINE_IMAGE_RIGHTS": "http://rightsstatements.org/vocab/InC/1.0/",
@@ -2591,44 +2600,44 @@ RS_URI = {"PUBLIC_DOMAIN": "https://creativecommons.org/publicdomain/mark/1.0/",
 
 
 def _fold(text) -> str:
-    """v5.30 (13 Oct 2026) - cachet_v0._fold: for the tests only - spaces collapsed, accents folded, lower-case."""
+    """v5.30 (13 Oct 2026) - cachet_core._fold: for the tests only - spaces collapsed, accents folded, lower-case."""
     s = unicodedata.normalize("NFKD", " ".join(str(text or "").split()))
     return s.encode("ascii", "ignore").decode("ascii").lower()
 
 
 def states_deposit(clause) -> bool:
-    """v5.30 (13 Oct 2026) - cachet_v0.states_deposit, line for line (rule v0.5.1): a clause states a deposit when it BEGINS with
+    """v5.30 (13 Oct 2026) - cachet_core.states_deposit, line for line (rule v0.5.1): a clause states a deposit when it BEGINS with
     'dépôt'/'depot' or says 'en dépôt'; a clause that states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)
 
 
 def _clauses(record: dict) -> list[str]:
-    """v5.30 - cachet_v0._clauses: the clauses of legal_status and of the deposit field, split on ';', spaces collapsed."""
+    """v5.30 - cachet_core._clauses: the clauses of legal_status and of the deposit field, split on ';', spaces collapsed."""
     return [" ".join(x.split()) for k in ("legal_status", "deposit") for x in str(record.get(k) or "").split(";")]
 
 
-# v5.32 - the deposit field is Joconde's « Lieu de dépôt »: a PLACE. cachet_v0's reading, line for line
-# (_field, _key, holding_museum, _names_one_of, deposit_place, deposit_received, _owner_credit, _names_depositor, deposit_clause,
-# placed_at); the render test compares every function with the rule's on the eight Augustins records and a grid of variants.
+# the deposit field is Joconde's « Lieu de dépôt »: a PLACE. cachet_core's reading, line for line (_field, _key, holding_museum,
+# _names_one_of, deposit_place, deposit_received, _owner_credit, _names_depositor, deposit_clause, placed_at); the render test
+# compares every function with the rule's on the eight Augustins records and a grid of variants.
 def _field(record: dict, field: str) -> list[str]:
-    """cachet_v0._field: one field's ';' clauses, spaces collapsed, empty ones dropped - the record's own words."""
+    """cachet_core._field: one field's ';' clauses, spaces collapsed, empty ones dropped - the record's own words."""
     return [c for c in (" ".join(x.split()) for x in str(record.get(field) or "").split(";")) if c]
 
 
 def _key(text) -> str:
-    """cachet_v0._key: a name as a key - accents folded, lower-case, punctuation to spaces."""
+    """cachet_core._key: a name as a key - accents folded, lower-case, punctuation to spaces."""
     return " ".join(re.sub(r"[^a-z0-9]+", " ", _fold(text)).split())
 
 
 def holding_museum(record: dict) -> set[str]:
-    """cachet_v0.holding_museum: the museum that holds the record, as keys - museum_name (MNAR, the stand-in) and the source museum."""
+    """cachet_core.holding_museum: the museum that holds the record, as keys - museum_name (MNAR, the stand-in) and the source museum."""
     names = (str(record.get(k) or "").split(" — ")[0] for k in ("museum_name", "source_museum", "museum_key", "source_museum_key"))
     return {k for k in map(_key, names) if k}
 
 
 def _names_one_of(clauses: list[str], names: set[str]) -> bool:
-    """cachet_v0._names_one_of: a clause IS one of the names (equal as keys, or the head of a longer name; a one-word clause must be equal)."""
+    """cachet_core._names_one_of: a clause IS one of the names (equal as keys, or the head of a longer name; a one-word clause must be equal)."""
     for p in map(_key, clauses):
         if any(p == n or (" " in p and n.startswith(p + " ")) or (" " in n and p.startswith(n + " ")) for n in names):
             return True
@@ -2636,7 +2645,7 @@ def _names_one_of(clauses: list[str], names: set[str]) -> bool:
 
 
 def deposit_place(record: dict) -> list[str] | None:
-    """cachet_v0.deposit_place: the place the Lieu de dépôt names, institution first (« dépôt ; Toulouse ; chambre de commerce » ->
+    """cachet_core.deposit_place: the place the Lieu de dépôt names, institution first (« dépôt ; Toulouse ; chambre de commerce » ->
     ['chambre de commerce', 'Toulouse']); None: no deposit stated, or no place (« dépôt du musée X » names a depositor)."""
     clauses = _field(record, "deposit")
     i = next((n for n, c in enumerate(clauses) if states_deposit(c)), None)
@@ -2649,7 +2658,7 @@ def deposit_place(record: dict) -> list[str] | None:
 
 
 def deposit_received(record: dict) -> bool:
-    """cachet_v0.deposit_received: the legal status states the deposit, or the Lieu de dépôt is the museum itself on a work the legal
+    """cachet_core.deposit_received: the legal status states the deposit, or the Lieu de dépôt is the museum itself on a work the legal
     status does not make the museum's own (00000083429: « propriété de l'Etat ; achat », deposited at the musée des Augustins)."""
     legal = _field(record, "legal_status")
     if any(states_deposit(c) for c in legal):
@@ -2659,7 +2668,7 @@ def deposit_received(record: dict) -> bool:
 
 
 def _owner_credit(legal: list[str]) -> str | None:
-    """cachet_v0._owner_credit: « propriété de l'Etat » -> « Dépôt de l'Etat »; None when no clause names an owner that way."""
+    """cachet_core._owner_credit: « propriété de l'Etat » -> « Dépôt de l'Etat »; None when no clause names an owner that way."""
     for c in legal:
         m = re.match(r"propri[ée]t[ée]\s+((?:de|du|des)\s+\S.*|d['’]\s*\S.*)$", unicodedata.normalize("NFC", c), re.I)
         if m:
@@ -2668,12 +2677,12 @@ def _owner_credit(legal: list[str]) -> str | None:
 
 
 def _names_depositor(clause: str) -> bool:
-    """cachet_v0._names_depositor: a deposit-field clause that names whose deposit it is (« dépôt du Musée départemental … »)."""
+    """cachet_core._names_depositor: a deposit-field clause that names whose deposit it is (« dépôt du Musée départemental … »)."""
     return states_deposit(clause) and re.match(r"(?:mis )?(?:en )?depots? (?:(?:de|du|des)\b|d')", _fold(clause)) is not None
 
 
 def deposit_clause(record: dict) -> str | None:
-    """v5.28 (13 Oct 2026) - cachet_v0.deposit_clause, line for line: the deposit as the documentation names it; None when the record
+    """v5.28 (13 Oct 2026) - cachet_core.deposit_clause, line for line: the deposit as the documentation names it; None when the record
     names no deposit (v5.30: the one test, states_deposit). v5.32 (rule v0.5.2): a deposit RECEIVED only - a work the Lieu de dépôt
     places elsewhere is the museum's own (placed_at). The render test holds the two in step."""
     if not deposit_received(record):
@@ -2686,7 +2695,7 @@ def deposit_clause(record: dict) -> str | None:
 
 
 def placed_at(record: dict) -> str | None:
-    """v5.32 (13 Oct 2026) - cachet_v0.placed_at, line for line: where the work is deposited when that is not the museum itself
+    """v5.32 (13 Oct 2026) - cachet_core.placed_at, line for line: where the work is deposited when that is not the museum itself
     (« chambre de commerce, Toulouse »); None: no place, or the museum itself."""
     place = deposit_place(record)
     if not place or _names_one_of(place, holding_museum(record)):
@@ -2695,14 +2704,14 @@ def placed_at(record: dict) -> str | None:
 
 
 def loan_ban_clause(record: dict) -> str | None:
-    """v5.30 (13 Oct 2026) - cachet_v0.loan_ban_clause, line for line: the donor's loan ban (« interdiction de prêt … ») in its own
+    """v5.30 (13 Oct 2026) - cachet_core.loan_ban_clause, line for line: the donor's loan ban (« interdiction de prêt … ») in its own
     words, first letter upper-case; None when the record states none."""
     clause = next((x for x in _clauses(record) if "interdiction de pret" in _fold(x)), None)
     return clause[:1].upper() + clause[1:] if clause else None
 
 
 def keep_deposit(payload: dict, record: dict) -> dict:
-    """v5.28 (13 Oct 2026) - a person's rights decision on a deposited work keeps what Cachet v0.5 keeps (cachet_v0.decide): the clause
+    """v5.28 (13 Oct 2026) - a person's rights decision on a deposited work keeps what Cachet v0.5 keeps (cachet_core.decide): the clause
     in basis.deposit and the deposit note; licence_codes then sets EXHIBIT_NEEDS_DEPOSITOR. v5.30 (rule v0.5.1): a donor's loan ban is
     kept the same way (basis.loan_prohibited and its note; licence_codes sets EXHIBIT_PROHIBITED). v5.32 (rule v0.5.2): a work the
     Lieu de dépôt places elsewhere keeps basis.placed_at and its note; its travel permission stays the copyright one (licence_codes).
@@ -2732,7 +2741,7 @@ def keep_deposit(payload: dict, record: dict) -> dict:
 
 
 def licence_codes(payload: dict, record: dict) -> dict:
-    """v5.29 (13 Oct 2026) - cachet_v0.licences for a person's decision: the record text's code, the photograph's (a third party's
+    """v5.29 (13 Oct 2026) - cachet_core.licences for a person's decision: the record text's code, the photograph's (a third party's
     photograph and the museum's own text included), the rights statement and the travel permission, from the status, the record and
     the deposit (v5.30: and a donor's loan ban - EXHIBIT_PROHIBITED) - one rule for the rule's decisions and a person's. The render
     test compares them with Cachet's for every status."""
@@ -2740,7 +2749,7 @@ def licence_codes(payload: dict, record: dict) -> dict:
     comments = " ".join(str(record.get(k) or "") for k in ("comments", "description")).lower()
     third_party_photo = "photograph" in comments and any(k in comments for k in ("sous droits", "studio", "agence", "©"))
     photo = None
-    if "_media" in record:                       # v5.40: the photograph's rights holder and the museum's policy (cachet_v0 v0.6)
+    if "_media" in record:                       # the photograph's rights holder and the museum's policy
         photo = photo_rights(record.get("_media"), photo_policy(), studio_credit())
         third_party_photo = third_party_photo or photo["holder"] == "third_party"
     payload["metadata_licence_code"] = "TEXT_PUBLISHABLE" if status in RIGHTS_TEXT_OK else "TEXT_BLOCKED"
@@ -2750,7 +2759,7 @@ def licence_codes(payload: dict, record: dict) -> dict:
     payload["media_cleared"] = bool(photo and photo["cleared"] and payload["media_licence_code"] == "MEDIA_SEPARATE")
     payload["rightsstatements_uri"] = RS_URI.get(status, payload.get("rightsstatements_uri"))
     payload["exhibition_code"] = EXHIBITION.get(status, "EXHIBIT_UNDETERMINED")
-    if payload["basis"].get("loan_prohibited") and payload["exhibition_code"] != "EXHIBIT_NA":     # v5.30: the donor's conditions - never travels
+    if payload["basis"].get("loan_prohibited") and payload["exhibition_code"] != "EXHIBIT_NA":     # the donor's conditions - never travels
         payload["exhibition_code"] = "EXHIBIT_PROHIBITED"
     elif payload["basis"].get("deposit") and payload["exhibition_code"] != "EXHIBIT_NA":
         payload["exhibition_code"] = "EXHIBIT_NEEDS_DEPOSITOR"
@@ -2772,11 +2781,13 @@ def _check(request: Request, user: dict, lane: str, csrf: str) -> None:
     if not can(user, lane):
         raise HTTPException(403, i18n.t(lang_of(request), "err.role"))
     if not csrf or csrf != request.session.get("csrf"):
-        raise HTTPException(400, "Formulaire expiré\u00a0: rechargez la page." if lang_of(request) == "fr" else "Form expired: reload the page.")   # v5.41.2: in the reader's language
+        raise HTTPException(400, "Formulaire expiré\u00a0: rechargez la page." if lang_of(request) == "fr" else "Form expired: reload the page.")   # in the reader's language
 
 
 def _container():
     global _cosmos
+    if EVENT_STORE == "local":
+        return LS.container(COSMOS_CONTAINER)
     from azure.cosmos import CosmosClient
     if _cosmos is None:
         _cosmos = CosmosClient(COSMOS_ENDPOINT, credential=_credential())
@@ -2796,7 +2807,7 @@ def write_event(ref: str, etype: str, payload: dict, user: dict, refresh: bool =
     rows = list(cont.query_items("SELECT c.seq FROM c WHERE c.objectId = @o", parameters=[{"name": "@o", "value": ref}],
                                  enable_cross_partition_query=True))
     seq = max([int(r.get("seq") or 0) for r in rows] + [0]) + 1
-    if actor is None or etype != "ContentFlagged":                # v5.38: only the content check's own flag is written in the service's name
+    if actor is None or etype != "ContentFlagged":                # only the content check's own flag is written in the service's name
         actor = {"type": "person", "id": user.get("upn"), "display": user.get("name"), "roles": user.get("roles"), "mode": user.get("mode")}
     else:
         actor = {**actor, "on_behalf_of": user.get("upn")}         # the person whose save ran the check
@@ -2809,8 +2820,8 @@ def write_event(ref: str, etype: str, payload: dict, user: dict, refresh: bool =
         except Exception as ex:                                  # a concurrent writer took the number: try the next one, once
             if attempt == 1 or "Conflict" not in type(ex).__name__ + str(ex):
                 raise
-    if refresh:                                                  # v5.25: a batch refreshes ONCE at the end (write_many) - a full re-read of the ledger
-        read_model(force=True)                                   # after every event made the consent button take about a minute (12 Oct)
+    if refresh:                                                  # a batch refreshes ONCE at the end (write_many) - a full re-read of the ledger
+        read_model(force=True)                                   # after every event made the consent button take about a minute
     return ev
 
 
@@ -2895,7 +2906,7 @@ async def validate_information(request: Request, ref: str, csrf: str = Form(""))
     One RecordValidated in the person's name (decision validated_as_imported, the record as the record_after); the publishing
     sequence takes it from there like any record. Objects proper keep the proposal path."""
     user = require_user(request)
-    _check(request, user, "info", csrf)                           # v5.18: the visitor-services officer validates her own entries; a curator may too
+    _check(request, user, "info", csrf)                           # the visitor-services officer validates her own entries; a curator may too
     m = read_model(); rec = m["view"].get(ref)
     if not rec:
         raise HTTPException(404)
@@ -2922,10 +2933,10 @@ async def decide_cataloguing(request: Request, ref: str, action: str = Form(...)
             if not reason.strip():
                 raise HTTPException(400, i18n.t(lang_of(request), "err.reason"))
             write_event(ref, "RecordEdited", {"proposal_seq": proposal_seq, "decision": "returned", "reason": reason.strip(), "role": user.get("roles")}, user)
-            write_event(ref, "AssistantsRequested", {"reason": reason.strip(), "after": "returned", "proposal_seq": proposal_seq, "role": user.get("roles")}, user)   # v5.12: the assistant runs again, with the reason
+            write_event(ref, "AssistantsRequested", {"reason": reason.strip(), "after": "returned", "proposal_seq": proposal_seq, "role": user.get("roles")}, user)   # the assistant runs again, with the reason
             return _redirect_done(ref, "cat_returned")
         after = merged_record(rec.get("record") or {}, prop.get("proposal") or {})
-        boxes, changed = box_edits(prop.get("proposal") or {}, await request.form())   # v5.35.2: the review in place - the boxes under the diff
+        boxes, changed = box_edits(prop.get("proposal") or {}, await request.form())   # the review in place - the boxes under the diff
         if changed:                                              # a box corrected or filled: the person's edits, as on the edit page
             after = merged_record(rec.get("record") or {}, prop.get("proposal") or {}, boxes)
             if action == "validate":
@@ -2968,7 +2979,7 @@ async def edit_submit(request: Request, ref: str, proposal_seq: int):
     if not rec:
         raise HTTPException(404)
     prop = _proposal(rec, proposal_seq)
-    edits, changed = box_edits(prop.get("proposal") or {}, form)   # v5.35.2: compared with what each box showed - an empty gap box is no edit
+    edits, changed = box_edits(prop.get("proposal") or {}, form)   # compared with what each box showed - an empty gap box is no edit
     after = merged_record(rec.get("record") or {}, prop.get("proposal") or {}, edits)
     try:
         if action == "validate":
@@ -3031,17 +3042,17 @@ async def correct_submit(request: Request, ref: str):
         return _fail(request, ref, ex)
 
 
-# ----------------------------------------------------------------------------- v5.35 (16 Oct 2026): catalogue by hand - an object with no proposal
+# ----------------------------------------------------------------------------- catalogue by hand - an object with no proposal
 # M1, decided by Alex on 15 Oct (15:54): "the 5x claim is an object with no record and manual cataloguing". A curator catalogues an object
 # that arrived with no record - its photograph, inventory number and measurements - to the protocol's seven-field bar and validates it: one
 # RecordValidated in the person's name (decision catalogued_by_hand). Only where there is nothing to review: no proposal, nothing validated,
 # not practical information, still in the collection, the assistants not at work. A field left empty may carry its reason (the bar: nothing
 # invented - a field no source gives stays empty and is noted). Design note docs/design-notes/m1-no-record-test-2026-10-15.md, section 4.
 # v5.35.1 (16 Oct 2026) - Bar v2, the basic catalogue record (design note m1-bar-v2-2026-10-16.md, 1b.3 and 1b.8): the hand form's fields are
-# Folio's eleven (folio_v0.FIELDS_OUT), in its order, under the record's own names (i18n.PROPOSAL_TO_RECORD; keywords keep their own name) -
+# Folio's eleven (folio_core.FIELDS_OUT), in its order, under the record's own names (i18n.PROPOSAL_TO_RECORD; keywords keep their own name) -
 # the keys merged_record writes for the assisted half, so both halves' record_after carry the same fields. The POST reads the form through
-# HAND_FIELDS, so it takes all eleven; its logic is unchanged. v5.35 had the protocol's seven (title ... keywords, no period, school,
-# subject or inscription).
+# HAND_FIELDS, so it takes all eleven; its logic is unchanged. had the protocol's seven (title... keywords, no period, school, subject or
+# inscription).
 HAND_FIELDS = ("title", "author", "date", "technique", "dimensions", "period", "school", "subject", "inscription", "description", "keywords")
 
 
@@ -3119,10 +3130,10 @@ async def catalogue_submit(request: Request, ref: str):
         return _fail(request, ref, ex)
 
 
-# ----------------------------------------------------------------------------- v5.26 (12 Oct 2026 night): the visitor box reads the guide's journal
+# ----------------------------------------------------------------------------- the visitor box reads the guide's journal
 # The guide writes one JSON line per step of each question to its container log (Log Analytics). The board asks the workspace
 # for one row (last 7 days) through the Log Analytics query API with the Workbench's identity, at most every five minutes;
-# any failure leaves the box as it was (it never costs the board). Verified 12 Oct against Microsoft Learn: endpoint
+# any failure leaves the box as it was (it never costs the board). Verified against Microsoft Learn: endpoint
 # https://api.loganalytics.azure.com/v1/workspaces/{id}/query, token scope https://api.loganalytics.io/.default,
 # response {"tables": [{"columns": [{"name"}], "rows": [[...]]}]}; least-privilege role "Log Analytics Data Reader".
 VISITOR_APP = "ca-visitor-museum-demo-frc"
@@ -3209,7 +3220,7 @@ async def decide_rights(request: Request, ref: str, action: str = Form(...), sta
         raise HTTPException(404)
     prev = rec.get("rights_decision") or {}
     if action == "override":
-        if status not in DECISION_STATUSES or not reason.strip():   # v5.13.1: back to the page with the banner, not a bare error page; v5.29: today's statuses only
+        if status not in DECISION_STATUSES or not reason.strip():   # back to the page with the banner, not a bare error page; today's statuses only
             request.session["flash_error"] = i18n.t(lang_of(request), "err.reason")
             return RedirectResponse(f"/objects/{ref}", status_code=303)
         new_status = status
@@ -3223,8 +3234,8 @@ async def decide_rights(request: Request, ref: str, action: str = Form(...), sta
                "note": reason.strip() or ("Décision de l'assistant confirmée." if action != "override" else ""),
                "note_en": reason.strip() or ("The assistant's decision is confirmed." if action != "override" else ""),
                "role": user.get("roles")}
-    keep_deposit(payload, rec.get("record") or {})                     # v5.28: confirming or deciding again no longer drops the deposit
-    licence_codes(payload, {**(rec.get("record") or {}), "_media": media_of(rec)})   # v5.29: the codes and the statement as cachet_v0.licences sets them (v5.40: with the photograph's rights)
+    keep_deposit(payload, rec.get("record") or {})                     # confirming or deciding again no longer drops the deposit
+    licence_codes(payload, {**(rec.get("record") or {}), "_media": media_of(rec)})   # the codes and the statement as cachet_core.licences sets them (with the photograph's rights)
     try:
         write_event(ref, "RightsDetermined", payload, user)
         return _redirect_done(ref, "rights_confirmed" if action != "override" else "rights_overridden")
@@ -3244,7 +3255,7 @@ async def decide_provenance(request: Request, ref: str, action: str = Form(...),
         raise HTTPException(400, i18n.t(lang_of(request), "err.reason"))
     try:
         write_event(ref, "ProvenanceReviewed", {"outcome": outcome, "note": note.strip(), "watch_terms": rec.get("provenance_watch"),
-                                                "assessed_seq": (rec.get("provenance") or {}).get("seq"), "role": user.get("roles")}, user)   # v5.15: which chain was read
+                                                "assessed_seq": (rec.get("provenance") or {}).get("seq"), "role": user.get("roles")}, user)   # which chain was read
         return _redirect_done(ref, "prov_read" if outcome == "no_objection" else "prov_flagged")
     except Exception as ex:
         return _fail(request, ref, ex)
@@ -3268,7 +3279,7 @@ async def clear_content_flag(request: Request, ref: str, reason: str = Form(""),
         raise HTTPException(409, i18n.t(lang_of(request), "content.err.nothing"))
     if len(reason.strip()) < 5:
         raise HTTPException(400, i18n.t(lang_of(request), "err.reason"))
-    ask = not rec.get("assistants_requested")    # v5.39.1 (unit 28): the intake held the assistants (a planted instruction), so none has been asked yet
+    ask = not rec.get("assistants_requested")    # the intake held the assistants (a planted instruction), so none has been asked yet
     try:
         write_event(ref, "ContentCleared", {"reason": reason.strip(), "flag_seq": cf.get("seq"), "flags_read": cf.get("flags"), "role": user.get("roles")}, user,
                     refresh=not ask)                                   # one refresh of the shared model, after the last event
@@ -3317,7 +3328,7 @@ async def ask_assistants_again(request: Request, ref: str, reason: str = Form(""
     if ((rec.get("collection") or {}).get("collection_status") or "IN_COLLECTION") not in ("IN_COLLECTION", "ON_LOAN"):
         raise HTTPException(400, i18n.t(lang_of(request), "err.gone"))
     try:
-        if national_ref.strip():                                     # v5.17: 'Use this record' - the curator chose among the national records the card listed
+        if national_ref.strip():                                     # 'Use this record' - the curator chose among the national records the card listed
             write_event(ref, "AssistantsRequested", {"reason": reason.strip() or None, "after": "national_record_chosen", "national_ref": national_ref.strip(), "role": user.get("roles")}, user)
             return _redirect_done(ref, "cat_chosen")
         write_event(ref, "AssistantsRequested", {"reason": reason.strip() or None, "after": "asked_again", "role": user.get("roles")}, user)
@@ -3366,9 +3377,9 @@ async def change_object_status(request: Request, ref: str, collection_status: st
     if collection_status == prev:
         return RedirectResponse(f"/objects/{ref}#lane-coll", status_code=303)
     payload = {"collection_status": collection_status, "previous_status": prev, "reason": reason.strip(), "reference": reference.strip() or None,
-               "keep_public": (bool(keep_public) and collection_status == "STOLEN") or collection_status in ("ON_LOAN", "IN_COLLECTION"),   # v5.21: a loan and a return keep the record public
+               "keep_public": (bool(keep_public) and collection_status == "STOLEN") or collection_status in ("ON_LOAN", "IN_COLLECTION"),   # a loan and a return keep the record public
                "record_status_before": rec.get("status"), "role": user.get("roles")}
-    if collection_status == "ON_LOAN":        # v5.21: where the work is, until when, under which agreement - the public copy says it (publishing v0.1.7)
+    if collection_status == "ON_LOAN":        # where the work is, until when, under which agreement - the public copy says it
         loan = {"borrower": borrower.strip(), "venue": venue.strip() or borrower.strip(), "city": city.strip(), "country": country.strip(), "loan_from": loan_from.strip() or None, "until": until.strip() or None, "agreement": agreement.strip() or None}
         if not loan["borrower"]:
             request.session["flash_error"] = i18n.t(lang_of(request), "coll.loan.err"); return RedirectResponse(f"/objects/{ref}?done=error#lane-coll", status_code=303)
@@ -3383,7 +3394,7 @@ async def change_object_status(request: Request, ref: str, collection_status: st
         return _fail(request, ref, ex)
 
 
-# ----------------------------------------------------------------------------- intake — « Nouvel objet » (E-04b, v5.8 · demo beat 1)
+# ----------------------------------------------------------------------------- intake — « Nouvel objet » (· demo beat 1)
 WATCH_TERMS = ("saisie", "spoliation", "spolié", "confisqu", "aryanis", "mnr", "1933", "1940", "1941", "1942", "1943", "1944", "vente forcée", "juif")
 INTAKE_FIELDS = ("inventory", "title", "author", "date", "domain", "denomination", "technique", "dimensions", "description", "history", "former_owners", "location")
 
@@ -3403,7 +3414,7 @@ def _new_ref(m: dict, inventory: str) -> str:
     return ref
 
 
-INTAKE_KEPT = ("archive_note", "photo_credit", "photo_licence", "photo_rights_holder")   # v5.42.7 (unit 61): typed beside the fields, kept when the form comes back
+INTAKE_KEPT = ("archive_note", "photo_credit", "photo_licence", "photo_rights_holder")   # typed beside the fields, kept when the form comes back
 
 
 def _intake_kept(form, values: dict) -> dict:
@@ -3452,7 +3463,7 @@ def intake_form(request: Request):
         raise HTTPException(403, i18n.t(lang_of(request), "err.role"))
     return render(request, "intake.html", csrf=csrf_token(request), fields=INTAKE_FIELDS, values=request.session.pop("intake_values", {}),
                   error=request.session.pop("flash_error", None), active_tab="queue", photo_holders=PHOTO_HOLDERS, photo_policy=photo_policy(),
-                  dup=request.session.pop("intake_dup", None))      # v5.42.7 (unit 61): the record that already holds the number
+                  dup=request.session.pop("intake_dup", None))      # the record that already holds the number
 
 
 @app.post("/objects/new")
@@ -3466,7 +3477,7 @@ async def intake_submit(request: Request):
         return RedirectResponse("/objects/new", status_code=303)
     photo = form.get("photo")
     photo_bytes = await photo.read() if photo is not None and getattr(photo, "filename", "") else b""
-    # v5.42.7 (unit 61): an inventory number already in the collection is refused before anything is written - no event, no photograph.
+    # an inventory number already in the collection is refused before anything is written - no event, no photograph.
     # The photograph is read first: it is the route's last await, so nothing else runs on this replica between the check and the writes.
     # The read is fresh (the import's load reads the same way, _WorkbenchStore.registered); the intake already re-reads after each event.
     try:
@@ -3481,7 +3492,7 @@ async def intake_submit(request: Request):
         request.session["intake_values"] = _intake_kept(form, values)
         return RedirectResponse("/objects/new", status_code=303)
     ref = _new_ref(m, values["inventory"])
-    holder = (form.get("photo_rights_holder") or "unknown").strip().lower()             # v5.40: who holds the photograph's rights
+    holder = (form.get("photo_rights_holder") or "unknown").strip().lower()             # who holds the photograph's rights
     holder = holder if holder in PHOTO_HOLDERS else "unknown"
     if photo_bytes and holder == "open_licence" and not any(k in (form.get("photo_licence") or "").lower() for k in PHOTO_OPEN_WORDS):
         request.session["flash_error"] = i18n.t(lang_of(request), "intake.err.open_licence"); request.session["intake_values"] = values
@@ -3491,15 +3502,15 @@ async def intake_submit(request: Request):
     record["museum_name"] = "Musée National des Arts Réunis"
     watch = _watch(record)
     archive_note = (form.get("archive_note") or "").strip()
-    screen, flag, hold = _intake_screen(record, archive_note, photo_bytes, credential=_credential())   # v5.38 (E-20)
+    screen, flag, hold = _intake_screen(record, archive_note, photo_bytes, credential=_credential())
     try:
         write_event(ref, "ObjectRegistered", {"ref": ref, "inventory": values["inventory"], "museum": "MNAR", "domain": values.get("domain"),
                                               "source": "intake", "isSynthetic": bool(form.get("synthetic")), "isStandIn": False, "role": user.get("roles")}, user)
         write_event(ref, "MetadataImported", {"record": record, "source": "intake", "scope": "PUBLIC-CANDIDATE", "screen_flags": screen["flags"],
-                                              "screen": {"status": screen["status"], "checked": screen["checked"], "checker": screen["version"]},   # v5.38
+                                              "screen": {"status": screen["status"], "checked": screen["checked"], "checker": screen["version"]},
                                               "provenance_watch": watch, "rights_status": "NOT_CLEARED", "isSynthetic": bool(form.get("synthetic")),
                                               "isStandIn": False, "source_museum": None, "source_record": None, "archive_note": archive_note}, user)
-        if flag:                                                 # v5.38 (E-20): publication waits for a curator (publishing rule 4)
+        if flag:                                                 # publication waits for a curator (publishing rule 4)
             write_event(ref, "ContentFlagged", flag, user, actor=CC.ACTOR)
         media_error = None
         if photo_bytes:
@@ -3519,7 +3530,7 @@ async def intake_submit(request: Request):
                                                    "licence": (form.get("photo_licence") or "").strip(), "rights_holder": holder}, user)
             except Exception as ex:                  # the record stands even if the photograph could not be stored
                 media_error = f"{type(ex).__name__}: {str(ex)[:200]}"
-        if not hold:                                             # v5.38: a planted instruction in the note holds the assistants until a curator clears it
+        if not hold:                                             # a planted instruction in the note holds the assistants until a curator clears it
             write_event(ref, "AssistantsRequested", {"assistants": ["folio", "cachet", "trace"], "reason": "intake", "via": "workbench",
                                                      "note": "run by the agent host when it listens (E-02); until then: python src/agents/demo_set.py --add " + ref}, user)
     except HTTPException:
@@ -3776,10 +3787,10 @@ async def import_proposals(request: Request):
 
 
 
-# ----------------------------------------------------------------------------- v5.18 practical information - the front door
+# ----------------------------------------------------------------------------- practical information - the front door
 INFO_CATEGORIES = ("hours", "tickets", "access", "accessibility", "services", "rules", "visits", "exhibitions", "contact", "about")
-INFO_FIELDS = ("category", "title_fr", "title_en", "text_fr", "text_en", "valid_from", "valid_to", "location")   # v5.18.1: one language on screen - the Workbench's; the other is optional
-R0_RULE_VERSION = "cachet-policy-v0.6-2026-10-19"   # mirrors src/agents/cachet_v0.RULE_VERSION - tests/render_test.py compares the two payloads field by field
+INFO_FIELDS = ("category", "title_fr", "title_en", "text_fr", "text_en", "valid_from", "valid_to", "location")   # one language on screen - the Workbench's; the other is optional
+R0_RULE_VERSION = "cachet-policy-v0.6-2026-10-19"   # mirrors src/agents/cachet_core.RULE_VERSION - tests/render_test.py compares the two payloads field by field
 
 
 def info_languages(v: dict) -> list[str]:
@@ -3829,7 +3840,7 @@ def info_display(record: dict, lang: str) -> tuple[dict, str | None]:
 
 def r0_rights_payload(record: dict, decided_by: str) -> dict:
     """Rule R0 of the rights engine, as the Workbench writes it for an information entry: the museum's own text, publishable under
-    the museum's licence, no judgement. Field by field the same as cachet_v0.licences(cachet_v0.decide(record), record, True, None)
+    the museum's licence, no judgement. Field by field the same as cachet_core.licences(cachet_core.decide(record), record, True, None)
     - the render test asserts it, so the two cannot drift (6 Oct 2026 lesson: a copied builder drifted once already)."""
     return {"rights_status": "LICENSED_PUBLIC", "rule": "R0",
             "basis": {"institutional_text": True, "category": record.get("category"), "last_updated": record.get("date") or record.get("last_updated")},
@@ -3867,7 +3878,7 @@ async def information_submit(request: Request):
     form = await request.form()
     _check(request, user, "info", form.get("csrf", ""))
     values = {k: (form.get(k) or "").strip() for k in INFO_FIELDS}
-    if values["category"] not in INFO_CATEGORIES or not info_languages(values):   # v5.18.1: one complete language, either one
+    if values["category"] not in INFO_CATEGORIES or not info_languages(values):   # one complete language, either one
         request.session["flash_error"] = i18n.t(lang_of(request), "info.err.required"); request.session["info_values"] = values
         return RedirectResponse("/information/new", status_code=303)
     for k in ("valid_from", "valid_to"):
@@ -3893,7 +3904,7 @@ async def information_submit(request: Request):
     return RedirectResponse(f"/objects/{ref}?done=info_registered", status_code=303)
 
 
-# ----------------------------------------------------------------------------- licences (v5.19, E-05b) - the routes; the helpers sit after lanes_of()
+# ----------------------------------------------------------------------------- licences - the routes; the helpers sit after lanes_of
 @app.get("/objects/{ref}/licence/new", response_class=HTMLResponse)
 def licence_form(request: Request, ref: str):
     """A request to use an image of this object - typed by the image service from the images@ mailbox (the same front door as practical
@@ -3951,7 +3962,7 @@ async def licence_decide(request: Request, ref: str, req_seq: int, action: str =
         if action == "issue":
             if a.get("tier") != "RATE_CARD":
                 request.session["flash_error"] = i18n.t(lang_of(request), "lic.err.tier"); return RedirectResponse(f"/objects/{ref}#lane-lic", status_code=303)
-            if money(a.get("fee_eur")) > 0:                  # v5.36: a paid licence is signed with its invoice, in this request
+            if money(a.get("fee_eur")) > 0:                  # a paid licence is signed with its invoice, in this request
                 return await _sign_paid(request, user, ref, req_seq, reason)
             ev_seq = max(int(e.get("seq") or 0) for e in m["events"].get(ref, [])) + 1
             write_event(ref, "LicenceIssued", {"licence_id": f"LIC-{ref}-{ev_seq:04d}", "tier": a.get("tier"), "licence_code": a.get("licence_code"), "fee_eur": a.get("fee_eur"),
@@ -3971,11 +3982,10 @@ async def licence_decide(request: Request, ref: str, req_seq: int, action: str =
         return _fail(request, ref, ex)
 
 
-# ----------------------------------------------------------------------------- v5.36 BEGIN - the licence invoice: routes
+# ----------------------------------------------------------------------------- BEGIN - the licence invoice: routes
 # Signing a paid licence issues its invoice in the same request; "Issue the invoice" for a paid licence that has none; the invoice page;
 # a payment recorded once. Numbers: the next is read from the store and written under _INVOICE_LOCK in the same request - no gap and no
-# duplicate with ONE Workbench replica (decisions page 10c: pin it); two replicas signing at the same instant could take the same number
-# (render_test shows it).
+# duplicate with ONE Workbench replica; two replicas signing at the same instant could take the same number (render_test shows it).
 _INVOICE_LOCK = threading.Lock()
 SIGN_FIELDS = ("lic_name", "lic_address", "lic_postcode", "lic_city", "lic_country", "lic_siren", "lic_vat_number", "lic_reference", "reason")
 
@@ -4144,14 +4154,14 @@ async def payment_record(request: Request, ref: str, invoice_no: str):
     except Exception as ex:
         return _fail(request, ref, ex)
     return RedirectResponse(f"/objects/{ref}?done=pay_recorded#lane-lic", status_code=303)
-# ----------------------------------------------------------------------------- v5.36 END (routes)
+# ----------------------------------------------------------------------------- END (routes)
 
 
 @app.post("/admin/refresh")
 def refresh(request: Request):
     user = require_user(request)
     if "Admin" not in user.get("roles", []) and user.get("mode") != "simulated":
-        raise HTTPException(403, "Rôle Administration requis." if lang_of(request) == "fr" else "Administrator role required.")   # v5.41.2: in the reader's language
+        raise HTTPException(403, "Rôle Administration requis." if lang_of(request) == "fr" else "Administrator role required.")   # in the reader's language
     m = read_model(force=True)
     return {"objects": len(m["view"]), "events": sum(m["counts"].values()), "by_type": m["counts"]}
 
@@ -4172,6 +4182,8 @@ SOURCE_FORM_KEYS = ("name", "holds", "link", "language", "terms_ack", "sample", 
 
 def _sources_container():
     global _cosmos
+    if EVENT_STORE == "local":
+        return LS.container(SOURCES_CONTAINER)
     from azure.cosmos import CosmosClient
     if _cosmos is None:
         _cosmos = CosmosClient(COSMOS_ENDPOINT, credential=_credential())

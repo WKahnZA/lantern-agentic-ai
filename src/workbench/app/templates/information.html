@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}{{ t('info.form.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.18.1 — one language on screen: the Workbench's. The officer writes the entry in the language she works in; the other language is an optional fold-out. #}
+{# one language on screen: the Workbench's. The officer writes the entry in the language she works in; the other language is an optional fold-out. #}
 {% set me = 'en' if lang == 'en' else 'fr' %}{% set other = 'fr' if me == 'en' else 'en' %}
 <p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> {{ t('info.form.title') }}</p>
 <section class="page-head">

@@ -7,7 +7,7 @@
 ## 1. Run it (what-if only)
 | Step | Where | What | Changes anything? |
 |---|---|---|---|
-| 1 | dev box, `infra\bicep` | `powershell -ExecutionPolicy Bypass -File resolve-roles.ps1` | No. It reads role and policy definitions by name and writes `roles.resolved.json`. |
+| 1 | workstation, `infra\bicep` | `powershell -ExecutionPolicy Bypass -File resolve-roles.ps1` | No. It reads role and policy definitions by name and writes `roles.resolved.json`. |
 | 2 | same | `az bicep build --file main.bicep` | No. It compiles and runs the linter (`bicepconfig.json`). |
 | 3 | same | `powershell -ExecutionPolicy Bypass -File whatif-prod.ps1` | No. It runs a subscription what-if. The script has no deploy switch. |
 **Another region:** section 9.
@@ -43,10 +43,10 @@
 | Identity | Event store | Indexes | Images | Models | Other |
 |---|---|---|---|---|---|
 | agents | MNAR Ledger Append-Only (database): create and read only (24b) | RESEARCH reader | reader | OpenAI User, Foundry User | Content Safety user, Key Vault secrets, image pull, telemetry |
-| workbench | MNAR Ledger Append-Only (database): create and read only (24b) | RESEARCH reader | reader | - | Key Vault secrets, image pull, telemetry, Log Analytics reader (the guide's counts). Unit 48: Blob Data Contributor on the `documents` container only (the signed agreements) |
+| workbench | MNAR Ledger Append-Only (database): create and read only (24b) | RESEARCH reader | reader | - | Key Vault secrets, image pull, telemetry, Log Analytics reader (the guide's counts). Blob Data Contributor on the `documents` container only (the signed agreements) |
 | visitor | its own `visitor-events` container only | **PUBLIC reader only** | reader | OpenAI User (cache embeddings) | Content Safety user, Key Vault secrets, image pull, telemetry, Redis data access |
 | saga | MNAR Ledger Append-Only (database): create and read only (24b) | PUBLIC and RESEARCH contributor | - | OpenAI User (embeddings) | Functions storage (blob owner, queue, table), telemetry. Unit 43: no longer the recovery copy (that grant served the dev-box era's nightly export) |
-| archiver (unit 43, with `eventArchive`) | Data Reader on `events`; Data Contributor on `leases` only | - | - | - | Blob Data Contributor on the `event-archive` container only |
+| archiver | Data Reader on `events`; Data Contributor on `leases` only | - | - | - | Blob Data Contributor on the `event-archive` container only |
 | gateway (system) | - | - | - | OpenAI User | - |
 <!-- unit 69 BEGIN -->
 **Unit 69 (26 Oct 2026): the guide's voice.** With `visitorVoice` on (the default) the **visitor** identity also holds **Cognitive Services Speech User** on the Foundry resource (`raVisitorSpeech`): the Speech data actions only - the visitor's spoken question to text, the guide's answer to speech - never the model deployments, which stay behind the gateway. The visitor page calls Speech at the account's own address (`SPEECH_ENDPOINT`, through its private endpoint) with its Entra token; no key and no token reaches the browser. `visitorVoice` off: no role, no microphone, the voice routes answer 404. `visitorVoices` replaces, per language, the recognition locale or the neural voice of the app's `src/visitor/app/voices.json` (`VOICE_TABLE`); empty, the file's twelve stand. Nothing language- or region-specific is in the templates.
@@ -61,7 +61,7 @@
 <!-- unit 57 END -->
 
 **The event store is append-only by role (24b part G, 21 Oct 2026).** MNAR Ledger Append-Only is the custom role the demo's writers have held since 9 Oct (Z2), defined in `roles.bicep` from the same file, `infra/cosmos-append-only-role.json`: readMetadata, items/create, items/read, executeQuery, readChangeFeed - no replace, upsert, patch or delete. It replaces the built-in Data Contributor for the agents, the Workbench and the publishing sequence, and for the intake job on `events` (`intake.bicep`, unit 46). Their code creates and reads only. The visitor keeps Data Contributor on its own `visitor-events` (it upserts the guide's counters there); the archiver keeps its grants (it rewrites its place in `leases`).
-## 4. Scale (from E-27 and the crowd test, M16)
+## 4. Scale (from and the crowd test, M16)
 | App | Min | Max | Rule |
 |---|---|---|---|
 | visitor | 2 | 10 | one replica per 20 concurrent requests. Two replicas, so there is no cold start and a zone can be lost. |
@@ -77,7 +77,7 @@ The gateway's token caps (unit 24b part J, as measured 21 Oct): 150,000 tokens a
 | Cosmos DB backup window | `cosmosBackupTier` | `Continuous30Days` | `Continuous30Days`, `Continuous7Days` (no backup-storage charge; a restore is always charged) |
 | Cosmos DB read copy | `cosmosReadCopy`, `cosmosReadRegion` | off | section 9 |
 | API gateway | `gatewayUnits`, `gatewayVisitorTokensPerMinute`, `gatewayStaffTokensPerMinute`, `gatewayDirectTokensPerMinute`, `gatewayModelDeployment` | 1 unit; 150,000 tokens a minute for the visitor key, 50,000 for every other key together, 0 kept for direct calls (Folio counted once, in the staff share), within gpt-5.4's 200,000 (unit 24b; part J: as measured 21 Oct) | 1 unit or more; the caps at least 1,000 each, and the three together at most the deployment's capacity (the gateway module stops the deployment otherwise) |
-| Foundry's AI Gateway (unit 57) | `aiGatewayVisitorTokensPerMinute`, `aiGatewayStaffTokensPerMinute` | 150,000 for the visitor project, 50,000 for the staff project (the 21 Oct measurement), typed in the portal after the deployment (output `aiGatewayLimits`) | at least 1,000 each; with the AI Gateway in force, the two together with the direct allowance at most the deployment's capacity (the same check stops the deployment otherwise) |
+| Foundry's AI Gateway | `aiGatewayVisitorTokensPerMinute`, `aiGatewayStaffTokensPerMinute` | 150,000 for the visitor project, 50,000 for the staff project, typed in the portal after the deployment (output `aiGatewayLimits`) | at least 1,000 each; with the AI Gateway in force, the two together with the direct allowance at most the deployment's capacity (the same check stops the deployment otherwise) |
 | Answer cache | `redisSku` | `Balanced_B1` | any Azure Managed Redis SKU offered in the region |
 | AI Search | `search` object: `sku`, `publicReplicas`, `researchReplicas`, `partitions` | standard, 2, 2, 1 | partitions 1 or more |
 | Apps | `scale` object: min, max, concurrency, cpu, memory per app | the table above | |
@@ -93,7 +93,7 @@ The gateway's token caps (unit 24b part J, as measured 21 Oct): 150,000 tokens a
 1. **Phase 1:** `MUSEUM_DEPLOY_APPS=false`. This deploys the platform. CI then pushes the three images to the registry.
 2. **Phase 2:** `MUSEUM_DEPLOY_APPS=true`, with the image tags.
 3. **Workbench sign-in.**
-   - Run `entra-app.ps1 -WorkbenchHost <host> -Apply`. `<host>` is the `workbenchHost` output: the Workbench's private name (21 Oct 2026). Run it again if a later deployment changes that name.
+   - Run `entra-app.ps1 -WorkbenchHost <host> -Apply`. `<host>` is the `workbenchHost` output: the Workbench's private name. Run it again if a later deployment changes that name.
    - Put a client secret in Key Vault as `workbench-client-secret`.
    - Put a random 64-byte `workbench-session-secret` and an `echo-hash-salt` in Key Vault.
    - Run these from a machine inside the VNet: Key Vault has no public access.
@@ -105,13 +105,13 @@ The gateway's token caps (unit 24b part J, as measured 21 Oct): 150,000 tokens a
 7. **The research-sources gateway route.** Run `infra/add-source-facade.ps1` against the production gateway. It is a security step (unit 14), so it is part of the deployment.
 8. **Custom domain:** add the TXT validation record the visitor page's Front Door custom domain asks for.
 9. **The model steps (unit 52, 21 Oct 2026; unit 53 adds its own).** Each is a parameter, off by default, so a deployment reads by the rules alone until the museum has measured the step. `traceModel` (TRACE_MODEL on the agent host): Trace reads the provenance texts with a model, through the gateway's staff key (52b: no Foundry agent). No new resource: the model deployment and the gateway are the ones above. Turn a step on with the parameter, or with `infra/assistant-switches.ps1 -Set TRACE_MODEL=on` on a running host.
-10. **Staff reach the Workbench from the museum's network (21 Oct 2026).** Staff never come through Front Door: it is outside the EU Data Boundary (ADR-007; the GDPR data map, section 6).
+10. **Staff reach the Workbench from the museum's network.** Staff never come through Front Door: it is outside the EU Data Boundary (ADR-007; the GDPR data map, section 6).
     - **The connection (the platform team's; a stated assumption, not built here):** the solution VNet is connected to the landing zone's hub (a peering, or Azure Virtual Network Manager), where the museum's VPN or ExpressRoute arrives.
     - **The name:** the `workbenchHost` output resolves to the environment's private address through the private DNS zone `staffdns.bicep` creates. Set `MUSEUM_HUB_VNET_ID` to the hub's VNet and the zone is linked there too (`hubVnetId`), or have the platform team forward the `workbenchPrivateZone` output from its resolver.
     - **Check from a staff machine on the museum's network:** `nslookup <workbenchHost>` returns a private address, and `https://<workbenchHost>` asks for the Entra sign-in. From outside the museum's network the name does not resolve.
 
 <!-- unit 57 BEGIN -->
-11. **Foundry's AI Gateway and the agents (unit 57, 21 Oct 2026).** A post-deployment step: Microsoft Learn documents it in the Foundry portal only, with no Bicep, ARM or CLI step ("Configure AI Gateway in your Foundry resources"; "Enforce token limits for models").
+11. **Foundry's AI Gateway and the agents.** A post-deployment step: Microsoft Learn documents it in the Foundry portal only, with no Bicep, ARM or CLI step ("Configure AI Gateway in your Foundry resources"; "Enforce token limits for models").
     - **Enable it.** In the Foundry portal (the new Foundry): **Manage > AI Gateway > Add AI Gateway**; select this deployment's Foundry resource; **Use existing APIM** and pick this deployment's API Management (Standard v2, the same tenant and subscription; privately reachable through its private endpoint, which Learn requires while the Foundry resource has no public access). It takes API Management Service Contributor (or Owner) on the instance, and Foundry Account Owner or Foundry Owner on the resource.
     - **Add the two projects.** The deployment created them before the gateway, so each is added by hand: select the gateway, then **Add project to gateway** for the visitor project and the staff project (the `aiGatewayLimits` output names them); the Gateway status column turns Enabled.
     - **Set the limits.** **Token management > + Set limit**, per project and deployment (gpt-5.4), with the `aiGatewayLimits` output's figures: 150,000 tokens a minute for the visitor project, 50,000 for the staff project. Over the limit a caller gets 429; over a quota, 403.
@@ -123,60 +123,60 @@ The gateway's token caps (unit 24b part J, as measured 21 Oct): 150,000 tokens a
 | Service | Demo (actual, `rg-museum-demo`) | Template (`env` = prod; `{code}` = the region's short code, `{dr}` = the recovery region's, both from regions.json) |
 |---|---|---|
 | Resource group | rg-museum-demo | rg-museum-prod-{code}-001 |
-| Foundry | aif-museum-demo | aif-museum-prod-{code} (projects proj-museum-visitor-prod and proj-museum-staff-prod - unit 57; the demo has one project, proj-museum-demo) |
+| Foundry | aif-museum-demo | aif-museum-prod-{code} (projects proj-museum-visitor-prod and proj-museum-staff-prod; the demo has one project, proj-museum-demo) |
 | Agents' files | - (the demo's agent uses Foundry's own storage) | stagmuseumprod{code} |
 | Event store | cosmos-museum-demo-frc | cosmos-museum-prod-{code} |
 | Images storage | stmuseumdemo002 | stmuseumprod{code}001 |
 | Functions storage | stfuncmuseumfrc | stfuncmuseumprod{code} |
-| Recovery copy | stmuseumbkpsdc (Sweden Central, decision 9j; one export taken by hand on 19 Oct) | stbkpmuseumprod{dr} (the recovery region), with the event archive |
+| Recovery copy | stmuseumbkpsdc | stbkpmuseumprod{dr} (the recovery region), with the event archive |
 | Search PUBLIC | srch-museum-public-frc | srch-museum-public-prod-{code} |
 | Search RESEARCH | srch-museum-researcher-frc | srch-museum-research-prod-{code} |
 | Key Vault | kv-museum-demo-frc | kv-museum-prod-{code} |
 | Log Analytics | log-museum-demo-frc | log-museum-prod-{code} |
 | Application Insights | appi-museum-demo-frc | appi-museum-prod-{code} |
 | Container Apps environment | cae-museum-demo-frc | cae-museum-prod-{code} |
-| Apps | ca-workbench / ca-agents / ca-visitor -museum-demo-frc | ca-workbench / ca-agents / ca-visitor -museum-prod-{code} |
+| Apps | ca-workbench-museum-demo-frc, ca-agents-museum-demo-frc, ca-visitor-museum-demo-frc | ca-workbench / ca-agents / ca-visitor -museum-prod-{code} |
 | Publishing sequence | func-saga-museum-demo-frc | func-saga-museum-prod-{code} (plan asp-func-museum-prod-{code}) |
 | Gateway | apim2-museum-demo-frc | apim-museum-prod-{code} |
 | Registry | ca34282e1a3facr | crmuseumprod{code} |
 | Content Safety | cs-museum-demo-frc | cs-museum-prod-{code} |
 | Answer cache | amr-museum-demo-frc | amr-museum-prod-{code} |
 | Front Door | afd-museum-demo-frc, WAF wafmuseumdemo | afd-museum-prod, WAF wafmuseumprod |
-| Identities | id-agents / id-visitor / id-saga -museum-demo-frc | the same names with `prod`, plus id-workbench-museum-prod-{code} |
+| Identities | id-agents-museum-demo-frc, id-visitor-museum-demo-frc, id-saga-museum-demo-frc | the same names with `prod`, plus id-workbench-museum-prod-{code} |
 | VNet | vnet-museum-demo-frc (10.60.0.0/22) | vnet-museum-prod-{code} (10.70.0.0/22) |
 **Tags (policy-enforced):** `env`, `owner`, `costcentre`, `workload`.
 ## 7. What the templates still do not change (target-state gaps that are code, not infrastructure)
 - **The publishing sequence and its projection** share one identity and one Functions app. Splitting them (the projection as a Data Reader) is a code change.
 - **The publishing trigger** is the 30-second timer. The Cosmos DB change feed is designed (ADR-004), not built.
 - **Folio's model calls** go from Foundry Agent Service to the deployment directly, not through the gateway (environment.md section 5). *Unit 57: in these templates (production), Folio, Trace and Maquette are registered with the model `models-gateway/gpt-5.4`, so their calls go through API Management; the demo keeps the direct route.*
-- **Groundedness:** `CONTENT_SAFETY_GROUNDEDNESS=0`, as decided on 13 Oct: the service did not flag an invented answer, and the guide's own grounding check stays the gate.
-## 8. API versions - brought up to date on 19 Oct 2026 (unit 34 v3)
+- **Groundedness:** `CONTENT_SAFETY_GROUNDEDNESS=0`, as decided: the service did not flag an invented answer, and the guide's own grounding check stays the gate.
+## 8. API versions - brought up to date
 **The rule.** For each type, the newest GA (not preview) version that is at least six months old, from the Bicep linter's list of current versions (`use-recent-api-versions`, from the dev box's build on 19 Oct 2026). A very new version can reach some regions late, hence the six months. Where every current version is newer, the newest GA version is used. The dev box's `az bicep build` checks every property against these versions; the what-if confirms them against Azure.
 | Version | Types |
 |---|---|
-| `2026-07-01` | Microsoft.Security/pricings (the only current version) |
-| `2026-06-01` | Microsoft.Consumption/budgets (the only current version) |
-| `2026-04-01` | Microsoft.Storage (accounts, blob services, containers, the archive's immutability policy); Microsoft.Network/FrontDoorWebApplicationFirewallPolicies |
-| `2026-03-15` | Microsoft.DocumentDB (account, database, containers, data-role definitions and assignments) |
-| `2026-03-01` | Microsoft.OperationalInsights/workspaces; Microsoft.Insights/scheduledQueryRules (the only current version) |
-| `2026-02-01` | Microsoft.KeyVault (vaults, secrets) |
-| `2026-01-01` | Microsoft.Network (security groups, VNet, private endpoints, DNS zone groups); Microsoft.Insights/metricAlerts (the only current version) |
+| - | Microsoft.Security/pricings (the only current version) |
+| - | Microsoft.Consumption/budgets (the only current version) |
+| - | Microsoft.Storage (accounts, blob services, containers, the archive's immutability policy); Microsoft.Network/FrontDoorWebApplicationFirewallPolicies |
+| - | Microsoft.DocumentDB (account, database, containers, data-role definitions and assignments) |
+| - | Microsoft.OperationalInsights/workspaces; Microsoft.Insights/scheduledQueryRules (the only current version) |
+| - | Microsoft.KeyVault (vaults, secrets) |
+| - | Microsoft.Network (security groups, VNet, private endpoints, DNS zone groups); Microsoft.Insights/metricAlerts (the only current version) |
 | `2025-12-01` | Microsoft.Cdn (the Front Door profile, endpoint, origin group, origin, custom domains, route, security policy) |
 | `2025-11-01` | Microsoft.ContainerRegistry/registries; Microsoft.Authorization/policyAssignments |
 | `2025-07-01` | Microsoft.Cache/redisEnterprise and children (publicNetworkAccess is required from this version) |
-| `2025-06-01` | Microsoft.CognitiveServices (accounts, projects, deployments); Microsoft.Security/defenderForStorageSettings (unit 48: the newest GA version on Microsoft Learn's list, 20 Oct 2026; the dev box's build confirms the linter's view) |
+| `2025-06-01` | Microsoft.CognitiveServices (accounts, projects, deployments); Microsoft.Security/defenderForStorageSettings (the newest GA version on Microsoft Learn's list; a workstation's build confirms the linter's view) |
 | `2025-05-01` | Microsoft.Search/searchServices (the only current GA version) |
 | `2025-04-01` | Microsoft.Resources/resourceGroups |
 | `2025-03-01` | Microsoft.Web (serverfarms, sites) |
 | `2025-01-01` | Microsoft.App (environment, apps, authConfigs) |
 | `2024-11-30` | Microsoft.ManagedIdentity/userAssignedIdentities |
-| `2024-06-01` | Microsoft.Network/privateDnsZones, virtualNetworkLinks, and (21 Oct 2026) Microsoft.Network/privateDnsZones/A - the Workbench's private name |
+| `2024-06-01` | Microsoft.Network/privateDnsZones, virtualNetworkLinks, and Microsoft.Network/privateDnsZones/A - the Workbench's private name |
 | `2024-05-01` | Microsoft.ApiManagement/service and children (the newest GA version) |
-| `2023-08-01`, `2020-05-01` | Microsoft.Resources/deploymentScripts (the archive's one-time lock), Microsoft.Authorization/locks (unit 43): each the newest version on Microsoft Learn's list of all versions, 20 Oct 2026 |
+| `2023-08-01`, `2020-05-01` | Microsoft.Resources/deploymentScripts (the archive's one-time lock), Microsoft.Authorization/locks: each the newest version on Microsoft Learn's list of all versions |
 | `2023-01-01`, `2022-06-15`, `2022-04-01`, `2020-02-02` | Microsoft.Insights/actionGroups, Microsoft.Insights/webtests, Microsoft.Authorization/roleAssignments, Microsoft.Insights/components: each the newest GA version, so the linter accepts it |
-| `2021-05-01-preview` | Microsoft.Insights/diagnosticSettings. This is the newest version, and category groups (`allLogs`) need it. The linter's alternative, 2016-09-01, is older and cannot set them, so each of the 15 carries `#disable-next-line use-recent-api-versions` (unit 48 added the documents account's; unit 57 the agents' file account's, 16 in all). The offline test allows that exception on this type only. |
-| `2025-06-01` (unit 57) | Microsoft.CognitiveServices/accounts/capabilityHosts and accounts/projects/capabilityHosts (Microsoft Learn's reference for 2025-06-01, read 21 Oct 2026); Microsoft.ApiManagement/service/diagnostics at `2024-05-01`, with the other API Management types |
-| `2025-04-01-preview` (unit 57) | Microsoft.CognitiveServices/accounts/projects/connections - the one preview version besides diagnostic settings, and not chosen by the rule above: the GA versions read on Microsoft Learn (2025-06-01, 2025-09-01) list no `ApiManagement` category, and Microsoft's Foundry samples create the ApiManagement, CosmosDb, AzureStorageAccount and CognitiveSearch connections with this version. [to confirm] The dev box's `az bicep build` and what-if: the linter may warn on it; no exception line is added. |
+| `2021-05-01-preview` | Microsoft.Insights/diagnosticSettings. This is the newest version, and category groups (`allLogs`) need it. The linter's alternative, 2016-09-01, is older and cannot set them, so each of the 15 carries `#disable-next-line use-recent-api-versions` (added the documents account's; the agents' file account's, 16 in all). The offline test allows that exception on this type only. |
+| `2025-06-01` | Microsoft.CognitiveServices/accounts/capabilityHosts and accounts/projects/capabilityHosts (Microsoft Learn's reference for 2025-06-01, read); Microsoft.ApiManagement/service/diagnostics at `2024-05-01`, with the other API Management types |
+| `2025-04-01-preview` | Microsoft.CognitiveServices/accounts/projects/connections - the one preview version besides diagnostic settings, and not chosen by the rule above: the GA versions read on Microsoft Learn (2025-06-01, 2025-09-01) list no `ApiManagement` category, and Microsoft's Foundry samples create the ApiManagement, CosmosDb, AzureStorageAccount and CognitiveSearch connections with this version. [to confirm] The workstation's `az bicep build` and what-if: the linter may warn on it; no exception line is added. |
 ## 9. Deploy in another region
 The templates deploy in any Azure region (unit 34, 19 Oct 2026). France Central is only the default: the presentation scenario's region. One file holds the region facts, `regions.json`, read by `main.bicep`, `whatif-prod.ps1` and the tests; every row names the Microsoft Learn pages it rests on (title, last-updated date, date read).
 
@@ -204,12 +204,12 @@ The templates deploy in any Azure region (unit 34, 19 Oct 2026). France Central 
 **Residency and cost notes**
 
 - The recovery region and the read copy hold the same personal data as the primary region: keep them in the same residency area. The pre-flight checks it.
-- Data Zone Standard processes prompts and responses only inside the data zone (EU, US or APAC); Global Standard may process them in any Azure region; Standard keeps them in the resource's geography (Learn, "Deployment types for Microsoft Foundry Models", 12 Aug 2026).
+- Data Zone Standard processes prompts and responses only inside the data zone (EU, US or APAC); Global Standard may process them in any Azure region; Standard keeps them in the resource's geography.
 - Each extra Cosmos DB region bills the provisioned throughput and the storage again (Learn, "Optimize multi-region cost in Azure Cosmos DB", 27 Apr 2026). The read copy roughly doubles the Cosmos DB line; `infra/price-check.ps1` counts it twice when prod.bicepparam sets `cosmosReadCopy = true`.
 
 <!-- unit 57 BEGIN -->
 ## 10. Every model call through Foundry's AI Gateway - the production design
-**Production only.** In production every assistant that reasons with tools runs as a Foundry agent (Folio, Trace, Maquette), every model call passes through Foundry's AI Gateway (this deployment's API Management), and there are two Foundry projects, `visitor` and `staff`, each with its own token limit. The demo keeps today's split (ADR-005, amendment of 21 Oct 2026). Every switch below is off or empty in the demo.
+**Production only.** In production every assistant that reasons with tools runs as a Foundry agent (Folio, Trace, Maquette), every model call passes through Foundry's AI Gateway (this deployment's API Management), and there are two Foundry projects, `visitor` and `staff`, each with its own token limit. The demo keeps today's split (ADR-005, amendment of). Every switch below is off or empty in the demo.
 
 **What the templates declare.** The two projects and each identity's role on its own project (section 3); the Agent Service's standard setup for the staff project and the agents' gateway connection (`agentservice.bicep`); API Management's inbound private endpoint (`gatewayPrivateEndpoint`, on) and its DNS zone `privatelink.azure-api.net`; the logging rule on every API; the parameters `aiGatewayVisitorTokensPerMinute` (150,000), `aiGatewayStaffTokensPerMinute` (50,000), `aiGatewayUrls`, `aiGatewayKeys` (secure), `agentNames` (Folio, Trace, Maquette), `agentDeleteConversations` (on); the outputs `aiGatewayLimits`, `foundryProjectEndpoints` and `agentModelConnection`. **What they do not declare:** the AI Gateway's association with the Foundry resource and the projects' limits - a portal step (section 5, step 11).
 
@@ -227,7 +227,7 @@ The templates deploy in any Azure region (unit 34, 19 Oct 2026). France Central 
 
 **GDPR.** The agents' threads, messages, files, definitions and run state stay in the museum's own Cosmos DB account, storage account and RESEARCH search service, in the deployment's region (the standard setup). The agent host and the Workbench delete each run's conversation when the run ends (`AGENT_DELETE_CONVERSATIONS`, on). API Management is a regional service: Azure states that it keeps customer data inside the chosen Geo without authorization (copies between regions inside the Geo are possible). "In the region" is [to confirm]; "in the Geo" is the documented claim.
 
-**[to confirm] before any document says it** (each in the first run's STEPS):
+**[to confirm] before any document says it**:
 - whether the AI Gateway's per-project limit counts the agents' calls that arrive through the `models-gateway` connection;
 - the project gateway URL's shape and the header its key travels in (the code takes the URL whole and sends the key as `api-key`);
 - whether, with network injection, the service creates the account's capability host itself (Microsoft's private-network sample declares only the project's);

@@ -8,19 +8,16 @@
 #   .\infra\add-source-facade.ps1 -FetchOnly -DryRun    prints every change, makes none (run it first)
 #   .\infra\add-source-facade.ps1 -FetchOnly            the generic operation only (the Joconde facade untouched); sets
 #                                                        SOURCES_FETCH_VIA_GATEWAY=1 on the host unless -NoHostSwitch
-# v1.1
 # Adds the external-source FACADE to the gateway (API Management apim2-museum-demo-frc) for the national catalogue (Joconde):
 #   /sources/joconde/extract/data/     -> tabular-api.data.gouv.fr .../resources/7e3307c2-.../data/     (the weekly extract: search by title, record by reference)
 #   /sources/joconde/extract/profile/  -> tabular-api.data.gouv.fr .../resources/7e3307c2-.../profile/  (the extract's column names)
 #   /sources/joconde/notices/joconde/{ref} -> https://api.pop.culture.gouv.fr/notices/joconde/{ref}   (a record newer than the extract)
-# v1.1: the search door is data.gouv.fr's tabular API over the Ministry's weekly extract (found: POP's own search service is gone
-# since the 2025 rebuild; the Opendatasoft portal is retired) - the former /api/* operation is dropped.
-# Why (Trace design note §2a/§2c): the assistants never reach the outside world directly - one gateway, one key, one log; every
-# query the assistants make is a logged request; a rate limit protects the public service (60 calls a minute per subscription).
+# the search door is data.gouv.fr's tabular API over the Ministry's weekly extract (found: POP's own search service is gone since the 2025 rebuild; the Opendatasoft portal is retired) - the former /api/* operation is dropped.
+# Why: the assistants never reach the outside world directly - one gateway, one key, one log; every query the assistants make is a logged request; a rate limit protects the public service (60 calls a minute per subscription).
 # Adding another source later = copy the block below with another name and backend (one class in src/agents/trace_sources.py,
 # one line in its registry, this script's block).
 # After this script, switch the agent host to the façade:  SOURCES_VIA_GATEWAY=1  (the script does it unless -NoHostSwitch).
-# Run from the laptop (REPO folder) or the dev box, signed in to the right subscription:   .\infra\add-source-facade.ps1
+# Run from the laptop or a workstation, signed in to the right subscription.\infra\add-source-facade.ps1
 # Safe to run again (every create is an upsert). No "2>$null"; every az call checks its exit code (PowerShell 5.1 lesson).
 
 param([switch]$NoHostSwitch, [switch]$FetchOnly, [switch]$DryRun)
@@ -94,7 +91,7 @@ foreach ($s in $sources) {
     Write-Host "  operations extract/data, extract/profile and notices/* with rate limit 60/min; the key never leaves the gateway"
 }
 
-# ---- v1.2 (unit 14): the ONE generic fetch operation for the sources added on the Sources page
+# ---- the ONE generic fetch operation for the sources added on the Sources page
 Write-Host "== Sources - generic fetch (the allowed-sites list is data, served by the Workbench) =="
 $fqdn = az containerapp show -n $wb -g $rg --query "properties.configuration.ingress.fqdn" -o tsv
 if ($LASTEXITCODE -ne 0 -or -not $fqdn) { Fail "  Could not read the Workbench's address ($wb)." }

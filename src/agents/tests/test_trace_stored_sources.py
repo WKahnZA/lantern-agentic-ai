@@ -1,5 +1,5 @@
-"""Offline checks for unit 14 on Trace's side - the sources added on the Workbench's Sources page (trace_sources.StoredSource, STORE,
-enabled_sources, source_for, the gateway's generic fetch; trace_v0 v0.3). No network, no store, no model: every way out is a fake, and
+"""Offline checks for on Trace's side - the sources added on the Workbench's Sources page (trace_sources.StoredSource, STORE,
+enabled_sources, source_for, the gateway's generic fetch; trace_core). No network, no store, no model: every way out is a fake
 every socket the process tries to open is counted (the last check says how many). Run: python src\\agents\\tests\\test_trace_stored_sources.py"""
 import json, os, socket, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); AG = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(AG))
@@ -11,7 +11,7 @@ def _no_socket(*a, **k):
     _SOCK.append(a[:1]); raise OSError("offline test: no network")
 socket.create_connection = _no_socket; socket.getaddrinfo = _no_socket
 import trace_sources as ts   # noqa: E402
-import trace_v0 as tr        # noqa: E402
+import trace_core as tr        # noqa: E402
 SK = ts.SK
 
 ok = fail = 0
@@ -158,7 +158,7 @@ d = ts.source_for("SRC-aic")
 check("without the gateway (the dev box) the direct fetcher holds the same list: the data's allowed sites", isinstance(d.fetcher(), SK.Fetcher) and not isinstance(d.fetcher(), ts.GatewayFetcher)
       and d.fetcher().allowed == set(SK.allowed_sites(ts.stored_sources())) == {"api.artic.edu", "base.example.org"} and "old.example.org" not in d.fetcher().allowed)
 
-# ---- 7 Trace v0.3: each added source matched on its own; the national match unchanged
+# ---- 7 Trace: each added source matched on its own; the national match unchanged
 NOTICE = {"ref": "RF 9101", "title": "Portrait de femme au châle bleu", "author": "VALCOURT Étienne de (1665-1741)", "date": "vers 1710",
           "history": "Collection Rosenval, Paris, jusqu'en 1938 ; [aucune trace 1938–1946] ; achat par l'État, 1952"}
 NAT = {"ref": "M0500", "title": "Portrait de femme au châle bleu", "author": "VALCOURT Étienne de", "date": "vers 1710", "source": "joconde", "score": 1.0}

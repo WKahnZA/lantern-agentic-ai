@@ -5,7 +5,7 @@ What it counts: the 69 of the 155 works that rule v0.5.2 sends to a person (UNDE
 were read on 13 and 14 Oct (docs/rights-155-sample-2026-10-13.md; docs/design-notes/m3-judgement-sample-2026-10-14.md). The
 records are data/fixtures/rights_155_sample.json: author and date verbatim from the curation sheet, « Précisions sur l'auteur »
 and « Période de création » as the two notes quote them. Each record is decided twice by the repo's own rule - v0.5.2's reading
-(cachet_v0.READ_AGAIN = False) and v0.5.3's - and the count is printed: how many v0.5.3 decides, how, and why each other one
+(cachet_core.READ_AGAIN = False) and v0.5.3's - and the count is printed: how many v0.5.3 decides, how, and why each other one
 stays with a person.
 
 This is a SAMPLE count, not M3. M3 is measured on the loaded records by the dev box's read-only dry run
@@ -22,7 +22,7 @@ import argparse, collections, csv, datetime, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 if os.path.join(REPO, "src", "agents") not in sys.path:
     sys.path.insert(0, os.path.join(REPO, "src", "agents"))
-import cachet_v0                                                        # noqa: E402  - the rule itself (standard library only)
+import cachet_core                                                        # noqa: E402  - the rule itself (standard library only)
 
 VERSION = "m3-sample-count-v1.0-2026-10-16"
 SAMPLE = os.path.join(HERE, "fixtures", "rights_155_sample.json")
@@ -39,16 +39,16 @@ def record(r: dict) -> dict:
     return {k: r[k] for k in FIELDS if r.get(k) is not None}
 
 
-def decide_both(r: dict, today: datetime.date, mpf: str = "hold") -> tuple[cachet_v0.Decision, cachet_v0.Decision]:
+def decide_both(r: dict, today: datetime.date, mpf: str = "hold") -> tuple[cachet_core.Decision, cachet_core.Decision]:
     """(v0.5.2's decision, v0.5.3's) on the record - the module switches are put back whatever happens."""
-    old = cachet_v0.READ_AGAIN, cachet_v0.MORT_POUR_LA_FRANCE
+    old = cachet_core.READ_AGAIN, cachet_core.MORT_POUR_LA_FRANCE
     try:
-        cachet_v0.READ_AGAIN = False
-        first = cachet_v0.decide(record(r), today)
-        cachet_v0.READ_AGAIN, cachet_v0.MORT_POUR_LA_FRANCE = True, mpf
-        return first, cachet_v0.decide(record(r), today)
+        cachet_core.READ_AGAIN = False
+        first = cachet_core.decide(record(r), today)
+        cachet_core.READ_AGAIN, cachet_core.MORT_POUR_LA_FRANCE = True, mpf
+        return first, cachet_core.decide(record(r), today)
     finally:
-        cachet_v0.READ_AGAIN, cachet_v0.MORT_POUR_LA_FRANCE = old
+        cachet_core.READ_AGAIN, cachet_core.MORT_POUR_LA_FRANCE = old
 
 
 def count(recs: list[dict], today: datetime.date, mpf: str = "hold") -> dict:
@@ -73,7 +73,7 @@ def _yes(verdict: str) -> bool:
 
 
 def render(c: dict, today: datetime.date, mpf: str) -> list[str]:
-    lines = [f"{VERSION} - rule {cachet_v0.RULE_VERSION} - {c['n']} records ({os.path.relpath(SAMPLE, REPO)}) - today {today.isoformat()} - "
+    lines = [f"{VERSION} - rule {cachet_core.RULE_VERSION} - {c['n']} records ({os.path.relpath(SAMPLE, REPO)}) - today {today.isoformat()} - "
              f"1926-1955 deaths: {mpf}"]
     for r, first, d in c["rows"]:
         why = d.basis.get("reason") or ""
@@ -133,7 +133,7 @@ def selftest() -> int:
     check("every work kept with a person says why: a reason, a French and an English note",
           all(d.basis.get("reason") and d.note and d.note_en for _, d in rows6), [r["ref"] for r, d in rows6 if not d.basis.get("reason")])
     held = [r["ref"] for r, d in rows6 if d.basis.get("reason") == "check_mort_pour_la_france"]
-    lo, hi = cachet_v0.mpf_window(today)
+    lo, hi = cachet_core.mpf_window(today)
     check("hold: no public-domain decision rests on a death in 1926-1955; each one is held with a person, its death year filled in",
           held and all(lo <= d.basis["author_death_year"] <= hi for r, d in rows6 if r["ref"] in held)
           and not any(lo <= (d.basis.get("author_death_year") or 0) <= hi for _, _, d in hold["rows"] if d.rights_status == "PUBLIC_DOMAIN"), held)
@@ -145,7 +145,7 @@ def selftest() -> int:
           all(d.basis.get("read_again") and "v0.5.3" in d.note and "v0.5.3" in d.note_en for _, _, d in hold["rows"] if d.rule != "R6"))
     out = render(hold, today, "hold")
     check("the report names the rule version and says it is a sample count, not M3",
-          cachet_v0.RULE_VERSION in out[0] and any("not M3" in x for x in out) and any(x.startswith("v0.5.3 decides") for x in out))
+          cachet_core.RULE_VERSION in out[0] and any("not M3" in x for x in out) and any(x.startswith("v0.5.3 decides") for x in out))
     tampered = [{**r, "note_verdict": "Yes (a)"} for r in recs]
     check("the notes' own readings are never counted: the same counts whatever they say",
           count(tampered, today, "hold")["decided"] == hold["decided"] and count(tampered, today, "hold")["person"] == hold["person"])

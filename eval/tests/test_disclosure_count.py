@@ -346,7 +346,7 @@ for k in ("CONTENT_SAFETY_ENDPOINT", "COSMOS_ENDPOINT", "ECHO_CACHE_ENDPOINT"):
 sys.path.insert(0, os.path.join(REPO, "src", "agents"))
 results = []
 try:
-    import echo_v0 as E
+    import echo_core as E
 except Exception as ex:                                       # the guide is part of the repo: its absence is a failure
     E = None
     check(f"the guide imports for the log contract ({type(ex).__name__})", False)
@@ -425,7 +425,7 @@ check("the runner's page check is printed beside the count when its results file
       and (rr.get("runner_page_check") or {}).get("pages") == 60 and "no eval\\echo_score.json on this machine" in text)
 
 # ----------------------------------------------------------------------------- the repo's own files
-for _ in range(10):  # G-36: a file just closed can be held a moment (a network drive, a virus scan) - try again
+for _ in range(10):  # a file just closed can be held a moment (a network drive, a virus scan) - try again
     shutil.rmtree(SCRATCH, ignore_errors=True)
     if not os.path.exists(SCRATCH):
         break

@@ -9,7 +9,7 @@ the Workbench display. With Joconde alone wired, the mechanism is complete; a se
 the host's log. Each source has a time limit on a work, as
 Folio's lookups have: TRACE_SOURCE_TIMEOUT_S (default 15 s) for its search - every route and pass, the quick retries included - and its
 record read; no request starts without time left and none waits past it. All the sources together keep to TRACE_SEARCH_BUDGET_S
-(default 20 s) with the model off (trace_v0.assess). A source that runs out is "not consulted" with its time - the national
+(default 20 s) with the model off (trace_core.assess). A source that runs out is "not consulted" with its time - the national
 catalogue as when it does not answer (unverified externally, the research retried later), an added source as when the added sources'
 time is up - never "not found", and a search cut part-way is never read as complete.
 
@@ -209,8 +209,8 @@ class JocondeSource(ExternalSource):
     notice_url = "https://www.pop.culture.gouv.fr/notice/joconde/{ref}"
 
     # Tried in order; the first route that answers JSON with rows wins; the route used is kept in last_route for the log.
-    # 5 Oct 2026 on the dev box: pop_msearch 404, pop_search 404 (POP's own search page said "impossible de se connecter au
-    # serveur" the same afternoon), the portal route HTML - so the tabular route is the one expected to answer.
+    # On a workstation: pop_msearch 404, pop_search 404 (POP's own search page said "impossible de se connecter au serveur"
+    # the same afternoon), the portal route HTML - so the tabular route is the one expected to answer.
     SEARCH_ROUTES = ("pop_msearch", "pop_search", "pop_search_post", "datagouv_tabular")
     pop_api = "https://api.pop.culture.gouv.fr"
     tabular_resource = "https://tabular-api.data.gouv.fr/api/resources/7e3307c2-f2ff-455c-bbca-bb6f11aec7bb"   # base-joconde-extrait.csv (data.gouv.fr)
@@ -258,7 +258,7 @@ class JocondeSource(ExternalSource):
             return (f"{pop}/search/joconde/_search", None, "POST", json.dumps(es_query), "application/json")
         if route == "datagouv_tabular":                              # data.gouv.fr's tabular API over the open-data CSV
             col = self._tabular_title_column()
-            return (self.tabular, {f"{col}__contains": search_title(title or q), "page_size": max(limit, 20)}, "GET", None, None)   # 6 Oct: without the article, so both spellings answer
+            return (self.tabular, {f"{col}__contains": search_title(title or q), "page_size": max(limit, 20)}, "GET", None, None)   # without the article, so both spellings answer
         return None
 
     def _route(self, route, q, title, limit):
@@ -312,7 +312,7 @@ class JocondeSource(ExternalSource):
             rows = self._rows(data)
             self.last_query = title or q
             if route == "datagouv_tabular":
-                # 6 Oct: the extract spells one title several ways - 'Le Radeau de la Méduse' (a regional museum) and 'LE RADEAU DE LA
+                # The extract spells one title several ways - 'Le Radeau de la Méduse' (a regional museum) and 'LE RADEAU DE LA
                 # MEDUSE' (the Louvre, no accents). A substring search sees one form at a time, so the unaccented form is asked too
                 # and the rows merged by reference - the versions of a work must ALL come back for the ambiguity rule to see them.
                 col = self._tabular_title_column()
@@ -431,11 +431,11 @@ class RoseVallandSource(ExternalSource):
                                             holder="", licence=self.licence, retrieved_at=now_iso())
 
 
-SOURCES = {"joconde": JocondeSource, "rose-valland": RoseVallandSource}     # <- a built-in source: one class above, one line here (unit 14: or none at all - the Sources page)
+SOURCES = {"joconde": JocondeSource, "rose-valland": RoseVallandSource}     # <- a built-in source: one class above, one line here (or none at all - the Sources page)
 
 
 # ----------------------------------------------------------------------------- the sources added on the Workbench's Sources page
-STORE = None                 # a function -> the `sources` container's events; the host sets it (host.py v0.7.5). None: built-ins only
+STORE = None                 # a function -> the `sources` container's events; the host sets it. None: built-ins only
 STORE_CACHE_S = 30           # a source switched off on the page stops being used within this many seconds
 _STORED = {"at": None, "value": {}, "error": None}
 
@@ -450,7 +450,7 @@ def stored_sources(force: bool = False) -> dict:
         return _STORED["value"]
     try:
         _STORED.update(value=SK.fold_sources(STORE()), error=None)
-    except Exception as ex:                                  # e.g. the container is not created yet (STEPS.md): built-ins only
+    except Exception as ex:                                  # e.g. the container is not created yet: built-ins only
         _STORED["error"] = f"{type(ex).__name__}: {str(ex)[:120]}"
     _STORED["at"] = now
     return _STORED["value"]
@@ -485,7 +485,7 @@ def time_left():
 
 # BEGIN 52b: each source's time, its limit, and the search's budget ----
 SOURCE_TIMEOUT_DEFAULT_S = 15.0    # TRACE_SOURCE_TIMEOUT_S: one source on one work - its search (every route, pass and quick retry) and its record read
-SEARCH_BUDGET_DEFAULT_S = 20.0     # TRACE_SEARCH_BUDGET_S: every source together on one work, with the model off (trace_v0.assess)
+SEARCH_BUDGET_DEFAULT_S = 20.0     # TRACE_SEARCH_BUDGET_S: every source together on one work, with the model off (trace_core.assess)
 MIN_REQUEST_S = 0.5                # no request starts with less time than this left
 _LIMIT = {"source_at": None, "budget_at": None, "limit_s": None, "which": None, "hit": False}
 _LAST = {"consulted": []}          # the search log of the last consult(): a record read adds its time to its source's line
@@ -513,7 +513,7 @@ def search_limits() -> tuple:
 
 
 def begin_search() -> None:
-    """trace_v0.assess: the model-off search of one work starts - every source together keeps to TRACE_SEARCH_BUDGET_S."""
+    """trace_core.assess: the model-off search of one work starts - every source together keeps to TRACE_SEARCH_BUDGET_S."""
     _LIMIT["budget_at"] = CLOCK() + search_limits()[1]
 
 
@@ -867,7 +867,7 @@ def probe(q="Lion au serpent Barye", title="Lion au serpent"):
         print(f"{'record ' + ref:<18} FAIL   {type(ex).__name__}: {str(ex)[:160]}")
 
 
-if __name__ == "__main__":                                   # python trace_sources.py "Le Radeau de la Méduse"   (dev box): one consult
+if __name__ == "__main__":                                   # python trace_sources.py "Le Radeau de la Méduse": one consult
     import sys                                               # python trace_sources.py --probe                    : every route's raw answer
     if "--probe" in sys.argv:
         probe(); sys.exit(0)

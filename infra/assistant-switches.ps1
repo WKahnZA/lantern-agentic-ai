@@ -1,17 +1,17 @@
 <#
-assistant-switches.ps1 - v1.1 (21 October 2026, unit 52b). One script for the three model steps of units 52 and 53: it shows
-each switch on its app, and changes ONE with -Set NAME=on|off (a new revision of that app; every other setting stays as it is).
+assistant-switches.ps1. One script for the three model steps of: it shows each switch on its app, and changes ONE with -Set
+NAME=on|off (a new revision of that app; every other setting stays as it is).
 
-  TRACE_MODEL     agent host   Trace reads the provenance texts with a model, follows leads, says where to look next (unit 52)
-  LOUPE_JUDGE     agent host   Loupe asks the judge about each field of Folio's proposal (unit 53)
-  MAQUETTE_MODEL  Workbench    Maquette groups works by meaning for an exhibition (unit 53)
+  TRACE_MODEL     agent host   Trace reads the provenance texts with a model, follows leads, says where to look next
+  LOUPE_JUDGE     agent host   Loupe asks the judge about each field of Folio's proposal
+  MAQUETTE_MODEL  Workbench    Maquette groups works by meaning for an exhibition
 
-v1.1: three switches - Cachet's part of unit 53 was dropped (Alex, 21 Oct 13:23: Cachet stays the rights engine, rules only).
+three switches - Cachet's part of was dropped.
 Every switch is OFF until set: off = the rules alone, exactly as before the model step. On = the model reads and proposes; the
 rules still decide; on any model error, refusal or time-out the rules' result is written, with the reason. A switch that its
 app's code does not know yet (a unit not deployed) changes nothing until that code is deployed.
 
-Run from <repo>\infra on the dev box, signed in with az:
+Run from <repo>\infra on a workstation, signed in with az:
   powershell -ExecutionPolicy Bypass -File assistant-switches.ps1                        the three switches, read-only
   powershell -ExecutionPolicy Bypass -File assistant-switches.ps1 -Set TRACE_MODEL=on    one switch on
   powershell -ExecutionPolicy Bypass -File assistant-switches.ps1 -Set TRACE_MODEL=off   and off again

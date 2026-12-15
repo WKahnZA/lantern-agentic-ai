@@ -58,7 +58,7 @@ for _k in [k for k in os.environ if k.startswith(("ECHO_", "SPEECH_", "VOICE"))]
     os.environ.pop(_k, None)
 os.environ["ECHO_HASH_SALT"] = "test-salt-69"; os.environ["VOICE"] = "on"
 import core
-import echo_v0 as E
+import echo_core as E
 def _no_live(name):
     def _raise(*a, **k): raise RuntimeError(f"offline test: no live service ({name})")
     return _raise

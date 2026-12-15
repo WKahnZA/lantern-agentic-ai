@@ -1,4 +1,4 @@
-"""attach_open_licences.py - Lantern (sample museum: MNAR) - the open-licence photographs become a fact of the ledger (E-05b, 7 Oct)
+"""attach_open_licences.py - Lantern (sample museum: MNAR) - the open-licence photographs become a fact of the ledger
 
 data/curated/images_open_licence.json says which objects' photographs carry an open licence (CC0 / CC BY / Licence Ouverte - the
 photographs the museum may give away). Until now three programs read that FILE (the demo pool, the agent host, the Workbench). This

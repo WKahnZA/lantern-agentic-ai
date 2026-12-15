@@ -19,7 +19,7 @@ def check(name, cond):
 for k in ("TRACE_ENABLED", "TRACE_SOURCES", "SOURCES_VIA_GATEWAY", "APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY", "FOLIO_READ_IMAGES",
           "FOLIO_WITHHOLD", "FOLIO_AGENT_NAME", "FOLIO_AGENT_ID", "FOUNDRY_PROJECT_ENDPOINT", "LICENSING_ENABLED", "AUTHORITIES_FILE",
           "SEARCH_RESEARCH_ENDPOINT", "SEARCH_RESEARCH_INDEX", "APPLICATIONINSIGHTS_CONNECTION_STRING",
-          "LOUPE_JUDGE"):      # unit 53 (21 Oct 2026): the judge's switch never reaches these checks
+          "LOUPE_JUDGE"):      # the judge's switch never reaches these checks
     os.environ.pop(k, None)
 for m in ("azure.search.documents", "azure.ai.projects"):
     sys.modules[m] = None

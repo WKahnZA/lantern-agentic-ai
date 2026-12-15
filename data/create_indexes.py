@@ -55,11 +55,11 @@ def index_definition(name):
         SimpleField(name="isSynthetic", type=SearchFieldDataType.Boolean, filterable=True, facetable=True),
         SimpleField(name="has_image", type=SearchFieldDataType.Boolean, filterable=True),
         SimpleField(name="image_open", type=SearchFieldDataType.Boolean, filterable=True),
-        SimpleField(name="inventory", type=SearchFieldDataType.String, filterable=True),     # 8 Oct 2026: the inventory number (also inside content, so the guide's search finds it)   # 8 Oct 2026: free to download with the credit line (open-access tier); added without a rebuild - run this script once
+        SimpleField(name="inventory", type=SearchFieldDataType.String, filterable=True),     # the inventory number (also inside content, so the guide's search finds it)   #: free to download with the credit line (open-access tier); added without a rebuild - run this script once
         SimpleField(name="pop_url", type=SearchFieldDataType.String),
         SimpleField(name="attribution", type=SearchFieldDataType.String),
         SimpleField(name="corpus_version", type=SearchFieldDataType.String, filterable=True),
-        # 5 Oct 2026 (ADR-012 amendment 3): practical information published through the same gate as a record type of its own
+        # (ADR-012 amendment 3): practical information published through the same gate as a record type of its own
         SimpleField(name="record_type", type=SearchFieldDataType.String, filterable=True, facetable=True),       # 'object' | 'info'
         SimpleField(name="category", type=SearchFieldDataType.String, filterable=True, facetable=True),          # info: hours · tickets · access ...
         SimpleField(name="valid_to", type=SearchFieldDataType.DateTimeOffset, filterable=True),                   # info: expiry; null = no expiry
@@ -114,9 +114,9 @@ def demo_location(rec):
 def record_to_doc(rec, scope, synthetic, corpus_version="m1-2026-09"):
     placed = _placed_mention(rec)
     if rec.get("on_loan") and rec.get("location"):
-        location = rec["location"]                    # v0.1.7 (7 Oct): a work on loan says where it is
+        location = rec["location"]                    # a work on loan says where it is
     elif placed:
-        location = placed                             # 13 Oct 2026 (rule v0.5.2): a work placed elsewhere says where it is - no gallery room
+        location = placed                             # a work placed elsewhere says where it is - no gallery room
     elif synthetic and rec.get("location"):
         location = rec["location"]
     else:
@@ -124,15 +124,15 @@ def record_to_doc(rec, scope, synthetic, corpus_version="m1-2026-09"):
     source_museum = "" if synthetic else (rec.get("museum_name") or rec.get("museum_key") or "")
     # searchable content names MNAR as the holder (the stand-in premise) — the real museum is NOT in the body text,
     # so the guide cannot be led into naming another museum; it is carried in source_museum for the footer.
-    inventory = str(rec.get("inventory") or "").split(";")[0].strip()                 # 8 Oct 2026: the number printed on the label - 8 of 9 false refusals on the first live run asked for it
+    inventory = str(rec.get("inventory") or "").split(";")[0].strip()                 # the number printed on the label - 8 of 9 false refusals on the first live run asked for it
     parts = [rec.get("title"), rec.get("author"), rec.get("date"), rec.get("domain"), rec.get("denomination"),
-             rec.get("technique"), _deposit_mention(rec), placed,   # 13 Oct 2026: the deposit credit, or where the work is placed - where a label puts it, inside the 1,200 characters the guide reads
+             rec.get("technique"), _deposit_mention(rec), placed,   # the deposit credit, or where the work is placed - where a label puts it, inside the 1,200 characters the guide reads
              rec.get("description"), rec.get("description_en"), rec.get("subject"), rec.get("history"),
              (f"N° d'inventaire : {inventory} · Inventory number: {inventory}" if inventory else None), DEMO_INSTITUTION,
              None if placed and location == placed else location]
     content = " · ".join(str(x) for x in parts if x)
     attribution = ATTRIBUTION if not synthetic else "Synthetic fixture (MNAR, fictional) — not a real object."
-    # key-safe id (5 Oct 2026): Azure AI Search keys allow letters, digits, _ - = only; intake inventory numbers carry dots
+    # key-safe id: Azure AI Search keys allow letters, digits, _ - = only; intake inventory numbers carry dots
     return {
         "id": re.sub(r"[^A-Za-z0-9_\-=]", "_", str(rec["ref"])), "objectId": rec["ref"], "title": rec.get("title") or "", "author": rec.get("author") or "",
         "date": rec.get("date") or "", "domain": rec.get("domain") or "", "group": rec.get("group") or "",
@@ -141,8 +141,8 @@ def record_to_doc(rec, scope, synthetic, corpus_version="m1-2026-09"):
         "rights_status": "NOT_CLEARED", "scope": scope, "isSynthetic": bool(synthetic),
         "has_image": bool(rec.get("has_image")), "pop_url": rec.get("pop_url") or "", "attribution": attribution,
         "corpus_version": corpus_version,
-        "inventory": inventory,                        # 8 Oct 2026: the label's number, searchable through content, filterable here
-        "image_open": bool(rec.get("image_open")),   # 8 Oct 2026: the visitor may download the photograph free of charge with the credit line (set by the sequence)
+        "inventory": inventory,                        # the label's number, searchable through content, filterable here
+        "image_open": bool(rec.get("image_open")),   # the visitor may download the photograph free of charge with the credit line (set by the sequence)
         "record_type": (rec.get("record_type") or "object"), "category": rec.get("category") or "",
         "valid_to": _valid_to(rec.get("valid_to")),
     }
@@ -156,20 +156,20 @@ def _valid_to(v):
 
 
 def _fold(text):
-    """For the test only: spaces collapsed, accents folded, lower-case (cachet_v0._fold)."""
+    """For the test only: spaces collapsed, accents folded, lower-case (cachet_core._fold)."""
     s = unicodedata.normalize("NFKD", " ".join(str(text or "").split()))
     return s.encode("ascii", "ignore").decode("ascii").lower()
 
 
 def _states_deposit(clause):
-    """cachet_v0.states_deposit (v0.5.1, 13 Oct 2026; unchanged in v0.5.2): the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
+    """cachet_core.states_deposit (v0.5.1, 13 Oct 2026; unchanged in v0.5.2): the clause BEGINS with 'dépôt'/'depot' or says 'en dépôt';
     a clause that states a prohibition (« interdiction de prêt et de dépôt », musée Condé) never does."""
     c = _fold(clause)
     return "interdiction" not in c and (c.startswith("depot") or re.search(r"\ben depot", c) is not None)
 
 
-# 13 Oct 2026 (rule v0.5.2): the deposit field is Joconde's « Lieu de dépôt » - a PLACE. Identical to src/functions/public_doc.py
-# (_field … _names_depositor, deposit_mention, placed_mention) - tests/test_publishing.py compares the two builders' documents.
+# The deposit field is Joconde's « Lieu de dépôt » - a PLACE. Identical to src/functions/public_doc.py (_field …
+# _names_depositor, deposit_mention, placed_mention) - tests/test_publishing.py compares the two builders' documents.
 def _field(rec, k):
     return [c for c in (" ".join(x.split()) for x in str(rec.get(k) or "").split(";")) if c]
 
@@ -179,7 +179,7 @@ def _key(text):
 
 
 def _holding(rec):
-    """cachet_v0.holding_museum: museum_name (MNAR, the stand-in) and the source museum (« musée des Augustins »), as keys."""
+    """cachet_core.holding_museum: museum_name (MNAR, the stand-in) and the source museum (« musée des Augustins »), as keys."""
     names = (str(rec.get(k) or "").split(" — ")[0] for k in ("museum_name", "source_museum", "museum_key", "source_museum_key"))
     return {k for k in map(_key, names) if k}
 
@@ -192,7 +192,7 @@ def _names_one_of(clauses, names):
 
 
 def _place(rec):
-    """cachet_v0.deposit_place: « dépôt ; Toulouse ; chambre de commerce » -> ['chambre de commerce', 'Toulouse']; None: no place."""
+    """cachet_core.deposit_place: « dépôt ; Toulouse ; chambre de commerce » -> ['chambre de commerce', 'Toulouse']; None: no place."""
     clauses = _field(rec, "deposit")
     i = next((n for n, c in enumerate(clauses) if _states_deposit(c)), None)
     if i is None:
@@ -204,7 +204,7 @@ def _place(rec):
 
 
 def _received(rec):
-    """cachet_v0.deposit_received: the legal status states the deposit, or the Lieu de dépôt is the museum itself on a work the
+    """cachet_core.deposit_received: the legal status states the deposit, or the Lieu de dépôt is the museum itself on a work the
     legal status does not make the museum's own (« propriété de l'Etat ; achat », notice 00000083429)."""
     legal = _field(rec, "legal_status")
     if any(_states_deposit(c) for c in legal):
@@ -279,13 +279,13 @@ def load_research(sheet_path, records_path, fixtures_path):
 # Within PUBLIC there are still degrees of publication, so the Visitor Guide appends this filter to
 # every query. It is a second layer, not the boundary: if it ever failed open, only already-published
 # material could be returned.
-RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")   # 8 Oct 2026: every status whose text may publish (= src/functions/publishing.RIGHTS_TEXT_OK); the photograph is carried apart (has_image / image_open)
+RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")   # every status whose text may publish (= src/functions/publishing.RIGHTS_TEXT_OK); the photograph is carried apart (has_image / image_open)
 PUBLIC_TRIM_FILTER = "scope eq 'PUBLIC' and (" + " or ".join(f"rights_status eq '{s}'" for s in RIGHTS_TEXT_OK) + ")"
 
 
 def visitor_filter(today=None):
     """The guide's full filter (5 Oct 2026): the trim above AND practical information only while valid - expiry is a filter,
-    never left to the model (ADR-012 amendment 3). The same expression lives in src/agents/echo_v0.py."""
+    never left to the model (ADR-012 amendment 3). The same expression lives in src/agents/echo_core.py."""
     import datetime as _dt
     today = today or _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT00:00:00Z")
     return f"({PUBLIC_TRIM_FILTER}) and (valid_to eq null or valid_to ge {today})"

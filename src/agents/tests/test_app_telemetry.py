@@ -80,7 +80,7 @@ check("the connection string set but the package missing -> 'off (package missin
 check("start() turns the exporter's own usage reports (statsbeat) off before anything is built",
       os.environ.get("APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL") == "true")
 check("v1.0.1 start() turns the exporter's resource metric off too, before anything is built (it read the process-wide provider, which this module leaves alone, and logged an AttributeError traceback at every export - 33 in the visitor page's log on 20 Oct)",
-      os.environ.get("APPLICATIONINSIGHTS_OPENTELEMETRY_RESOURCE_METRIC_DISABLED") == "true" and T.VERSION.startswith(("app-telemetry-v1.0.1", "app-telemetry-v1.1", "app-telemetry-v1.2")))   # [48: rewritten on purpose] v1.1.0 keeps v1.0.1's switch [24b: and v1.2.0]
+      os.environ.get("APPLICATIONINSIGHTS_OPENTELEMETRY_RESOURCE_METRIC_DISABLED") == "true" and T.VERSION.startswith(("app-telemetry-v1.0.1", "app-telemetry-v1.1", "app-telemetry-v1.2")))   # [48: rewritten on purpose] keeps 's switch
 fresh()
 
 # ----------------------------------------------------------------------------- 2 the route template - never the path
@@ -118,7 +118,7 @@ BAD = [("request", dict(REQ, **{"http.route": "/ask?q=hello"})), ("request", dic
        ("question", {"visitor.lang": "fr", "echo.cache": "miss"}), ("assistant", dict(RUN, **{"assistant.name": "folio"})),
        ("assistant", {"assistant.name": "Folio", "assistant.outcome": "ok", "loupe.verdict": "clear"}),
        ("assistant", dict(RUN, **{"loupe.verdict": "le titre proposé ne reprend pas les mots du titre source"})),
-       ("assistant", dict(RUN, **{"assistant.outcome": "ModuleNotFoundError: trace_v0"})), ("visitor", QUE), ("question", "fr")]
+       ("assistant", dict(RUN, **{"assistant.outcome": "ModuleNotFoundError: trace_core"})), ("visitor", QUE), ("question", "fr")]
 bad = [(k, f) for k, f in BAD if T.clean(k, f) is not None]
 check(f"a listed field holding anything else drops the WHOLE record ({len(BAD)} cases: a query string, a raw path, a status of 1000 or True or '200', "
       "a question as the language, a cookie as the cache state, an error message as the outcome, Loupe's verdict on Folio, an unknown kind)" + (f" {bad}" if bad else ""), not bad)
@@ -163,7 +163,7 @@ for name in ("practical_core_questions.json", "adversarial_questions.json"):
 check(f"the real question sets are read ({len(questions)} questions from eval/practical_core_questions.json and eval/adversarial_questions.json)", len(questions) >= 40)
 leaks = []
 VALID = {"request": REQ, "question": QUE, "assistant": RUN,
-         "store": {"db.system": "cosmosdb", "db.operation": "create", "store.outcome": "ok"}}   # [24b: rewritten on purpose] v1.2.0's fourth kind
+         "store": {"db.system": "cosmosdb", "db.operation": "create", "store.outcome": "ok"}}   # [24b: rewritten on purpose] 's fourth kind
 for q in questions:
     for kind, spec in T.ALLOWED.items():
         for key in spec:
@@ -209,7 +209,7 @@ check(f"capture: no word of the visitor's question ({len(words)} words: a name, 
       len(words) >= 12 and not words & out_tokens)
 fresh()
 
-# ----------------------------------------------------------------------------- 7b v1.1.0 (21 Oct 2026, unit 48): an app's own route templates (the Workbench)
+# ----------------------------------------------------------------------------- 7b an app's own route templates (the Workbench)
 fresh(); T.register_routes(())
 _wb = ["/", "/health", "/objects/{ref}", "/objects/{ref}/loan/{req_seq}/agreement", "/partnerships/{pid}/agreement", "/plan.csv", "/sources/allowed-sites.json"]
 check("register_routes keeps template-shaped strings only - a query string, a space, a non-string or a bare word is left out",
@@ -254,7 +254,7 @@ check("the operator workbook's section 7 (p50/p95 by language, cache hits, outco
       and all("AppRoleName == 'visitor-page' and Name == 'question'" in q for q in _q7) and _props and _props <= set(T.ALLOWED["question"])
       and "percentile(DurationMs, 95)" in _q7[0])
 
-# ----------------------------------------------------------------------------- 7c v1.2.2: the model client's own HTTP client, per request
+# ----------------------------------------------------------------------------- 7c the model client's own HTTP client, per request
 import asyncio, types  # noqa: E402
 fresh()
 GW24 = "apim2-museum-demo-frc.azure-api.net"
@@ -353,7 +353,7 @@ check("v1.2.2 the version, v1.2.1's line kept; off, importing the module still i
       T.VERSION == "app-telemetry-v1.2.2-2026-10-22" and '# v1.2.1 line kept: VERSION = "app-telemetry-v1.2.1-2026-10-22"' in _vsrc
       and "\nimport contextvars, math, os, re, threading, time, urllib.parse\n" in _vsrc)
 
-# ----------------------------------------------------------------------------- part 2: the real library (dev box)
+# ----------------------------------------------------------------------------- part 2: the real library
 REAL = []
 
 

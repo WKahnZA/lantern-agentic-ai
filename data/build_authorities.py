@@ -1,17 +1,17 @@
-"""build_authorities.py - Lantern (sample museum: MNAR) - the museum's own authority list (tracker E-03)
+"""build_authorities.py - Lantern (sample museum: MNAR) - the museum's own authority list
 
 Builds data/curated/authorities.json from the collection itself: every distinct author string in the current records
 becomes one entry with the museum's preferred form, the life dates the museum already uses, the number of objects that carry
 it and the forms seen. This is what a real museum has first - its own list; Getty ULAN / IdRef identifiers are added to the
 same file by hand or by a one-time script, never fetched live during the demo (ADR-012: no external dependency).
 
-Reads records_view.json (data/load_events.py --replay writes it on the dev box) so it needs no store access of its own.
+Reads records_view.json (data/load_events.py --replay writes it on a workstation) so it needs no store access of its own.
 
-    python data\\load_events.py --replay                 # dev box: refresh records_view.json first
+    python data\\load_events.py --replay                 # workstation: refresh records_view.json first
     python data\\build_authorities.py                   # writes data/curated/authorities.json, prints a summary
     python data\\build_authorities.py --print 20        # also show the 20 most frequent entries
 
-Then commit data/curated/authorities.json (dev box: git add, commit, push) - Folio's lookup_authority reads it.
+Then commit data/curated/authorities.json (workstation: git add, commit, push) - Folio's lookup_authority reads it.
 """
 import argparse, json, os, sys, datetime
 
@@ -20,7 +20,8 @@ REPO_ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(REPO_ROOT, "src", "agents"))
 from folio_tools import parse_author, fold  # noqa: E402
 
-# load_events.py --replay writes records_view.json into the folder you run it from (the repo root on the dev box); look there first
+# load_events.py --replay writes records_view.json into the folder you run it from (the repo root on a workstation); look there
+# first
 VIEW = next((p for p in (os.path.join(REPO_ROOT, "records_view.json"), os.path.join(HERE, "records_view.json")) if os.path.exists(p)),
             os.path.join(REPO_ROOT, "records_view.json"))
 OUT = os.path.join(HERE, "curated", "authorities.json")

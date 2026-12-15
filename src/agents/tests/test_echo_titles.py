@@ -17,7 +17,7 @@ _SOCK = []
 def _no_socket(*a, **k):
     _SOCK.append(a[:1]); raise OSError("offline test: no network")
 socket.create_connection = _no_socket
-import echo_v0 as E  # noqa: E402
+import echo_core as E  # noqa: E402
 _LIVE = []
 def _no_live(name):
     def _raise(*a, **k):
@@ -77,7 +77,7 @@ def search(text, flt, top=5, fields=None):
         return [dict(h, **{"@search.reranker_score": 2.0}) for h in CATALOGUE.values() if E._fold(h["title"]) == E._fold(text)][:top]
     return [dict(x) for x in STRAY]
 
-def search_without_fields(text, flt, top=5):                    # the same index read by a guide without the title search (v0.1.26's calls)
+def search_without_fields(text, flt, top=5):                    # the same index read by a guide without the title search
     return search(text, flt, top)
 
 def model(instr, msg):

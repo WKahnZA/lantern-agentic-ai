@@ -99,9 +99,9 @@ def scan_python(path, text):
     if lines > BIG_MODULE: out.append(("big-module", 1, f"{lines} lines in one module"))
     return out
 
-# unit 24b (21 Oct 2026): an az argument that reaches cmd.exe unquoted with a parenthesis. On Windows az is a batch file (az.cmd);
+# an az argument that reaches cmd.exe unquoted with a parenthesis. On Windows az is a batch file (az.cmd);
 # PowerShell 5.1 passes an argument without a space unquoted, so a JMESPath function such as --query "sum(value[].total)" breaks
-# az.cmd's own parenthesised blocks ("-o was unexpected at this time": alerts-platform.ps1 -Probe, dev box, 21 Oct 11:34).
+# az.cmd's own parenthesised blocks ("-o was unexpected at this time": alerts-platform.ps1 -Probe, workstation).
 def _ps_in_string(line, upto):
     dq = sq = False; i = 0
     while i < upto:
@@ -198,7 +198,7 @@ def main():
     for x in f: kinds[x[1]] = kinds.get(x[1], 0) + 1
     print(json.dumps(counts)); print(json.dumps(dict(sorted(kinds.items()))))
     for x in f: print(f"{x[0]}:{x[2]}  {x[1]}  {x[3]}")
-    return 1 if any(x[1] in ("syntax", "secret", "ps-cmd-paren") for x in f) else 0   # ps-cmd-paren: unit 24b
+    return 1 if any(x[1] in ("syntax", "secret", "ps-cmd-paren") for x in f) else 0   # ps-cmd-paren
 
 if __name__ == "__main__":
     sys.exit(main())

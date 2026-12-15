@@ -1,12 +1,12 @@
-# entra-app.ps1 - unit 23 (16 Oct 2026). The PRODUCTION Workbench app registration (staff sign-in), for the museum's tenant: the app
-# roles the code reads (the 'roles' claim, never a display name), the two sign-in return addresses (the platform's built-in
-# authentication and the Workbench's own), and an identifier URI. Tenant objects are not Azure resources, so this is a script, not
-# Bicep. Dry run by default; -Apply creates or updates. Assigning people to roles, and the Conditional Access policy that demands
-# MFA for this app, are the museum's identity team's steps (README section 5).
-# NOT for the demo: the demo keeps its simulated sign-in (Alex, 16 Oct 19:21).
+# entra-app.ps1. The PRODUCTION Workbench app registration (staff sign-in), for the museum's tenant: the app roles the code reads
+# (the 'roles' claim, never a display name), the two sign-in return addresses (the platform's built-in authentication and the
+# Workbench's own), and an identifier URI. Tenant objects are not Azure resources, so this is a script, not Bicep. Dry run by
+# default; -Apply creates or updates. Assigning people to roles, and the Conditional Access policy that demands MFA for this app,
+# are the museum's identity team's steps (README section 5).
+# NOT for the demo: the demo keeps its simulated sign-in.
 #   powershell -ExecutionPolicy Bypass -File entra-app.ps1 -WorkbenchHost <host>            dry run: prints what it would do
 #   powershell -ExecutionPolicy Bypass -File entra-app.ps1 -WorkbenchHost <host> -Apply     creates or updates the registration
-# 21 Oct 2026: <host> is the Workbench's PRIVATE name - main.bicep's workbenchHost output. Staff never come through Front Door, so
+# <host> is the Workbench's PRIVATE name - main.bicep's workbenchHost output. Staff never come through Front Door, so
 #   the sign-in returns to that name, reached from the museum's network. Run it again after a deployment that changes the name.
 param(
     [Parameter(Mandatory = $true)][string]$WorkbenchHost,

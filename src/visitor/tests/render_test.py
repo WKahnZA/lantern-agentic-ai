@@ -48,24 +48,23 @@ import os, re, sys, html as _html
 HERE = os.path.dirname(os.path.abspath(__file__)); V = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(V, "app")); sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(V)), "src", "agents")); sys.path.insert(0, os.path.join(os.path.dirname(V), "agents"))
 from jinja2 import Environment, FileSystemLoader
-# echo v0.1.21: hermetic on any machine - the dev box is signed in to Azure, reaches the model and the public index,
-# and may carry the guide's settings in its environment (the answer cache's address, Content Safety, a store for events). None of them is
-# read here: the guide's settings are cleared before it is imported, and every way it has to a live service is replaced below by a
-# function that raises (the model - the translation goes through it -, the search, the lookup by ids, the embedding, the cache's client,
-# the identity).
-# G-36 (16 Oct 2026): VISITOR_THEME too - the page's theme is a machine setting the checks must not see (U8's write-up; applied at the integration)
+# echo hermetic on any machine - a workstation is signed in to Azure, reaches the model and the public index, and may carry the guide's settings in
+# its environment (the answer cache's address, Content Safety, a store for events). None of them is read here: the guide's settings are cleared
+# before it is imported, and every way it has to a live service is replaced below by a function that raises (the model - the translation goes
+# through it, the search, the lookup by ids, the embedding, the cache's client, the identity).
+# VISITOR_THEME too - the page's theme is a machine setting the checks must not see (U8's write-up; applied at the integration)
 for _k in [k for k in os.environ if k.startswith("ECHO_")] + ["CONTENT_SAFETY_ENDPOINT", "COSMOS_ENDPOINT", "APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY", "VISITOR_THEME"]:
     os.environ.pop(_k, None)
 import core
-import echo_v0 as E
-# 14 Oct 2026 (the dev box's run, 100/102): an offline test never calls the live model. On a machine that can reach it (the dev box,
-# signed in to Azure) the page's background title and hours translations really ran during the test, and the checks that expect a
-# translation "still to come" failed depending on how fast the model answered. Every model call here fails at once, as it does on a
-# machine without the model - the translations are faked where a check needs one.
+import echo_core as E
+# An offline test never calls the live model. On a machine that can reach it (a workstation, signed in to Azure) the page's
+# background title and hours translations really ran during the test, and the checks that expect a translation "still to come"
+# failed depending on how fast the model answered. Every model call here fails at once, as it does on a machine without the model -
+# the translations are faked where a check needs one.
 def _no_model_calls(*a, **k):
     raise RuntimeError("offline test: no model calls")
 E.default_ask = _no_model_calls
-_LIVE_TRIED = []                                                 # echo v0.1.21: the other ways out, each a function that raises (and is counted)
+_LIVE_TRIED = []                                                 # echo the other ways out, each a function that raises (and is counted)
 def _no_live(name):
     def _raise(*a, **k):
         _LIVE_TRIED.append(name); raise RuntimeError(f"offline test: no live service ({name})")
@@ -143,16 +142,16 @@ checks = [
  ("language rules: an explicit choice only from the menu or the cookie; the browser's language is the default; the question's own script or words decide (ja · es · fr); 'auto' means none [v0.6.8: rewritten - the page's own language may be any of the twelve, the menu's choice first]",
   core.pick_lang("ja", "fr", "de-DE") == "ja" and core.pick_lang(None, "fr", "de-DE") == "fr" and core.pick_lang(None, None, "de-DE,de;q=0.9,en;q=0.8") is None and core.browser_lang("de-DE,de;q=0.9,en;q=0.8") == "de" and core.browser_lang("sv-SE") == "en"
   and E.detect_language("この彫刻は誰の作品ですか", None, "de") == "ja" and E.detect_language("¿Quién pintó este cuadro?", None, "de") == "es" and E.detect_language("xyz", None, "de") == "de" and E.detect_language("Who painted this?", None, "fr") == "en"
-  and core.pick_ui("ja", None) == "ja" and core.pick_ui("xx", None) == "en" and core.pick_ui(None, "fr", "ar") == "ar" and core.pick_ui(None, None) == "en"),   # v0.6.8: rewritten - the page speaks all twelve
+  and core.pick_ui("ja", None) == "ja" and core.pick_ui("xx", None) == "en" and core.pick_ui(None, "fr", "ar") == "ar" and core.pick_ui(None, None) == "en"),   # rewritten - the page speaks all twelve
  ("RGAA basics: a skip link, 44 px targets, focus styles, reduced-motion respected, the bar stays reachable (sticky) and anchors clear it", 'class="skip"' in e and css.count("min-height:44px") >= 3 and "focus-visible" in css and "prefers-reduced-motion" in css and "position:sticky" in css and "scroll-padding-top" in css),
 ]
-# the free-to-use image line (Echo v0.1.5 / page v0.3.5)
+# the free-to-use image line (Echo / page)
 free = {**answered, "lang": "fr", "disclosure": E.DISCLOSURE["fr"], "answer": "Le Lion au serpent est de Barye (1835) [1].",
         "sources": [{**answered["sources"][0], "line": "Source : base Joconde — musée Condé ; notice adaptée pour la démonstration", "image_line": E.IMAGE_OPEN_LINE["fr"]}]}
 o["free-fr"] = _html.unescape(tpl.render(core.build_context("fr", None, free, "Qui a fait le Lion au serpent ?", None, None, HOURS, None, browser="fr")))
 checks_free = [("a free-to-use image: ONE 'Image' line under the answer with the credit line and the images address; none when the source carries no such line [rewritten on purpose - 47]",
                 o["free-fr"].count('class="source image-free"') == 1 and "Musée National des Arts Réunis »" in o["free-fr"] and "images@mnar.example" in o["free-fr"] and 'image-free' not in j)]
-# 8 Oct 2026 night - v0.5.1: the front door prefers works whose photograph is open, rotated by the day, each work once
+# The front door prefers works whose photograph is open, rotated by the day, each work once
 _pic = [{"objectId": f"P{i}", "title": f"Pictured {i}", "has_image": True} for i in range(3)]
 _oth = [{"objectId": f"O{i}", "title": f"Other {i}"} for i in range(10)] + [{"objectId": "P1", "title": "Pictured 1 again", "has_image": True}, {"objectId": "X", "title": ""}]
 _sel = core.pick_explore(_pic, _oth, 6, day=5)
@@ -170,7 +169,7 @@ checks_explore.append(("follow-ups: a second cited work gets its own chip (Tell 
                        any(x["q"] == "Tell me about “Officier de chasseurs”" and x["ref"] == "B" for x in _two) and len(_two) <= 4
                        and not any("Tell me about" in x["q"] for x in _one)))
 
-# night - v0.6 "museum at night": the hero is a spotlit work the page already holds; the theme is one body class
+# night - "museum at night": the hero is a spotlit work the page already holds; the theme is one body class
 _lit = [dict(EXPLORE[0], thumb_ready=True)] + EXPLORE[1:]
 out["night-lit-en"] = tpl.render(core.build_context("en", None, None, "", None, None, HOURS, None, browser="en", explore=_lit))
 _n = _html.unescape(out["night-lit-en"])
@@ -187,7 +186,7 @@ checks_night = [
      'class="hero-backdrop" src="/images/PUB-001/thumb"' in _n and 'class="hero-picture"' not in _n and 'class="hero-cartel with-pic"' in _n
      and '<img class="cartel-pic" src="/images/PUB-001/thumb"' in _n
      and "img.hero-backdrop{" in css and "blur(" in css.split("img.hero-backdrop{")[1].split("}")[0]
-     and "\n.cartel-pic{" in css and "max-width:9rem" in css.split("\n.cartel-pic{")[1].split("}")[0]),       # v0.6.7: in every look (it was night-only)
+     and "\n.cartel-pic{" in css and "max-width:9rem" in css.split("\n.cartel-pic{")[1].split("}")[0]),       # in every look (it was night-only)
     ("v0.6.7 a big photograph (900 px or more, read from the pixels at render time) COVERS the hero from the tablet up - no pale strip, no dark band (the colleague's 1,100-px screenshot) - and stands at its own proportions across a phone; no picture on the label",
      'class="hero hero-lit hero-full"' in _f and 'class="hero-art hero-art-full"' in _f and 'class="hero-picture" src="/images/PUB-001/large"' in _f and 'cartel-pic' not in _f
      and 'width="1600" height="1046"' in _html.unescape(tpl.render(dict(_ctx_full, hero=dict(_ctx_full["hero"], large_h=1046))))
@@ -200,9 +199,9 @@ checks_night = [
     ("night: the hero work is the first tile that holds its photograph, never one without (so no broken picture lights the door)",
      core.hero_work(core.tiles(_lit))["ref"] == "PUB-001" and core.hero_work(core.tiles([dict(w, thumb_ready=False) for w in EXPLORE])) is None and core.hero_work([]) is None),
 ]
-# v0.6.5 contrast: in the light look every
-# rule that sets both a text colour and a solid background reads 7:1 or more (WCAG AAA), var() resolved through :root; the dark look and
-# the night look aside (their pairs are audited by reasoning about the cascade, not by this rule-by-rule check)
+# contrast: in the light look every rule that sets both a text colour and a solid background reads 7:1 or more (WCAG AAA), var resolved
+# through:root; the dark look and the night look aside (their pairs are audited by reasoning about the cascade, not by this rule-by-rule
+# check)
 def _lum(rgb):
     c = [x / 255 for x in rgb]
     c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -231,7 +230,7 @@ for _sel, _body in re.findall(r"([^{}@]+)\{([^{}]*)\}", _flat):
 checks_contrast = [("v0.6.5 contrast: in the light look every rule that sets both a text colour and a solid background reads 7:1 or more (AAA) - the Ask button's ink on gold included",
                     len(_pairs) >= 6 and any(s == ".field button" for s, _ in _pairs) and all(r >= 7 for _, r in _pairs))]
 if not checks_contrast[0][1]: print("light-look pairs under 7:1:", [p for p in _pairs if p[1] < 7], "checked:", len(_pairs))
-# 13 Oct 2026 night - v0.6.6: the answer cache (Echo v0.1.19) is off until configured; the evaluation runner's header skips it
+# The answer cache is off until configured; the evaluation runner's header skips it
 _main = open(os.path.join(V, "app", "main.py"), encoding="utf-8").read()
 checks_cache = [("v0.6.6 the answer cache: X-Echo-Cache: bypass skips it for one question (nothing else does), the page passes it to the guide, /health reports the cache's state",
                  core.cache_bypass("bypass") and core.cache_bypass(" Bypass ") and core.cache_bypass("off")
@@ -239,7 +238,7 @@ checks_cache = [("v0.6.6 the answer cache: X-Echo-Cache: bypass skips it for one
                  and 'use_cache=not core.cache_bypass(request.headers.get("x-echo-cache"))' in _main and 'out["cache"] = echo.cache_status()' in _main
                  and E.cache_status() == {"state": "not configured"})]
 # ===================================================================================================================================
-# 14 Oct 2026 - v0.6.7: a colleague's four findings on the live v0.6.4 (layout, translate -> home page, [n] marks, Back -> resubmit)
+# A colleague's four findings on the live (layout, translate -> home page, [n] marks, Back -> resubmit)
 import json, shutil, subprocess, urllib.parse, asyncio, types, inspect, http.cookies, mimetypes
 _answer_p = lambda h: h.split('<p class="answer">')[1].split("</p>")[0]
 _MARK = re.compile(r"[\[［【〔〖]\s*\^?\d{1,2}")
@@ -347,7 +346,7 @@ checks_v067 += [
      and '# v0.6.19 line kept: VERSION = "visitor-v0.6.19 · 22 Oct 2026"' in open(os.path.join(V, "app", "core.py"), encoding="utf-8").read()
      and '# v0.6.18 line kept: VERSION = "visitor-v0.6.18 · 22 Oct 2026"' in open(os.path.join(V, "app", "core.py"), encoding="utf-8").read()
      and '# v0.6.17 line kept: VERSION = "visitor-v0.6.17 · 21 Oct 2026"' in open(os.path.join(V, "app", "core.py"), encoding="utf-8").read()
-     and E.VERSION.startswith(("echo-v0.1.32", "echo-v0.1.33"))),   # [72: the guide v0.1.33 too] [57: rewritten on purpose - the guide echo-v0.1.28, after 24b part H's v0.1.27 (APIM_MODELS_URL, the production design); the page is unchanged]
+     and E.VERSION.startswith(("echo-v0.1.32", "echo-v0.1.33"))),   # [57: rewritten on purpose - the guide echo-, after 24b part H's (APIM_MODELS_URL, the production design); the page is unchanged]
 ]
 
 
@@ -535,7 +534,7 @@ checks_v067 += [
     (f"v0.6.7 findings 2+4, the fetch path ({_engine}): POST /ask with X-Visitor-Fragment: answer returns ONLY the answer's fragment - no page, no hero - with Cache-Control: no-store and no Set-Cookie at all",
      _safe(lambda: _s1 == 200 and _hd(_h1, "cache-control") == ["no-store"] and not _hd(_h1, "set-cookie") and _hd(_h1, "content-type")[0].startswith("text/html")
            and "<html" not in _b1 and 'class="hero' not in _b1 and '<div id="answer-slot">' in _b1 and 'id="answer"' in _b1 and 'class="ask-card"' in _b1
-           and "Based on:" not in _html.unescape(_b1) and 'class="meta"' in _b1 and not _MARK.search(_answer_p(_b1)) and 'data-ref="PUB-001"' in _b1)),   # a ticket answer: its entries named once, in the source list (14 Oct)
+           and "Based on:" not in _html.unescape(_b1) and 'class="meta"' in _b1 and not _MARK.search(_answer_p(_b1)) and 'data-ref="PUB-001"' in _b1)),   # a ticket answer: its entries named once, in the source list
     ("v0.6.7 the form path without script is unchanged: the whole page, its cookies (vs, ui, lang) and no-store",
      _safe(lambda: _s2 == 200 and "<html" in _b2 and _hd(_h2, "cache-control") == ["no-store"] and any(c.startswith("vs=") for c in _hd(_h2, "set-cookie")) and any(c.startswith("ui=") for c in _hd(_h2, "set-cookie")))),
     ("v0.6.7 the rate limit applies to the fetch path exactly as to the form: the eleventh question in a minute gets the notice (in the fragment, no answer, still no cookie)",
@@ -668,9 +667,9 @@ checks_v067.append((f"v0.6.7 finding 1 in a real browser at 320 px - the lit fro
 
 
 # ===================================================================================================================================
-# 14 Oct 2026 - v0.6.8: a second colleague's eleven findings on the live v0.6.4 (the header, the art on refresh, titles in the visitor's
-# language, "salle 07", ROOM 1 against salle 07, the national catalogue in a new tab, Yes/No, readable answers, the doubled source list,
-# the whole page in the chosen language) - and the guide's v0.1.20 seen through the page.
+# A second colleague's eleven findings on the live (the header, the art on refresh, titles in the visitor's language, "salle 07", ROOM 1
+# against salle 07, the national catalogue in a new tab, Yes/No, readable answers, the doubled source list, the whole page in the chosen
+# language) - and the guide's seen through the page.
 import time as _time, random as _random
 checks_v068 = []
 _lum = globals()["_lum"]
@@ -838,7 +837,7 @@ checks_v068 += [
 ]
 E._tr_cache.clear(); E._tr_cache.update(_saved_tr)
 
-# the routes, v0.6.8: the language menu switches the page, the thanks without script, the titles' translations, a new work at every visit
+# the routes, the language menu switches the page, the thanks without script, the titles' translations, a new work at every visit
 _saved8 = {k: getattr(E, k) for k in ("ask", "default_search", "hours_today", "default_emit", "translate_title", "translate_line")}
 _saved8_main = {k: getattr(M, k) for k in ("_thumb_bytes", "_large_bytes", "FRONTDOOR_ID", "STUB", "_hero_pool")}
 _filters, _tr_calls = [], []
@@ -926,12 +925,12 @@ if _browser:
 
 
 # ===================================================================================================================================
-# v0.6.8 follow-up (14 Oct 2026, Alex): two places where French still showed on non-French pages - the catalogue's date texts
-# (« Moreau Jean-Michel · En 1770 » on the English door and tiles, and on the Arabic page) and the practical-information entry names
-# (« MNAR practical information — Tarifs / Gratuité / Ateliers en famille, updated 2026-10-01 » under the English ticket answer)
+# follow-up: two places where French still showed on non-French pages - the catalogue's date texts (« Moreau Jean-Michel · En 1770 »
+# on the English door and tiles, and on the Arabic page) and the practical-information entry names (« MNAR practical information —
+# Tarifs / Gratuité / Ateliers en famille, updated 2026-10-01 » under the English ticket answer)
 checks_fu = []
 _sp = lambda x: str(x).replace("\u00a0", " ")                   # the short date forms use no-break spaces; compared here as plain spaces
-# A - dates: one real record for every shape among the 259 dated public records of the curation sheet, and Alex's examples
+# A - dates: one real record for every shape among the 259 dated public records of the curation sheet, and examples
 _DATES_EN = [("M1111160003833", "En 1896", "1896"), ("50520006170", "1770 vers", "c. 1770"), ("M1111160015369", "Vers 1881", "c. 1881"),
              ("50520010219", "1842 avant", "before 1842"), ("M1111160015797", "Avant 1894", "before 1894"), ("M1111160006578", "Entre 1776 et 1778", "between 1776 and 1778"),
              ("M5052000065", "325 av JC-300 av JC", "325 BC – 300 BC"), ("M5052000053", "1070 av JC-772 av JC (?),712 av JC-332 av JC (?)", "1070 BC – 772 BC (?), 712 BC – 332 BC (?)"),
@@ -1114,10 +1113,10 @@ checks_fu += [
 
 
 # ===================================================================================================================================
-# 14 Oct 2026 - v0.6.9 (Alex, on the live v0.6.8): "the welcome to the museum block is not the same width as the other blocks" - the panel
-# had its own 40rem cap inside a 43.8rem column, its right edge about 61 px short of the question box at desktop width - and "scroll bars
-# flash at the bottom of the page when the visitor page answers a question" - the waiting line (30 % of the bar) slid to 150 % of the
-# bar's width, past the screen's edge. CSS only; measured in a real browser at 390, 1024 and 1440 px, English and Arabic.
+# "the welcome to the museum block is not the same width as the other blocks" - the panel had its own 40rem cap inside a 43.8rem column,
+# its right edge about 61 px short of the question box at desktop width - and "scroll bars flash at the bottom of the page when the
+# visitor page answers a question" - the waiting line (30 % of the bar) slid to 150 % of the bar's width, past the screen's edge. CSS
+# only; measured in a real browser at 390, 1024 and 1440 px, English and Arabic.
 checks_v069 = []
 _nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 _rules69 = [(s.strip(), b) for s, b in re.findall(r"([^{}@]+)\{([^{}]*)\}", _nc)]
@@ -1142,10 +1141,10 @@ checks_v069.append(("v0.6.9 (scroll bars flash while the guide answers): the wai
                     and re.search(r"@media \(prefers-reduced-motion:reduce\)\{\.waiting \.bar::after\{animation:none", _nc) is not None))
 
 # the real browser: each page in three frames (390, 1024, 1440 px); the probe reads every main block's left and right edge, then sets the
-# waiting state as visitor.js does (body.waiting, the button "Looking it up…") and reads the document's scrollWidth against its clientWidth
-# at eleven points of the line's run (the animation sought) and fourteen times as it runs
-# 20:15 (the dev box's first run, 105/106): Windows with its animations off - as in a remote session - tells the browser
-# prefers-reduced-motion: reduce, so the page rightly showed no moving line and the probe found no animation to seek (nothing overflowed:
+# waiting state as visitor.js does (body.waiting, the button "Looking it up…") and reads the document's scrollWidth against its clientWidth at
+# eleven points of the line's run (the animation sought) and fourteen times as it runs 20:15 (a workstation's first run, 105/106): Windows with
+# its animations off - as in a remote session - tells the browser prefers-reduced-motion: reduce, so the page rightly showed no moving line and
+# the probe found no animation to seek (nothing overflowed:
 # 390/390, 1024/1024, 1440/1440). The probe now turns the line's motion on for the measurement, whatever the machine's setting, and records it.
 _PROBE69 = """<script>/* test harness only - v0.6.9: the main blocks' edges, then the sideways scroll while the guide works */
 addEventListener('load', function () { setTimeout(function () {
@@ -1249,7 +1248,7 @@ _OLD_0609 = {"fr": "Vos questions ne sont pas conservées et ne sont jamais reli
             "ja": "ご質問は保存されず、お客様と結び付けられることはありません",
             "ko": "질문은 저장되지 않으며 절대 귀하와 연결되지 않습니다",
             "ar": "لا تُحفظ أسئلتك ولا تُربط بك أبدًا",
-            "ru": "Ваши вопросы не сохраняются и никогда не связываются с вами"}   # v0.6.9's first sentence in each language
+            "ru": "Ваши вопросы не сохраняются и никогда не связываются с вами"}   # 's first sentence in each language
 checks_v0610.append(("v0.6.10 decision 7a: the privacy line is the draft's, word for word, in all twelve languages; its heading stays [rewritten on purpose - 47: the French line in French typography]",
                      core.S["privacy"] == _PRIVACY_0610 and set(_PRIVACY_0610) == set(core.LANGS) and core.S["privacy_k"]["en"] == "Privacy" and core.S["privacy_k"]["fr"] == "Confidentialité"))
 _foot = lambda p: p.split("<footer")[-1]
@@ -1291,7 +1290,7 @@ if _browser:
         if not _b0610: print("320 px (v0.6.10):", json.dumps(_r0610)[:600])
 checks_v0610.append((f"v0.6.10 decision 7a on a phone: in a real browser at 320 px the front door with the new footer line in French and German (the longest) and in Arabic (right to left) "
                      f"- nothing wider than the screen [{_b0610_note}]", _b0610 is not False))
-# decision 8's one line (main.py): the guide's failure in the log - the type only
+# the type only
 import contextlib as _ctxl, io as _io
 _Q0610 = "Je suis Marie Dupont, 06 12 34 56 78 - le musée ferme à quelle heure ?"
 _log0610, _resp0610 = _io.StringIO(), None
@@ -1453,7 +1452,7 @@ if _browser:
     if all(v[2] is None for v in _r9g.values()):
         _b9g_note = f"browser found but it gave no result ({os.path.basename(_browser)})"
         if _b_note.startswith("ran "):
-            _b9g = False                     # the same browser measured v0.6.7's pages: no result here is a failure, not a skip
+            _b9g = False                     # the same browser measured 's pages: no result here is a failure, not a skip
     else:
         _b9g = all(_ok9g(*v) for v in _r9g.values())
         _b9g_note = f"ran {os.path.basename(_browser)}: " + "; ".join(
@@ -1502,8 +1501,8 @@ checks_v0612.append(("v0.6.12 works on display keep their wing and room on the t
 
 
 # ===================================================================================================================================
-# 16 Oct 2026 - v0.6.11: request traces (decision 9i, option b; src/agents/app_telemetry.py, shared with the agent host) - off unless
-# APPLICATIONINSIGHTS_CONNECTION_STRING is set. What the page WOULD hand to OpenTelemetry is read through app_telemetry.capture().
+# Request traces - off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set. What the page WOULD hand to OpenTelemetry is read through
+# app_telemetry.capture.
 import app_telemetry as _T
 checks_v0611 = []
 _Q0611 = "Je m'appelle Marie Dupont, 06 12 34 56 78 - où est la Vénus pudique ?"
@@ -1577,12 +1576,12 @@ checks_v0611.append(("v0.6.11 main.py: the module is imported optionally, starte
                      "and the request is timed in the one middleware - its path goes to the module, which keeps only the template",
                      "    import app_telemetry as telemetry  # noqa: E402\nexcept ImportError:" in _main
                      and "print(f\"visitor: telemetry {telemetry.start('visitor-page', core.VERSION)}\", flush=True)" in _main
-                     and "telemetry.request(request.method, request.url.path, status, time.perf_counter() - t0, ids=ids)" in _main   # [24b: rewritten on purpose] v0.6.16 passes the request's ids
+                     and "telemetry.request(request.method, request.url.path, status, time.perf_counter() - t0, ids=ids)" in _main   # [24b: rewritten on purpose] passes the request's ids
                      and _main.count("@app.middleware(") == 1 and "request.url.query" not in _main and "request.client" not in _main))
 _df0611 = os.path.join(V, "Dockerfile")
 checks_v0611.append(("v0.6.11 the visitor image carries the module beside the guide (src/visitor/Dockerfile: COPY src/agents/app_telemetry.py ./app/agents/app_telemetry.py)",
                      os.path.exists(_df0611) and "COPY src/agents/app_telemetry.py ./app/agents/app_telemetry.py" in open(_df0611, encoding="utf-8").read()
-                     and "COPY src/agents/echo_v0.py ./app/agents/echo_v0.py" in open(_df0611, encoding="utf-8").read()))
+                     and "COPY src/agents/echo_core.py ./app/agents/echo_core.py" in open(_df0611, encoding="utf-8").read()))
 _req0611 = os.path.join(V, "requirements.txt")
 checks_v0611.append(("v0.6.11 the record's package is in the page's requirements, pinned (azure-monitor-opentelemetry==1.8.11) - imported only when the connection string is set",
                      os.path.exists(_req0611) and any(l.split("#")[0].strip() == "azure-monitor-opentelemetry==1.8.11" for l in open(_req0611, encoding="utf-8"))))
@@ -1598,10 +1597,10 @@ checks_e121 = [
      all(getattr(E, k) is v for k, v in _GUARD.items()) and E.CACHE_ENDPOINT == "" and E.answer_cache() is None
      and not os.environ.get("CONTENT_SAFETY_ENDPOINT") and not os.environ.get("COSMOS_ENDPOINT")),
 ]
-# v0.6.15 (unit 47; Alex, 20 Oct 18:52, on /ask?ref=00000057346): the page opened from a label showed a random work as the featured one,
-# and its "Ask about this work" asked about that other work. A label's page now features the label's work - its own picture when its rights
-# allow, else its title alone - every "Ask about this work" on it asks about that work, and the random work lights only the page opened
-# without a label. Both cases, from the template and through the routes.
+# the page opened from a label showed a random work as the featured one, and its "Ask about this work" asked about that other work. A
+# label's page now features the label's work - its own picture when its rights allow, else its title alone - every "Ask about this work" on
+# it asks about that work, and the random work lights only the page opened without a label. Both cases, from the template and through the
+# routes.
 def _asks_about(page, ref):
     asking = [f for f in re.findall(r"<form\b[^>]*>(.*?)</form>", page, flags=re.S) if "Ask about this work" in f]
     return bool(asking) and all(f'name="ref" value="{ref}"' in f for f in asking)
@@ -1677,9 +1676,9 @@ checks_v0615 = [
              and 'class="hero-cartel' not in _ru15 and "/images/H" not in _ru15
              and all(_rdh15) and {m.group(1) for m in _rdh15} <= {"H1", "H2", "H3"} and len({m.group(1) for m in _rdh15}) >= 2)),
 ]
-# 21 Oct 2026 - v0.6.16 (unit 24b; tracker F-01): one visitor question in one trace. The request's span ids are chosen as it arrives, the
-# question span is nested under it, the guide's httpx calls to the gateway carry the W3C traceparent header while it answers (on the
-# model's own loop, as echo_v0.run_on_model_loop runs them), and a guide event written to the event store is an event-store span.
+# One visitor question in one trace. The request's span ids are chosen as it arrives, the question span is nested under it, the guide's
+# httpx calls to the gateway carry the W3C traceparent header while it answers (on the model's own loop, as echo_core.run_on_model_loop
+# runs them), and a guide event written to the event store is an event-store span.
 # Read through app_telemetry.capture() and a stand-in httpx; no library, no network.
 import io as _io16, contextlib as _cl16, threading as _th16, types as _ty16
 class _Url16:
@@ -1776,9 +1775,9 @@ checks_v0616 = [
      and "qids = telemetry.child() if telemetry is not None else None" in _main and "with _within(qids):" in _main and "emit_fn=_emit_event)" in _main
      and "_trace_question(time.perf_counter() - t_q, result.get(\"lang\") or shown, result.get(\"cache\"), outcome, qids)" in _main),
 ]
-# v0.6.17: the guide's events go to the app's log, not
-# to Cosmos DB, by design (ADR-003). Each event's log line carries the request's trace id and span id, written while the request is
-# served; the stored event is unchanged. Read through app_telemetry.capture() and the page's stdout; no library, no network.
+# the guide's events go to the app's log, not to Cosmos DB, by design (ADR-003). Each event's log line carries the request's trace
+# id and span id, written while the request is served; the stored event is unchanged. Read through app_telemetry.capture and the
+# page's stdout; no library, no network.
 class _Out17(_io16.StringIO):
     """The page's stdout: each event line, with the names of the telemetry records already written when it was written."""
     def write(self, s):
@@ -1907,7 +1906,7 @@ checks_v0620 = [
      and _R64.VERSION.startswith("echo-eval-runner-v1.6-")),
 ]
 
-# v0.7.0 (26 Oct 2026, unit 69): the guide's voice - the controls on the page, in the twelve languages (VOICE=on), and nothing with VOICE off.
+# the guide's voice - the controls on the page, in the twelve languages (VOICE=on), and nothing with VOICE off.
 # The routes, the recording, the ticket and the failures are tested in test_voice.py.
 import voice as _V70
 _saved70 = {k: getattr(E, k) for k in ("ask", "default_emit", "hours_today")}
@@ -1963,9 +1962,9 @@ checks_v070 = [
      _off70 is not None and 'id="micb"' not in _off70 and 'id="vlang"' not in _off70 and 'class="voice"' not in _off70 and '<section id="answer"' in _off70),
 ]
 
-# v0.7.1 (26 Oct 2026, unit 71): one tap to ask by voice - a question sent by voice (POST /ask with via=voice, as visitor.js sends it
-# the moment listening ends) shows the words heard as "You asked" with "Ask again" beside them, and keeps them in the box; in each of the
-# twelve languages. A typed question's answer is as v0.7.0's. The level check and the playback run in Node (voice_flow_test.js).
+# one tap to ask by voice - a question sent by voice (POST /ask with via=voice, as visitor.js sends it the moment listening ends) shows
+# the words heard as "You asked" with "Ask again" beside them, and keeps them in the box; in each of the twelve languages. A typed
+# question's answer is as before's. The level check and the playback run in Node (voice_flow_test.js).
 _saved71 = {k: getattr(E, k) for k in ("ask", "default_emit", "hours_today")}
 _saved71m = {k: getattr(M, k) for k in ("FRONTDOOR_ID", "STUB", "_thumb_bytes")}
 _v71, _t71, _err71, _asked71 = {}, {}, None, []
@@ -2022,7 +2021,7 @@ checks_v071 = [
      and "style=" not in _all_tpl),
 ]
 
-# v0.7.2 (26 Oct 2026, unit 73): one control inside the question box, in the twelve languages; with the voice off the send arrow alone;
+# one control inside the question box, in the twelve languages; with the voice off the send arrow alone;
 # the accessibility of the control and of the words heard; the caption's contrast on the card
 _box72, _off72, _err72 = {}, {}, None
 try:
@@ -2074,7 +2073,6 @@ checks_v072 = [
      and "transform:scaleX(var(--lv, 0))" in _css72 and "@media (prefers-reduced-motion:reduce){.field .mic.rec .ico{animation:none}}" in _css72),
 ]
 
-# v0.7.3:
 # both ways to ask, always - the controls in the twelve languages, the form's default button, the fade; in a real browser at 320 px
 def _ctl73(L):
     on, off = _html.unescape(_field(_box72.get(L, ""))), _html.unescape(_field(_off72.get(L, "")))
@@ -2170,9 +2168,9 @@ checks_v073 = [
      f"neither control moving; nothing wider than the screen [{_b073_note}]", _b073 is not False),
 ]
 
-# v0.7.6: the EU AI Act's machine-readable mark (Article 50(2)) on every answer the
-# guide gives - schema.org microdata on the answer card (an Answer whose digitalSourceType is the IPTC "trained algorithmic media") and
-# the response header AI-Disclosure: mode=machine-generated; the page's own fallbacks unmarked; nothing a visitor sees changes
+# the EU AI Act's machine-readable mark (Article 50(2)) on every answer the guide gives - schema.org microdata on the answer card (an
+# Answer whose digitalSourceType is the IPTC "trained algorithmic media") and the response header AI-Disclosure:
+# mode=machine-generated; the page's own fallbacks unmarked; nothing a visitor sees changes
 _MK81 = '<meta itemprop="digitalSourceType" content="https://schema.org/TrainedAlgorithmicMediaDigitalSource">'
 _IS81 = 'itemscope itemtype="https://schema.org/Answer"'
 def _card81(p):

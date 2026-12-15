@@ -1,4 +1,4 @@
-"""Offline checks for Echo v0 (src/agents/echo_v0.py) - no Azure, no model: every outside call is a fake.
+"""Offline checks for Echo v0 (src/agents/echo_core.py) - no Azure, no model: every outside call is a fake.
 Run: python src/agents/tests/test_echo.py"""
 import os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
@@ -10,7 +10,7 @@ os.environ.pop("CONTENT_SAFETY_ENDPOINT", None); os.environ.pop("COSMOS_ENDPOINT
 # credential path with fake Azure modules; it puts the real functions back for that walk only.
 for _k in [k for k in os.environ if k.startswith("ECHO_")] + ["APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY"]:
     os.environ.pop(_k, None)
-import echo_v0 as E  # noqa: E402
+import echo_core as E  # noqa: E402
 _REAL = {k: getattr(E, k) for k in ("default_ask", "default_search", "default_records", "default_embed", "default_cache_client", "credential", "search_client", "build_client")}
 _LIVE_TRIED = []
 def _no_live(name):

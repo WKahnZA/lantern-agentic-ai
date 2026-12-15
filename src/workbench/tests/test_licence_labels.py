@@ -30,7 +30,7 @@ part += "\n" + src[src.index("def intray_lane("):src.index("def _safe_next(")]
 part += "\n" + src[src.index("WORKBENCH_EVENTS = ("):src.index("def csrf_token(")] + "\n" + src[src.index("def merged_record("):src.index("def _proposal(")]
 part += "\n" + src[src.index("WATCH_TERMS = ("):src.index("def _thumb(")]
 part += "\n" + src[src.index("INFO_CATEGORIES = ("):src.index('@app.get("/information/new"')]
-part += "\n" + src[src.index("# ----------------------------------------------------------------------------- v5.26 (12 Oct 2026 night): the visitor box"):src.index('@app.post("/objects/{ref}/rights")')]
+part += "\n" + src[src.index("# ----------------------------------------------------------------------------- the visitor box"):src.index('@app.post("/objects/{ref}/rights")')]
 ns = {"__builtins__": __builtins__, "os": os, "time": __import__("time"), "datetime": datetime, "_cache": {}, "_lock": None, "json": json, "Any": object,
       "CACHE_SECONDS": 30, "_events": lambda: [], "i18n": i18n, "re": re, "unicodedata": __import__("unicodedata"), "HTTPException": Exception}
 exec(part.replace("def read_model", "def _unused_read_model"), ns)

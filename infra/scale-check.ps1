@@ -1,6 +1,6 @@
-# scale-check.ps1 - unit 24 (16 Oct 2026; tracker E-27). READ-ONLY: the replica and concurrency settings of the three apps and the
-# publishing sequence, as live, against what the design says (E-27; scaling-and-load.md; the production values are in infra/bicep).
-#   visitor    min 1, max 5, HTTP rule 20 concurrent requests a replica (deploy-visitor.ps1, 8 Oct)
+# scale-check.ps1. READ-ONLY: the replica and concurrency settings of the three apps and the publishing sequence, as live, against
+# what the design says (scaling-and-load.md; the production values are in infra/bicep).
+#   visitor    min 1, max 5, HTTP rule 20 concurrent requests a replica
 #   workbench  min 1, max 1 (staff; pinned by deploy-workbench.ps1)
 # agents min 1, max 1 - ONE replica by design (the host is the single writer of its lease and in-tray)
 # Dev box or laptop (az login), any folder:  powershell -ExecutionPolicy Bypass -File scale-check.ps1

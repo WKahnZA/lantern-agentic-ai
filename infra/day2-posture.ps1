@@ -1,4 +1,4 @@
-# day2-posture.ps1 - v1.0, 7 Oct 2026 - what the demonstration environment actually has for day-2 operations, read in one go.
+# day2-posture.ps1 - - what the demonstration environment actually has for day-2 operations, read in one go.
 # Dev box or laptop (az login done), any folder:   <repo>\infra\day2-posture.ps1
 # READ-ONLY. Prints, per service: where it runs, its tier, its redundancy (zones, backup, replication), and where its logs go
 # the facts docs/day-2-operations.md needs (section 4, "what France Central's loss would mean today"). Nothing is changed.

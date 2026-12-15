@@ -1,5 +1,5 @@
-{# v5.35 (16 Oct 2026) - the object's archive entry: its line in the museum's inventory register (arrêté du 25 mai 2004, annexe 1.a), as registered -
-   a source shown beside the photograph, never the record's own fields (nothing here is pre-filled into a form) #}
+{# the object's archive entry: its line in the museum's inventory register (arrêté du 25 mai 2004, annexe 1.a), as registered - a source shown
+   beside the photograph, never the record's own fields (nothing here is pre-filled into a form) #}
 {% set reg = record.register_entry if record and record.register_entry is mapping else none %}
 {% if reg %}<div class="coll register-entry">
   <p class="coll-title">{{ t('reg.title') }}</p>

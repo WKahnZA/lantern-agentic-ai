@@ -1,16 +1,16 @@
-# nightly_export.ps1 - unit 24 (16 Oct 2026; tracker F-17). Unit 43 (20 Oct 2026): a manual "export now" tool, nothing more.
-# 20 Oct 2026, unit 43: -Register is gone, and the scheduled task with it. A backup must not depend on a person's machine: the dev-box
-# task never ran (the dev box is off at night, and the task needed a signed-in person). Production's backup lives in the templates and
-# needs no machine: zone redundancy, continuous backup, the read copy and the event archive (infra/bicep; docs/bcdr.md). The demo's
-# backup is Cosmos DB continuous backup (7 days) plus one checked export copy in Sweden Central, taken by hand on 19 Oct. The old
-# dev-box task is removed.
+# nightly_export.ps1. a manual "export now" tool, nothing more.
+# Register is gone, and the scheduled task with it. A backup must not depend on a person's machine: a workstation task never ran (a
+# workstation is off at night, and the task needed a signed-in person). Production's backup lives in the templates and needs no
+# machine: zone redundancy, continuous backup, the read copy and the event archive (infra/bicep; docs/bcdr.md). The demo's backup is
+# Cosmos DB continuous backup (7 days) plus one checked export copy in Sweden Central, taken by hand. The old workstation task is
+# removed.
 # One run: export every event (export_events.py) -> check it against the live store (--check) -> copy that day's two files to the
-# backup account in Sweden Central (inside the EU, outside France Central - decision 9j) -> read the copy back (names and sizes) ->
-# one log line. It stops at the first failure and exits 1. Runs as the signed-in person (az login on the dev box).
+# backup account in Sweden Central -> read the copy back (names and sizes) -> one log line. It stops at the first failure and exits 1.
+# Runs as the signed-in person (az login on a workstation).
 # Dev box, in <repo>\data:
 #   powershell -ExecutionPolicy Bypass -File nightly_export.ps1 -DryRun        what it would do; reads nothing, writes nothing
 #   powershell -ExecutionPolicy Bypass -File nightly_export.ps1                 one export now (about 2-3 minutes)
-# OK: "EXPORT OK: <n> events, check passed, 2 files in <account>/events" and a line in backup\export.log (runs before unit 43 logged to
+# OK: "EXPORT OK: <n> events, check passed, 2 files in <account>/events" and a line in backup\export.log (runs before logged to
 # backup\nightly.log, which stays as it is).
 param(
     [string]$Account = "stmuseumbkpsdc",       # the backup account of operations-steps part 3 (Sweden Central)

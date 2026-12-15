@@ -1,5 +1,4 @@
-# price-check.ps1 - unit 30 (Mon 19 Oct 2026). Cost model v2: the production templates (infra/bicep) priced from Azure's own
-# v1.1.0:
+# price-check.ps1.
 #   - asks for api-version=2023-01-01-preview: without it the price list returns only "primary" meters, and France Central's
 #     AI Search, Key Vault, Container Registry and Content Safety meters are listed there as non-primary (the run found nothing);
 #   - tighter descriptions (one meter each) and Azure's own names: gpt-5.4 meters are "5.4 mini Inp Dz", "5.4 opt Dz"; Private Link
@@ -12,20 +11,19 @@
 # then by the plan's keyword;
 #     every miss prints the five nearest meters, with location and price;
 #   - -Save <file> writes every price-list page read (gzipped JSON) in the shape -Recorded reads.
-# + unit 34 (v1.0.2, 19 Oct 2026): -ParamFile; a Cosmos DB read copy in prod.bicepparam counts the Cosmos DB line twice.
-# v1.0.1: the table of lines is now $Rows (it had a one-letter name that PowerShell, which
-# ignores case, shared with the loop variable $r: the dev box stopped with "Cannot index into a null array"). Nothing else changed.
+# + ParamFile; a Cosmos DB read copy in prod.bicepparam counts the Cosmos DB line twice.
+# the table of lines is now $Rows (it had a one-letter name that PowerShell, which ignores case, shared with the loop variable $r: a
+# workstation stopped with "Cannot index into a null array"). Nothing else changed.
 # list prices in euros, read today from the public Azure Retail Prices API (https://prices.azure.com/api/retail/prices).
 # Read-only: no sign-in, no Azure module, nothing in Azure changes. It writes docs\cost-model-v2.md and, when asked, the saved list.
 #   powershell -ExecutionPolicy Bypass -File price-check.ps1                 laptop with internet, in REPO\infra: prints the lines and
 #                                                                            the totals, writes ..\docs\cost-model-v2.md
 #   powershell -ExecutionPolicy Bypass -File price-check.ps1 -NoWrite        prints only
 #   -Save <file.json.gz>    also writes every price-list page it read (gzipped JSON, the shape -Recorded reads); a bare
-# file name goes to REPO\data\raw, which git ignores
 #   -Recorded <file>        reads a recorded or saved price list instead of the internet (plain or gzipped JSON; no network)
 #   -AsOf yyyy-MM-dd        the date the V labels carry (default today)      -OutFile <path>   write somewhere else
 #   -ResultFile <path>      also writes the result as JSON (the test reads it)
-#   -ParamFile <path>       the production values file (default bicep\prod.bicepparam beside this script). Unit 34: when it sets
+#   ParamFile <path>       the production values file (default bicep\prod.bicepparam beside this script). when it sets
 #                           cosmosReadCopy = true, the Cosmos DB line counts twice (a read copy in a second region).
 # How a price is taken - never guessed:
 # each cost line below is one or more meters, described by service, region, product, SKU, meter name (regular expressions)

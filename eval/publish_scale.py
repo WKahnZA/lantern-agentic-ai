@@ -30,18 +30,17 @@ for _p in (os.path.join(REPO, "data"), os.path.join(REPO, "src", "functions"), o
         sys.path.insert(0, _p)
 from load_events import now_iso, current_record                                        # noqa: E402 - the data scripts' clock and record (no Azure at import)
 import publishing                                                                       # noqa: E402 - the sequence's own rule (decide)
-import cachet_v0 as cachet                                                              # noqa: E402 - the rights rule's licences() and deposit reading
+import cachet_core as cachet                                                              # noqa: E402 - the rights rule's licences() and deposit reading
 import public_index_check as pic                                                        # noqa: E402 - the M9 tool: its index client, public_docs, events_for
 from seed_museum_history import JULIEN, POOL_FILE, EVAL_FILE, _refs_from, by_object, latest, meta_of   # noqa: E402 - the persona as the Workbench signs it
 
-VERSION = "publish-scale-v1.0.1-2026-10-19"   # v1.0.1 (unit 42): Decide again carries the photograph's holder and clearing, as Workbench v5.40
-# v1.0 line kept: VERSION = "publish-scale-v1.0-2026-10-14"
+VERSION = "publish-scale-v1.0.1-2026-10-19"   # Decide again carries the photograph's holder and clearing, as Workbench
 OUT = os.path.join(HERE, "publish_scale.json")
 TESTS = os.path.join(HERE, "tests", "test_publish_scale.py")
 TARGET_S = 60
 TEST_PREFIX = "SYN-"
 OUT_STATUS = "UNDETERMINED"
-# what the Workbench's Confirm override and Decide again may set (main.py v5.29 DECISION_STATUSES) - the test compares the two
+# what the Workbench's Confirm override and Decide again may set - the test compares the two
 DECISION_STATUSES = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "UNDETERMINED", "QUARANTINE_IMAGE_RIGHTS", "PENDING_OOC_6_MONTHS", "LICENSED_PUBLIC", "ORPHAN")
 LICENCE_TYPES = ("LicenceRequested", "LicenceAssessed", "LicenceIssued", "LicenceDeclined", "LicenceRevoked")
 OUT_STATES = ("taking_out", "out", "gone", "putting_back")       # a work in one of these may still be out - --restore looks at it
@@ -66,10 +65,10 @@ def _seq(e: dict | None) -> int:
 def decide_again(prev_ev: dict | None, status: str, reason: str, record: dict, actor: dict = JULIEN) -> dict:
     """The payload of the Workbench's Decide again (main.decide_rights, action override, v5.29+): the decision it replaces read as the
     Workbench reads it, then keep_deposit (the deposit clause, the place, the donor's loan ban and their notes) and licence_codes (the
-    codes and the statement, here from cachet_v0.licences - "one rule for the rule's decisions and a person's").
+    codes and the statement, here from cachet_core.licences - "one rule for the rule's decisions and a person's").
     tests/test_publish_scale.py compares it, field by field, with the Workbench's own code."""
     if status not in cachet.RS:
-        raise ValueError(f"Decide again to {status} cannot be written here (no statement in cachet_v0.RS)")
+        raise ValueError(f"Decide again to {status} cannot be written here (no statement in cachet_core.RS)")
     prev = {**(((prev_ev or {}).get("payload")) or {}), "seq": (prev_ev or {}).get("seq")}
     payload = {"rights_status": status, "rule": "override",
                "rule_version": prev.get("rule_version"), "confirmed_from_seq": prev.get("seq"), "previous_status": prev.get("rights_status"),
@@ -103,8 +102,8 @@ def decide_again(prev_ev: dict | None, status: str, reason: str, record: dict, a
     payload["media_licence_code"] = d.media_licence_code
     payload["rightsstatements_uri"] = d.rightsstatements_uri
     payload["exhibition_code"] = d.exhibition_code
-    payload["media_rights_holder"] = d.media_rights_holder              # v1.0.1 (unit 42): the photograph's holder and clearing, as the Workbench
-    payload["media_cleared"] = d.media_cleared                          # v5.40 writes them (cachet_v0 v0.6)
+    payload["media_rights_holder"] = d.media_rights_holder              # the photograph's holder and clearing, as the Workbench
+    payload["media_cleared"] = d.media_cleared                          # writes them
     return payload
 
 
@@ -330,7 +329,7 @@ def take_out(ctx: Ctx, works: list[dict]) -> None:
         if not d["is_public"] or d["action"] != "nothing" or not rd:
             w.update(state="skipped", note=f"no longer public and current ({d['action']}: {d['why']})"); ctx.save(); continue
         record, _ = current_record(evs)
-        record = {**record, "_media": media_of(evs)}                    # v1.0.1 (unit 42): the photograph, as the Workbench passes it
+        record = {**record, "_media": media_of(evs)}                    # the photograph, as the Workbench passes it
         status = (rd.get("payload") or {}).get("rights_status")
         payload = decide_again(rd, OUT_STATUS, REASON_OUT.format(run=run), record)
         probe = publishing.decide(evs + [decision_event(w["ref"], max(_seq(e) for e in evs) + 1, payload, JULIEN, ctx.ts())])
@@ -431,7 +430,7 @@ def put_back(ctx: Ctx, works: list[dict], by_restore: bool = False) -> None:
         if ctx.a.dry_run:
             ctx.say(f"  {w['ref']:<16} would be put back: Decide again -> {w['before']['status']}"); continue
         record, _ = current_record(evs)
-        record = {**record, "_media": media_of(evs)}                    # v1.0.1 (unit 42): the photograph, as the Workbench passes it
+        record = {**record, "_media": media_of(evs)}                    # the photograph, as the Workbench passes it
         w["state"] = "putting_back"; ctx.save()
         ev = write_decision(ctx.container, w["ref"], decide_again(rd, w["before"]["status"], REASON_BACK.format(run=run, status=w["before"]["status"]), record), ts=ctx.ts)
         w["t_back"] = ctx.clock()

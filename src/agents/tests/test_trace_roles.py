@@ -1,12 +1,12 @@
-"""Offline checks for: Trace v1.2 states each link's role as its quote says it.
+"""Offline checks for: Trace states each link's role as its quote says it.
 No network, no model: every model answer is written here, every source is the provenance set's own text.
 Run: python src\\agents\\tests\\test_trace_roles.py
 
-The judge of 22 Oct (eval/judge_trace.py on Trace v1.1's 26 kept links, gpt-5.4): 22 supported, 4 not supported, all wrong_role
-(STAGED/52c-trace-roles/INPUTS.md): two MNR attributions given as deposits, a stay in someone's villa given as ownership, the arrival
+The judge of (eval/judge_trace.py on Trace's 26 kept links, gpt-5.4): 22 supported, 4 not supported, all wrong_role
+Two MNR attributions given as deposits, a stay in someone's villa given as ownership, the arrival
 at the commission de la récupération artistique given as a restitution. Measurement plan M13 (c): links correct >= 90 %.
 
-  R  the closed list: v1.0's eight roles first, then what was missing; one line each in the prompt; old names mapped; the judge's list
+  R the closed list: 's eight roles first, then what was missing; one line each in the prompt; old names mapped; the judge's list
      and the page's labels the same
   J  the judge's four links: each comes out with the quote's role (MNR attribution, location, recovery), never the reader's wrong one
   C  cue words in both directions: an MNR attribution given as a deposit or an owner, a location given as an owner, a recovery given
@@ -27,7 +27,7 @@ for _k in ("TRACE_MODEL", "TRACE_AGENT_NAME", "TRACE_ENABLED", "TRACE_SOURCES", 
     os.environ.pop(_k, None)
 for _m in ("azure.search.documents", "azure.ai.projects"):
     sys.modules[_m] = None
-import trace_v0 as T                 # noqa: E402
+import trace_core as T                 # noqa: E402
 import trace_model as TM             # noqa: E402
 
 ok = fail = 0
@@ -65,11 +65,11 @@ check("R1 the version is Trace v1.2 (trace-v1.2-2026-10-22), the prompt v1.2; th
       "[52d: rewritten on purpose - Trace v1.2.1 and the prompt v1.2.1 lead (a holder written with its article), the v1.2 lines kept] "
       "[52e: rewritten on purpose - Trace v1.2.2 and the prompt v1.2.2 lead (a deposit and a restitution say which side), the v1.2.1 lines kept]",
       T.VERSION == "trace-v1.2.2-2026-10-22" and TM.PROMPT_VERSION == "trace-prompt-v1.2.2-2026-10-22"
-      and '# v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read()
+      and '# v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
       and '# v1.2.1 line kept: PROMPT_VERSION = "trace-prompt-v1.2.1-2026-10-22"' in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read()
-      and '# v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read()
+      and '# v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
       and '# v1.2 line kept: PROMPT_VERSION = "trace-prompt-v1.2-2026-10-22"' in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read()
-      and '# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read()
+      and '# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
       and '# v1.1 line kept: PROMPT_VERSION = "trace-prompt-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_model.py"), encoding="utf-8").read())
 check("R2 the closed list keeps v1.0's eight roles first and in order (the page and the judge read them), then adds seller, buyer, "
       "inheritance, MNR attribution, location, recovery, maker and commission - 16 in all, each once [52e: rewritten on purpose - deposit "
@@ -274,10 +274,10 @@ check("S9 the F-16 never-fails still hold on the recorded answers with the role 
       and mr.get("invented") == 0)
 
 
-# ---------------------------------------------------------------- E  52e: which side of a deposit and a restitution (INPUTS.md, 22 Oct 17:03)
-# The judge of 22 Oct 17:00 (judge-trace v1.1, Trace v1.2.1 with gpt-5.4): 26 of 29 links supported, 89.6 %; the three not supported were
-# roles - « deposit » given to the institution that received the work (read by the judge as the depositor), twice, and a party named by
-# « restitué par » left with no role. Trace v1.2.2: each side its own role, from the quote's own words.
+# ---------------------------------------------------------------- E 52e: which side of a deposit and a restitution
+# The judge of (judge-trace, Trace with gpt-5.4): 26 of 29 links supported, 89.6 %; the three not supported were roles - « deposit » given to
+# the institution that received the work (read by the judge as the depositor), twice, and a party named by « restitué par » left with no role.
+# Trace: each side its own role, from the quote's own words.
 import hashlib                       # noqa: E402
 E1 = [("P2", "Führerbau", "deposit", "puis déposé par Heinrich Hoffmann, Munich, au Führerbau lors de la débâcle allemande", None,
        "received_on_deposit", "déposé … au"),
@@ -373,7 +373,7 @@ check("E9 the page names each side in French and in English (four labels, all di
       and i18n.t("en", "trm.role.received_on_deposit") == "received the work on deposit (custody, not ownership)"
       and i18n.t("fr", "trm.role.returned") == "a restitué l'œuvre (la détenait jusque-là)"
       and i18n.t("fr", "trm.role.deposit") == "dépôt" and i18n.t("en", "trm.role.restitution") == "restitution")
-# trace_eval v1.5 on the provenance set, offline, the model's answers stood in by INPUTS.md's links (and the depositor case 1 names)
+# trace_eval on the provenance set, offline, the model's answers stood in by INPUTS.md's links (and the depositor case 1 names)
 _ans_e = {}
 for pid, picks in (("P2", [("Führerbau", "deposit", None), ("Heinrich Hoffmann", None, None)]), ("P4", [("République Fédérale d'Allemagne", None, "en 1994")]),
                    ("P5", [("musée de Vendôme", "deposit", "en 1872")])):

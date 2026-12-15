@@ -27,21 +27,21 @@ def safe_key(ref) -> str:
     number such as 'MNAR-2026.10.2' carries dots, which the index refused on the first live run (5 Oct 2026: Saint Thomas,
     M1111160005414, published; the lion did not). objectId keeps the real reference; only the key is made safe."""
     return re.sub(r"[^A-Za-z0-9_\-=]", "_", str(ref))
-SAGA_VERSION = "publish-saga-v0.1.17-2026-10-20"   # v0.1.17 (unit 44; Alex, 20 Oct 2026 11:08: "Fix it properly (44)"): old public copies are rewritten after a rule change, by the timer itself - PUBLIC_TEXT_RULES names the oldest saga version whose public text is still valid; every public copy written by an older version (its Published event's writtenBy), or under an older DOC_SCHEMA, is offered as a REWRITE even when a decision the sequence answered with nothing is newer than the copy (that is what kept MNAR-2026.10.2's copy naming its store after v0.1.16); paced (PUBLISH_REWRITES_PER_SCAN, default 10 a pass), oldest copies first, one instance per copy and floor (pub-<ref>-<seq>-rewrite-v<floor>)
-# v0.1.16 line kept: SAGA_VERSION = "publish-saga-v0.1.16-2026-10-16"   # v0.1.16 (unit 15b; Alex, 16 Oct 2026 17:12): the public copy never names a store or a room in the reserves - a work in the reserves is « En réserve » in its location and its text (the visitor guide's own rule, echo_v0.in_reserves); DOC_SCHEMA 5 re-publishes every copy written before. The research index and the ledger keep the full location.
+SAGA_VERSION = "publish-saga-v0.1.17-2026-10-20"   # "Fix it properly (44)"): old public copies are rewritten after a rule change, by the timer itself - PUBLIC_TEXT_RULES names the oldest saga version whose public text is still valid; every public copy written by an older version (its Published event's writtenBy), or under an older DOC_SCHEMA, is offered as a REWRITE even when a decision the sequence answered with nothing is newer than the copy (that is what kept MNAR-2026.10.2's copy naming its store); paced (PUBLISH_REWRITES_PER_SCAN, default 10 a pass), oldest copies first, one instance per copy and floor (pub-<ref>-<seq>-rewrite-v<floor>)
+# v0.1.16 line kept: SAGA_VERSION = "publish-saga-v0.1.16-2026-10-16"   # v0.1.16 (unit 15b; Alex, 16 Oct 2026 17:12): the public copy never names a store or a room in the reserves - a work in the reserves is « En réserve » in its location and its text (the visitor guide's own rule, echo_core.in_reserves); DOC_SCHEMA 5 re-publishes every copy written before. The research index and the ledger keep the full location.
 # v0.1.15 line kept: SAGA_VERSION = "publish-saga-v0.1.15-2026-10-16"   # v0.1.15 (decisions page 9l; built 15 Oct night, rebuilt 16 Oct): the public index refills itself - once per pass the timer reads the PUBLIC index's ids (pages of 1,000); a work the ledger holds public (its latest Published newer than any Unpublished) whose copy is missing is republished by the normal path - one new Published event, the ledger stays append-only - and decide() runs on the object's events as for any decision, so a withdrawn or blocked work is never re-added; a failed id read changes nothing; practical information (record_type info) is refilled first, and only a refill's Published event carries "refill" and a "reason" (REFILL_REASON) · v0.1.14 (13 Oct, rule v0.5.2): the deposit field is a PLACE (Joconde's Lieu de dépôt) - the credit « Dépôt / On deposit » only for a deposit received (« Dépôt de l'Etat »), and a work the museum placed elsewhere says where it is (« Déposé à / Placed at : chambre de commerce, Toulouse ») as its location, never a gallery room; DOC_SCHEMA 4 so the timer refreshes the public copies · v0.1.13 (13 Oct): the deposit mention reads a deposit as the rights rule v0.5.1 does - a clause that begins with "dépôt"/"depot" or says "en dépôt", never one that states a prohibition: the musée Condé's « interdiction de prêt et de dépôt » (the condition of the duc d'Aumale's gift) no longer prints « Dépôt / On deposit : Interdiction de prêt et de dépôt »; DOC_SCHEMA stays 3 - v0.1.12 never went live, so the one refresh carries the corrected text · v0.1.12 (13 Oct, Alex: deposits behave as in a live museum): a deposited work's public copy names the deposit in its text, in the record's words ("Dépôt / On deposit : Dépôt du musée du Louvre 1937" - Code du patrimoine L. 451-9 ff.: the deposit contract fixes the mentions in the documentation); DOC_SCHEMA 3, so the timer republishes every public copy written before it · v0.1.11 (13 Oct, Alex's decision A): a person's withdrawal holds until a person validates the record again - it can then be republished; a withdrawal made before the first publication now holds too (it was ignored) · v0.1.10: after acting, a run reads the decision once more and runs again if a decision landed while it was in flight (a rights block during a publication could leave the copy public against the rule - found writing ADR-004); one run per object at a time; a compensation logs PublishCompensated, so the alert can tell it from a planned withdrawal · v0.1.9: v0.1.9: the public copy carries the inventory number (the label's number - 8 of 9 false refusals on the first live run asked for it) and a DOC_SCHEMA: a copy written under an older schema is republished by the timer, so a new field reaches the whole public set by itself · v0.1.8: the public copy says whether the visitor may download the photograph free of charge (image_open: public-domain work + an open photograph - the open-access tier of the licence rules); a photograph licence attached after publication republishes the copy · v0.1.7: a status change that keeps the record public (a loan, a theft kept public) republishes the copy, and the public record says where the work is ·  v0.1.6: the timer's window counts starts, newest decision first (INFO-0024 starved 2 h) · v0.1.5: the public document built by public_doc.record_to_doc (one schema; the function's own copy had dropped record_type · category · valid_to · the English text) · v0.1.3: Trace's watch counts · v0.1.4: practical information (record_type info, LICENSED_PUBLIC) publishes like a record, with record_type/category/valid_to
 CORPUS_VERSION_PREFIX = "pub"
-REFILL_REASON = "refill — missing from the public index"   # v0.1.15: the "reason" on a refill's Published event - the only Published event that carries one
-REFILL_GRACE_S = 60       # v0.1.15: a copy whose Published event is younger than this is never judged missing (the index shows a new document after a short delay)
+REFILL_REASON = "refill — missing from the public index"   # the "reason" on a refill's Published event - the only Published event that carries one
+REFILL_GRACE_S = 60       # a copy whose Published event is younger than this is never judged missing (the index shows a new document after a short delay)
 INFO_RECORD_TYPE = "info"                                  # v0.1.15: practical information, as its registration and its public copy say (record_type)
-REGISTRATION_TYPES = ("ObjectRegistered", "MetadataImported")   # v0.1.15: the events that carry record_type (data/load_info.py writes it on both)
-ID_PAGE = 1000            # v0.1.15: the PUBLIC index's ids are read in pages of 1,000 - the service's largest page ($skip stops at 100,000)
-PUBLIC_TEXT_RULES = "v0.1.16"  # v0.1.17: the oldest saga version whose PUBLIC TEXT is still valid. Bump it with any release that changes
+REGISTRATION_TYPES = ("ObjectRegistered", "MetadataImported")   # the events that carry record_type (data/load_info.py writes it on both)
+ID_PAGE = 1000            # the PUBLIC index's ids are read in pages of 1,000 - the service's largest page ($skip stops at 100,000)
+PUBLIC_TEXT_RULES = "v0.1.16"  # the oldest saga version whose PUBLIC TEXT is still valid. Bump it with any release that changes
                                  # what a public copy says or holds (privacy, wording, languages, fields); the timer then rewrites every older copy by
-                                 # itself. v0.1.16 is the reserves rule (« En réserve », unit 15b). Compared by numbers, never as strings (v0.1.9 < v0.1.16).
-REWRITES_PER_SCAN = 10           # v0.1.17: rewrites started per pass of the timer (every 30 s) - PUBLISH_REWRITES_PER_SCAN overrides; 0 pauses them; at
+                                 # itself. is the reserves rule. Compared by numbers, never as strings.
+REWRITES_PER_SCAN = 10           # rewrites started per pass of the timer (every 30 s) - PUBLISH_REWRITES_PER_SCAN overrides; 0 pauses them; at
                                  # most 20 (the pass's window). Fresh decisions and refills come first and are never held back by rewrites.
-DOC_SCHEMA = 5            # v0.1.16 (16 Oct 2026, unit 15b): 5 = a work in the reserves is « En réserve » - no store, no room (the timer re-publishes every copy written under 4 or older)
+DOC_SCHEMA = 5            # 5 = a work in the reserves is « En réserve » - no store, no room (the timer re-publishes every copy written under 4 or older)
 # v0.1.14 line kept: DOC_SCHEMA = 4            # v0.1.14 (13 Oct 2026): 4 = the credit only for a deposit received; a work placed elsewhere says where it is (location line, no gallery room) · v0.1.12: 3 = a deposited work's text names the deposit (v0.1.13 keeps 3: schema 3 was never written live) · v0.1.9: bump when the public document gains a field or its text changes; the timer republishes every public copy written under an older schema (1 = before image_open and inventory; 2 = before the deposit mention)
 
 
@@ -67,7 +67,7 @@ def text_publishable(rd) -> bool:
 
 def media_publishable(rd) -> bool:
     p = (rd or {}).get("payload") or {}
-    return p.get("media_licence_code") == "MEDIA_SEPARATE" and bool(p.get("media_cleared"))   # a photograph needs its own clearing (not in v0.1)
+    return p.get("media_licence_code") == "MEDIA_SEPARATE" and bool(p.get("media_cleared"))   # a photograph needs its own clearing
 
 
 def open_licence_attached(events: list[dict]) -> bool:
@@ -138,7 +138,7 @@ def gate(events: list[dict]) -> dict:
         blocked.append("rights_revoked")
     imported = _latest(evs, "MetadataImported")
     watch = list(((imported or {}).get("payload") or {}).get("provenance_watch") or [])
-    # v0.1.3: Trace's research (ProvenanceAssessed) raises the same guard - a watch term in a chain link, or a gap that touches
+    # Trace's research (ProvenanceAssessed) raises the same guard - a watch term in a chain link, or a gap that touches
     # 1933-1945 - and a reading older than the assessment that raised it does not count: the person must read the new chain.
     assessed = _latest(evs, "ProvenanceAssessed"); ap = (assessed or {}).get("payload") or {}
     raised_seq = 0
@@ -162,11 +162,11 @@ def gate(events: list[dict]) -> dict:
     withdrawn = _latest(evs, "Withdrawn")
     published = _latest(evs, "Published"); unpublished = _latest(evs, "Unpublished")
     is_public = bool(published) and (not unpublished or _seq(unpublished) < _seq(published))
-    if withdrawn and (not validated or _seq(withdrawn) > _seq(validated)):   # v0.1.11 (Alex, 13 Oct: option A): a person's withdrawal holds until
+    if withdrawn and (not validated or _seq(withdrawn) > _seq(validated)):   # option A): a person's withdrawal holds until
         blocked.append("withdrawn_by_person")                              # a person validates the record again (ADR-013: the ladder can be climbed again); before the first publication too
-    status_seq = _seq(osc) if osc else 0           # v0.1.7: the latest status change (a loan, a return, a theft kept public) - the public copy must say it
-    doc_schema = int(((published or {}).get("payload") or {}).get("doc_schema") or 1) if published else 0   # v0.1.9: the schema the public copy was written under
-    written_by = ((published or {}).get("writtenBy") or ((published or {}).get("payload") or {}).get("saga")) if published else None   # v0.1.17: the saga version that wrote it
+    status_seq = _seq(osc) if osc else 0           # the latest status change (a loan, a return, a theft kept public) - the public copy must say it
+    doc_schema = int(((published or {}).get("payload") or {}).get("doc_schema") or 1) if published else 0   # the schema the public copy was written under
+    written_by = ((published or {}).get("writtenBy") or ((published or {}).get("payload") or {}).get("saga")) if published else None   # the saga version that wrote it
     media = [e for e in evs if e.get("type") == "MediaAttached" and (e.get("payload") or {}).get("licence")]
     media_seq = _seq(max(media, key=_seq)) if media else 0   # v0.1.8: a photograph licence attached after publication - the copy must say the image is free
     return {"ready": not blocked, "blocked_by": blocked, "validated_seq": _seq(validated) if validated else 0,
@@ -192,15 +192,15 @@ def decide(events: list[dict], copy_missing: bool = False) -> dict:
     if g["ready"] and g["is_public"]:
         if max(g["validated_seq"], g["rights_seq"]) > g["published_seq"]:
             return {"action": "republish", "why": "a decision newer than the public copy (correction)", **g}
-        if g["status_seq"] > g["published_seq"]:        # v0.1.7: on loan / back from loan / kept public - the copy says where the work is
+        if g["status_seq"] > g["published_seq"]:        # on loan / back from loan / kept public - the copy says where the work is
             return {"action": "republish", "why": "the object's status changed and the record stays public (loan, return)", **g}
         if g["media_seq"] > g["published_seq"]:         # v0.1.8: the photograph's licence arrived after the copy - the visitor may now download it
             return {"action": "republish", "why": "a photograph licence attached after the public copy (the image is free to use)", **g}
-        if g["doc_schema"] < DOC_SCHEMA:                # v0.1.9: the copy was written under an older schema - it lacks a field the guide now reads
+        if g["doc_schema"] < DOC_SCHEMA:                # the copy was written under an older schema - it lacks a field the guide now reads
             return {"action": "republish", "why": f"the public copy was written under schema {g['doc_schema']}; the current one is {DOC_SCHEMA}", "rewrite": True, **g}
-        if below_floor(g["written_by"]):                # v0.1.17 (unit 44): written by a version older than the public-text rules - rewrite it under today's
+        if below_floor(g["written_by"]):                # written by a version older than the public-text rules - rewrite it under today's
             return {"action": "republish", "why": f"the public copy was written by {g['written_by']}, older than the public-text rules {PUBLIC_TEXT_RULES}", "rewrite": True, **g}
-        if copy_missing:                                # v0.1.15: the ledger holds it public but the index has lost its copy - write it again
+        if copy_missing:                                # the ledger holds it public but the index has lost its copy - write it again
             return {"action": "republish", "why": REFILL_REASON, "refill": True, **g}
         return {"action": "nothing", "why": "public copy is current", **g}
     if g["is_public"] and not g["ready"]:
@@ -247,8 +247,8 @@ def with_loan_note(rec: dict, events: list[dict]) -> dict:
     return out
 
 
-# ----------------------------------------------------------------------------- v0.1.16 (unit 15b): no store, no room in the reserves
-# The visitor guide's rule, word for word (src/agents/echo_v0.py - test_publishing checks the three patterns agree). A store's name and
+# ----------------------------------------------------------------------------- no store, no room in the reserves
+# The visitor guide's rule, word for word (src/agents/echo_core.py - test_publishing checks the three patterns agree). A store's name and
 # its room are staff knowledge: the research index (data/create_indexes) and the ledger keep them; only the public copy changes.
 _RESERVES_PART = re.compile(r"^(?:en\s+)?r[ée]serves?\b|^centre\s+de\s+conservation\b|^cce\b|^storage\b", re.I)
 _LOAN_RE = re.compile(r"^Actuellement en prêt\s*:\s*(?P<where>.+?)(?:\s+jusqu'au\s+(?P<until>.+?))?\s*—\s*hors les murs\s*;\s*de retour au Palais des Arts Réunis ensuite\.?$")
@@ -258,7 +258,7 @@ PUBLIC_RESERVES = "En réserve"
 
 def in_reserves(location) -> bool:
     """True when a location puts the work in the reserves (any part: « Réserves (…) », « Réserves », « En réserve », a conservation
-    centre, CCE, Storage) - a loan or a work placed elsewhere never is. echo_v0.in_reserves, the same lines."""
+    centre, CCE, Storage) - a loan or a work placed elsewhere never is. echo_core.in_reserves, the same lines."""
     loc = " ".join(str(location or "").split())
     if not loc or _LOAN_RE.match(loc) or _PLACED_RE.match(loc):
         return False
@@ -289,14 +289,14 @@ def public_document(ref: str, events: list[dict], record_to_doc, corpus_version:
     evs = sorted(events, key=_seq)
     rec = current_record(evs); rec = {**rec, "ref": ref}
     registered = _latest(evs, "ObjectRegistered") or {}
-    if not rec.get("inventory"):                                                  # v0.1.9: the inventory number lives on the registration (the intake form) or in the imported record
+    if not rec.get("inventory"):                                                  # the inventory number lives on the registration (the intake form) or in the imported record
         rec["inventory"] = (registered.get("payload") or {}).get("inventory") or ""
     imported = _latest(evs, "MetadataImported") or {}
     synthetic = bool(((registered.get("payload") or {}).get("isSynthetic")))
     rd = _latest(evs, "RightsDetermined") or {}
     rp = rd.get("payload") or {}
     doc = record_to_doc(rec, "PUBLIC", synthetic, corpus_version or f"{CORPUS_VERSION_PREFIX}-{datetime.date.today():%Y-%m-%d}")
-    doc = public_place(doc)                                                       # v0.1.16 (unit 15b): « En réserve » - no store, no room
+    doc = public_place(doc)                                                       # « En réserve » - no store, no room
     doc["rights_status"] = rp.get("rights_status") or "NOT_CLEARED"
     doc["source_museum"] = (imported.get("payload") or {}).get("source_museum") or (registered.get("payload") or {}).get("source_museum") or doc.get("source_museum") or ""
     doc["source_record"] = (imported.get("payload") or {}).get("source_record") or doc.get("source_record") or ""
@@ -309,7 +309,7 @@ def public_document(ref: str, events: list[dict], record_to_doc, corpus_version:
     return doc
 
 
-# ----------------------------------------------------------------------------- the timer's candidates (v0.1.6, 6 Oct 2026)
+# ----------------------------------------------------------------------------- the timer's candidates
 DECISION_TYPES = ("RecordValidated", "RightsDetermined", "RightsRevoked", "ProvenanceReviewed", "ContentFlagged", "ContentCleared",
                   "Withdrawn", "ObjectStatusChanged", "ProvenanceAssessed", "RecordEdited", "MediaAttached")   # MediaAttached (v0.1.8): a photograph licence after publication
 SAGA_TYPES = ("Published", "Unpublished", "PublicationBlocked")         # the sequence's own words
@@ -342,9 +342,9 @@ def fold_candidates(rows: list[dict], public_ids=None, info_refs=(), now: dateti
     fresh = [{"ref": ref, "seq": s} for ref, s in sorted(last_decision.items(), key=lambda kv: (when.get(kv[0], ""), kv[0]), reverse=True)
              if s > last_saga.get(ref, 0)]
     seen = {c["ref"] for c in fresh}
-    refills = refill_candidates(rows, public_ids, info_refs, now)          # v0.1.15 - not excluded by a fresh decision: one that ends in
+    refills = refill_candidates(rows, public_ids, info_refs, now)          # not excluded by a fresh decision: one that ends in
     refilled = {c["ref"] for c in refills}                                # "nothing" writes no event, so its object would never be refilled
-    rewrites = [{"ref": ref, "seq": last_saga[ref], "rewrite": True}                 # v0.1.17: oldest copy first; a fresh decision does not hide it
+    rewrites = [{"ref": ref, "seq": last_saga[ref], "rewrite": True}                 # oldest copy first; a fresh decision does not hide it
                 for ref in sorted((r for r, is_stale in stale.items() if is_stale and r not in refilled), key=lambda r: (copy_ts.get(r, ""), r))]
     return fresh + refills + rewrites
 
@@ -372,7 +372,7 @@ def rewrite_hours(n_copies: int, per_scan: int | None = None, poll_s: int = 30) 
     return float("inf") if per == 0 else n_copies / per * poll_s / 3600.0
 
 
-# ----------------------------------------------------------------------------- the refill (v0.1.15, decisions page 9l)
+# ----------------------------------------------------------------------------- the refill
 def _when(ts) -> datetime.datetime | None:
     try:
         d = datetime.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
@@ -472,7 +472,7 @@ def start_spec(c: dict) -> tuple[str, object]:
     v<floor> and {ref, rewrite: True}; the orchestration decides as for any run (decide() sees the old copy and says republish)."""
     if c.get("refill"):
         return f"pub-{c['ref']}-{c['seq']}-refill".replace("/", "_"), {"ref": c["ref"], "refill": True}
-    if c.get("rewrite"):                # v0.1.17: one instance per copy and per floor - a later floor rewrites the same copy again
+    if c.get("rewrite"):                # one instance per copy and per floor - a later floor rewrites the same copy again
         return f"pub-{c['ref']}-{c['seq']}-rewrite-{floor_tag()}".replace("/", "_"), {"ref": c["ref"], "rewrite": True}
     return f"pub-{c['ref']}-{c['seq']}".replace("/", "_"), c["ref"]
 
@@ -492,9 +492,9 @@ def published_payload(ref: str, decision: dict, doc: dict, instance_id: str, t_s
            "gate": {"ready": True, "blocked_by": []}, "saga": SAGA_VERSION, "instance": instance_id, "started": t_started,
            "note": {"fr": "Copie publique écrite par la séquence de publication après la signature du conservateur et la décision de droits.",
                     "en": "Public copy written by the publishing sequence after the curator's signature and the rights decision."}}
-    if decision.get("refill"):      # v0.1.15: only a refill says why it was written; every other Published keeps v0.1.14's keys
+    if decision.get("refill"):      # only a refill says why it was written; every other Published keeps 's keys
         out.update({"refill": True, "reason": REFILL_REASON})
-    elif decision.get("rewrite"):   # v0.1.17: a rewrite says so, and why (the old writer or schema, and the rules it now meets)
+    elif decision.get("rewrite"):   # a rewrite says so, and why (the old writer or schema, and the rules it now meets)
         out.update({"rewrite": True, "reason": decision.get("why"), "rules": PUBLIC_TEXT_RULES})
     return out
 

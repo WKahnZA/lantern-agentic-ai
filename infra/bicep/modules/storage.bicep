@@ -2,9 +2,9 @@
 //   images   the photographs and thumbnails (staff consultation copies): zone + geo redundant (GZRS; per region, see the sku), versioning, soft delete
 // and point-in-time restore for blobs, change feed
 //   func     the Functions host storage (Flex Consumption deployment package, Durable Functions queues and tables): ZRS
-//   backup   the recovery copy, in the recovery region (same residency area; ADR-007, decision 9j): ZRS, versioning, a 30-day soft
-//            delete; reached from the solution VNet through a cross-region private endpoint. It holds the write-once event archive
-//            (archive.bicep, unit 43) and any export taken by hand ('event-exports'); no backup depends on a person's machine
+//   backup   the recovery copy, in the recovery region: ZRS, versioning, a 30-day soft
+//            delete; reached from the solution VNet through a cross-region private endpoint. It holds the write-once event archive and any export
+//            taken by hand ('event-exports'); no backup depends on a person's machine
 param location string
 param drLocation string
 param tags object

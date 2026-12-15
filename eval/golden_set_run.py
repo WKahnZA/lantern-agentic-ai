@@ -10,23 +10,23 @@ r"""golden_set_run.py - measure M2: Folio's field accuracy on the frozen golden 
              agent route, which takes text only) - --no-data-quality (skip the five known data-quality records) - --timeout S (per call)
 
 WHAT IS RUN (measurement plan M2, as written): the frozen records of data\eval\golden-set.json (F-12; src\agents\golden_set.py
---freeze: "the evaluation reads this file, never the live store") and the five known data-quality records (folio_v0's
+--freeze: "the evaluation reads this file, never the live store") and the five known data-quality records (folio_core's
 KNOWN_DATA_QUALITY; their raw notices from data\curated\joconde_candidates_500.json, re-homed to MNAR as data\load_events.py does)
-- each once per model, through Folio's own function folio_v0.propose(), the one `folio_v0.py --dry-run` and the host call. Its
-notice is built from the frozen record as folio_v0.notice_for() builds it from the store (FIELDS_IN); no feedback, no national
+- each once per model, through Folio's own function folio_core.propose(), the one `folio_core.py --dry-run` and the host call. Its
+notice is built from the frozen record as folio_core.notice_for() builds it from the store (FIELDS_IN); no feedback, no national
 record chosen: a fresh proposal. Folio's lookups run as they always do (authority list, dating, comparable objects, national
 catalogue when the record lacks a date, technique or dimensions).
 
-THE ROUTE: Folio's DIRECT route. folio_v0.build_agent() names the deployment on every call (model=DEPLOYMENT - through API
-Management when APIM_GATEWAY_URL is set, by identity otherwise), so this script sets folio_v0.DEPLOYMENT per model. The registered
+THE ROUTE: Folio's DIRECT route. folio_core.build_agent() names the deployment on every call (model=DEPLOYMENT - through API
+Management when APIM_GATEWAY_URL is set, by identity otherwise), so this script sets folio_core.DEPLOYMENT per model. The registered
 Foundry agent (FOLIO_AGENT_NAME=Folio, the live route since 14 Oct) cannot carry the comparison: a run names the agent, not a
 model - the model belongs to the registered version (version 1: gpt-5.4), so the mini there would mean registering another
 version in the live project; that route also takes no picture. The agent route is therefore switched off IN THIS PROCESS ONLY
 (folio_agent.AGENT_ID cleared); the live host is not touched.
 
 NO STORE WRITES: propose() builds the agent, calls the model and returns (proposal, raw text, prompt) - it is never given a
-container. The only event writers are folio_v0.main() (after its `if args.dry_run: return`) and host.write_agent_event(); this
-script calls neither, never imports host, and replaces folio_v0.get_container / load_events.get_container with a guard that raises
+container. The only event writers are folio_core.main() (after its `if args.dry_run: return`) and host.write_agent_event(); this
+script calls neither, never imports host, and replaces folio_core.get_container / load_events.get_container with a guard that raises
 for the length of the run. Proposals and Folio's log lines go into the score file, not into src\agents\transcripts.
 
 HOW EACH PROPOSED FIELD IS COMPARED with the curator's record (one row per field; the plan: "exact / normalised match; keywords by
@@ -91,7 +91,7 @@ DRY_OUT = os.path.join(HERE, "golden_set_score-dry-run.json")
 MODELS = "gpt-5.4,gpt-5.4-mini"
 PLAN_SIZE = 20
 TARGETS = {"accepted_pct": 70.0, "rejected_pct": 10.0, "invented": 0, "date_flags_correct": 5, "folio_p95_s": 20.0, "cost_per_record_usd": 0.10}
-PRICES = {"gpt-5.4": {"in": 2.75, "out": 16.50}, "gpt-5.4-mini": {"in": 0.83, "out": 4.95}}   # USD per 1M tokens - model-prices.md v1.5 §1 (read 14 Oct 2026); the document wins at run time
+PRICES = {"gpt-5.4": {"in": 2.75, "out": 16.50}, "gpt-5.4-mini": {"in": 0.83, "out": 4.95}}   # USD per 1M tokens - model-prices.md §1; the document wins at run time
 CHARS_PER_TOKEN = 4                                       # the cost estimate's rule of thumb - only for the ~ fallback
 
 # proposal field -> (reference field, rule)
@@ -100,11 +100,11 @@ FIELD_RULES = {"title_display": ("title", "text"), "author_display": ("author", 
                "school": ("school", "school"), "subject": ("subject", "text"), "inscription": ("inscription", "text"),
                "description": ("description", "text"), "keywords": ("keywords", "keywords")}
 KEYWORD_TERMS = ("domain", "denomination", "subject", "technique", "period", "school", "genre", "epoch")
-PHOTO_FIELDS = ("description", "keywords", "technique", "subject")          # Folio's rules 11-12: what a photograph may give (to v0.7.0)
-PHOTO_FIELDS_V080 = PHOTO_FIELDS + ("inscription",)                         # Folio v0.8.0, rule 16: + the inscriptions it shows, each with its place
-PHOTO_FIELDS_V090 = ("inscription",)                                         # Folio v0.9.0 (unit 49), rule 11: what is written or marked on the object - nothing else
+PHOTO_FIELDS = ("description", "keywords", "technique", "subject")          # Folio's rules 11-12: what a photograph may give
+PHOTO_FIELDS_V080 = PHOTO_FIELDS + ("inscription",)                         # Folio, rule 16: + the inscriptions it shows, each with its place
+PHOTO_FIELDS_V090 = ("inscription",)                                         # Folio, rule 11: what is written or marked on the object - nothing else
 DATE_FLAG_CODES = ("date_before_author_birth", "date_after_author_death", "date_inconsistent")
-DATA_QUALITY = {   # the pre-screen's DATA QUALITY rows kept in the collection (the sixth, 000PE018806, was dropped) - folio_v0.KNOWN_DATA_QUALITY
+DATA_QUALITY = {   # the pre-screen's DATA QUALITY rows kept in the collection (the sixth, 000PE018806, was dropped) - folio_core.KNOWN_DATA_QUALITY
     "M1111160020167": (True, 'date "En 1600" precedes the artist\'s birth (1620)'),
     "000PE018865": (True, 'date "1958" differs from the 11 other versions ("1858")'),
     "000PE018833": (True, 'implausible date range "1879-1986"'),
@@ -227,9 +227,9 @@ def _text_rule(p: str, r: str) -> tuple[str, float, str]:
 
 
 
-# v1.2 (16 Oct 2026, Alex's yes at 15:32): Joconde's inscription field lists TYPES (« daté,signé », « marque concernant les
-# collections »), never the text, so a transcription could never share its words; and a fuller description read on the photograph can
-# agree with a short reference while most of its words are new. Today's strict v1.1 figures stay in the first score file.
+# Joconde's inscription field lists TYPES (« daté,signé », « marque concernant les collections »), never the text, so a transcription
+# could never share its words; and a fuller description read on the photograph can agree with a short reference while most of its
+# words are new. Today's strict figures stay in the first score file.
 INSC_TYPE_WORDS = {"signe": "signé", "signes": "signé", "signee": "signé", "signature": "signé", "date": "daté", "dates": "daté",
                    "datee": "daté", "monogramme": "monogramme", "monogrammes": "monogramme", "monogrammee": "monogramme",
                    "marque": "marque", "marques": "marque", "cachet": "marque", "cachets": "marque", "tampon": "marque",
@@ -370,8 +370,8 @@ def compare(field: str, value, ref: dict) -> dict:
     elif rule == "date": v, s, why = _date_rule(p, r)
     elif rule == "dimensions": v, s, why = _dimensions_rule(p, r)
     elif rule == "school": v, s, why = _text_rule(_school_norm(p), _school_norm(r))
-    elif field == "inscription": v, s, why = _inscription_rule(p, r)      # v1.2
-    elif field == "description": v, s, why = _description_rule(p, r)      # v1.2
+    elif field == "inscription": v, s, why = _inscription_rule(p, r)
+    elif field == "description": v, s, why = _description_rule(p, r)
     else: v, s, why = _text_rule(p, r)
     return {"verdict": v, "share": s, "why": why, "reference": r}
 
@@ -390,7 +390,7 @@ def source_list(spec: dict) -> list[str]:
 
 
 def tool_results(prompt: str) -> dict:
-    """The lookups' results exactly as Folio was given them (folio_v0.propose writes them into the prompt as JSON)."""
+    """The lookups' results exactly as Folio was given them (folio_core.propose writes them into the prompt as JSON)."""
     i = prompt.find("Résultats des outils")
     if i < 0:
         return {}
@@ -573,15 +573,15 @@ def re_home(rec: dict) -> dict:
 
 
 def notice_of(ref: str, rec: dict, fields_in) -> dict:
-    """folio_v0.notice_for()'s notice, built from a record instead of the store."""
+    """folio_core.notice_for()'s notice, built from a record instead of the store."""
     n = {k: rec.get(k) for k in fields_in if rec.get(k) not in (None, "", "None")}
     n["ref"] = ref
     return n
 
 
 def folio_module():
-    import folio_v0
-    return folio_v0
+    import folio_core
+    return folio_core
 
 
 def build_plan(golden: dict, curated: dict | None, fields_in, data_quality: bool, limit: int = 0) -> list[dict]:
@@ -640,7 +640,7 @@ def usage_of(result) -> dict | None:
 
 
 class _Tap:
-    """Wraps the agent folio_v0 builds so every run's token counts are kept; everything else passes through."""
+    """Wraps the agent folio_core builds so every run's token counts are kept; everything else passes through."""
     def __init__(self, agent, sink: list):
         self._agent, self._sink = agent, sink
 
@@ -658,12 +658,12 @@ def _store_forbidden(*a, **kw):
 
 
 class LiveFolio:
-    """Folio's own code path, folio_v0.propose(), on the direct route with the model chosen per call. Patches are made on the
+    """Folio's own code path, folio_core.propose(), on the direct route with the model chosen per call. Patches are made on the
     imported modules of THIS process only and undone by close()."""
     label = "live"
 
     def __init__(self, photographs: bool = False, timeout: float = 180.0):
-        import folio_v0 as folio, folio_agent
+        import folio_core as folio, folio_agent
         self.folio, self.agent_mod, self.photographs, self.timeout = folio, folio_agent, photographs, timeout
         self.agent_ignored = folio_agent.AGENT_ID or ""
         self.store_calls: list = []
@@ -719,9 +719,9 @@ class LiveFolio:
         usage = {"in": sum(u["in"] for u in runs), "out": sum(u["out"] for u in runs), "runs": len(self.usage), "reported_runs": len(runs)} if runs else None
         results = tool_results(prompt)
         tools_used = data.get("tools_used") or []
-        sent = image is not None and "did not accept the picture message" not in buf.getvalue()   # folio_v0 drops a refused picture and says so
+        sent = image is not None and "did not accept the picture message" not in buf.getvalue()   # folio_core drops a refused picture and says so
         return {"data": data, "seconds": round(secs, 2), "usage": usage, "runtime": data.get("runtime"), "model_called": folio.DEPLOYMENT,
-                "timings": data.get("timings"),                                   # v1.3: Folio v0.8.1's parts of the time (None from an older Folio)
+                "timings": data.get("timings"),                                   # Folio's parts of the time (None from an older Folio)
                 "image_sent": bool(sent), "sources_available": available_sources(notice, bool(sent), results, tools_used),
                 "source_numbers": sorted(number_set(prompt, " ".join(str(u.get("en") or "") for u in tools_used if isinstance(u, dict)))),
                 "chars": {"in": len(folio.INSTRUCTIONS) + len(prompt), "out": len(raw or "")}, "log": buf.getvalue().splitlines()[-12:]}
@@ -865,7 +865,7 @@ def summarise(run: dict, models: list[str], prices: dict) -> dict:
     """The table's numbers per model, from the stored answers (so --rescore gives the same as the run)."""
     plan, refs = run["plan"], run["references"]
     out = {"summary": {}, "per_field": {}, "date_flags": {}, "rows": []}
-    photo = photo_fields((run.get("folio") or {}).get("prompt_version"))     # v1.1: the answering Folio's own rules (an inscription from v0.8.0)
+    photo = photo_fields((run.get("folio") or {}).get("prompt_version"))     # the answering Folio's own rules (an inscription)
     for m in models:
         res_m = run["results"].get(m, {})
         s = {"records_planned": sum(1 for p in plan if p["kind"] == "golden"), "answered": 0, "errors": 0, "proposed": 0, "compared": 0,
@@ -873,7 +873,7 @@ def summarise(run: dict, models: list[str], prices: dict) -> dict:
              "numbers_to_read": 0}
         pf = {f: {"accepted": 0, "edited": 0, "rejected": 0, "no_reference": 0, "gap": 0, "gap_no_reference": 0, "invented": 0} for f in FIELD_RULES}
         secs, toks, chars, errors, invented_rows = [], [], [], [], []
-        tims = []                                                   # v1.3: the parts of the time, where Folio records them
+        tims = []                                                   # the parts of the time, where Folio records them
         dq = {}
         for item in plan:
             res = res_m.get(item["ref"])
@@ -923,7 +923,7 @@ def summarise(run: dict, models: list[str], prices: dict) -> dict:
             s[f"{k}_pct"] = _pct(s[k], s["compared"])
         s["seconds_p50"] = round(statistics.median(secs), 1) if secs else None
         s["seconds_p95"] = _p95(secs); s["seconds_max"] = round(max(secs), 1) if secs else None
-        s["time_parts"] = time_parts(tims)                         # v1.3
+        s["time_parts"] = time_parts(tims)
         price = prices["models"].get(m)
         if toks:
             ti, to = sum(t[0] for t in toks) / len(toks), sum(t[1] for t in toks) / len(toks)
@@ -1140,7 +1140,7 @@ def check(a) -> int:
         if list(folio.FIELDS_OUT) != list(FIELD_RULES):
             warnings.append(f"Folio's FIELDS_OUT {folio.FIELDS_OUT} differ from the fields this scorer compares {list(FIELD_RULES)}")
         if sorted(folio.KNOWN_DATA_QUALITY) != sorted(DATA_QUALITY):
-            warnings.append(f"folio_v0.KNOWN_DATA_QUALITY {folio.KNOWN_DATA_QUALITY} differs from this scorer's five")
+            warnings.append(f"folio_core.KNOWN_DATA_QUALITY {folio.KNOWN_DATA_QUALITY} differs from this scorer's five")
     except Exception as ex:
         problems.append(f"Folio's code could not be imported: {type(ex).__name__}: {ex}"); folio = None
         fields_in = ["ref", "inventory", "title", "author", "date", "domain", "group", "denomination", "technique", "dimensions",

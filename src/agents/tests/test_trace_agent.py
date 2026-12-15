@@ -1,5 +1,5 @@
-"""Offline checks for Trace's Foundry agent (unit 52, 21 Oct 2026; removed by 52b; restored by unit 57 for the production design -
-Alex 18:55, "C: production only"): trace_agent.py v1.1 (the definition with Trace v1.1's instructions, the hosted run with its tools
+"""Offline checks for Trace's Foundry agent (removed by 52b; restored by for the production design
+trace_agent.py (the definition with Trace's instructions, the hosted run with its tools
 executed here, the state deleted with AGENT_DELETE_CONVERSATIONS, the dry run) and trace_model's routes behind TRACE_AGENT_NAME (the agent,
 then the gateway, then direct; unset = 52b's routes exactly). No network: the project's client is a fake.
 Run: python src\\agents\\tests\\test_trace_agent.py"""
@@ -17,7 +17,7 @@ for _k in ("TRACE_MODEL", "TRACE_AGENT_NAME", "FOUNDRY_PROJECT_ENDPOINT", "FOUND
     os.environ.pop(_k, None)
 for _m in ("azure.search.documents", "azure.ai.projects"):
     sys.modules[_m] = None
-import trace_v0 as T          # noqa: E402
+import trace_core as T          # noqa: E402
 import trace_model as TM      # noqa: E402
 import trace_agent as TA      # noqa: E402
 
@@ -30,12 +30,12 @@ def check(name, cond):
     print(("ok   " if cond else "FAIL ") + name)
 
 
-# ---------------------------------------------------------------- the definition (v1.1)
+# ---------------------------------------------------------------- the definition
 d = TA.definition()
 tools = {t["function"]["name"]: t["function"] for t in d["tools"]}
 check("1 the definition: the agent 'Trace', Trace v1.1's instructions VERBATIM (the origin among them), the deployment as its model, the versions in its metadata",
       d["name"] == "Trace" and d["instructions"] == TM.INSTRUCTIONS and "ORIGIN" in d["instructions"] and d["model"] == TM.DEPLOYMENT
-      and d["metadata"]["prompt_version"] == TM.PROMPT_VERSION == "trace-prompt-v1.2.2-2026-10-22" and d["metadata"]["agent_version"] == TA.AGENT_VERSION   # [52c: rewritten on purpose - v1.2, the roles] [52d: rewritten on purpose - v1.2.1, the holder as the quote writes it] [52e: rewritten on purpose - v1.2.2, which side]
+      and d["metadata"]["prompt_version"] == TM.PROMPT_VERSION == "trace-prompt-v1.2.2-2026-10-22" and d["metadata"]["agent_version"] == TA.AGENT_VERSION   # [52d: rewritten on purpose, the holder as the quote writes it] [52e: rewritten on purpose, which side]
       and TA.AGENT_VERSION.startswith("trace-agent-v1.2.2-") and '# v1.2.1 line kept: AGENT_VERSION = "trace-agent-v1.2.1-2026-10-22"' in open(TA.__file__, encoding="utf-8").read() and '# v1.2 line kept: AGENT_VERSION = "trace-agent-v1.2-2026-10-22"' in open(TA.__file__, encoding="utf-8").read()
       and '# v1.1 line kept: AGENT_VERSION = "trace-agent-v1.1-2026-10-21"' in open(TA.__file__, encoding="utf-8").read()
       and '# v1.0 line kept: AGENT_VERSION = "trace-agent-v1.0-2026-10-21"' in open(TA.__file__, encoding="utf-8").read())

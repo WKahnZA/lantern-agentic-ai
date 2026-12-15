@@ -67,28 +67,38 @@ Running it in production costs about €3,100 a month (an estimate at Azure list
 | [`src/functions`](src/functions) | The publishing sequence and the event archive (Azure Durable Functions) |
 | [`data`](data) | Curation, loading and indexing scripts, and the synthetic fixtures |
 | [`eval`](eval) | The evaluation sets, runners and scorers |
-| [`infra`](infra) | The scripts that build and run the demonstration environment |
+| [`infra`](infra) | `deploy.py`, which plans and deploys the production templates, and the scripts that build and run the demonstration environment |
 | [`infra/bicep`](infra/bicep) | The production templates: the full design at production standard |
-| [`docs`](docs) | The solution design, the decision records, the getting-started guide and the environment record |
+| [`docs`](docs) | The solution design, the decision records, the getting-started guide, the operations guide, the threat model and the environment record |
+| `run-local.py` | Runs the Workbench and the visitor guide on a laptop, on a sample museum |
+| `configure.py`, `lantern.settings.json` | Your Azure names and addresses, in one file, applied everywhere with one command |
 | [`.github`](.github) | The pipeline: lint, the offline test suites and the template build |
 
 ## Get started
 
-Run every test suite offline. The suites need no Azure, no model and no network:
+**Try it on your laptop.** No Azure needed; Python 3.11 or later:
 
 ```
-pip install "jinja2==3.1.*" "openpyxl==3.1.*" requests pyyaml
+python run-local.py
+```
+
+It installs what the apps need (the first time only), loads a sample museum of 16 objects, and opens the Workbench at http://localhost:8001 with a simulated sign-in. The visitor guide runs at http://localhost:8002 with placeholder answers. The sample already holds the assistants' drafts: running the assistants themselves needs Azure.
+
+**Run the tests.** Every suite is offline: no Azure, no model, no network.
+
+```
+python -m pip install -r .github/requirements-ci.txt
 python .github/scripts/run_offline_suites.py --plain
 ```
 
 On Windows you can also run `powershell -ExecutionPolicy Bypass -File run-tests.ps1`.
 
-To build it on Azure, follow [docs/getting-started.md](docs/getting-started.md). It covers the production templates, the demonstration environment, loading the sample collection and running the evaluations.
+**Deploy it on Azure.** Put your names in `lantern.settings.json` and run `python configure.py`. Then plan the production templates with `python infra/deploy.py` and deploy with `--apply`. [docs/getting-started.md](docs/getting-started.md) walks through every step, including the demonstration environment, loading the sample collection and running the evaluations.
 
 ## Before you use it with your own records
 
-- Replace the sample names and identifiers in [docs/environment.md](docs/environment.md) and in the scripts with your own.
-- Review the rights rules (`src/agents/cachet_v0.py`) against your country's law and your organisation's policy.
+- Put your own Azure names in `lantern.settings.json` and run `python configure.py`, and your subscription in [docs/environment.md](docs/environment.md).
+- Review the rights rules (`src/agents/cachet_core.py`) against your country's law and your organisation's policy.
 - Run the evaluations in [`eval`](eval) on your own records before anyone relies on the results.
 - Have a native speaker check each language before it opens to visitors.
 
@@ -96,7 +106,12 @@ To build it on Azure, follow [docs/getting-started.md](docs/getting-started.md).
 
 - **Code:** MIT licence, see [LICENSE](LICENSE).
 - **Catalogue records:** base Joconde, Ministère de la Culture, under the Licence Ouverte / Open Licence 2.0, extracted on 15 September 2026. The records are adapted for the example: the holding institution is replaced by MNAR, and the real holder is kept in `source_museum`. See [NOTICE.md](NOTICE.md).
+- **The sample museum** (`data/sample/events.json`): records adapted from the same Joconde extract, and synthetic records marked `isSynthetic`.
 - **Assistant portraits:** generated art, made for this project.
+
+## Contributing
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). This project follows a [code of conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## About
 

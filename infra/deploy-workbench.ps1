@@ -1,13 +1,13 @@
 ﻿# deploy-workbench.ps1 - v1 (28 Sept 2026)
-# v1.1 (16 Oct 2026, Workbench v5.36 - the licence invoice): the rate card travels in the image (its invoicing block holds the terms every
-# licence invoice carries), and the script stops unless the app is pinned to ONE replica (invoice numbers; decisions page 10c).
+# the rate card travels in the image (its invoicing block holds the terms every licence invoice carries), and the script stops unless the
+# app is pinned to ONE replica.
 # Builds the Workbench image in Azure from src/workbench and rolls the container app to it. No Docker on the machine.
 # Safe to run again: every run makes a new image tag and a new revision; the previous revision stays (roll back = activate it).
 # Run from the repo root or anywhere: it finds src/workbench relative to this script.
 # Settings (identity, Key Vault references, environment variables) are NOT touched - those live in workbench-settings.ps1.
-# v1.2 (21 Oct 2026, Workbench v5.41.4): the request traces' module (src\agents\app_telemetry.py, shared with the visitor page and the
-# agent host) is copied into the image for the build and removed again after it, so the working tree keeps one copy. The traces stay
-# off until app-telemetry.ps1 -Apply puts the connection string on the app.
+# the request traces' module (src\agents\app_telemetry.py, shared with the visitor page and the agent host) is copied into the image for
+# the build and removed again after it, so the working tree keeps one copy. The traces stay off until app-telemetry.ps1 -Apply puts the
+# connection string on the app.
 
 $ErrorActionPreference = "Stop"
 
@@ -23,8 +23,8 @@ Write-Host "== 0. Checks =="
 $acct = az account show --query "{name:name, id:id}" -o json | ConvertFrom-Json
 if ($acct.id -ne $sub) { Write-Host "Wrong subscription: $($acct.name). Run: az account set --subscription $sub" -ForegroundColor Red; exit 1 }
 if (-not (Test-Path (Join-Path $src "Dockerfile"))) { Write-Host "No Dockerfile under $src - run git pull first" -ForegroundColor Red; exit 1 }
-# v5.36: the next invoice number is read from the store and written under a lock inside the app - safe with ONE replica only. Pinning is one
-# command (decisions page 10c); this check only reads the setting, it never changes it.
+# the next invoice number is read from the store and written under a lock inside the app - safe with ONE replica only. Pinning is one
+# command; this check only reads the setting, it never changes it.
 $maxReplicas = az containerapp show -n $app -g $rg --query "properties.template.scale.maxReplicas" -o tsv
 if ("$maxReplicas".Trim() -ne "1") {
     Write-Host "  The Workbench must run as ONE replica from v5.36 on (invoice numbers). maxReplicas is now: '$maxReplicas'" -ForegroundColor Red
@@ -35,21 +35,21 @@ Write-Host "  one replica (maxReplicas 1) - invoice numbers stay continuous"
 Write-Host "  subscription $($acct.name); source $src"
 
 $tag = Get-Date -Format "yyyyMMdd-HHmmss"
-# v5.19 (7 Oct): the open-licence photograph list travels in the image (the board's "licensable" count and the licence tiers read it)
+# the open-licence photograph list travels in the image (the board's "licensable" count and the licence tiers read it)
 $openList = Join-Path (Split-Path $PSScriptRoot -Parent) "data\curated\images_open_licence.json"
 if (Test-Path $openList) {
     New-Item -ItemType Directory -Force (Join-Path $src "app\data") | Out-Null
     Copy-Item $openList (Join-Path $src "app\data\images_open_licence.json") -Force
     Write-Host "  open-licence list copied into the image"
 } else { Write-Host "  no data\curated\images_open_licence.json - the licensable count stays 0 until it exists" -ForegroundColor Yellow }
-# v5.36 (16 Oct): the rate card travels in the image too - its invoicing block holds what every licence invoice carries (VAT rate and its
-# status, payment terms, the museum's identifiers and bank details - fictional placeholders). Without it the Workbench signs no paid licence.
+# the rate card travels in the image too - its invoicing block holds what every licence invoice carries (VAT rate and its status, payment
+# terms, the museum's identifiers and bank details - fictional placeholders). Without it the Workbench signs no paid licence.
 $rateCard = Join-Path (Split-Path $PSScriptRoot -Parent) "data\fixtures\licence-rate-card.json"
 if (-not (Test-Path $rateCard)) { Write-Host "No data\fixtures\licence-rate-card.json - run git pull first" -ForegroundColor Red; exit 1 }
 New-Item -ItemType Directory -Force (Join-Path $src "app\data") | Out-Null
 Copy-Item $rateCard (Join-Path $src "app\data\licence-rate-card.json") -Force
 Write-Host "  rate card copied into the image (the invoice's terms)"
-# v5.41.4: the request traces' module travels in the image too (one copy in the repository: src\agents)
+# the request traces' module travels in the image too (one copy in the repository: src\agents)
 $teleSrc = Join-Path (Split-Path $PSScriptRoot -Parent) "src\agents\app_telemetry.py"
 if (-not (Test-Path $teleSrc)) { Write-Host "No src\agents\app_telemetry.py - run git pull first" -ForegroundColor Red; exit 1 }
 $teleCopy = Join-Path $src "app\app_telemetry.py"

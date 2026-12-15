@@ -1,17 +1,17 @@
-# deploy-host.ps1 - v1.2
+# deploy-host.ps1
 # Builds the agent-host image in Azure (no Docker on the machine) and creates or updates the container app
 # ca-agents-museum-demo-frc in the same environment as the Workbench. The host runs `host.py --listen`: every
 # AssistantsRequested gets Folio -> Loupe -> Cachet within seconds, without a person pressing anything.
-# Identity: id-agents (user-assigned) - Cosmos DB Built-in Data Contributor already assigned (D-05); pulls the image by identity.
+# Identity: id-agents (user-assigned) - Cosmos DB Built-in Data Contributor already assigned; pulls the image by identity.
 # The model goes through the gateway: APIM_GATEWAY_URL + the workbench-agents key read from Key Vault as a secret reference.
-# If the gateway hop fails for any reason the host falls back to the direct call by identity (folio_v0.py v0.2.1) - the object
-# still fills in; the gateway problem shows as one line in the logs.
+# If the gateway hop fails for any reason the host falls back to the direct call by identity - the object still fills in; the
+# gateway problem shows as one line in the logs.
 # Safe to run again: new image tag, new revision each time. First run creates the app in the same three steps that built the
 # Workbench (create -> secret from Key Vault -> environment variables), because that sequence is proven in this subscription.
-# Run from the repo root on either machine (laptop REPO folder or dev box).\infra\deploy-host.ps1
-# STOP the dev-box listener (Ctrl+C) before the container runs - two listeners would both answer the same object.
-# v1.2: no "2>$null" anywhere - in Windows PowerShell 5.1 a redirected error line from az becomes a crash under strict mode
-# Existence is checked with `list` (never errors); every az call checks its exit code.
+# Run from the repo root on either machine.\infra\deploy-host.ps1 STOP a workstation listener (Ctrl+C) before the container runs
+# - two listeners would both answer the same object.
+# no "2>$null" anywhere - in Windows PowerShell 5.1 a redirected error line from az becomes a crash under strict mode Existence
+# is checked with `list` (never errors); every az call checks its exit code.
 
 $ErrorActionPreference = "Stop"
 
@@ -32,7 +32,7 @@ function Fail($msg) { Write-Host $msg -ForegroundColor Red; exit 1 }
 Write-Host "== 0. Checks =="
 $acct = az account show --query "{name:name, id:id}" -o json | ConvertFrom-Json
 if ($acct.id -ne $sub) { Fail "Wrong subscription: $($acct.name). Run: az account set --subscription $sub" }
-foreach ($f in @("src\agents\host.py", "src\agents\folio_v0.py", "src\agents\cachet_v0.py", "src\agents\licensing.py", "src\agents\requirements-host.txt", "src\agents\Dockerfile", "data\load_events.py", "data\fixtures\licence-rate-card.json", ".dockerignore")) {
+foreach ($f in @("src\agents\host.py", "src\agents\folio_core.py", "src\agents\cachet_core.py", "src\agents\licensing.py", "src\agents\requirements-host.txt", "src\agents\Dockerfile", "data\load_events.py", "data\fixtures\licence-rate-card.json", ".dockerignore")) {
     if (-not (Test-Path (Join-Path $root $f))) { Fail "Missing $f - run git pull / sync first" }
 }
 Write-Host "  subscription $($acct.name); repo $root"

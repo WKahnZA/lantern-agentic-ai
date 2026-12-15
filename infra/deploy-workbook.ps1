@@ -1,12 +1,12 @@
-# deploy-workbook.ps1 - v1.0
+# deploy-workbook.ps1
 # Creates or updates the operator workbook "MNAR - operator view" in Azure Monitor from infra\workbook-operator.json
 # (Microsoft.Insights/workbooks, kind shared, saved against the one Log Analytics workspace log-museum-demo-frc), prints its
 # portal link, and - unless -NoWorkbenchLink is given - sets INSIGHTS_WORKBOOK_URL on the Workbench container app so the
-# operator board's "Open the workbook" button points at it (Workbench v5.13; this creates a new Workbench revision).
+# operator board's "Open the workbook" button points at it (Workbench; this creates a new Workbench revision).
 # Safe to run again: the workbook keeps one fixed id, so a second run updates it in place.
 # Needs: Contributor on the resource group (workbooks/write) - the same rights that created every other resource.
-# Run from the repo root on either machine (laptop REPO folder or dev box).\infra\deploy-workbook.ps1
-# No "2>$null" anywhere (Windows PowerShell 5.1 + strict mode turns a redirected az error line into a crash - 2 Oct lesson);
+# Run from the repo root on either machine.\infra\deploy-workbook.ps1 No "2>$null" anywhere (Windows PowerShell 5.1 + strict
+# mode turns a redirected az error line into a crash - lesson);
 # every az call checks its exit code. The JSON is read and written as UTF-8 without BOM explicitly - Get-Content in 5.1
 # would read a BOM-less file as ANSI and az rest wants no BOM.
 

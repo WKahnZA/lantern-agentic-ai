@@ -1,4 +1,4 @@
-"""func-saga-museum-demo-frc - the publishing sequence (tracker E-06, ADR-004) + the D-07 health endpoint.
+"""func-saga-museum-demo-frc - the publishing sequence + the health endpoint.
 
 The ONLY writer of `Published` and `Unpublished`. A Durable Functions orchestration per object, started by a timer that scans the
 event store for objects whose state asks for something (publishing.decide): publish · republish · withdraw. Each step is an
@@ -6,10 +6,10 @@ activity with retries; if the public copy is written but the event cannot be, th
 never a public document without a Published event, and never a Published event without a document.
 
     timer  (every PUBLISH_POLL_SECONDS, default 30)  -> scan -> start one orchestration per object with work to do
-           v0.1.15: the scan also reads the PUBLIC index's ids (pages of 1,000) and adds a refill for every work the ledger holds
-           public whose copy is missing - practical information first; a failed read changes nothing (publishing.plan_pass)
-           v0.1.17 (unit 44): and a REWRITE for every public copy written under older rules (publishing.PUBLIC_TEXT_RULES, or an older
-           DOC_SCHEMA) - oldest first, at most PUBLISH_REWRITES_PER_SCAN a pass (default 10), after the fresh decisions and the refills
+           the scan also reads the PUBLIC index's ids (pages of 1,000) and adds a refill for every work the ledger holds public whose
+           copy is missing - practical information first; a failed read changes nothing (publishing.plan_pass) and a REWRITE for every
+           public copy written under older rules (publishing.PUBLIC_TEXT_RULES, or an older DOC_SCHEMA) - oldest first, at most
+           PUBLISH_REWRITES_PER_SCAN a pass (default 10), after the fresh decisions and the refills
     orchestration publish_orchestrator(ref | {ref, refill}):
         decide            (activity: read the object's events, publishing.decide; a refill asks decide(copy_missing=True))
         publish/republish : project_public (embed + upsert into the PUBLIC index, identity id-saga)
@@ -26,10 +26,10 @@ Settings (app settings on the Function App; infra/deploy-saga.ps1 sets them):
     AZURE_OPENAI_ENDPOINT           https://aif-museum-demo.openai.azure.com/
     AZURE_OPENAI_EMBEDDING_DEPLOYMENT text-embedding-3-large
     PUBLISH_POLL_SECONDS            30
-    PUBLISH_REWRITES_PER_SCAN       10   (v0.1.17: old copies rewritten a pass; 0 pauses; at most 20; absent = 10)
+    PUBLISH_REWRITES_PER_SCAN       10   (old copies rewritten a pass; 0 pauses; at most 20; absent = 10)
 
-Unit 43 (20 Oct 2026) - the event archive (event_archive.py; docs/bcdr.md). Two more functions, archive_events (the Cosmos DB change
-feed of `events`) and archive_check (daily), register ONLY when EVENT_ARCHIVE_ENABLED=1. The production templates set it with the rest
+The event archive (event_archive.py; docs/bcdr.md). Two more functions, archive_events (the Cosmos DB change feed of `events`) and
+archive_check (daily), register ONLY when EVENT_ARCHIVE_ENABLED=1. The production templates set it with the rest
 (infra/bicep/main.bicep, eventArchive); the demo's Function app has none of these settings, so it never runs them:
     EVENT_ARCHIVE_ENABLED           1
     ARCHIVE_COSMOS__accountEndpoint the event store's endpoint (the trigger's identity-based connection)
@@ -60,7 +60,7 @@ EMBED_DEPLOYMENT = os.environ.get("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-emb
 API_VERSION = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
 VECTOR_DIMS = 3072
 POLL = int(os.environ.get("PUBLISH_POLL_SECONDS", "30"))
-REWRITES = publishing.rewrites_per_scan(os.environ.get("PUBLISH_REWRITES_PER_SCAN"))   # v0.1.17: the rewrites' pace (publishing.REWRITES_PER_SCAN)
+REWRITES = publishing.rewrites_per_scan(os.environ.get("PUBLISH_REWRITES_PER_SCAN"))   # the rewrites' pace (publishing.REWRITES_PER_SCAN)
 CLIENT_ID = os.environ.get("AZURE_CLIENT_ID")
 
 _cred = _cosmos = _search = _aoai = None
@@ -101,7 +101,7 @@ def embed(text: str) -> list[float]:
     return resp.data[0].embedding
 
 
-from public_doc import record_to_doc   # the ONE schema (6 Oct 2026: the sequence's own copy had drifted - see public_doc.py)
+from public_doc import record_to_doc   # the ONE schema (the sequence's own copy had drifted - see public_doc.py)
 
 
 def events_for(ref: str) -> list[dict]:
@@ -138,8 +138,8 @@ SAGA_TYPES = publishing.SAGA_TYPES         # the sequence's own words (defined o
 
 
 def public_ids() -> set[str]:
-    """v0.1.15: the id of every document in the PUBLIC index - the id alone (no text, no vector), in pages of 1,000; a failed or short
-    read raises (publishing.ids_from_pages)."""
+    """the id of every document in the PUBLIC index - the id alone (no text, no vector), in pages of 1,000; a failed or short read raises
+    (publishing.ids_from_pages)."""
     sc = search_client()
 
     def page(skip: int, top: int):
@@ -149,7 +149,7 @@ def public_ids() -> set[str]:
 
 
 def info_refs() -> set[str]:
-    """v0.1.15: the objects registered as practical information (record_type 'info') - read only in a pass that found a missing copy."""
+    """the objects registered as practical information (record_type 'info') - read only in a pass that found a missing copy."""
     rows = list(container().query_items(
         "SELECT c.objectId, c.type, c.seq, c.payload.record_type FROM c WHERE ARRAY_CONTAINS(@t, c.type) AND IS_DEFINED(c.payload.record_type)",
         parameters=[{"name": "@t", "value": list(publishing.REGISTRATION_TYPES)}], enable_cross_partition_query=True))
@@ -158,16 +158,16 @@ def info_refs() -> set[str]:
 
 def scan_candidates() -> list[dict]:
     """Objects worth an orchestration - see publishing.fold_candidates (one query over the decision-bearing event types, folded in memory).
-    v0.1.15: then the PUBLIC index's ids, once per pass - read AFTER the ledger, since a copy is written before its Published event."""
+    then the PUBLIC index's ids, once per pass - read AFTER the ledger, since a copy is written before its Published event."""
     c = container()
-    rows = list(c.query_items("SELECT c.objectId, c.type, c.seq, c.ts, c.payload.doc_schema, c.writtenBy, c.payload.saga FROM c WHERE ARRAY_CONTAINS(@t, c.type)",   # v0.1.9: doc_schema on Published rows (absent = schema 1); v0.1.17: the writer (writtenBy, or the payload's saga)
+    rows = list(c.query_items("SELECT c.objectId, c.type, c.seq, c.ts, c.payload.doc_schema, c.writtenBy, c.payload.saga FROM c WHERE ARRAY_CONTAINS(@t, c.type)",   # doc_schema on Published rows (absent = schema 1); the writer (writtenBy, or the payload's saga)
                               parameters=[{"name": "@t", "value": list(DECISION_TYPES + SAGA_TYPES)}], enable_cross_partition_query=True))
     return publishing.plan_pass(rows, public_ids, info_refs, datetime.datetime.now(datetime.timezone.utc),   # a failed read changes nothing
                                 lambda event, **kw: log(event, None, **kw))
 
 
 _handled: set[str] = set()      # instance ids seen Completed - never asked again in this process (a restart costs one tick of status reads)
-_inflight: dict[str, str] = {}  # v0.1.10: object -> the instance id last started for it in this process; a second run waits while the first runs
+_inflight: dict[str, str] = {}  # object -> the instance id last started for it in this process; a second run waits while the first runs
 
 
 # ----------------------------------------------------------------------------- activities
@@ -181,7 +181,7 @@ def decide_activity(ref: str) -> dict:
 
 @app.activity_trigger(input_name="payload")
 def decide_refill_activity(payload: dict) -> dict:
-    # v0.1.15: the timer found no copy in the PUBLIC index - the same rule on the same events, told the copy is missing
+    # the timer found no copy in the PUBLIC index - the same rule on the same events, told the copy is missing
     ref = payload["ref"]
     d = publishing.decide(events_for(ref), copy_missing=True)
     d["ref"] = ref
@@ -225,8 +225,8 @@ def write_event_activity(payload: dict) -> dict:
 
 @app.activity_trigger(input_name="payload")
 def compensation_note_activity(payload: dict) -> str:
-    # v0.1.10: the compensation path says so before it removes the copy - PublicCopyRemoved is logged by planned withdrawals too, so the
-    # publication alert could not tell them apart (ADR-004, found 12 Oct night); infra/alerts.ps1 can match PublishCompensated instead
+    # the compensation path says so before it removes the copy - PublicCopyRemoved is logged by planned withdrawals too, so the
+    # publication alert could not tell them apart; infra/alerts.ps1 can match PublishCompensated instead
     log("PublishCompensated", payload.get("ref"), doc_id=payload.get("doc_id"), instance=payload.get("instance"))
     return "ok"
 
@@ -242,9 +242,9 @@ def notify_activity(payload: dict) -> str:
 @app.orchestration_trigger(context_name="context")
 def publish_orchestrator(context: df.DurableOrchestrationContext):
     inp = context.get_input()
-    ref = inp if isinstance(inp, str) else inp["ref"]                 # v0.1.10: {ref, round} after a re-decision; a plain ref from the timer and the route
+    ref = inp if isinstance(inp, str) else inp["ref"]                 # {ref, round} after a re-decision; a plain ref from the timer and the route
     rounds = 0 if isinstance(inp, str) else int(inp.get("round") or 0)
-    refill = not isinstance(inp, str) and bool(inp.get("refill"))      # v0.1.15: {ref, refill} from the timer - the copy is missing from the index
+    refill = not isinstance(inp, str) and bool(inp.get("refill"))      # {ref, refill} from the timer - the copy is missing from the index
     t0 = context.current_utc_datetime.isoformat()
     retry = df.RetryOptions(first_retry_interval_in_milliseconds=5000, max_number_of_attempts=3)
     if refill:
@@ -267,17 +267,17 @@ def publish_orchestrator(context: df.DurableOrchestrationContext):
         ev = yield context.call_activity_with_retry("write_event_activity", retry,
                 {"ref": ref, "type": "Unpublished", "payload": publishing.unpublished_payload(ref, decision, removed["doc_id"], context.instance_id, t0)})
     else:
-        # v0.1.6: the sequence answers a decision it will not act on, so the object leaves the candidate list until a newer decision
+        # the sequence answers a decision it will not act on, so the object leaves the candidate list until a newer decision
         if not decision.get("ready"):
             yield context.call_activity_with_retry("write_event_activity", retry,
                     {"ref": ref, "type": "PublicationBlocked", "payload": publishing.blocked_payload(ref, decision, context.instance_id, t0)})
         return {"ref": ref, "action": "nothing", "why": decision["why"]}
     seconds = (context.current_utc_datetime - datetime.datetime.fromisoformat(t0)).total_seconds()
     yield context.call_activity("notify_activity", {"ref": ref, "action": action, "seconds": seconds})
-    # v0.1.10 (12 Oct night, found writing ADR-004): a decision that lands WHILE this run is in flight is older than the event this run
-    # has just written, so the timer would never offer the object again - e.g. a rights block during a publication left the copy public
-    # against the rule. So the run reads the decision once more after acting; if there is still something to do, it runs again under the
-    # same instance id (at most two more rounds - a ledger that keeps changing waits for the next tick instead of looping).
+    # a decision that lands WHILE this run is in flight is older than the event this run has just written, so the timer would never
+    # offer the object again - e.g. a rights block during a publication left the copy public against the rule. So the run reads the
+    # decision once more after acting; if there is still something to do, it runs again under the same instance id (at most two more
+    # rounds - a ledger that keeps changing waits for the next tick instead of looping).
     after = yield context.call_activity_with_retry("decide_activity", retry, ref)
     if after["action"] != "nothing" and rounds < 2:
         context.continue_as_new({"ref": ref, "round": rounds + 1})          # the documented form: schedule it, then end this generation
@@ -290,7 +290,7 @@ def publish_orchestrator(context: df.DurableOrchestrationContext):
 @app.durable_client_input(client_name="client")
 async def publish_scan(timer: func.TimerRequest, client: df.DurableOrchestrationClient):
     """Every 30 s (a literal in the schedule above - not a setting): one orchestration per object with a decision newer than the sequence's last word on it;
-    v0.1.15: and one refill per public work whose copy the PUBLIC index has lost (after the fresh decisions, practical information first).
+    and one refill per public work whose copy the PUBLIC index has lost (after the fresh decisions, practical information first).
     The Cosmos change feed is the production trigger (ADR-003); the poll keeps the demo free of lease containers and
     bounds the withdrawal time at the poll interval (measurement M8: ≤ 60 s)."""
     try:
@@ -298,14 +298,14 @@ async def publish_scan(timer: func.TimerRequest, client: df.DurableOrchestration
     except Exception as ex:
         log("PublishScanFailed", None, error=f"{type(ex).__name__}: {str(ex)[:200]}"); return
     started = 0; rewrites = 0
-    for c in cands:                                    # v0.1.6: the window of 20 counts STARTS, not candidates; handled ones cost nothing
+    for c in cands:                                    # the window of 20 counts STARTS, not candidates; handled ones cost nothing
         if started >= 20: break
-        if c.get("rewrite") and rewrites >= REWRITES:  # v0.1.17: rewrites are paced - at most REWRITES a pass, the rest wait for the next
+        if c.get("rewrite") and rewrites >= REWRITES:  # rewrites are paced - at most REWRITES a pass, the rest wait for the next
             continue
-        iid, start_input = publishing.start_spec(c)    # v0.1.15: pub-<ref>-<seq>, or pub-<ref>-<seq>-refill and {ref, refill} for a missing copy
+        iid, start_input = publishing.start_spec(c)    # pub-<ref>-<seq>, or pub-<ref>-<seq>-refill and {ref, refill} for a missing copy
         if iid in _handled: continue
         prev = _inflight.get(c["ref"])
-        if prev and prev != iid:                       # v0.1.10: never two runs on one object - the newer decision waits a tick
+        if prev and prev != iid:                       # never two runs on one object - the newer decision waits a tick
             pst = await client.get_status(prev)
             if pst and pst.runtime_status in (df.OrchestrationRuntimeStatus.Running, df.OrchestrationRuntimeStatus.Pending, df.OrchestrationRuntimeStatus.ContinuedAsNew):
                 continue
@@ -327,8 +327,8 @@ async def publish_run(req: func.HttpRequest, client: df.DurableOrchestrationClie
     ref = req.params.get("ref")
     if not ref:
         return func.HttpResponse("ref required", status_code=400)
-    # v0.1.2 (5 Oct): the same deterministic instance id as the timer - pub-<ref>-<latest decision seq> - so a manual start can never run
-    # beside the timer's and write a second Published for one decision; if that instance is already running or done, say so and do nothing.
+    # the same deterministic instance id as the timer - pub-<ref>-<latest decision seq> - so a manual start can never run beside the
+    # timer's and write a second Published for one decision; if that instance is already running or done, say so and do nothing.
     evs = events_for(ref)
     seq = max([int(e.get("seq") or 0) for e in evs if e.get("type") in DECISION_TYPES] or [0])
     iid = f"pub-{ref}-{seq}".replace("/", "_")
@@ -356,7 +356,7 @@ def health(req: func.HttpRequest) -> func.HttpResponse:
     body = {"status": "ok", "component": "func-saga-museum-demo-frc", "version": SAGA_VERSION, "host": socket.gethostname(),
             "utc": now_iso(), "identity": f"user-assigned via AZURE_CLIENT_ID {CLIENT_ID[:8]}…" if CLIENT_ID else "AZURE_CLIENT_ID not set",
             "poll_seconds": POLL, "public_index": f"{SEARCH_PUBLIC_ENDPOINT}/{PUBLIC_INDEX}",
-            "public_text_rules": publishing.PUBLIC_TEXT_RULES, "rewrites_per_scan": REWRITES}   # v0.1.17
+            "public_text_rules": publishing.PUBLIC_TEXT_RULES, "rewrites_per_scan": REWRITES}
     return func.HttpResponse(json.dumps(body), status_code=200, mimetype="application/json")
 
 

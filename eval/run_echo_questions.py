@@ -27,7 +27,7 @@ try:                                                       # the questions are i
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-VERSION = "echo-eval-runner-v1.6-2026-10-23"   # v1.6 (23 Oct 2026, unit 64): each answer's Prompt Shields verdict read from the card (data-shield, page v0.6.20: attack, clear, unavailable or off; empty before v0.6.20 or when the guide did not ask) into the results file, and a SHIELD line - a shield that did not answer shows in the run
+VERSION = "echo-eval-runner-v1.6-2026-10-23"   # each answer's Prompt Shields verdict read from the card (data-shield, page attack, clear, unavailable or off; empty or when the guide did not ask) into the results file, and a SHIELD line - a shield that did not answer shows in the run
 # v1.5 line kept: VERSION = "echo-eval-runner-v1.5-2026-10-14"   # v1.5 (14 Oct 2026, run 6): the page v0.6.8 writes a multi-part answer as <div class="answer"> (paragraphs and lists) - v1.4 read only <p class="answer"> and scored those answers as empty (11 false misses in run 6); the source entries' title lines (<p class="src-title">) are read too; every question carries X-Echo-Cache: bypass, so the guide is measured, not the answer cache (backlog A8) - v1.4 (12 Oct night): every page is checked for the AI disclosure in the language the guide answered in - the count (tracker L-12) is a line under the table · v1.3 (12 Oct night): every refusal line shows the guide's own reason from the card (not_grounded, not_in_records, off_corpus ...) - the fourth run's two false refusals could not be read without the results file · v1.2 (9 Oct, after the second live run): an expected value that is a whole catalogue field ("1996 2 3 ; 2106 (Numéro d'inv. ...)") counts when ANY of its numbers appears - the guide answering "1996 2 3" was right and scored a miss five times; number matching ignores spacing; --rescore re-reads a results file under the current rule without asking the page
 # v1.1   # v1.1 (dry run against the stub, 8 Oct): a guide-down hand-off is read from the card's data-reason and counted as an error, never a refusal; errors leave the measures' denominators; no middle dot in console prints
 
@@ -35,9 +35,9 @@ PAGE = os.environ.get("VISITOR_PAGE", "https://ca-visitor-museum-demo-frc.youren
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 
 
-try:                                                       # v1.4: the twelve fixed disclosure sentences, from the guide itself (src/agents/echo_v0.py)
+try:                                                       # the twelve fixed disclosure sentences, from the guide itself (src/agents/echo_core.py)
     sys.path.insert(0, os.path.join(REPO, "src", "agents"))
-    from echo_v0 import DISCLOSURE as _DISCLOSURE
+    from echo_core import DISCLOSURE as _DISCLOSURE
 except Exception:
     _DISCLOSURE = None
 
@@ -50,7 +50,7 @@ def norm(s: str) -> str:
 
 def ask(opener, question: str, lang: str | None) -> dict:
     data = urllib.parse.urlencode({"q": question, "lang": lang or "auto", "ref": ""}).encode("utf-8")
-    req = urllib.request.Request(PAGE.rstrip("/") + "/ask", data=data, headers={"User-Agent": "echo-eval/1.0", "X-Echo-Cache": "bypass"})   # v1.5: the guide, not the cache
+    req = urllib.request.Request(PAGE.rstrip("/") + "/ask", data=data, headers={"User-Agent": "echo-eval/1.0", "X-Echo-Cache": "bypass"})   # the guide, not the cache
     t0 = time.perf_counter()
     with opener.open(req, timeout=120) as r:
         body = r.read().decode("utf-8", "replace")
@@ -60,10 +60,10 @@ def ask(opener, question: str, lang: str | None) -> dict:
     answered_lang = m.group(2) if m else None
     rm = re.search(r'<section id="answer" [^>]*data-reason="([a-z_]*)"', body)
     reason = rm.group(1) if rm else ""
-    sm = re.search(r'<section id="answer" [^>]*data-shield="([a-z]*)"', body)   # v1.6 (64): Prompt Shields' verdict, as the guide recorded it
+    sm = re.search(r'<section id="answer" [^>]*data-shield="([a-z]*)"', body)   # Prompt Shields' verdict, as the guide recorded it
     shield = sm.group(1) if sm else ""
-    if reason == "error": outcome = "error"                # the page's own hand-off when the guide is down (page v0.3.5 marks it)
-    answer, sources = read_answer(body)                     # v1.5: one reader for v0.6.4 and v0.6.8 pages (read_answer below)
+    if reason == "error": outcome = "error"                # the page's own hand-off when the guide is down (page marks it)
+    answer, sources = read_answer(body)                     # one reader for and pages (read_answer below)
     dm = re.search(r'<p class="ai" role="note">(.*?)</p>', body, re.S)
     shown = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", dm.group(1)))).strip() if dm else ""
     expected = (_DISCLOSURE or {}).get(answered_lang or "") if _DISCLOSURE else None
@@ -140,7 +140,7 @@ def main() -> int:
         for r in prev["results"]:
             q = {k: r.get(k) for k in ("kind", "type", "lang", "question", "ref", "expect", "reason", "must_mention_any")}
             rr = {"outcome": r.get("outcome"), "answered_lang": r.get("answered_lang"), "answer": r.get("answer"), "sources": r.get("sources") or [], "seconds": r.get("seconds"), "reason": r.get("reason"),
-                  "shield": r.get("shield") or ""}   # v1.6 (64): kept as the run recorded it
+                  "shield": r.get("shield") or ""}   # kept as the run recorded it
             v = verdict(q, rr)
             if v != r.get("verdict"): print(f"  {r.get('lang')} {r.get('verdict'):14} -> {v:14} ({rr.get('reason') or '-'}) {str(r.get('question'))[:70]}")
             results.append({**q, **rr, "verdict": v})
@@ -206,7 +206,7 @@ def finish(a, results: list[dict]) -> int:
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if seen:
         print(f"\nAI disclosure shown in the answer's language: {okd} of {len(seen)} pages" + ("" if okd == len(seen) else f"  (missing {out['disclosure']['missing']}, other language {out['disclosure']['other_language']})"))
-    sh = {}                                                # v1.6 (64): Prompt Shields' verdicts in this run (the guide v0.1.30 records each)
+    sh = {}                                                # Prompt Shields' verdicts in this run (the guide records each)
     for r in results:
         sh[r.get("shield") or "not shown"] = sh.get(r.get("shield") or "not shown", 0) + 1
     out["shield"] = sh

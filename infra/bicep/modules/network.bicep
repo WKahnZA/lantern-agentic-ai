@@ -2,15 +2,15 @@
 // the private-endpoint subnet; one NSG per subnet; the private DNS zones of every PaaS service, linked to the VNet.
 // Target state (environment.md section 5): EVERY data and AI service is reached through a private endpoint - Search and
 // Foundry included (the demo leaves those two on public endpoints protected by Entra ID).
-// Unit 57 (21 Oct 2026): a fifth subnet for Foundry Agent Service (network injection: the agents' runs reach the museum's private
-// Cosmos DB, storage and search), and the private DNS zone of API Management's inbound private endpoint (the AI Gateway).
+// A fifth subnet for Foundry Agent Service (network injection: the agents' runs reach the museum's private Cosmos DB, storage and
+// search), and the private DNS zone of API Management's inbound private endpoint (the AI Gateway).
 param location string
 param tags object
 param vnetName string
 param addressPrefix string
 
 // /22 split: apps /23 (Container Apps workload-profile environment), Functions /26, gateway /27, private endpoints /24;
-// unit 57: the Agent Service's subnet /25 (the /22's free quarter after the gateway's /27 - Microsoft's sample recommends /24)
+// the Agent Service's subnet /25 (the /22's free quarter after the gateway's /27 - Microsoft's sample recommends /24)
 var prefixes = {
   apps: cidrSubnet(addressPrefix, 23, 0)
   func: cidrSubnet(addressPrefix, 26, 8)

@@ -43,13 +43,13 @@ var appsWithImages = [principals.agents, principals.workbench, principals.visito
 var everyone = [principals.agents, principals.workbench, principals.visitor, principals.saga]
 
 // ---------------------------------------------------------------- the event store (data plane)
-// 24b part G (21 Oct 2026): the event store is append-only by role. The agents, the Workbench and the publishing sequence hold MNAR
-// Ledger Append-Only at the database, the custom role the demo's writers have held since 9 Oct (Z2), defined here from the same file
-// (infra/cosmos-append-only-role.json): readMetadata, items/create, items/read, executeQuery, readChangeFeed - no replace, upsert,
-// patch or delete. Their code creates and reads only (CHANGES.md, 24b part G). It replaces the built-in Data Contributor, which may
-// delete and rewrite; a redeploy updates the same assignments (same names). The intake job gets the same role on 'events'
-// (intake.bicep). Unit 43's event archive keeps its own identity's grants (archive.bicep: Data Reader on 'events'; Data Contributor
-// on 'leases', where the change-feed trigger keeps its place). Any delete, replace, upsert or patch that still happens raises an alert (alerts.bicep).
+// 24b part G: the event store is append-only by role. The agents, the Workbench and the publishing sequence hold MNAR Ledger Append-Only at the
+// database, the custom role the demo's writers have held (Z2), defined here from the same file (infra/cosmos-append-only-role.json): readMetadata,
+// items/create, items/read, executeQuery, readChangeFeed - no replace, upsert, patch or delete. Their code creates and reads only (CHANGES.md, 24b
+// part G). It replaces the built-in Data Contributor, which may delete and rewrite; a redeploy updates the same assignments (same names). The intake
+// job gets the same role on 'events' (intake.bicep). 's event archive keeps its own identity's grants (archive.bicep: Data Reader on 'events'; Data
+// Contributor on 'leases', where the change-feed trigger keeps its place). Any delete, replace, upsert or patch that still happens raises an alert
+// (alerts.bicep).
 var ledgerRole = loadJsonContent('../../cosmos-append-only-role.json')
 resource ledgerAppendOnly 'Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions@2026-03-15' = {
   parent: cosmosAcc
@@ -145,9 +145,9 @@ resource raFunc 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for r in
 // gone: no backup depends on a person's machine, and the event archive writes its container under its own identity (archive.bicep).
 
 // ---------------------------------------------------------------- the models and Content Safety
-// Unit 57 (21 Oct 2026): none of the three apps that call gpt-5.4 holds a role on the Foundry resource itself any more - each holds Foundry User on its own
-// project (below), and its model calls go through the gateway. On the resource stay the gateway's own identity (its calls to the
-// models) and the publishing sequence (the records' embeddings on text-embedding-3-large: outside the projects, never gpt-5.4).
+// None of the three apps that call gpt-5.4 holds a role on the Foundry resource itself any more - each holds Foundry User on its own project (below), and
+// its model calls go through the gateway. On the resource stay the gateway's own identity (its calls to the models) and the publishing sequence (the
+// records' embeddings on text-embedding-3-large: outside the projects, never gpt-5.4).
 var modelGrants = [
   { p: principals.saga, r: roleIds.cognitiveServicesOpenAIUser }
   { p: apimPrincipalId, r: roleIds.cognitiveServicesOpenAIUser }
@@ -162,9 +162,9 @@ resource raModels 'Microsoft.Authorization/roleAssignments@2022-04-01' = [for g 
   }
 }]
 
-// Unit 57: the visitor guide on the visitor project ONLY; the agent host and the Workbench on the staff project (Folio, Trace and
-// Maquette run there as Foundry agents). The visitor identity holds no role on the staff project; on the Foundry resource, only the
-// speech role below, never a model role.
+// The visitor guide on the visitor project ONLY; the agent host and the Workbench on the staff project (Folio, Trace and Maquette
+// run there as Foundry agents). The visitor identity holds no role on the staff project; on the Foundry resource, only the speech
+// role below, never a model role.
 resource raVisitorProject 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(projVisitor.id, principals.visitor, roleIds.foundryUser)
   scope: projVisitor
@@ -175,9 +175,9 @@ resource raVisitorProject 'Microsoft.Authorization/roleAssignments@2022-04-01' =
   }
 }
 
-// Unit 69 (26 Oct 2026): the guide's voice - the visitor page reads Azure Speech on the Foundry resource with its own identity (the
-// visitor's question to text, the guide's answer to speech). Cognitive Services Speech User allows the Speech data actions only, never
-// the model deployments, which stay behind the gateway (unit 57). With visitorVoice 'off' the role is not given.
+// The guide's voice - the visitor page reads Azure Speech on the Foundry resource with its own identity (the visitor's question to
+// text, the guide's answer to speech). Cognitive Services Speech User allows the Speech data actions only, never the model
+// deployments, which stay behind the gateway. With visitorVoice 'off' the role is not given.
 resource raVisitorSpeech 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (voiceOn) {
   name: guid(aif.id, principals.visitor, roleIds.cognitiveServicesSpeechUser)
   scope: aif

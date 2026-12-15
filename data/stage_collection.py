@@ -3,7 +3,7 @@
 The museum does not start from zero: its catalogue already exists, validated and published in the previous system (for the
 demonstration collection, the national base Joconde, where every one of the 500 records is a published record of its holding
 museum). A migration carries that status over - it does not ask a curator to sign five hundred records again. This script does
-that carrying-over in one run, on the dev box, so that the Workbench, the public index and the visitor guide show a museum in
+that carrying-over in one run, on a workstation, so that the Workbench, the public index and the visitor guide show a museum in
 motion - the bulk already public, the undetermined waiting for the rights officer, the sensitive provenances waiting for a reader, a reserve of
 fresh objects for the live scenes - instead of two published objects and five hundred untouched ones.
 
@@ -13,9 +13,9 @@ never an object a person has already touched, never anything already validated):
     RecordValidated   decision "carried_over" - actor type "system", id "migration", display "Reprise de l'existant": the record
                       was validated and published in the previous catalogue; it is NOT re-read at migration, and the event says so
                       (basis: previous_catalogue, source_record, source_updated). record_after = the record as it stands.
-    RightsDetermined  the Rights agent's own rule (cachet_v0.decide + licences, Cachet's actor and rule version) - only where no
+    RightsDetermined  the Rights agent's own rule (cachet_core.decide + licences, Cachet's actor and rule version) - only where no
                       rights decision exists yet. Unknown authors come out UNDETERMINED and wait for the rights officer, exactly
-                      as the rule says (13 Oct 2026: a deposit is decided by copyright like any work). (--rights publishable writes only the clearing decisions;
+                      as the rule says (a deposit is decided by copyright like any work). (--rights publishable writes only the clearing decisions;
                       --rights none writes none.)
 
 Nothing else. The publishing sequence (src/functions) then does what it always does, gate unchanged: validated + text clear + no
@@ -34,7 +34,7 @@ here counts as a person's decision (M1, M3a, M12).
 Options: --reserve N (default 30) keeps the next N pool-eligible fresh objects untouched for demo_set.py; --skip-watch leaves the
 provenance-watch records at "imported" instead of letting them wait in the provenance lane; --rights all|publishable|none.
 
-Runs on the dev box (Cosmos DB is reachable only through the private endpoint), from the repo root, after load_events.py and
+Runs on a workstation (Cosmos DB is reachable only through the private endpoint), from the repo root, after load_events.py
 seed_rights.py. Evidence of each run: data/demo/staging-<date>.json.
 """
 from __future__ import annotations
@@ -47,17 +47,17 @@ for p in (HERE, os.path.join(REPO, "src", "agents"), os.path.join(REPO, "src", "
         sys.path.insert(0, p)
 from load_events import get_container, now_iso, current_record      # noqa: E402
 import publishing as P                                               # noqa: E402  - the sequence's gate, the same file the function ships
-import cachet_v0 as cachet                                           # noqa: E402  - the Rights agent's rule table
+import cachet_core as cachet                                           # noqa: E402  - the Rights agent's rule table
 
-VERSION = "stage-collection-v0.1.2-2026-10-07"   # v0.1.2: an object with a pending proposal is never carried over (the first --plan would have signed one pool object) · v0.1.1: console output without the middle dot (Windows code page)
+VERSION = "stage-collection-v0.1.2-2026-10-07"   # an object with a pending proposal is never carried over (the first --plan would have signed one pool object) · console output without the middle dot (Windows code page)
 ACTOR_RECORDS = {"type": "system", "id": "migration", "display": "Reprise de l'existant — catalogue publié (Joconde)"}
 ACTOR_INFO = {"type": "system", "id": "migration", "display": "Reprise de l'existant — site web du musée"}
-# 12 Oct 2026: the offline test once wrote its fixtures over the real pool and open-licence files on the dev box - the test now
-# points these three at a temporary folder through the environment; normal runs are unchanged
+# The offline test once wrote its fixtures over the real pool and open-licence files on a workstation - the test now points
+# these three at a temporary folder through the environment; normal runs are unchanged
 POOL_FILE = os.environ.get("STAGE_POOL_FILE") or os.path.join(REPO, "data", "demo", "demo-set.json")
 OPEN_LICENCE_FILE = os.environ.get("STAGE_OPEN_LICENCE_FILE") or os.path.join(REPO, "data", "curated", "images_open_licence.json")
 EVIDENCE_DIR = os.environ.get("STAGE_EVIDENCE_DIR") or os.path.join(REPO, "data", "demo")
-PER_TICK, TICK_SECONDS = 20, 30                                       # the sequence's window (publishing v0.1.6)
+PER_TICK, TICK_SECONDS = 20, 30                                       # the sequence's window
 
 STAGES = ("fresh (imported)", "proposed — waiting for the curator", "validated — rights to decide", "validated — rights blocked (officer)",
           "validated — provenance to read", "validated — content flagged", "ready — the sequence publishes next", "public", "withdrawn / left")
@@ -177,7 +177,7 @@ def choose(by_obj: dict[str, list[dict]], args) -> tuple[list[str], collections.
             skipped["practical information (use --info)"] += 1; continue
         if touched_by_person(evs):
             skipped["a person already touched it"] += 1; continue
-        if has(evs, "MetadataProposed"):                       # v0.1.2: an assistant's proposal is waiting for the curator - the live workflow (the demo pool); a migration never signs it
+        if has(evs, "MetadataProposed"):                       # an assistant's proposal is waiting for the curator - the live workflow (the demo pool); a migration never signs it
             skipped["an assistant's proposal is waiting for the curator (the demo pool)"] += 1; continue
         if has(evs, "RecordValidated"):
             skipped["already validated"] += 1; continue

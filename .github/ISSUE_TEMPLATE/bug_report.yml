@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work the way the documentation says it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem.
+        For a security problem, do not open an issue: follow SECURITY.md instead.
+        Never paste keys, connection strings, tenant or subscription IDs, or anyone's personal data.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happened
+      options:
+        - The offline tests
+        - The trial on a laptop
+        - A deployment on Azure
+        - The documentation
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v1.0.0, or a commit id
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or logs
+      description: Only the lines that matter, with any identifiers removed.
+      render: text

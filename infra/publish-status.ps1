@@ -1,5 +1,5 @@
 ﻿# publish-status.ps1 - v1.2, 8 Oct 2026 night (v1.2: -Info reads every entry of data\fixtures\museum-info.json - all 40 - instead of a fixed four;
-# -Summary prints one line per entry and the count of public ones; v1.1: no middle dot - the console's code page shows it as two characters) - why is this object (not) public? Asks the publishing sequence for its own decision.
+# Summary prints one line per entry and the count of public ones; no middle dot - the console's code page shows it as two characters) - why is this object (not) public? Asks the publishing sequence for its own decision.
 # Dev box, any folder:   <repo>\infra\publish-status.ps1 INFO-0024
 #                        <repo>\infra\publish-status.ps1 INFO-0024 -Run     (also starts one publication by hand)
 #                        <repo>\infra\publish-status.ps1 -Info             (every practical-information entry - all 40)
@@ -18,10 +18,10 @@ $root  = Split-Path $PSScriptRoot -Parent
 $check = Join-Path $root "data\public_index_check.py"
 $app   = "func-saga-museum-demo-frc"
 $rg    = "rg-museum-demo"
-$f     = "https://func-saga-museum-demo-frc-efc9ftdsdsdwc7fh.francecentral-01.azurewebsites.net"
+$f     = "https://func-saga-museum-demo-frc-yourfunchost0000.francecentral-01.azurewebsites.net"
 
 if ($Info) {
-    # v1.2: every entry of the fixture, not a fixed four (rule 2 of the night routine - deferred three times, done 8 Oct)
+    # every entry of the fixture, not a fixed four (rule 2 of the night routine - deferred three times, done)
     $infoFile = Join-Path $root "data\fixtures\museum-info.json"
     if (-not (Test-Path $infoFile)) { Write-Host "  $infoFile not found" -ForegroundColor Red; exit 1 }
     $infoJson = Get-Content $infoFile -Raw -Encoding UTF8 | ConvertFrom-Json

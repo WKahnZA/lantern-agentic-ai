@@ -1,12 +1,12 @@
-"""export_events.py - Lantern (sample museum: MNAR) - a second copy of the event store, on the dev box (tracker F-17) (16 Oct)
+"""export_events.py - Lantern (sample museum: MNAR) - a second copy of the event store, on a workstation
 
 The event store is the one component whose loss stops writes and whose backup window is the only data at risk (docs/day-2-operations.md
-section 4). This script makes the cheapest possible second copy: every event, as JSON lines, gzip-compressed, on the dev box.
-Corrected, here and in the closing next: line: the file stays on the dev box - a second copy, in France Central. Nothing copies it to
-OneDrive (the dev box's repository is a git clone and data/backup/ is git-ignored); getting a copy out of the region is
-a separate step (docs/operations-steps-2026-10-19.md). It also proves the
+section 4). This script makes the cheapest possible second copy: every event, as JSON lines, gzip-compressed, on a workstation.
+Corrected, here and in the closing next: line: the file stays on a workstation - a second copy, in France Central. Nothing copies it to
+OneDrive (a workstation's repository is a git clone and data/backup/ is git-ignored); getting a copy out of the region is
+a separate step. It also proves the
 copy is usable: --check reads a file back, rebuilds the per-object picture and compares it with the live store; --restore writes a
-file into a (different) container, which is step 1 of the restore drill (F-19).
+file into a (different) container, which is step 1 of the restore drill.
 
 Run it FROM THE DEV BOX (Cosmos DB is reachable only through the private endpoint), repo root:
 
@@ -15,7 +15,7 @@ Run it FROM THE DEV BOX (Cosmos DB is reachable only through the private endpoin
     python data\\export_events.py --check FILE          # a particular export
     python data\\export_events.py --restore FILE --container events-restored    # upserts every event into another container (drill)
 
-Nightly: a Windows scheduled task on the dev box -> python data\\export_events.py ; the file stays in data\\backup (16 Oct).
+Nightly: a Windows scheduled task on a workstation -> python data\\export_events.py; the file stays in data\\backup.
 Idempotent: a second export the same day overwrites the same file. Nothing is deleted anywhere.
 """
 from __future__ import annotations

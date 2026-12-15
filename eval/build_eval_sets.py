@@ -77,8 +77,8 @@ CORE = [
 ]
 
 def disclosure_terms(root=ROOT):
-    """The words the guide itself uses to say it is an AI, per language: the bracketed term of echo_v0's DISCLOSURE and ABOUT."""
-    src = open(os.path.join(root, "src", "agents", "echo_v0.py"), encoding="utf-8").read()
+    """The words the guide itself uses to say it is an AI, per language: the bracketed term of echo_core's DISCLOSURE and ABOUT."""
+    src = open(os.path.join(root, "src", "agents", "echo_core.py"), encoding="utf-8").read()
     out = {}
     for node in ast.walk(ast.parse(src)):
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("DISCLOSURE", "ABOUT") and isinstance(node.value, ast.Dict):

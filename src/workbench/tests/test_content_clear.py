@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); WB = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(WB)); FN = os.path.join(ROOT, "src", "functions")
 sys.path.insert(0, WB); sys.path.insert(0, FN)
 for k in ("CONTENT_SAFETY_ENDPOINT", "INTAKE_SCREEN_THRESHOLDS", "INTAKE_SCREEN_TIMEOUT_S"):
-    os.environ.pop(k, None)                          # the suite sets what it measures (a dev box may carry these)
+    os.environ.pop(k, None)                          # the suite sets what it measures (a workstation may carry these)
 
 ok = 0; fails = []
 def check(name, cond):
@@ -162,7 +162,7 @@ def render(rec, lang, proposals=()):
 E = lambda lang, k: str(escape(i18n.t(lang, k)))
 v = view()
 done_rec = dict(v["TEST-HELD"], assistants_working=False, assistants_completed={"total_s": 21})     # the run finished without a proposal
-before = dict(v["TEST-ASKED"]); before.pop("assistants_requested", None); before["assistants_working"] = False   # cleared under v5.39: no request
+before = dict(v["TEST-ASKED"]); before.pop("assistants_requested", None); before["assistants_working"] = False   # cleared under no request
 for lang in ("fr", "en"):
     check(f"[{lang}] the strings exist", all(i18n.t(lang, k) and i18n.t(lang, k) != k for k in ("content.cleared.asked", "done.content_asked")))
     h = render(v["TEST-HELD"], lang)

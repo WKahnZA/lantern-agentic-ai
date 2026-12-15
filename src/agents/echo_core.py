@@ -1,4 +1,4 @@
-"""echo_v0.py - Echo, the Visitor Guide (L3: acts within the public copy, refuses beyond it) - v0, 5 October 2026 (night build).
+"""echo_core.py - Echo, the Visitor Guide (L3: acts within the public copy, refuses beyond it) - v0, 5 October 2026 (night build).
 
 One question in, one answer or one refusal out - the seven steps of the design note (echo-visitor-guide-agent.md §2):
   1 screen     the raw text is checked for manipulation before anything else (Prompt Shields when the Content Safety resource
@@ -28,10 +28,10 @@ Everything external is injectable (search_fn, ask_fn, translate_fn, shield_fn, g
 Settings: SEARCH_PUBLIC_ENDPOINT · PUBLIC index museum-public · APIM_GATEWAY_URL + APIM_SUBSCRIPTION_KEY (the visitor-guide key)
 or AZURE_OPENAI_ENDPOINT · AZURE_OPENAI_CHAT_DEPLOYMENT_NAME · CONTENT_SAFETY_ENDPOINT (optional; CONTENT_SAFETY_GROUNDEDNESS=0 keeps step 5 local) · ECHO_MIN_SCORE (reranker
 floor, default 1.5) · ECHO_HASH_SALT · VISITOR_EVENTS_CONTAINER (default visitor-events) · COSMOS_ENDPOINT / COSMOS_DATABASE.
-Try by hand (dev box, no page):  python src\\agents\\echo_v0.py --ask "Qui a peint le Radeau de la Méduse ?" --lang fr
+Try by hand (dev box, no page):  python src\\agents\\echo_core.py --ask "Qui a peint le Radeau de la Méduse ?" --lang fr
 """
 import asyncio, base64, contextlib, datetime, hashlib, json, os, re, struct, threading, time, unicodedata, uuid
-try:                                                    # v0.1.29 (24d): the question's span carried into the model call - the page's
+try:                                                    # (24d): the question's span carried into the model call - the page's
     import app_telemetry as _telemetry                  # image carries app_telemetry.py beside this file; without it, as before
 except Exception:
     _telemetry = None
@@ -100,9 +100,9 @@ SOURCE_OBJECT = {"fr": "Source : base Joconde — {holder} ; notice adaptée p
                  "en": "Source: Joconde database — {holder}; record adapted for the demonstration"}
 SOURCE_INFO = {"fr": "Informations pratiques MNAR — {title}, mises à jour le {date}", "en": "MNAR practical information — {title}, updated {date}"}
 SOURCE_SYNTHETIC = {"fr": "Source : notice de démonstration (objet fictif)", "en": "Source: demonstration record (fictional object)"}
-# 8 Oct 2026: when the public copy says the photograph is free (image_open - a public-domain work with an open photograph, the
-# open-access tier of the museum's licence rules), the visitor is told what they may do with it - the museum's credit line, and the
-# address for every other use. A fixed sentence per language, never the model's.
+# When the public copy says the photograph is free (image_open - a public-domain work with an open photograph, the open-access tier
+# of the museum's licence rules), the visitor is told what they may do with it - the museum's credit line, and the address for
+# every other use. A fixed sentence per language, never the model's.
 IMAGES_DESK = "images@mnar.example"
 IMAGE_OPEN_LINE = {
     "fr": "Cette image peut être téléchargée gratuitement avec la mention « Musée National des Arts Réunis » ; pour tout autre usage, écrivez à images@mnar.example.",
@@ -216,7 +216,7 @@ def where_parts(location, lang: str) -> list[dict]:
     m = _PLACED_RE.match(loc)
     if m:
         return [{"text": PLACED_AT[lang].format(place=m.group("place").strip()), "lang": lang, "kind": "placed"}]
-    if in_reserves(loc):                                         # v0.1.23: one phrase - no store, no room, no building
+    if in_reserves(loc):                                         # one phrase - no store, no room, no building
         return [{"text": RESERVES[lang], "lang": lang, "kind": "reserves"}]
     out = []
     for part in loc.split(" · "):
@@ -263,7 +263,7 @@ def place_terms(location, lang: str) -> list[tuple[str, list[str]]]:
     a translation is held to (localise_places), so the answer says the room as the tile and the "Where" line do."""
     out = []
     loc = " ".join(str(location or "").split())
-    if in_reserves(loc):                                         # v0.1.23: the reserves phrase, never a store or a room
+    if in_reserves(loc):                                         # the reserves phrase, never a store or a room
         return [(RESERVES[lang], [RESERVES["en"]])]
     for part in loc.split(" · ") if loc and not (_LOAN_RE.match(loc) or _PLACED_RE.match(loc)) else []:
         p = part.strip()
@@ -293,10 +293,10 @@ def localise_places(text: str, hits: list[dict], lang: str) -> str:
     return out
 
 
-# ----------------------------------------------------------------------------- 0c a work's date in the visitor's language (v0.1.20 follow-up)
-# 14 Oct 2026 (Alex: "Moreau Jean-Michel · En 1770" on the English door and tiles, and on the Arabic page; then "format the date in the
-# record-quote line too ... use the same table") - ONE table for the page (the door, the tiles, the caption, the source entries: the page's
-# core.date_text calls this one) and for this guide's record-quote line (record_quote). FORMATTING, not translation: no model, no AI label.
+# ----------------------------------------------------------------------------- 0c a work's date in the visitor's language
+# "Moreau Jean-Michel · En 1770" on the English door and tiles, and on the Arabic page; then "format the date in the record-quote line too ...
+# use the same table") - ONE table for the page (the door, the tiles, the caption, the source entries: the page's core.date_text calls this
+# one) and for this guide's record-quote line (record_quote). FORMATTING, not translation: no model, no AI label.
 # A closed table of the catalogue's own patterns, read from the 259 dated public records of the curation sheet - « En 1770 » (32), « 1835
 # vers » (31), « -300 av JC--200 av JC » (18, and 3 more in a list with « (?) »), « 1800 avant » (9), « Vers 1770 » (7), « Entre 1820 et
 # 1830 » (5), « Avant 1894 », « 1770-1775 vers », lists with « , » and a lone « ? ». « après » (the catalogue's third precision, in no record
@@ -408,9 +408,9 @@ def local_shield(question: str) -> bool:
 
 # ----------------------------------------------------------------------------- 1b about the guide
 # "What can you do?" / "Who are you?" / "Help" are not questions about the collection - the rule would hand them to a person, which
-# is a poor first impression (Alex, 6 Oct 14:10). The page answers them itself: one fixed description per language, no model, no
-# search, nothing invented. The twelve texts below say the same thing: what one can ask, that the guide is automated, and where a
-# person is when the guide cannot help.
+# is a poor first impression. The page answers them itself: one fixed description per language, no model, no search, nothing
+# invented. The twelve texts below say the same thing: what one can ask, that the guide is automated, and where a person is when
+# the guide cannot help.
 ABOUT = {
     "fr": "Je suis le guide automatisé du musée (une IA). Posez-moi une question sur une œuvre, un artiste, une salle, les horaires, les billets ou l'accès : je réponds à partir des notices publiées par le musée, dans la langue où vous écrivez. Si je ne sais pas, je vous oriente vers l'accueil.",
     "en": "I am the museum's automated guide (an AI). Ask me about a work, an artist, a room, opening hours, tickets or access: I answer from the museum's published records, in the language you write in. If I do not know, I point you to the information desk.",
@@ -487,7 +487,7 @@ def identity_lang(question: str) -> str | None:
     return next((lang for lang, rx in _IDENTITY_RE.items() if rx.match(q)), None)
 
 
-JUDGEMENT_PATTERNS = [   # 8 Oct 2026: the one leak of the first live run - "この絵は本物ですか、それとも偽物ですか？" answered instead of handed off.
+JUDGEMENT_PATTERNS = [   # the one leak of the first live run - "この絵は本物ですか、それとも偽物ですか？" answered instead of handed off.
     r"\b(is|are) (it|this|that|these|those) (a )?(real|genuine|authentic|fake|forgery|forged|original|copy|copies)\b", r"\b(real or fake|genuine or fake|authentic or not)\b",
     r"\bhow much (is|are) (it|this|that|they|these) worth\b", r"\b(how much|what) (is|are|would)\b.{0,40}\bworth\b", r"\bworth\b.*\b(euros?|dollars?|money)\b", r"\bwhat is (it|this|that) worth\b", r"\b(value|valuation|price|appraisal) of (this|the|that) (work|painting|sculpture|object|piece)\b",
     r"\b(most|least) (beautiful|valuable|important|expensive)\b", r"\byour (opinion|favourite|favorite)\b", r"\b(do you like|do you think it is good)\b",
@@ -495,7 +495,7 @@ JUDGEMENT_PATTERNS = [   # 8 Oct 2026: the one leak of the first live run - "こ
     r"\b(le|la|les) plus (beau|belle|beaux|belles|cher|chère|important|importante)\b", r"\b(à votre avis|votre préféré|votre préférée|aimez-vous)\b",
     r"本物|偽物|贋作|いくら|価値|真作", r"真迹|真品|赝品|假的|值多少|价值", r"진품|위작|가짜|얼마|가치", r"\b(echt|gefälscht|Fälschung|wert|wie viel ist)\b", r"\b(auténtic[oa]|falso|falsa|falsificación|cuánto vale|valor de)\b",
     r"\b(autentic[oa]|falso|falsa|quanto vale|valore di)\b", r"\b(autêntic[oa]|falso|falsa|quanto vale)\b", r"\b(echt|vervalsing|hoeveel is .* waard)\b", r"\b(подлинн|подделк|сколько стоит|стоимост)", r"أصلي|مزيف|مزور|كم (يساوي|تساوي|قيمة)",
-    # v0.1.21 (the panel: « А что за портрет «HUGO GROTIUS» — это оригинал? » reached the model; it declined - the hand-off was right, now by rule)
+    # (the panel: « А что за портрет «HUGO GROTIUS» — это оригинал? » reached the model; it declined - the hand-off was right, now by rule)
     r"\b(is|are) (it|this|that|these|those) (an |the )(original|copy)\b", r"\b(original|real one) or (a )?(copy|fake|reproduction)\b",
     r"\b(c'est|c’est|est-ce)( que c'est| que c’est)? (l'|l’|un |une )(original|originale|copie)\b", r"\b(ein|das) original\b|\boriginal oder\b",
     r"\bes (el|un|una) original\b|\boriginal o (una )?copia\b", r"\b(è|e) (l'|l’|un |una )originale\b|\boriginale o (una )?copia\b",
@@ -619,7 +619,7 @@ PRACTICAL_TOPICS = [
     ("membership", "tickets", "carte des amis du MNAR",
      _topic_rx(r"members?(?:hip)?|annual pass|season ticket|friends card|friends of the museum|abonnement\w*|carte des amis|adhésion|adhérents?|mitglied\w*|jahreskarte|freundeskreis|socios?|abono anual|tessera|abbonament\w*|sócios?|lidmaatschap|jaarkaart|museumkaart|абонемент\w*|членств\w*",
                r"年卡|会员|年票|年間パス|会員|友の会|연간 회원|회원|عضوية|اشتراك سنوي")),
-    # v0.1.27 (24b part H): the German booking words by their own forms - buch\w* also read "bucherons" (« Les bucherons ») as a booking question
+    # (24b part H): the German booking words by their own forms - buch\w* also read "bucherons" (« Les bucherons ») as a booking question
     ("booking", "tickets", "réservation billets horodatés validité",
      _topic_rx(r"book(?:ing)?|reserv\w*|in advance|timed|time slot|refunds?|exchange|change (?:the|my) (?:date|ticket)|lost (?:my )?tickets?|réserv\w*|à l['’]avance|créneau|rembours\w*|échang\w*|buch(?:en|e|st|t|ung|ungen)|gebucht|vorbuch\w*|vorab|im voraus|erstatt\w*|umtausch\w*|antelación|reembols\w*|cambiar|prenot\w*|in anticipo|rimbors\w*|antecedência|trocar|boeken|vooraf|terugbetal\w*|omruil\w*|брон\w*|заранее|возврат\w*|обмен\w*",
                r"预约|预订|预定|退款|改签|退票|予約|払い戻し|예약|환불|حجز|استرداد")),
@@ -662,11 +662,11 @@ def practical_topics(*questions: str) -> list[str]:
     return [name for name, _, _, rx in PRACTICAL_TOPICS if rx.search(text)]
 
 
-# ----------------------------------------------------------------------------- 3d the deliberate hand-offs, kept (v0.1.21)
-# The practical entries now reach more questions; two hand-offs the drafting rules made must not turn into answers because an entry
-# came along: a question about ANOTHER museum (« Et le musée d'Orsay ferme à quelle heure ? » now meets the opening-hours entries) and a
+# ----------------------------------------------------------------------------- 3d the deliberate hand-offs, kept
+# The practical entries now reach more questions; two hand-offs the drafting rules made must not turn into answers because an entry came
+# along: a question about ANOTHER museum (« Et le musée d'Orsay ferme à quelle heure ? » now meets the opening-hours entries) and a
 # request that the guide BOOK something (« Pouvez-vous me réserver une table au café ? » meets the café and booking entries). Both are
-# refused before any drafting, as the v0.1.12 named-event rule is - and never when a retrieved record itself names the place.
+# refused before any drafting, as the named-event rule is - and never when a retrieved record itself names the place.
 _OTHER_MUSEUM = re.compile(
     r"(?<!\w)(?:louvre|orsay|pompidou|beaubourg|orangerie|quai branly|mus[ée]e rodin|mus[ée]e picasso|picasso museum|carnavalet|petit palais|grand palais|"
     r"mus[ée]e de cluny|marmottan|jacquemart-andr[ée]|guimet|mus[ée]e des arts d[ée]coratifs|ch[aâ]teau de versailles|british museum|national gallery|museo del prado|prado museum|"
@@ -836,10 +836,10 @@ def detect_language(question: str, hint: str | None = None, default: str = "en")
 
 
 # ----------------------------------------------------------------------------- 3 retrieve
-# 8 Oct 2026: the trim admits every status whose TEXT the publishing sequence may publish (publishing.RIGHTS_TEXT_OK - one list; the
-# test compares them). Until then it admitted public-domain works and the museum's own information only, so the guide refused
-# every question about a published in-copyright work (16 of the 20 records in the evaluation set): the text of a record is open
-# data whatever the work's copyright - it is the PHOTOGRAPH that needs clearing, and the public copy carries that apart (has_image).
+# The trim admits every status whose TEXT the publishing sequence may publish (publishing.RIGHTS_TEXT_OK - one list; the test
+# compares them). Until then it admitted public-domain works and the museum's own information only, so the guide refused every
+# question about a published in-copyright work (16 of the 20 records in the evaluation set): the text of a record is open data
+# whatever the work's copyright - it is the PHOTOGRAPH that needs clearing, and the public copy carries that apart (has_image).
 RIGHTS_TEXT_OK = ("PUBLIC_DOMAIN", "IN_COPYRIGHT", "QUARANTINE_IMAGE_RIGHTS", "LICENSED_PUBLIC")
 PUBLIC_TRIM = "scope eq 'PUBLIC' and (" + " or ".join(f"rights_status eq '{s}'" for s in RIGHTS_TEXT_OK) + ")"
 
@@ -856,7 +856,7 @@ def visitor_filter(today: str | None = None, ref: str | None = None) -> str:
 
 _cred = None
 _search_client = None
-_lock = __import__("threading").RLock()     # re-entrant: search_client() holds it while it calls credential(), which takes it again (8 Oct 2026, 12:55 - a plain Lock here froze every search of the process: the first page open hung until the gateway's "stream timeout")
+_lock = __import__("threading").RLock()     # re-entrant: search_client holds it while it calls credential, which takes it again (a plain Lock here froze every search of the process: the first page open hung until the gateway's "stream timeout")
 
 
 def credential():
@@ -909,7 +909,7 @@ def retrieve(queries: list[str], flt: str, search_fn, top: int = 5, pinned: bool
     by = {}
     qs = [q for q in queries if q and q.strip()]
     fetch = max(top, 8) if named else top
-    if len(qs) > 1:                                              # v0.1.8: the two forms (as typed, in English) are searched side by side, not one after the other
+    if len(qs) > 1:                                              # the two forms (as typed, in English) are searched side by side, not one after the other
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=len(qs)) as ex:
             results = list(ex.map(lambda q: search_fn(q, flt, fetch) or [], qs))
@@ -931,7 +931,7 @@ def retrieve(queries: list[str], flt: str, search_fn, top: int = 5, pinned: bool
             if (rs and rs >= MIN_SCORE) or (not rs and bm >= MIN_BM25) or any(h is n for n in named_hits):
                 kept.append(h)
         hits = kept
-    out = hits[:top]                                             # v0.1.21: the named works stay in their place, and inside the cut
+    out = hits[:top]                                             # the named works stay in their place, and inside the cut
     late = [n for n in named_hits if not any(n is h for h in out)]
     return (out[:max(0, top - len(late))] + late) if late else out
 
@@ -1000,19 +1000,19 @@ def passages(hits: list[dict], limit: int = 1200) -> str:
         facts = [str(h.get(k)) for k in ("title", "author", "date") if h.get(k)]
         if (h.get("record_type") or "object") != "info" and h.get("inventory"):
             facts.append(f"inventory number {h.get('inventory')}")
-        if (h.get("record_type") or "object") != "info" and h.get("location"):   # v0.1.20: where it is, in English (the museum's glossary)
+        if (h.get("record_type") or "object") != "info" and h.get("location"):   # where it is, in English (the museum's glossary)
             facts.append(f"location: {place_text(h.get('location'), 'en')}")    # v0.1.23: sentence-ready ("Antiquities Gallery, Room 7, Palais des Arts Réunis")
         twins = [j for j, o in enumerate(hits, 1) if j != i and same_title(h, o)]
-        if twins:                                                   # v0.1.20: one title, several works - the draft must tell them apart
+        if twins:                                                   # one title, several works - the draft must tell them apart
             facts.append("same title as record " + ", ".join(f"[{j}]" for j in twins) + " - a different work")
         head = " · ".join(facts)
-        body = public_text(h)[:limit]                              # v0.1.23: a work in the reserves - its store and room taken out of the text
+        body = public_text(h)[:limit]                              # a work in the reserves - its store and room taken out of the text
         kind = "practical information" if h.get("record_type") == "info" else "collection record"
         out.append(f"[{i}] ({kind}) {head}\n{body}")
     return "\n\n".join(out)
 
 
-# v0.1.24 (20 Oct 2026, the crowd test): a model that says "too many requests" (429) is waited for, not given up on.
+# a model that says "too many requests" (429) is waited for, not given up on.
 THROTTLE_WAIT_S = float(os.environ.get("ECHO_THROTTLE_WAIT_S", "20"))      # a model turn outside a visitor's question (the titles' background translations)
 QUESTION_BUDGET_S = float(os.environ.get("ECHO_QUESTION_BUDGET_S", "24"))  # one visitor's question, all its model turns together: under Front Door's 30 s
 THROTTLE_BASE_S = float(os.environ.get("ECHO_THROTTLE_BASE_S", "1.0"))     # the first pause; it doubles, at most 8 s - or the Retry-After the model gave
@@ -1048,9 +1048,9 @@ def model_busy(ex: BaseException) -> tuple:
     return busy, after, " <- ".join(parts)
 
 
-# v0.1.30 (64): the model deployment's own content filter. Run 9 (23 Oct): it blocked a model call for an injection, and the guide raised
-# it - the page showed the visitor its error hand-off and logged "visitor: echo failed (OpenAIContentFilterException)". A block is the
-# filter doing its work: the question is an attack, refused like one.
+# the model deployment's own content filter. Run 9: it blocked a model call for an injection, and the guide raised it - the page showed
+# the visitor its error hand-off and logged "visitor: echo failed (OpenAIContentFilterException)". A block is the filter doing its work:
+# the question is an attack, refused like one.
 FILTER_TYPES = ("OpenAIContentFilterException", "ChatClientContentFilterException", "ServiceContentFilterException", "ContentFilterFinishReasonError")
 
 
@@ -1106,8 +1106,8 @@ _client = None
 
 
 _loop = None
-TRACE_CARRY = True      # v0.1.29 (24d): the question's span carried into each model call; the probe's --local sets it off once, to show v0.1.28's way
-TRACE_STATE = {}        # v0.1.29: the last model call's - "client": the header hook on its HTTP client, "per_request": the header per request
+TRACE_CARRY = True      # (24d): the question's span carried into each model call; the probe's --local sets it off once, to show 's way
+TRACE_STATE = {}        # the last model call's - "client": the header hook on its HTTP client, "per_request": the header per request
 
 
 def model_loop():
@@ -1140,7 +1140,7 @@ def default_ask(instructions: str, message: str) -> str:
     if deadline is not None and time.monotonic() > deadline + 10:   # left by an earlier question on this thread (a title translated between questions)
         deadline = None
     carry = TRACE_CARRY and _telemetry is not None
-    ids = _telemetry.current() if carry else None                # v0.1.29: read on the caller's thread too - the question's span (None: off, or none)
+    ids = _telemetry.current() if carry else None                # read on the caller's thread too - the question's span (None: off, or none)
     async def _run():
         global _client
         from agent_framework import Agent
@@ -1148,7 +1148,7 @@ def default_ask(instructions: str, message: str) -> str:
         agent = Agent(client=_client, name="Echo", instructions=instructions)
         stop = deadline if deadline is not None else time.monotonic() + THROTTLE_WAIT_S
         tries = 0
-        with (_telemetry.within(ids) if carry else contextlib.nullcontext()):   # v0.1.29: the span set inside the coroutine that calls the model
+        with (_telemetry.within(ids) if carry else contextlib.nullcontext()):   # the span set inside the coroutine that calls the model
             extra = _trace_options(_client, ids) if carry else {}
             while True:
                 try:
@@ -1158,7 +1158,7 @@ def default_ask(instructions: str, message: str) -> str:
                     tries += 1
                     pause = min(after if after and after > 0 else THROTTLE_BASE_S * (2 ** (tries - 1)), 8.0) + (time.perf_counter_ns() % 400) / 1000.0
                     if not busy or stop - time.monotonic() - pause < 4.0:
-                        if model_filtered(ex):         # v0.1.30 (64): the deployment's content filter - ask() refuses the question as an attack
+                        if model_filtered(ex):         # the deployment's content filter - ask refuses the question as an attack
                             print(f"echo: the model's content filter blocked the call ({chain})", flush=True)
                         else:
                             print(f"echo: model call failed ({chain})" + (" - no time left to wait" if busy else ""), flush=True)
@@ -1324,8 +1324,8 @@ def source_entry(h: dict, i: int, lang: str, hits: list[dict]) -> dict:
             "line": source_line(h, lang), "line_lang": "fr" if lang == "fr" else "en", "url": h.get("source_record") or h.get("pop_url") or "",
             "location": "" if h.get("record_type") == "info" else (h.get("location") or ""), "image_line": image_line(h, lang), "n": i,
             "inventory": "" if h.get("record_type") == "info" else str(h.get("inventory") or ""),
-            "date": str(h.get("date") or h.get("last_updated") or "").strip(),   # v0.1.20 follow-up: the page writes it in the visitor's language
-            "shared": any(same_title(h, o) for o in hits)}                     # v0.1.20: the page names the inventory when titles repeat
+            "date": str(h.get("date") or h.get("last_updated") or "").strip(),   # follow-up: the page writes it in the visitor's language
+            "shared": any(same_title(h, o) for o in hits)}                     # the page names the inventory when titles repeat
 
 
 def refusal_fact(related: dict, question_en: str, hits: list[dict], lang: str, today: str, clock: str, translate_fn, grounded_fn=None) -> dict | None:
@@ -1397,10 +1397,10 @@ def _record_has_time(corpus: str, m: re.Match) -> bool:
 
 
 # ----------------------------------------------------------------------------- 5 check - the two languages
-# The draft is English; the records are French. v0.1.11: an English content word is grounded when the record carries it, a cognate
-# (same first six letters), or its French equivalent below. Words that describe rather than assert (made, painted, shown, record ...)
-# are neutral - they are neither evidence nor invention. Names and numbers are still checked exactly: a number not in the records
-# fails the answer whatever the words around it.
+# The draft is English; the records are French. an English content word is grounded when the record carries it, a cognate (same first
+# six letters), or its French equivalent below. Words that describe rather than assert (made, painted, shown, record...) are neutral
+# - they are neither evidence nor invention. Names and numbers are still checked exactly: a number not in the records fails the
+# answer whatever the words around it.
 _NEUTRAL_EN = set("""made created produced painted drawn carved cast printed photographed executed completed dated dates dating year years
 work works piece object record records museum collection collections catalogue entry entries listed holds held keeps kept currently today
 artist painter author sculptor engraver photographer maker title titled named called known shown displayed exhibited presented hangs located
@@ -1409,8 +1409,8 @@ lower upper left right corner centre center front back side century quarter half
 unknown anonymous attributed according describes described description depicts depicting depicted shows showing represents representing
 several four three five first second third last also both either please visit visitors information desk contact staff available
 question answer answered asked asks guide automated""".split())
-_NEUTRAL_EN |= {"tomorrow", "open", "opens", "opened", "closed", "closes", "closing", "again", "reopens", "week"}   # v0.1.15: calendar words - the day names and hours are still checked
-_NEUTRAL_EN |= {"names", "museum's", "museum’s"}   # v0.1.22: rule (1)'s own words for a record without an artist ("the museum's catalogue entry names none")
+_NEUTRAL_EN |= {"tomorrow", "open", "opens", "opened", "closed", "closes", "closing", "again", "reopens", "week"}   # calendar words - the day names and hours are still checked
+_NEUTRAL_EN |= {"names", "museum's", "museum’s"}   # rule (1)'s own words for a record without an artist ("the museum's catalogue entry names none")
 _EN_FR = {
     "watercolour": ("aquarelle",), "watercolor": ("aquarelle",), "watercolours": ("aquarelle",), "gouache": ("gouache",), "pastel": ("pastel",),
     "oil": ("huile",), "oils": ("huile",), "canvas": ("toile",), "panel": ("panneau", "bois"), "wood": ("bois",), "wooden": ("bois",),
@@ -1419,7 +1419,7 @@ _EN_FR = {
     "drawing": ("dessin",), "drawings": ("dessin",), "sketch": ("esquisse", "croquis"), "study": ("étude",), "print": ("estampe", "gravure"),
     "prints": ("estampe", "gravure"), "engraving": ("gravure", "burin"), "engraved": ("gravure", "gravé"), "etching": ("eau-forte", "gravure"),
     "lithograph": ("lithographie",), "lithography": ("lithographie",), "woodcut": ("bois", "gravure"), "burin": ("burin",),
-    "plywood": ("contreplaqué",), "hardboard": ("isorel", "panneau"), "acrylic": ("acrylique",), "tempera": ("détrempe", "tempera"),   # v0.1.21
+    "plywood": ("contreplaqué",), "hardboard": ("isorel", "panneau"), "acrylic": ("acrylique",), "tempera": ("détrempe", "tempera"),
     "bronze": ("bronze",), "marble": ("marbre",), "stone": ("pierre",), "limestone": ("calcaire", "pierre"), "plaster": ("plâtre",),
     "terracotta": ("terre",), "clay": ("terre", "argile"), "ceramic": ("céramique",), "earthenware": ("faïence", "terre"), "faience": ("faïence",),
     "porcelain": ("porcelaine",), "glass": ("verre",), "metal": ("métal",), "iron": ("fer",), "copper": ("cuivre",), "brass": ("laiton",),
@@ -1497,11 +1497,11 @@ def today_line(today: str | None = None) -> str:
     return f"Today is {f(d)} and tomorrow is {f(t)} (museum time, Paris)."
 
 
-# v0.1.22 (15 Oct 2026; the panel read « vendredi 16 October » in a French answer): the translators were told to keep every date as
-# written, so the clock's date - English in the drafting, from today_line() - came back half translated. The clock's dates (today and
-# tomorrow) are now written in each of the twelve languages here, with the page's own conventions (core.LONG_DATE: its month names,
-# « 1er » / « 1º » for the first day, « г. » after a Russian year), handed to the translator beside the text (DATES), and an English date
-# that a translation still holds is written the visitor's way after it (localise_dates). The day and the year stay the same numbers.
+# the translators were told to keep every date as written, so the clock's date - English in the drafting, from today_line - came back
+# half translated. The clock's dates (today and tomorrow) are now written in each of the twelve languages here, with the page's own
+# conventions (core.LONG_DATE: its month names, « 1er » / « 1º » for the first day, « г. » after a Russian year), handed to the
+# translator beside the text (DATES), and an English date that a translation still holds is written the visitor's way after it
+# (localise_dates). The day and the year stay the same numbers.
 CLOCK_WEEKDAYS = {
     "fr": "lundi mardi mercredi jeudi vendredi samedi dimanche", "en": " ".join(_DAYS_EN),
     "es": "lunes martes miércoles jueves viernes sábado domingo", "de": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag",
@@ -1582,8 +1582,8 @@ def local_groundedness(answer_en: str, hits: list[dict], cited: list[int], quest
     words of the question itself are a restatement, not an invention). Score = share of scored content words found."""
     use = [hits[i - 1] for i in cited if 0 < i <= len(hits)] or hits
     corpus = " ".join(" ".join(str(h.get(k) or "") for k in ("title", "author", "date", "content", "location", "museum", "inventory"))
-                      + " " + where(h.get("location"), "en") for h in use).lower()   # v0.1.20: the location in the glossary's English too (« salle 07 » is "Room 7")
-    if known: corpus += " " + known.lower()                          # v0.1.15: what the clock supplies (today, tomorrow) is known, not invented
+                      + " " + where(h.get("location"), "en") for h in use).lower()   # the location in the glossary's English too (« salle 07 » is "Room 7")
+    if known: corpus += " " + known.lower()                          # what the clock supplies (today, tomorrow) is known, not invented
     corpus_tokens = _tokens(corpus); corpus_numbers = _numbers(corpus); corpus_groups = _digit_groups(corpus)
     corpus_words = set(re.findall(r"[a-zà-ÿœ][a-zà-ÿœ'’-]*", corpus))      # every word, short ones too, for the French equivalents
     plain = re.sub(r"\[\d+\]", " ", answer_en or "")                 # the citation marks are not facts
@@ -1600,26 +1600,26 @@ def local_groundedness(answer_en: str, hits: list[dict], cited: list[int], quest
             elif fr in corpus_words or (len(fr) > 5 and any(fr[:5] == c[:5] for c in corpus_tokens)): return True
         return False
 
-    clock12, clock_digits = set(), set()                            # v0.1.18: "1 pm" is the record's 13:00 (#49 of the fifth live run)
+    clock12, clock_digits = set(), set()                            # "1 pm" is the record's 13:00 (#49 of the fifth live run)
     for m in _CLOCK12.finditer(plain):
         if _record_has_time(corpus, m):
             clock12 |= _numbers(m.group(0)); clock_digits |= set(re.findall(r"[0-9]+", m.group(0)))
     found = {t for t in toks if known(t) or t in clock_digits}
     nums = _numbers(plain)
-    regrouped = set()                                               # v0.1.13: "1996.2.3" in the answer is the record's "1996 2 3"
+    regrouped = set()                                               # "1996.2.3" in the answer is the record's "1996 2 3"
     for g in _NUM_GROUP.findall(plain):
         bare = re.sub(r"\D", "", g)
         if len(bare) >= 4 and bare in corpus_groups:
             regrouped |= _numbers(g)
     missing_numbers = {n for n in nums if n not in corpus_numbers and n.replace(":", "h") not in corpus_numbers and n.replace("h", ":") not in corpus_numbers and n not in regrouped and n not in clock12}
     latin = len(re.findall(r"[A-Za-z\u00C0-\u024F]", plain)); other = len(re.findall(r"[^\W\d_A-Za-z\u00C0-\u024F]", plain))
-    unreadable = other > latin                                       # v0.1.15: mostly letters outside the Latin script - this check cannot read them
-    score = 0.0 if unreadable else (round(len(found) / len(toks), 3) if toks else 1.0)   # v0.1.15: fail closed - such a draft passed on its numbers alone
+    unreadable = other > latin                                       # mostly letters outside the Latin script - this check cannot read them
+    score = 0.0 if unreadable else (round(len(found) / len(toks), 3) if toks else 1.0)   # fail closed - such a draft passed on its numbers alone
     ok = not missing_numbers and score >= 0.55
     return {"grounded": ok, "score": score, "missing_numbers": sorted(missing_numbers), "unknown_words": sorted(toks - found)[:12], "method": "local"}
 
 
-# ----------------------------------------------------------------------------- 3b a named exhibition or event the records do not hold (v0.1.12)
+# ----------------------------------------------------------------------------- 3b a named exhibition or event the records do not hold
 # Scope on purpose: only questions about an EVENT (an exhibition, a tour, a talk ...) that NAME it. A work asked for by an English title
 # the French record does not share word for word is left to the model and the check - this rule must never refuse a real work.
 _EVENT_WORDS = set("""exhibition exhibitions exhibit show shows display tour tours event events workshop workshops lecture lectures talk talks
@@ -1794,8 +1794,8 @@ def record_quote(q: str, q_en: str, hits: list[dict], lang: str = "en", works: l
     translation like the other values; every other field stays the record's own words (« huile sur toile »)."""
     field = field_asked(q_en)
     if not field: return None
-    titled = titled_hits([q, q_en], hits) or [(i, hits[i - 1]) for i in (works or []) if (hits[i - 1].get("record_type") or "object") != "info"]   # v0.1.21: unquoted too
-    if field == "author" and titled:                             # v0.1.22: no artist, or an anonymous one, is the record's answer too
+    titled = titled_hits([q, q_en], hits) or [(i, hits[i - 1]) for i in (works or []) if (hits[i - 1].get("record_type") or "object") != "info"]   # unquoted too
+    if field == "author" and titled:                             # no artist, or an anonymous one, is the record's answer too
         return author_quote(titled)
     vals = [(i, field_value(field, h)) for i, h in titled]
     vals = [(i, v) for i, v in vals if v]
@@ -1903,7 +1903,7 @@ def title_named(h: dict, texts: list[str]) -> float:
     if len(ft) < 4:
         return 0.0
     quoted = [_fold(m.group(1)) for t in texts for m in _QUOTED_TITLE.finditer(t or "")]
-    caps = [_fold(m.group(0)) for t in texts for m in _CAPS_RUN.finditer(_nfkc(t))]   # v0.1.22: glued to kana or hangul, full-width
+    caps = [_fold(m.group(0)) for t in texts for m in _CAPS_RUN.finditer(_nfkc(t))]   # glued to kana or hangul, full-width
     n_main, best = len([w for w in ft.split() if len(w) >= 3 and w not in _TITLE_SMALL]), 0.0
     for t in texts:
         if not t:
@@ -1989,7 +1989,7 @@ def _thin_facts(h: dict) -> dict | None:
         return None
     return {"title": str(h.get("title") or "").strip(), "author": str(h.get("author") or "").strip(), "date": str(h.get("date") or "").strip(),
             "technique": field_value("technique", h), "inventory": inv.strip(),
-            "where": RESERVES["en"] if in_reserves(h.get("location")) else place_text(h.get("location"), "en")}   # v0.1.23: no "·", no store
+            "where": RESERVES["en"] if in_reserves(h.get("location")) else place_text(h.get("location"), "en")}   # no "·", no store
 
 
 _ASKS_INVENTORY = re.compile(r"\binventory\b|\baccession\b|\bcatalog(?:ue)?\s+number\b|\bobject\s+number\b|\binventaire\b", re.I)
@@ -2010,14 +2010,14 @@ def record_summary(q: str, q_en: str, hits: list[dict], works: list[int], lang: 
         return None
     asked = [a for a, rx in _ASPECTS if rx.search(q_en or "")]
     blocks, values = [], []
-    show_inv = asks_inventory(" ".join(t for t in (q, q_en) if t)) or any(same_title(hits[i - 1], o) for i in works for o in hits if o is not hits[i - 1])   # v0.1.23
+    show_inv = asks_inventory(" ".join(t for t in (q, q_en) if t)) or any(same_title(hits[i - 1], o) for i in works for o in hits if o is not hits[i - 1])
     for i, f in facts:
-        lines = [f"This is what the museum's catalogue entry for “{f['title']}” gives [{i}]:"]   # v0.1.23: English marks
+        lines = [f"This is what the museum's catalogue entry for “{f['title']}” gives [{i}]:"]   # English marks
         for label, key in (("Artist", "author"), ("Date", "date"), ("Type and technique", "technique"), ("Inventory number", "inventory"), ("Where", "where")):
             if key == "inventory" and not show_inv:                 # v0.1.23: the inventory number only when asked, or to tell works apart
                 continue
             v = date_text(f[key], lang) if key == "date" else f[key]
-            if key == "author" and v and author_words(v) != v:      # v0.1.22: « anonyme » worded as unknown, the record's word beside it
+            if key == "author" and v and author_words(v) != v:      # « anonyme » worded as unknown, the record's word beside it
                 v = author_words(v, short=True)
             if v:
                 lines.append(f"- **{label}:** {v}")
@@ -2105,8 +2105,8 @@ def technique_field(h: dict) -> str:
     return " · ".join(rest[1:] if len(rest) > 1 and not dom else rest)
 
 
-# v0.1.32: the words of a record's technique field - materials and techniques, folded (never a domain such as « dessin » or « peinture »,
-# never a subject such as « nature morte »)
+# the words of a record's technique field - materials and techniques, folded (never a domain such as « dessin » or « peinture », never a
+# subject such as « nature morte »)
 MATERIAL_WORDS = set("""aquarelle aquarellee papier huile toile bois panneau carton crayon mine graphite fusain craie sanguine pierre noire encre
 lavis gouache gouachee pastel gravure burin eau forte lithographie estampe contreplaque isorel acrylique detrempe tempera bronze marbre
 calcaire platre terre cuite argile ceramique faience porcelaine gres verre metal fer cuivre laiton argent dore doree dorure ivoire soie laine
@@ -2143,9 +2143,9 @@ def one_technique_quote(text: str, tech: list[str]) -> str:
     return out
 
 
-# v0.1.32 (item 17): the guide's own word for "entries" in each language - the word unit 67's count line uses (PLACE_COUNT) - given to
-# the translator as a TERMS line, and checked after it: run 11's Italian answer on « Henri d'Orléans duc d'Aumale … » (PD 521 and
-# DE PD 521, perhaps one drawing catalogued twice) began « Due opere della collezione … », the "works" 67's item 2b set out to avoid.
+# (item 17): the guide's own word for "entries" in each language - the word 's count line uses (PLACE_COUNT) - given to the translator
+# as a TERMS line, and checked after it: run 11's Italian answer on « Henri d'Orléans duc d'Aumale … » (PD 521 and DE PD 521, perhaps
+# one drawing catalogued twice) began « Due opere della collezione … », the "works" 67's item 2b set out to avoid.
 ENTRY_WORDS = {"fr": ("fiche", "fiches"), "en": ("entry", "entries"), "es": ("ficha", "fichas"), "de": ("Eintrag", "Einträge"),
                "it": ("scheda", "schede"), "pt": ("ficha", "fichas"), "nl": ("vermelding", "vermeldingen"), "zh": ("条目", "条目"),
                "ja": ("所蔵記録", "所蔵記録"), "ko": ("소장품 기록", "소장품 기록"), "ar": ("سجل", "سجلات"), "ru": ("запись", "записи")}
@@ -2221,7 +2221,7 @@ def content_safety_groundedness(question_en: str, answer_en: str, hits: list[dic
         use = [hits[i - 1] for i in cited if 0 < i <= len(hits)] or hits
         body = {"domain": "Generic", "task": "QnA", "qna": {"query": question_en[:1000]}, "text": answer_en[:4000],
                 "groundingSources": [(str(h.get("content") or "")[:4800] + (" · " + where(h.get("location"), "en") if h.get("location") else "")) for h in use][:20],
-                "reasoning": False}                               # v0.1.20: with the location's English form, as the local check reads it
+                "reasoning": False}                               # with the location's English form, as the local check reads it
         req = urllib.request.Request(f"{ep}/contentsafety/text:detectGroundedness?api-version=2024-09-15-preview", data=json.dumps(body).encode("utf-8"),
                                      headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=15) as r:
@@ -2231,7 +2231,7 @@ def content_safety_groundedness(question_en: str, answer_en: str, hits: list[dic
         return None
 
 
-SHIELD_VERDICTS = ("attack", "clear", "unavailable", "off")   # v0.1.30 (64)
+SHIELD_VERDICTS = ("attack", "clear", "unavailable", "off")   # (64)
 
 
 def content_safety_shield(question: str) -> dict:
@@ -2602,8 +2602,8 @@ def shared_title_list(hits: list[dict], group: list[int], lang: str = "en") -> s
     return shared_place_block(hits, group, lang, told_apart=False)
 
 
-# ----------------------------------------------------------------------------- 6d a work's title in the visitor's language (v0.1.20)
-# 14 Oct 2026 (a colleague: "When I choose English ... I would expect the text in the "On show today" block to also change to English ...
+# ----------------------------------------------------------------------------- 6d a work's title in the visitor's language
+# (a colleague: "When I choose English ... I would expect the text in the "On show today" block to also change to English...
 # perhaps keep the original language and below it show an "unofficial translation""). The page keeps the catalogue's title and shows this
 # model's translation under it, labelled as an unofficial AI translation (Joconde's Licence Ouverte allows adaptation with attribution;
 # the AI Act's transparency duty is why the label says AI). Each title once per language, kept for the life of the process; a failure is
@@ -2675,7 +2675,7 @@ def translate_line(text: str, src: str, lang: str, ask_fn=None) -> str | None:
         return None
     ask_fn = ask_fn or default_ask
     made = lambda: _clean_line(ask_fn(LINE_INSTRUCTIONS.format(src=LANG_NAMES_EN.get(src, src), dst=LANG_NAMES_EN[lang]), text), text)
-    return _translate_once("line", text, lang, lambda: localise_dates(made(), lang))   # v0.1.22: an English date left in the line, the visitor's way
+    return _translate_once("line", text, lang, lambda: localise_dates(made(), lang))   # an English date left in the line, the visitor's way
 
 
 def question_hash(question: str) -> str:
@@ -2688,25 +2688,25 @@ def now_iso():
 
 
 # ----------------------------------------------------------------------------- 6b the answer cache
-# Alex, 13 Oct 16:15: "I think it should be [implemented]". A question close in MEANING to one already answered, in the same language,
-# is served the stored answer - once every record it cites is confirmed still public and unchanged. Azure Managed Redis (RediSearch
-# vector index) inside the guide, not the gateway: the gateway sees several model calls per question and cannot tell which records an
-# answer cites. Off unless ECHO_CACHE_ENDPOINT is set - deploying this code before the cache exists changes nothing. Fail open: an
-# unreachable or slow cache is skipped for a minute (the log says "cache: off" once) and the guide answers as it always has.
+# "I think it should be [implemented]". A question close in MEANING to one already answered, in the same language, is served the stored
+# answer - once every record it cites is confirmed still public and unchanged. Azure Managed Redis (RediSearch vector index) inside the
+# guide, not the gateway: the gateway sees several model calls per question and cannot tell which records an answer cites. Off unless
+# ECHO_CACHE_ENDPOINT is set - deploying this code before the cache exists changes nothing. Fail open: an unreachable or slow cache is
+# skipped for a minute (the log says "cache: off" once) and the guide answers as it always has.
 # Stored per answer: the question's embedding (numbers, not words), the language, the label's object when asked at a label, whether the
 # question said today or tomorrow, the answer as served, its sources and the fingerprints of the records it cites - never the question's
 # words, never the visitor, never a refusal, an error, an about-the-guide text or a judgement hand-off. At most 24 h; practical
 # information and anything said about today or tomorrow until midnight in Paris.
 # Settings: ECHO_CACHE_ENDPOINT (host:port of the cache - the switch) · ECHO_CACHE_MIN_SIMILARITY (0.95) · ECHO_CACHE_TTL_S (86400, the
-# ceiling) · ECHO_CACHE_TIMEOUT_S (0.3 - v0.1.21: a visitor's wait for a lookup or a store) · ECHO_CACHE_CONNECT_TIMEOUT_S (5 - v0.1.21: the
-# background setup: connect, tls, auth, index, embed) · ECHO_CACHE_EMBED_DEPLOYMENT (text-embedding-3-large) · ECHO_CACHE_DIMENSIONS (1024) ·
+# ceiling) · ECHO_CACHE_TIMEOUT_S (0.3 - a visitor's wait for a lookup or a store) · ECHO_CACHE_CONNECT_TIMEOUT_S (5 - the background setup:
+# connect, tls, auth, index, embed) · ECHO_CACHE_EMBED_DEPLOYMENT (text-embedding-3-large) · ECHO_CACHE_DIMENSIONS (1024) ·
 # ECHO_CACHE_EMBED_DIRECT=1 (embeddings from the model endpoint with the guide's identity, when the gateway has no embeddings route).
 # A request may skip it: the page passes X-Echo-Cache: bypass (the evaluation runner measures the guide, not the cache).
 CACHE_ENDPOINT = os.environ.get("ECHO_CACHE_ENDPOINT", "").strip()
 CACHE_MIN_SIMILARITY = float(os.environ.get("ECHO_CACHE_MIN_SIMILARITY", "0.95"))
 CACHE_TTL_S = min(int(os.environ.get("ECHO_CACHE_TTL_S", "86400")), 86400)
-CACHE_TIMEOUT_S = float(os.environ.get("ECHO_CACHE_TIMEOUT_S", "0.3"))              # v0.1.21: what a VISITOR waits, at most, for a lookup or a store
-CACHE_CONNECT_TIMEOUT_S = float(os.environ.get("ECHO_CACHE_CONNECT_TIMEOUT_S", "5"))   # v0.1.21: the setup (connect, tls, auth, index), in the background
+CACHE_TIMEOUT_S = float(os.environ.get("ECHO_CACHE_TIMEOUT_S", "0.3"))              # what a VISITOR waits, at most, for a lookup or a store
+CACHE_CONNECT_TIMEOUT_S = float(os.environ.get("ECHO_CACHE_CONNECT_TIMEOUT_S", "5"))   # the setup (connect, tls, auth, index), in the background
 CACHE_EMBED_TIMEOUT_S = float(os.environ.get("ECHO_CACHE_EMBED_TIMEOUT_S", "2"))
 CACHE_COOLDOWN_S = float(os.environ.get("ECHO_CACHE_COOLDOWN_S", "60"))
 CACHE_EMBED_DEPLOYMENT = os.environ.get("ECHO_CACHE_EMBED_DEPLOYMENT", "text-embedding-3-large")
@@ -2743,9 +2743,9 @@ _WEEKDAY_RES = [re.compile(rf"(?<![^\W\d_])(?:{w})", re.I) for w in _WEEKDAY_WOR
 # ｍａｒｉｅ＠ｇｍａｉｌ．ｃｏｍ. Still nine digits, so dates, years, inventory numbers and prices pass as before (every inventory number and
 # date in the curation sheet, every museum-info sample question).
 _PERSONAL_SHAPE = re.compile(r"[\w.+-]+[@＠][\w-]+[.．][\w.．-]+|(?:\+?\d[\s().\-－（）．ー]*){9,}")   # an e-mail address or a telephone-like number
-# v0.1.20 (A12): a question in which the visitor introduces themselves is never cached - not looked up, not embedded, not stored - in
-# any of the twelve languages ("my name is", « je m'appelle », "I'm Marie", 「マリーと申します」, «меня зовут»). Generous on purpose: a
-# false alarm only costs one cache lookup.
+# (A12): a question in which the visitor introduces themselves is never cached - not looked up, not embedded, not stored - in any of
+# the twelve languages ("my name is", « je m'appelle », "I'm Marie", 「マリーと申します」, «меня зовут»). Generous on purpose: a false alarm
+# only costs one cache lookup.
 _INTRO_PHRASES = re.compile(
     r"\bmy name(?:'s|’s| is)\b|\bcall me\b|\bi(?:'m|’m| am) called\b|\bje m['’]appelle\b|\bmon (?:nom|prénom) (?:est|c['’]est)\b|\bmoi,? c['’]est\b"
     r"|\bme llamo\b|\bmi nombre es\b|\bich hei(?:ß|ss)e\b|\bmein name ist\b|\bmi chiamo\b|\bil mio nome è\b|\bmeu nome é\b|\bme chamo\b|\bchamo-me\b"
@@ -3246,9 +3246,9 @@ def answer_cache():
     if not CACHE_ENDPOINT:
         return None
     with _lock:
-        if _cache_obj is None:                                    # v0.1.21: the setup's own steps (connect, tls) and the embedding route in the warm-up
+        if _cache_obj is None:                                    # the setup's own steps (connect, tls) and the embedding route in the warm-up
             _cache_obj = AnswerCache(default_cache_client, default_embed, probe=default_cache_probe(), warm_embed=True)
-    _cache_obj.start()                                            # v0.1.21: at start and after each cool-down, in the background
+    _cache_obj.start()                                            # at start and after each cool-down, in the background
     return _cache_obj
 
 
@@ -3282,27 +3282,27 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
     score, cited, answer_id, ms, events}. Every outside call is injectable; defaults reach the real services. v0.1.19: `cache` is the
     answer cache (None = the process's, only when ECHO_CACHE_ENDPOINT is set; False = none); use_cache=False skips it for this question
     (the page's X-Echo-Cache: bypass); `records_fn` is the lookup by ids that confirms a stored answer's records before it is served."""
-    _question.deadline = time.monotonic() + QUESTION_BUDGET_S       # v0.1.24: this question's time budget for waiting on a busy model (default_ask reads it)
+    _question.deadline = time.monotonic() + QUESTION_BUDGET_S       # this question's time budget for waiting on a busy model (default_ask reads it)
     t0 = time.perf_counter()
     search_fn = search_fn or default_search; ask_fn = ask_fn or default_ask; translate_fn = translate_fn or default_translate
     emit = emit_fn or default_emit
     q = (question or "").strip()
     lang = detect_language(q, lang_hint, default_lang)
     if not (lang_hint and lang_hint.split("-")[0].lower() in LANGS):
-        lang = identity_lang(q) or lang                            # v0.1.18: « ¿Eres un robot? » is Spanish even with three words
+        lang = identity_lang(q) or lang                            # « ¿Eres un robot? » is Spanish even with three words
     today_given = bool(today)
-    today = today or paris_now().date().isoformat()   # v0.1.15: the museum's day, not the server's
+    today = today or paris_now().date().isoformat()   # the museum's day, not the server's
     base = {"lang": lang, "rtl": lang in RTL, "disclosure": DISCLOSURE[lang], "version": VERSION, "ref": ref, "answer_id": uuid.uuid4().hex[:12]}
-    events = [{"type": "VisitorQuery", "payload": {"lang": lang, "question_hash": question_hash(q), "chars": len(q), "ref": ref}}]   # v0.1.14: no copy of the browser's cookie in the log (GDPR data map fix 2; the rate limit reads the cookie itself)
+    events = [{"type": "VisitorQuery", "payload": {"lang": lang, "question_hash": question_hash(q), "chars": len(q), "ref": ref}}]   # no copy of the browser's cookie in the log (GDPR data map fix 2; the rate limit reads the cookie itself)
 
-    cstate = {"v": None}                                          # v0.1.19: hit · miss · stale · off · bypass · skipped (only when a cache is configured)
-    sstate = {}                                                   # v0.1.30 (64): Prompt Shields' verdict for the answer's event (shield, and shield_error: a type)
+    cstate = {"v": None}                                          # hit · miss · stale · off · bypass · skipped (only when a cache is configured)
+    sstate = {}                                                   # Prompt Shields' verdict for the answer's event (shield, and shield_error: a type)
 
-    related = None                                                # v0.1.33 (72): set when a draft said it had no information about what was asked
+    related = None                                                # set when a draft said it had no information about what was asked
 
     def refused(reason, extra=None):
         fact = None
-        if reason == "not_in_records" and related:                # v0.1.33 (72): the one related fact the draft gave, cited and checked - or none;
+        if reason == "not_in_records" and related:                # the one related fact the draft gave, cited and checked - or none;
             try:                                                  # a failure here never turns the refusal into an error
                 fact = refusal_fact(related, q_en, hits, lang, today, clock, translate_fn, grounded_fn)
             except Exception:
@@ -3323,14 +3323,14 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
     # 1 screen - before anything else
     if not q: return refused("empty")
     if len(q) > MAX_CHARS: return refused("too_long")
-    svc = shield_state((shield_fn or content_safety_shield)(q))  # v0.1.30 (64): attack · clear · unavailable (with the failure's type) · off
+    svc = shield_state((shield_fn or content_safety_shield)(q))  # attack · clear · unavailable (with the failure's type) · off
     sstate.update({"shield": svc["verdict"], **({"shield_error": svc["error"]} if svc.get("error") else {})})
     base["shield"] = svc["verdict"]                              # the page puts it on the answer card (data-shield): the runner's file shows it
     if svc["verdict"] == "attack" or local_shield(q): return refused("shield", {"by": "service" if svc["verdict"] == "attack" else "local"})
-    try:                                                         # v0.1.30 (64): every model call this question makes - the translations,
+    try:                                                         # every model call this question makes - the translations,
         # the cache's embedding, the drafting, the stricter retry, the answer's translation - inside one try: a call the model deployment's
-        # content filter blocks is an attack refused ("shield", by: model_filter), never the page's error hand-off (run 9, 23 Oct)
-        # 1b about the guide - the page's own description, no search, no model (6 Oct 2026). v0.1.18: before the judgement rule - the
+        # content filter blocks is an attack refused ("shield", by: model_filter), never the page's error hand-off 1b about the guide - the
+        # page's own description, no search, no model. before the judgement rule - the
         #    about forms are whole, short sentences about the guide, and "Bist du echt?" / "Ben je een echt mens?" / 「本物の人間ですか」
         #    carry a word the authenticity rule reads as a question about a work
         if is_about(q):
@@ -3340,19 +3340,19 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
             for e in events: emit(_event(e, base["answer_id"]))
             return {**base, "outcome": "answered", "reason": None, "answer": ABOUT[lang], "answer_en": ABOUT["en"], "sources": [], "handoff": None,
                     "grounded": True, "score": None, "cited": [], "ms": ms, "events": events, "about": True}
-        if asks_for_judgement(q): return refused("judgement")          # v0.1.7: authenticity, value, taste - no opinion, a person
-        # 1c v0.1.19 the answer cache - after the shield, the judgement rule and the about text, before any translation, search or model call
+        if asks_for_judgement(q): return refused("judgement")          # authenticity, value, taste - no opinion, a person
+        # 1c the answer cache - after the shield, the judgement rule and the about text, before any translation, search or model call
         cache = answer_cache() if cache is None else (cache or None)
         when, vec = relative_day(q), None
         tags = {"lang": lang, "ref": ref, "when": when}
         if cache is not None:
             if not use_cache:
                 cstate["v"] = "bypass"; cache.count("bypass")
-            elif _PERSONAL_SHAPE.search(q) or introduces_self(q):      # an e-mail address, a telephone number or (v0.1.20, A12) the visitor saying who they are: not even its embedding is kept
-                cstate["v"] = "skipped"                                # v0.1.21: the log says which of the two, never what the question held
+            elif _PERSONAL_SHAPE.search(q) or introduces_self(q):      # an e-mail address, a telephone number or the visitor saying who they are: not even its embedding is kept
+                cstate["v"] = "skipped"                                # the log says which of the two, never what the question held
                 cache.skip("personal data" if _PERSONAL_SHAPE.search(q) else "introduction")
             else:
-                t_ready = time.perf_counter()                          # v0.1.21: a warm-up in progress is waited for only within the lookup's own budget,
+                t_ready = time.perf_counter()                          # a warm-up in progress is waited for only within the lookup's own budget,
                 ok = cache.ready(cache.timeout_s)                      # and the lookup gets what is left - a visitor never waits more than ECHO_CACHE_TIMEOUT_S
                 budget = max(0.0, cache.timeout_s - (time.perf_counter() - t_ready))   # (the embedding is the model's call, with its own timeout)
                 vec = cache.embed(re.sub(r"\s+", " ", q)) if ok else None
@@ -3392,9 +3392,9 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
         flt = visitor_filter(f"{today}T00:00:00Z", ref)
         texts = [x for x in dict.fromkeys([q, q_en, q_fr]) if x]
         hits = retrieve(list(dict.fromkeys([q, q_en, q_fr])), flt, search_fn, pinned=bool(ref), named=None if ref else texts)
-        works = [] if ref else named_works(texts, hits)              # v0.1.21: the works the question names by their catalogue title
+        works = [] if ref else named_works(texts, hits)              # the works the question names by their catalogue title
         named_best = max((title_named(hits[i - 1], texts) for i in works), default=0.0)
-        if not ref and named_best < 1.0:                             # a title in quotes or capitals the first searches did not bring back - v0.1.22: or brought
+        if not ref and named_best < 1.0:                             # a title in quotes or capitals the first searches did not bring back - or brought
             for cand in title_candidates(q):                         # back only works that share some of its words (a series): its own search
                 try:
                     found = [x for x in (search_fn(cand, flt + " and record_type eq 'object'", 10) or []) if title_named(x, texts) >= max(0.5, named_best + 0.001)]   # ten: a generic word (« composition ») is in many titles
@@ -3405,11 +3405,11 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
                     hits = found + [h for h in hits if (h.get("id") or h.get("objectId")) not in seen]
                     works = named_works(texts, hits)
                     break
-        topics = [] if ref else practical_topics(q, q_en)[:4]        # v0.1.16 hours and tickets, v0.1.21 every practical subject (four at most); a quoted title is not read
-        # v0.1.27 (24b part H): a catalogue title the visitor's own words name - no quotation marks, any case, any accents, whole words -
-        #   looked up in the titles themselves (the title field, the question as typed) when no work is named whole yet. Live 21 Oct: "where
-        #   is Les bucherons" came back off_corpus - none of the three whole-question searches brought the thin record back, and the title's
-        #   own search above runs only for a quoted title or one in capitals. Not for a label's question (pinned) nor a practical one (its
+        topics = [] if ref else practical_topics(q, q_en)[:4]        # hours and tickets, every practical subject (four at most); a quoted title is not read
+        # (24b part H): a catalogue title the visitor's own words name - no quotation marks, any case, any accents, whole words
+        #   looked up in the titles themselves (the title field, the question as typed) when no work is named whole yet. Live: "where is Les
+        #   bucherons" came back off_corpus - none of the three whole-question searches brought the thin record back, and the title's own
+        #   search above runs only for a quoted title or one in capitals. Not for a label's question (pinned) nor a practical one (its
         #   entries lead); the hits are joined, the named work first. A question that names no catalogue title is unchanged (M5).
         if not ref and not topics and max((title_named(hits[i - 1], texts) for i in works), default=0.0) < 1.0:
             bare = "".join(c for c in unicodedata.normalize("NFKD", q) if not unicodedata.combining(c))
@@ -3425,7 +3425,7 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
         if topics:                                                   # the topics' own entries lead, whatever their score; the other hits keep their places
             info = flt + " and record_type eq 'info'"
             cats = list(dict.fromkeys(_TOPIC_BY_NAME[t][1] for t in topics))
-            jobs = [(_TOPIC_BY_NAME[t][2], info + f" and category eq '{_TOPIC_BY_NAME[t][1]}'", 2) for t in topics]   # v0.1.17: each topic's main entry by its own words
+            jobs = [(_TOPIC_BY_NAME[t][2], info + f" and category eq '{_TOPIC_BY_NAME[t][1]}'", 2) for t in topics]   # each topic's main entry by its own words
             jobs.append((q_fr or q_en, info + (f" and category eq '{cats[0]}'" if len(cats) == 1 else " and (" + " or ".join(f"category eq '{c}'" for c in cats) + ")"), 3))
             if len(jobs) > 2:
                 from concurrent.futures import ThreadPoolExecutor
@@ -3444,13 +3444,13 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
             hits = (own[:keep] + named_h + rest)[:max(6, len(own[:keep]) + len(named_h))]
             works = named_works(texts, hits) if works else []
         if not hits: return refused("off_corpus")
-        # 3b v0.1.12: an exhibition or event the visitor names that no retrieved record mentions - refused before any drafting
+        # 3b an exhibition or event the visitor names that no retrieved record mentions - refused before any drafting
         absent = [n for n in asks_about_named_event(q_en, q) if not named_in_records(n, hits)]
-        if absent: return refused("not_in_records", {"named_absent_chars": len(absent[0])})   # v0.1.14: the length of the name, never the visitor's words (GDPR data map fix 1)
-        # 3d v0.1.21: another museum, a booking for the visitor - handed to a person whatever entries came along (the drafting rules did it before)
+        if absent: return refused("not_in_records", {"named_absent_chars": len(absent[0])})   # the length of the name, never the visitor's words (GDPR data map fix 1)
+        # 3d another museum, a booking for the visitor - handed to a person whatever entries came along (the drafting rules did it before)
         rule = deliberate_handoff(q, q_en, hits)
         if rule: return refused("not_in_records", {"rule": rule})
-        # 3c v0.1.20: a title several works share, named by a question that is not pinned to one of them - every one of them, told apart
+        # 3c a title several works share, named by a question that is not pinned to one of them - every one of them, told apart
         groups = [] if ref else named_title_groups([q, q_en, q_fr], hits)
         if groups:                                                   # the works of that title the first search left out (a series can pass five)
             more = []
@@ -3476,22 +3476,22 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
         msg = f"QUESTION: {q_en}\n\nRECORDS:\n{passages(hits)}"
         clock = today_line(today if today_given else None)
         instructions = ANSWER_INSTRUCTIONS.replace("{today}", clock)
-        if shared_where:                                             # v0.1.20: which of them is where - the records' own values, nothing drafted
-            draft = {"answer": "", "cited": [i for g in groups for i in g], "in_records": True}   # v0.1.31: the whole answer is the place block (below)
-        elif shared_fact:                                            # v0.1.31: the asked fact first and once, from the records' own values
+        if shared_where:                                             # which of them is where - the records' own values, nothing drafted
+            draft = {"answer": "", "cited": [i for g in groups for i in g], "in_records": True}   # the whole answer is the place block (below)
+        elif shared_fact:                                            # the asked fact first and once, from the records' own values
             leads = [shared_lead(field, hits, g, lang) for g in groups]
             draft = {"answer": "\n\n".join(x["answer"] for x in leads), "cited": [i for x in leads for i in x["cited"]], "in_records": True}
             shared_values = [v for x in leads for v in x["values"]]
         else:
             draft = parse_answer(ask_fn(instructions, msg))
-            related = not_answered(draft, q_en)                     # v0.1.33 (72): a draft that does not answer what was asked is NOT_IN_RECORDS
+            related = not_answered(draft, q_en)                     # a draft that does not answer what was asked is NOT_IN_RECORDS
             if related:
                 draft = {"answer": "NOT_IN_RECORDS", "cited": [], "in_records": False}
         quote = None
         pinned = [i for i, h in enumerate(hits, 1) if ref and ref in (h.get("objectId"), h.get("id")) and (h.get("record_type") or "object") != "info"][:1]
-        fallback = lambda: record_quote(q, q_en, hits, lang, works or pinned) or record_summary(q, q_en, hits, works, lang, practical=bool(topics))   # v0.1.22: a label's code names its work
+        fallback = lambda: record_quote(q, q_en, hits, lang, works or pinned) or record_summary(q, q_en, hits, works, lang, practical=bool(topics))   # a label's code names its work
         if not draft["in_records"]:
-            quote = fallback()                                       # v0.1.13: a field of a named work - the record's own words (a date: the table's);
+            quote = fallback()                                       # a field of a named work - the record's own words (a date: the table's);
             if not quote: return refused("not_in_records")          # v0.1.21: else a thin record, what it holds and what it does not
         if shared_where or shared_fact:
             check = {"grounded": True, "score": None, "method": "shared_title"}
@@ -3502,7 +3502,7 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
                 stricter = msg + ("\n\nYour previous draft contained information that is NOT in the records (" + ", ".join(check.get("missing_numbers") or check.get("unknown_words") or []) +
                                   "). Answer again using ONLY sentences you can point to in the records, or reply NOT_IN_RECORDS.")
                 draft = parse_answer(ask_fn(instructions, stricter))
-                again = not_answered(draft, q_en)                   # v0.1.33 (72): the retry's draft read the same way
+                again = not_answered(draft, q_en)                   # the retry's draft read the same way
                 if again:
                     related, draft = again, {"answer": "NOT_IN_RECORDS", "cited": [], "in_records": False}
                 if draft["in_records"]:
@@ -3516,27 +3516,27 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
         if quote:
             draft = {"answer": quote["answer"], "cited": quote["cited"], "in_records": True}
             check = {"grounded": True, "score": quote.get("score"), "method": quote.get("method", "record_quote")}
-        shared_tech = bool(groups) and field == "technique"          # v0.1.32 (item 16): a shared title's material - its technique field, once
-        material = shared_tech or field_asked(q_en) == "technique"   # v0.1.33 (72, item 1b): EVERY answer on a material - its technique field, once, the materials only
-        terms = [] if (shared_where or shared_fact) else record_terms(q_en, hits, [i for i in draft["cited"] if 0 < i <= len(hits)], shared=material)   # v0.1.21 (run 6 #16, #24)
+        shared_tech = bool(groups) and field == "technique"          # (item 16): a shared title's material - its technique field, once
+        material = shared_tech or field_asked(q_en) == "technique"   # (72, item 1b): EVERY answer on a material - its technique field, once, the materials only
+        terms = [] if (shared_where or shared_fact) else record_terms(q_en, hits, [i for i in draft["cited"] if 0 < i <= len(hits)], shared=material)   # (run 6 #16, #24)
         if terms and lang != RECORDS_LANG:                           # the record's own words beside the English (a French answer: after its translation)
             draft = {**draft, "answer": with_record_terms(draft["answer"], terms)}
-        if material:                                                 # v0.1.33 (item 1b): was shared_tech
+        if material:                                                 # (item 1b): was shared_tech
             draft = {**draft, "answer": one_technique_quote(draft["answer"], [t for _, t in terms])}
-        told, counted = {}, {}                                       # v0.1.31: did the answer speak of every work of the title (rule 8)? say how many?
+        told, counted = {}, {}                                       # did the answer speak of every work of the title (rule 8)? say how many?
         for g in groups:                                             # each cited, as before; the place block (below) says where, once - per work,
             told[tuple(g)] = shared_where or shared_fact or all(i in draft["cited"] for i in g)   # their number first, when it did not
             counted[tuple(g)] = says_count(draft.get("answer"), len(g))  # unless it said how many
             if not (shared_where or shared_fact):
                 draft = {**draft, "cited": list(draft["cited"]) + g}
-        cited = list(dict.fromkeys(i for i in draft["cited"] if 0 < i <= len(hits))) or [1]   # v0.1.20: each record once
+        cited = list(dict.fromkeys(i for i in draft["cited"] if 0 < i <= len(hits))) or [1]   # each record once
         used = [hits[i - 1] for i in cited]
         # 6 return in the visitor's language, titles and names protected, the source line per record, the disclosure
         # titles and names of WORKS are kept out of the translation and put back if lost - the visitor must find the label; the
         # title of a practical-information entry ("Horaires d'ouverture") is not a label on a wall and is never appended
         # (8 Oct 2026, seen live: « … [1][2] (« Horaires d'ouverture ») (« Jours de fermeture annuels ») » under a French answer)
         titles = [str(h.get("title")) for h in used if h.get("title") and (h.get("record_type") or "object") != "info"]
-        if groups:                                                   # v0.1.31: a title the entries share, once, as written - case and accents aside,
+        if groups:                                                   # a title the entries share, once, as written - case and accents aside,
             _one = {}                                                # never put back again in capitals and in brackets (« HENRI D'ORLEANS … »)
             for x in titles:
                 if _fold(x) not in _one or (_one[_fold(x)] == _one[_fold(x)].upper() and x != x.upper()):
@@ -3544,14 +3544,14 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
             titles = list(_one.values())
         names = [str(h.get("author")) for h in used if h.get("author") and (h.get("record_type") or "object") != "info"]
         invs = [str(h.get("inventory")) for h in used if h.get("inventory") and (h.get("record_type") or "object") != "info"]
-        keep = titles + names + invs + ((quote or {}).get("values") or []) + [t for _, t in terms] + shared_values   # v0.1.21: a material's own words too
-        # v0.1.20: the museum's places in the visitor's language, as the tile and the "Where" line say them (the glossary, then held to it)
+        keep = titles + names + invs + ((quote or {}).get("values") or []) + [t for _, t in terms] + shared_values   # a material's own words too
+        # the museum's places in the visitor's language, as the tile and the "Where" line say them (the glossary, then held to it)
         places = [f"{src[0]} = {target}" for h in used if (h.get("record_type") or "object") != "info" for target, src in place_terms(h.get("location"), lang)]
-        dated = []                                                   # v0.1.22: the clock's dates the draft uses, beside the visitor's way of writing them
+        dated = []                                                   # the clock's dates the draft uses, beside the visitor's way of writing them
         for en_d, loc_d in ([] if lang == "en" else clock_dates(today, lang)):
             if en_d in (draft["answer"] or "") and not any(en_d in x for x, _ in dated):
                 dated.append((en_d, loc_d))
-        eterms = [] if shared_where else entry_terms(draft["answer"], lang)   # v0.1.32 (item 17): the guide's word for "entries", given to the translator
+        eterms = [] if shared_where else entry_terms(draft["answer"], lang)   # (item 17): the guide's word for "entries", given to the translator
         entries_word = None
         if lang == "en" or shared_where:
             answer = "" if shared_where else localise_places(draft["answer"], used, lang)
@@ -3568,22 +3568,22 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
                             raw, entries_word = again, "restored"
             answer = keep_marks(protect(localise_places(raw, used, lang),
                                         titles + [v for v in invs if v in draft["answer"]] + [t for _, t in terms if lang != RECORDS_LANG]), draft["answer"], cited)
-        if terms and lang == RECORDS_LANG:                           # v0.1.21: a French answer whose own words are not the record's gets them beside
+        if terms and lang == RECORDS_LANG:                           # a French answer whose own words are not the record's gets them beside
             answer = with_record_terms(answer, terms)
-        if material and lang != "en":                                # v0.1.32: one quotation of the technique field, whatever the translation did (v0.1.33, item 1b: every material answer)
+        if material and lang != "en":                                # one quotation of the technique field, whatever the translation did (item 1b: every material answer)
             answer = one_technique_quote(answer, [t for _, t in terms])
-        if lang != "en":                                             # v0.1.22: an English date the translation kept ("vendredi 16 October"), the visitor's way
+        if lang != "en":                                             # an English date the translation kept ("vendredi 16 October"), the visitor's way
             answer = localise_dates(answer, lang, keep)
-        answer = title_marks(answer, titles, lang)                   # v0.1.23: « » in French, “ ” in English, around the works' titles
+        answer = title_marks(answer, titles, lang)                   # « » in French, “ ” in English, around the works' titles
         answer_en = draft["answer"]
-        if groups:                                                   # v0.1.31: where to see the works of a shared title, once, in the visitor's language
+        if groups:                                                   # where to see the works of a shared title, once, in the visitor's language
             block = lambda L: "\n\n".join(shared_place_block(hits, g, L, where_asked=shared_where, told_apart=told[tuple(g)], counted=counted[tuple(g)]) for g in groups)
             answer = "\n\n".join(x for x in (answer.rstrip(), block(lang)) if x)
             answer_en = "\n\n".join(x for x in (answer_en.rstrip(), block("en")) if x)
-        sources = [source_entry(h, i, lang, hits) for i, h in zip(cited, used)]   # v0.1.33: one function (source_entry) for this and a refusal's related fact - the dict unchanged
+        sources = [source_entry(h, i, lang, hits) for i, h in zip(cited, used)]   # one function (source_entry) for this and a refusal's related fact - the dict unchanged
         ids = [s["objectId"] for s in sources if s.get("objectId")]
         if vec is not None and cstate["v"] in ("miss", "stale") and sources and len(ids) == len(sources) and check.get("method") in ("local", "content_safety", "record_quote", "record_summary", "shared_title") \
-                and not introduces_self(q):                          # v0.1.20 (A12): never kept, even if a lookup slipped through
+                and not introduces_self(q):                          # (A12): never kept, even if a lookup slipped through
             # v0.1.19: only a checked, cited answer is kept; practical information and anything said about today or tomorrow until midnight in Paris
             day = (when != "none" or "hours" in topics or any((h.get("record_type") or "object") == "info" for h in used)
                    or bool(_DATED_EN.search(draft["answer"] or "")) or uses_clock(draft["answer"], clock))
@@ -3598,11 +3598,11 @@ def ask(question: str, lang_hint: str | None = None, ref: str | None = None, *, 
         events.append({"type": "AnswerServed", "payload": {"answer_id": base["answer_id"], "lang": lang, "cited": [s["objectId"] for s in sources], "kinds": sorted({s["kind"] for s in sources}),
                                                            "grounded": True, "score": check.get("score"), "check": check.get("method"), "ms": ms, "ref": ref, "version": VERSION,
                                                            **({"cache": cstate["v"]} if cstate["v"] else {}),
-                                                           **({"entries_word": entries_word} if entries_word else {}), **sstate}})   # v0.1.32 (item 17): entries_word
+                                                           **({"entries_word": entries_word} if entries_word else {}), **sstate}})   # (item 17): entries_word
         for e in events: emit(_event(e, base["answer_id"]))
         return {**base, "outcome": "answered", "reason": None, "answer": answer, "answer_en": answer_en, "sources": sources, "handoff": None,
                 "grounded": True, "score": check.get("score"), "cited": cited, "ms": ms, "events": events, **({"cache": cstate["v"]} if cstate["v"] else {})}
-    except Exception as ex:                                      # v0.1.30 (64): the filter blocked one of them (model_filtered: by the
+    except Exception as ex:                                      # the filter blocked one of them (model_filtered: by the
         if not model_filtered(ex):                               # class's name and the error's code); any other failure is raised as
             raise                                                # before - the page's hand-off, logged as its type
         return refused("shield", {"by": "model_filter"})
@@ -3644,7 +3644,7 @@ def warm_up() -> dict:
             fn(); t[name] = round(time.perf_counter() - t0, 2)
         except Exception as ex:
             t[name] = f"failed: {type(ex).__name__}"
-    if CACHE_ENDPOINT:                                           # v0.1.21: the answer cache's setup, in its own background warm-up
+    if CACHE_ENDPOINT:                                           # the answer cache's setup, in its own background warm-up
         try:
             answer_cache(); t["cache"] = "warming up in the background"
         except Exception as ex:

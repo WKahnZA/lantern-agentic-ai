@@ -1,17 +1,17 @@
-# alerts-platform.ps1 - unit 24 (16 Oct 2026; tracker F-01/F-14 - the demo's platform alerts). Beside alerts.ps1's three log alerts
-# (the guide failing, the assistants stopped, a publication failed), on the same action group (ag-museum-oncall), three more:
+# alerts-platform.ps1. Beside alerts.ps1's three log alerts (the guide failing, the assistants stopped, a publication failed), on the same
+# action group (ag-museum-oncall), three more:
 #   alert-5xx-<app>        the Workbench or the visitor page answered a server error (5xx) - Container Apps' Requests metric, 5 min
 #   alert-host-no-replica  the agent host has no running replica - Container Apps' Replicas metric below 1 for 5 min
 #   alert-p95-<app>        p95 response time above the target for 15 min - from the request traces (App Insights requests); created
-#                          only with -WithTraces, i.e. once the request traces (visitor v0.6.13 / host v0.7.6 + app-telemetry.ps1) are live
-# Held until Alex says yes. Dev box or laptop (az login), in <repo>\infra:
+#                          only with -WithTraces, i.e. once the request traces (visitor / host + app-telemetry.ps1) are live
+# Held until says yes. Dev box or laptop (az login), in <repo>\infra:
 #   powershell -ExecutionPolicy Bypass -File alerts-platform.ps1 -Probe                 read-only: the metrics now, and whether traces land
 #   powershell -ExecutionPolicy Bypass -File alerts-platform.ps1 -Create                the 5xx and replica alerts (idempotent)
 #   powershell -ExecutionPolicy Bypass -File alerts-platform.ps1 -Create -WithTraces    also the p95 alerts
 #   powershell -ExecutionPolicy Bypass -File alerts-platform.ps1 -Remove
-# Probe's three metric lines read the values as a list and add them (or take the largest) here. They asked
-# az for "sum(...)" and "max(...)": on Windows az is a batch file and cmd broke on the ")" of that argument, which PowerShell passes
-# unquoted when it holds no space ("-o was unexpected at this time", dev box, 21 Oct 11:34). An empty series counts as 0.
+# Probe's three metric lines read the values as a list and add them (or take the largest) here. They asked az for "sum(...)" and
+# "max(...)": on Windows az is a batch file and cmd broke on the ")" of that argument, which PowerShell passes unquoted when it holds no
+# space. An empty series counts as 0.
 param([switch]$Probe, [switch]$Create, [switch]$Remove, [switch]$WithTraces,
       [int]$P95Visitor = 8, [int]$P95Workbench = 3)       # seconds: the crowd test's target (M16 p95 <= 8 s); the Workbench's own
 $ErrorActionPreference = "Stop"

@@ -112,7 +112,7 @@ check("a missing event fails the check, however many duplicates there are (A twi
       (cmp2["store"], cmp2["archive_unique"], cmp2["duplicates"], cmp2["missing"], cmp2["missing_ids"], cmp2["result"]) == (3, 1, 1, 2, ["B", "C"], "fail"))
 check("the previous UTC day and its bounds in _ts seconds", A.previous_day(NOW) == datetime.date(2026, 10, 19)
       and A.day_bounds(datetime.date(2026, 10, 19)) == (E("2026-10-19T00:00:00Z"), E("2026-10-20T00:00:00Z")) == (1792368000, 1792454400))
-late = ev(9, "2026-09-01T09:00:00Z", E("2026-10-19T10:30:00Z"))            # dated 1 Sept, written on 19 Oct (an import with history)
+late = ev(9, "2026-09-01T09:00:00Z", E("2026-10-19T10:30:00Z"))            # dated, written (an import with history)
 st5 = Store(); A.archive_batch(docs[:2] + [late], st5, NOW)
 asked = []
 def query(start, end):
@@ -180,7 +180,7 @@ check("requirements: the blob client the archive writes with", "azure-storage-bl
 check("event_archive.py imports no Azure SDK at load (the demo's app imports it inert)",
       not [l for l in open(os.path.join(FUNCS, "event_archive.py"), encoding="utf-8").read().splitlines() if l.startswith(("import azure", "from azure"))])
 
-# ---------------------------------------------------------------- the dev-box export is a manual tool now (data/nightly_export.ps1)
+# ---------------------------------------------------------------- a workstation export is a manual tool now (data/nightly_export.ps1)
 _ps = open(os.path.join(os.path.dirname(os.path.dirname(FUNCS)), "data", "nightly_export.ps1"), encoding="utf-8").read()
 _ps_code = "\n".join(l for l in _ps.splitlines() if not l.lstrip().startswith("#"))
 check("the export tool schedules nothing: no -Register switch, no scheduled-task command", "$Register" not in _ps_code and "Register-ScheduledTask" not in _ps_code

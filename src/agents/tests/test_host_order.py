@@ -45,7 +45,7 @@ def check(name, cond):
         failures.append(name)
 
 
-T0 = 1792670400                       # 22 Oct 2026 12:00:00 UTC, the store's clock in seconds
+T0 = 1792670400                       # 12:00:00 UTC, the store's clock in seconds
 ANSWER_TYPES = ("AssistantsRequested", "MetadataProposed", "AssistantsCompleted")
 
 

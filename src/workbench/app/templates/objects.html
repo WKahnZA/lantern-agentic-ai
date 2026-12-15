@@ -93,7 +93,7 @@
     <td class="pic"><a href="/objects/{{ r.objectId }}" class="pic-box" aria-hidden="true" tabindex="-1"><span class="pic-initial">{{ (rec.domain or 'M')[:1]|upper }}</span>{% if rec.has_image %}<img src="/images/{{ r.objectId }}/thumb" alt="" loading="lazy" decoding="async" width="44" height="44">{% endif %}</a></td>
     <td class="inv"><a href="/objects/{{ r.objectId }}" title="{{ (r.inventory or r.objectId)|sep }}">{{ ((r.inventory or r.objectId)|string).split(';')[0]|trim }}</a>
       {% if r.isSynthetic %}<span class="tag">{{ t('tag.synthetic') }}</span>{% endif %}
-      {% if not rec.has_image %}<span class="tag wait-photo">{{ t('tag.no_photo') }}</span>{% endif %}{# v5.41 (unit 46): the in-tray shows what waits for a photograph #}
+      {% if not rec.has_image %}<span class="tag wait-photo">{{ t('tag.no_photo') }}</span>{% endif %}{# the in-tray shows what waits for a photograph #}
       {% if r.provenance_watch %}<span class="flag" title="{{ t('provenance.watch') }}: {{ as_text(r.provenance_watch) }}">⚑</span>{% endif %}</td>
     <td class="ttl"><a href="/objects/{{ r.objectId }}">{{ title_of(r) }}</a></td>
     <td>{{ (rec.author|sep) if rec.author else '—' }}</td>

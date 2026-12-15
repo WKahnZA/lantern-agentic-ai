@@ -1,10 +1,10 @@
 """load_info.py - registers the museum's PRACTICAL INFORMATION (data/fixtures/museum-info.json) as records of their own type,
-through the same gate as every object (ADR-012 amendment 3, design note echo-visitor-guide-agent.md §6):
+through the same gate as every object:
 
     ObjectRegistered + MetadataImported   (record_type 'info', scope PUBLIC-CANDIDATE, isSynthetic true - the loader's events)
     RightsDetermined by Cachet, rule R0    (the museum's own text -> LICENSED_PUBLIC, no judgement; written here with Cachet's
-                                           own code and actor, exactly as the batch run of 1 Oct wrote the 501 records)
-    -> the curator VALIDATES each entry in the Workbench ("Validate the information as written", v5.16)
+                                           own code and actor, exactly as the batch run of wrote the 501 records)
+    > the curator VALIDATES each entry in the Workbench
     -> the publishing sequence writes it to the PUBLIC index like any record (record_type · category · valid_to travel with it)
     -> the Visitor Guide answers from it while valid_to has not passed; an expired entry drops out of the filter by itself.
 
@@ -35,7 +35,7 @@ def record_of(e: dict) -> dict:
 
 
 def events_for(e: dict, seq_start: int = 1, ts: str | None = None) -> list[dict]:
-    import cachet_v0 as cachet
+    import cachet_core as cachet
     ref, ts = e["ref"], ts or now_iso()
     rec = record_of(e)
     evs = [{"id": f"{ref}:{seq_start:04d}", "objectId": ref, "seq": seq_start, "type": "ObjectRegistered", "ts": ts, "actor": ACTOR,
@@ -55,7 +55,7 @@ def main() -> int:
     ap.add_argument("--go", action="store_true", help="write the events (default: dry run)")
     ap.add_argument("--refresh", action="store_true", help="re-import entries already registered (new MetadataImported + a new rights decision)")
     a, _rest = ap.parse_known_args()
-    # 6 Oct 2026: the flag did not reach the script on one console - any spelling of the word is accepted, with any kind of dash
+    # The flag did not reach the script on one console - any spelling of the word is accepted, with any kind of dash
     words = {w.strip("-\u2013\u2014\u2012").lower() for w in sys.argv[1:]}
     a.go = a.go or ("go" in words)
     a.refresh = a.refresh or ("refresh" in words)
@@ -77,7 +77,7 @@ def main() -> int:
     container = get_container(create=False)
     existing: dict = {}                                                   # the highest seq per INFO entry already in the register
     for r in container.query_items("SELECT c.objectId, c.seq FROM c WHERE STARTSWITH(c.objectId, 'INFO-')", enable_cross_partition_query=True):
-        existing[r["objectId"]] = max(existing.get(r["objectId"], 0), int(r.get("seq") or 0))   # (6 Oct: GROUP BY/MAX refused by the dev box's Cosmos library - done here instead)
+        existing[r["objectId"]] = max(existing.get(r["objectId"], 0), int(r.get("seq") or 0))   # GROUP BY/MAX refused by a workstation's Cosmos library - done here instead)
     written = skipped = 0
     for e in entries:
         if e["ref"] in existing and not a.refresh:

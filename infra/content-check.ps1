@@ -1,7 +1,7 @@
-# content-check.ps1 - unit 24 (16 Oct 2026; tracker E-20). Switches the content check at intake on for the Workbench (v5.38): the
-# Workbench gets the same Content Safety endpoint the guide already uses (read from the visitor app - nothing typed), and the script
-# confirms the Workbench's identity (id-agents) holds Cognitive Services User on the resource (role-assignments.ps1 grants it).
-# Run AFTER deploy-workbench.ps1 has put v5.38 live (an older Workbench ignores the setting).
+# content-check.ps1. Switches the content check at intake on for the Workbench: the Workbench gets the same Content Safety endpoint the guide
+# already uses (read from the visitor app - nothing typed), and the script confirms the Workbench's identity (id-agents) holds Cognitive
+# Services User on the resource (role-assignments.ps1 grants it).
+# Run AFTER deploy-workbench.ps1 has put live (an older Workbench ignores the setting).
 # Dev box or laptop (az login), in <repo>\infra:
 #   powershell -ExecutionPolicy Bypass -File content-check.ps1            read-only: the endpoint, the role, the Workbench's version and setting
 #   powershell -ExecutionPolicy Bypass -File content-check.ps1 -Apply     sets CONTENT_SAFETY_ENDPOINT on the Workbench (a new revision)

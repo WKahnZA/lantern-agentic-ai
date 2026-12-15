@@ -7,11 +7,10 @@
    3. a language change keeps the visitor on the same page and asks the same question again in the new language: the question waits
       in THIS tab's sessionStorage for one page load and is removed the moment it is read - never in a URL, never sent anywhere but
       the POST body of /ask;
-   4. "Was this useful?" says thank you in place (v0.6.8: with a word on what the answer is for) - the buttons go;
-   5. v0.6.8: the unofficial translations of the titles on the page (and of the hours line) that the guide was still preparing when the
-      page was drawn are read back from GET /titles (the process's memory only - titles it showed) and filled in; the originals stay.
-   6.-8. v0.7.0 (unit 69), v0.7.1 (unit 71, one tap to ask by voice), v0.7.2 (unit 73, the voice in the question box, the language
-      detected) and v0.7.3 (unit 75, both ways to ask, always): the guide's voice - see the second part of this file.
+   4. "Was this useful?" says thank you in place (with a word on what the answer is for) - the buttons go;
+   5. the unofficial translations of the titles on the page (and of the hours line) that the guide was still preparing when the page
+      was drawn are read back from GET /titles (the process's memory only - titles it showed) and filled in; the originals stay.
+   6.-8. the guide's voice - see the second part of this file.
    No third party, no inline script, no eval: the page can carry a Content-Security-Policy of script-src 'self'. */
 (function () {
   'use strict';
@@ -92,7 +91,7 @@
     try { d.dispatchEvent(new CustomEvent('mnar:answer')); } catch (e) { /* v0.7.0: the voice reads it, where it can */ }
   }
 
-  // v0.6.8: a title's unofficial translation (and the hours line's) the guide was still preparing - asked again a few times, then left
+  // a title's unofficial translation (and the hours line's) the guide was still preparing - asked again a few times, then left
   var TR_DELAYS = [1200, 3500, 9000];
   function fillTranslations(attempt) {
     if (!window.fetch || !window.JSON) return;

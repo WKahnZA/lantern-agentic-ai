@@ -1,6 +1,6 @@
 ﻿# answer-cache.ps1 - v1.0
-# The guide's answer cache (Echo v0.1.19): one Azure Managed Redis in France Central that only the visitor app's identity can use,
-# through a private endpoint, with Microsoft Entra ID and no access keys. Echo uses it only once ECHO_CACHE_ENDPOINT is set (-Apply):
+# The guide's answer cache: one Azure Managed Redis in France Central that only the visitor app's identity can use, through a private
+# endpoint, with Microsoft Entra ID and no access keys. Echo uses it only once ECHO_CACHE_ENDPOINT is set (-Apply):
 # the new code can be deployed before the cache exists and nothing changes; an unreachable or slow cache is skipped (fail open - the
 # log says "cache: off" once) and the guide answers as it always has.
 # amr-museum-demo-frc Azure Managed Redis (CAF abbreviation amr), Balanced_B0 - the smallest Balanced size - with high
@@ -19,15 +19,15 @@
 # Vault over its private endpoint. A public cache with Entra would also work, but it would be the demo's first data service on the
 # internet, and a policy could switch it off later. Cost: one snet-pe address, one DNS zone, about $7.30 a month for the endpoint.
 # Section 1 checks the environment's subnet; the policy listing is informational (the policy that matters never listed itself).
-# Run from the repository root (laptop or dev box, signed in to the subscription):
+# Run from the repository root (laptop or workstation, signed in to the subscription):
 # .\infra\answer-cache.ps1 -Probe read only (the default): what exists, what is missing, what -Apply would set
 #   .\infra\answer-cache.ps1 -Create     creates what is missing (the cache takes minutes); skips what exists - safe to rerun
 #   .\infra\answer-cache.ps1 -Apply      puts ECHO_CACHE_ENDPOINT on the visitor app (a new revision), then reads /health
 #   .\infra\answer-cache.ps1 -Off        removes ECHO_CACHE_ENDPOINT - the guide answers without the cache, the cache is kept
-# Order: deploy-visitor.ps1 first (visitor v0.6.6 + Echo v0.1.19) - on the older image the setting does nothing.
+# Order: deploy-visitor.ps1 first (visitor + Echo) - on the older image the setting does nothing.
 # ECHO_CACHE_EMBED_DIRECT=1 is added by -Apply only when the gateway's models API has no embeddings operation (section 5): the
 # guide then asks the model endpoint for the question's embedding with its own identity (Cognitive Services OpenAI User).
-# Checked on Microsoft Learn, 13 Oct 2026:
+# Checked on Microsoft Learn:
 #   azure/redis/tutorial-semantic-cache (RediSearch at creation; Enterprise clustering + NoEviction) - cli/azure/redisenterprise
 #   (create/show/update; extension, CLI 2.75.0+; --access-keys-auth, --clustering-policy, --eviction-policy, --high-availability,
 #   --minimum-tls-version, --modules, --public-network-access, --port) - cli/azure/redisenterprise/database/access-policy-assignment
@@ -258,10 +258,10 @@ if ($LASTEXITCODE -eq 0 -and $apiId) {
     $routeText = if ($embedRoute) { "yes" } else { "no - the guide will call the model endpoint directly" }
     Write-Host "  gateway $apim, API '$apiId' (path models): $(@($ops).Count) operation(s) - embeddings route: $routeText"
 } else { Warn "  the gateway's models API could not be read - the guide will call the model endpoint directly" }
-# v1.0.1 (14 Oct 2026, A19): "[?name=='aif-museum-demo']" found nothing - JMESPath's == is case-sensitive and the resource's
-# name is written in lower case. The CLI's JMESPath (jmespath 1.x) has no lower, so the same single list call projects each account's
-# name and group, and PowerShell compares the names case-insensitively (-ieq); the deployment list then uses the name as Azure returns
-# it, and its names are compared the same way. Still one call each; every exit code checked.
+# "[?name=='aif-museum-demo']" found nothing - JMESPath's == is case-sensitive and the resource's name is written in lower case. The
+# CLI's JMESPath (jmespath 1.x) has no lower, so the same single list call projects each account's name and group, and PowerShell
+# compares the names case-insensitively (-ieq); the deployment list then uses the name as Azure returns it, and its names are compared
+# the same way. Still one call each; every exit code checked.
 $accts = FromJson (az cognitiveservices account list --query "[].{name:name, rg:resourceGroup}" -o json)
 if ($LASTEXITCODE -ne 0) { Warn "  could not list the model resources (az cognitiveservices account list)" }
 $fAcct = @(@($accts) | Where-Object { $_ -and $_.name -ieq $foundry })

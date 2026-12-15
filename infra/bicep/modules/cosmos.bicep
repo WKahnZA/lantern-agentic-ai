@@ -1,7 +1,7 @@
-// cosmos.bicep - the event store (ADR-001/004): Cosmos DB for NoSQL, zone-redundant where the region has zones, an optional read
-// copy in the partner region (readCopy, off by default), continuous backup (point-in-time restore,
-// 30 days), keys off (Entra RBAC only), no public network access. Database 'museum'; the append-only event ledger 'events'
-// (partition /objectId); 'sources' (unit 14: the research sources a curator adds); 'visitor-events' (the guide's counters, 30-day TTL);
+// cosmos.bicep - the event store (ADR-001/004): Cosmos DB for NoSQL, zone-redundant where the region has zones, an optional read copy
+// in the partner region (readCopy, off by default), continuous backup (point-in-time restore, 30 days), keys off (Entra RBAC only), no
+// public network access. Database 'museum'; the append-only event ledger 'events' (partition /objectId); 'sources' (the research
+// sources a curator adds); 'visitor-events' (the guide's counters, 30-day TTL);
 // 'leases' (, with the event archive: the change-feed trigger's place; partition /id, as the trigger requires; it cannot be
 // created by the trigger itself when it signs in with an identity).
 // Provisioned autoscale, not serverless: serverless has no zone redundancy and caps a container's size - the demo's choice

@@ -1,4 +1,4 @@
-"""host.py - Lantern (sample museum: MNAR) - the agent host (tracker E-02)
+"""host.py - Lantern (sample museum: MNAR) - the agent host
 
 The piece that makes "Save" automatic. It watches the event store for objects whose assistants have been REQUESTED but have not
 yet answered, and runs the assistants on each: Folio (cataloguing proposal) → Loupe (the check, reads Folio's proposal against
@@ -13,7 +13,7 @@ decision - the allow-list below is the agent-side half of the rule "assistants p
 What counts as "waiting": the object's latest AssistantsRequested event is newer than its latest MetadataProposed (or there is
 none). The host processes each object once per request; re-requesting (a new AssistantsRequested) runs the assistants again.
 
-The order (v0.8.5, unit 46b): people's own requests first, then the bulk queue's (payload.via "bulk-queue", written by the
+The order: people's own requests first, then the bulk queue's (payload.via "bulk-queue", written by the
 Workbench's bulk intake), each oldest request first. Before each bulk object the host looks again, reading only the requests
 written since its last look, and serves any person's request first: a curator waits at most for the object in progress.
 
@@ -21,12 +21,12 @@ Allow-list (agent side): the host may write MetadataProposed, ProposalChecked, R
 AssistantsCompleted. It refuses to write RecordValidated, Published, ProvenanceReviewed or any person-only event - by code,
 and the unit test in tests/test_host.py pins it. The Workbench's writer is the mirror image (never Published either).
 
-Runs on the dev box (inside the VNet) or as the container app ca-agents-museum-demo-frc (infra/deploy-host.ps1, identity id-agents,
-min replicas 1): Cosmos DB via DefaultAzureCredential; the model through the same client as folio_v0.py - through the gateway
+Runs on a workstation (inside the VNet) or as the container app ca-agents-museum-demo-frc (infra/deploy-host.ps1, identity id-agents,
+min replicas 1): Cosmos DB via DefaultAzureCredential; the model through the same client as folio_core.py - through the gateway
 when APIM_GATEWAY_URL is set, direct by identity otherwise (and as the fallback when the gateway call fails).
-Never run two listeners at once (dev box + container): both would answer the same object.
+Never run two listeners at once (workstation + container): both would answer the same object.
 """
-import argparse, asyncio, contextlib, datetime, json, os, sys, time, traceback   # contextlib: unit 24b
+import argparse, asyncio, contextlib, datetime, json, os, sys, time, traceback   # contextlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))              # <repo>/src/agents
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -34,13 +34,13 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO_ROOT, "data"))
 from load_events import get_container, now_iso, latest_request   # noqa: E402
 import folio_tools as tools                                        # noqa: E402  (E-03: shared date/author reading for Loupe)
-try:                                                               # v0.7.4: request traces - off unless the connection string is set
+try:                                                               # request traces - off unless the connection string is set
     import app_telemetry as telemetry                              # noqa: E402
-except ImportError:                                                # an image without the module runs exactly as v0.7.3
+except ImportError:                                                # an image without the module runs exactly as before
     telemetry = None
 
 HOST_ID = "agent-host"
-HOST_VERSION = "host-v0.8.8-2026-10-22"     # v0.8.8 (22 Oct 2026, unit 52e - after 24d's v0.8.7): the image carries Trace v1.2.2 - a deposit and a restitution say which side the holder is on (received_on_deposit or deposited, returned or received_back), from the quote's own words; the prompt v1.2.2. The host's lines are unchanged; TRACE_MODEL stays off until Alex's re-measure.
+HOST_VERSION = "host-v0.8.8-2026-10-22"     # the image carries Trace - a deposit and a restitution say which side the holder is on (received_on_deposit or deposited, returned or received_back), from the quote's own words; the prompt. The host's lines are unchanged; TRACE_MODEL stays off until re-measure.
 # v0.8.7 line kept: HOST_VERSION = "host-v0.8.7-2026-10-22"     # v0.8.7 (22 Oct 2026, unit 24d - F-01 after 24c: the guide's model calls went without the trace header; the same for the host's model clients built the same way): the image carries app telemetry v1.2.2 and Trace's model step with the run's span handed to its model call (read on the worker's thread, set inside the coroutine that calls the model) and the header hook on its model client's own HTTP client - per request where it has none - so Trace's calls through the gateway join the run's trace once TRACE_MODEL is on (F-14). Nothing else changes; TRACE_MODEL stays off.
 # v0.8.6 line kept: HOST_VERSION = "host-v0.8.6-2026-10-22"     # v0.8.6 (22 Oct 2026, unit 52d - after 46b's v0.8.5): the image carries Trace v1.2.1 - rule 1 keeps a holder written with a leading article as the quote writes it (« le musée du Louvre » against « au musée du Louvre »: 8 of the 9 holder drops of 52c's re-measure), counted in the reading (holder_article_dropped); the prompt v1.2.1. Nothing else changes; TRACE_MODEL stays off until Alex's re-measure.
 # v0.8.5 line kept: HOST_VERSION = "host-v0.8.5-2026-10-22"     # v0.8.5 (22 Oct 2026, unit 46b - Alex 14:04, on whether a curator's own "ask the assistants" goes ahead of the queued bulk proposals: "it probably should"): the listener serves people first. Each poll orders the waiting objects in two lanes, people's own requests (every AssistantsRequested not marked via "bulk-queue") then the bulk queue's, each oldest request first (no longer by reference); before each bulk object a light look reads only the requests written since (the store's _ts) and serves any person's request first, so a curator waits at most for the object in progress. The waiting line names the lanes when the bulk queue has objects (pending=N stays first: the alert reads it). The demonstration, which has no bulk queue, runs exactly as before.
@@ -48,15 +48,15 @@ HOST_VERSION = "host-v0.8.8-2026-10-22"     # v0.8.8 (22 Oct 2026, unit 52e - af
 # v0.8.3 line kept: HOST_VERSION = "host-v0.8.3-2026-10-21"     # v0.8.3 (21 Oct 2026, unit 57 - the production design, Alex 18:55: "C: production only"; the demo's behaviour is unchanged, every new setting unset there): Trace's Foundry agent route is back behind TRACE_AGENT_NAME (trace_agent.py v1.1: the agent first, then the gateway, then direct - unset, 52b's routes exactly; the image carries trace_agent.py again); with AGENT_DELETE_CONVERSATIONS on, Folio's and Trace's agent runs delete their conversation when the run ends; APIM_MODELS_URL, when set, is the gateway's models URL taken whole (the staff project's AI Gateway) for every model call the host makes - Loupe's judge, Trace and Folio on the gateway route.
 # v0.8.2 line kept: HOST_VERSION = "host-v0.8.2-2026-10-21"     # v0.8.2 (21 Oct 2026; units 53b and 52b both took v0.8.2 and were merged as one): 48-16:51: the judge's lines read 9.62 s, 31.72 s and 62.08 s because its marks waited for Trace): the judge's marks are written as soon as the judge answers - the host waits for the judge (within its 45 s) right after Cachet and before Trace, then writes; Trace runs after. The judge's own time (its model call, model_s) is recorded apart from the time until its marks were written (seconds); the Judge line shows both. · and Trace begins with the origin (or an explicit first gap, "origin not documented") and also writes the chain in the standard written form, French and English; through the gateway only - no Foundry agent for Trace (Alex 13:23); Trace's worker thread keeps the run's request trace (F-14: one Trace run, one trace).
 # v0.8.1 line kept: HOST_VERSION = "host-v0.8.1-2026-10-21"     # v0.8.1 (21 Oct 2026, unit 53 - Alex 11:54: "ok lets do it then it's a proper solution"; 13:23: Cachet's part dropped, every model call through the gateway): Loupe asks the F-15 judge about each field of a proposal after it is written - one switch, LOUPE_JUDGE, default off; 45 s; a judge "no" adds a flag, never removes one; an inscription read on the photograph is "cannot tell" (the judge cannot see it). Through the gateway's staff key, direct by identity as the fallback (model_route.py). Unit 52 takes v0.8.0.
-# v0.8.0 line kept: HOST_VERSION = "host-v0.8.0-2026-10-21"     # v0.8.0 (21 Oct 2026, unit 52 - Trace v1.0): with TRACE_MODEL on, Trace reads the provenance texts with a model (trace_v0.research -> trace_model.py: links with their quotes, names to confirm, leads followed, where to look next; the code keeps only what a text holds; the rules decide; 90 s an object, else the rules' result as it is), through the Foundry agent when TRACE_AGENT_NAME is set, else the gateway; TRACE_MODEL off = v0.7.6 exactly. Deploy only on Alex's word.
+# v0.8.0 line kept: HOST_VERSION = "host-v0.8.0-2026-10-21"     # v0.8.0 (21 Oct 2026, unit 52 - Trace v1.0): with TRACE_MODEL on, Trace reads the provenance texts with a model (trace_core.research -> trace_model.py: links with their quotes, names to confirm, leads followed, where to look next; the code keeps only what a text holds; the rules decide; 90 s an object, else the rules' result as it is), through the Foundry agent when TRACE_AGENT_NAME is set, else the gateway; TRACE_MODEL off = v0.7.6 exactly. Deploy only on Alex's word.
 # v0.7.6 line kept: HOST_VERSION = "host-v0.7.6-2026-10-16"     # v0.7.6 (16 Oct 2026 night, unit 24 - second builder): v0.7.5 (unit 14) + the request traces (U9, held as v0.7.4) re-merged - per assistant run its name, outcome, duration and Loupe's verdict, through src/agents/app_telemetry.py; off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set. Deploy only on Alex's word.
 # v0.7.5 line kept: HOST_VERSION = "host-v0.7.5-2026-10-16"     # v0.7.5 (unit 14; v0.7.4 is the held request traces, U9): Trace also consults the research sources added on the Workbench's Sources page - the host hands trace_sources the event store's `sources` container (SOURCES_CONTAINER, default "sources"); a register that cannot be read leaves the built-ins (Joconde) as before
-# v0.7.4 line kept (the held U9 build): HOST_VERSION = "host-v0.7.4-2026-10-16"     # v0.7.4: request traces (decision 9i, option b; src/agents/app_telemetry.py) - per assistant run its name, outcome (ok, error, skipped), duration and Loupe's verdict, nothing else; OFF unless APPLICATIONINSIGHTS_CONNECTION_STRING is set (infra/app-telemetry.ps1), and the start-up line ends with the telemetry state · v0.7.3: Folio's route in the host's own lines - the start-up line asks folio_agent (FOLIO_AGENT_NAME, the 2.x agent by name, or the older FOLIO_AGENT_ID; it read only FOLIO_AGENT_ID and said 'direct call' while the agent ran), and each proposal's Folio line ends with the runtime its event carries (the live check reads it in the log - register-agents.ps1 -Runtime) · v0.7.2: AssistantsRequested {for: cachet} re-runs the rights rule alone (the depositor's consent recorded - E-23; Cachet v0.4 reads it from the record) · v0.7.1: Folio v0.6.0 - the registered Foundry agent when FOLIO_AGENT_ID is set (option B); the proposal event carries `runtime`; the start-up line says the route · v0.7.0: Cachet v1 licences - LicenceRequested answered by rule each tick (LicenceAssessed; open access issued), open licences revoked after a revocation · v0.6.3: a pending=N line per tick while something waits, pending=0 in the heartbeat (alerts.ps1 reads them) · v0.1.1: listener survives a store error, heartbeat, start-up line · v0.2: Folio v0.3 tools + a person's feedback; Loupe reads dates with folio_tools; Cachet re-decides unless a person has · v0.3: the photograph (Folio v0.4, off until FOLIO_READ_IMAGES=1); Loupe carries Folio's image flags as needs_attention · v0.3.1: any refusal of the picture message -> text only · v0.3.2: Folio v0.4.2, the picture message in the build's unified types (Message + Content) · v0.4: Folio v0.5 (every field from a source, the national catalogue, gap rows); Loupe passes declared gaps · v0.5: Trace after Cachet (OFF until TRACE_ENABLED=1) with the deferral schedule · v0.5.2: Folio v0.5.2 · v0.6: an AssistantsRequested {for: trace} (the curator's *Try the research again*) runs Trace alone; Trace searches the title alone · v0.6.1: Trace failing never takes the pass down (6 Oct: trace_v0.py missing from the image) · v0.6.2: the request's national_ref (a person's 'Use this record') reaches Folio
-# v0.7.3 line kept: HOST_VERSION = "host-v0.7.3-2026-10-13"     # v0.7.3: Folio's route in the host's own lines - the start-up line asks folio_agent (FOLIO_AGENT_NAME, the 2.x agent by name, or the older FOLIO_AGENT_ID; it read only FOLIO_AGENT_ID and said 'direct call' while the agent ran), and each proposal's Folio line ends with the runtime its event carries (the live check reads it in the log - register-agents.ps1 -Runtime) · v0.7.2: AssistantsRequested {for: cachet} re-runs the rights rule alone (the depositor's consent recorded - E-23; Cachet v0.4 reads it from the record) · v0.7.1: Folio v0.6.0 - the registered Foundry agent when FOLIO_AGENT_ID is set (option B); the proposal event carries `runtime`; the start-up line says the route · v0.7.0: Cachet v1 licences - LicenceRequested answered by rule each tick (LicenceAssessed; open access issued), open licences revoked after a revocation · v0.6.3: a pending=N line per tick while something waits, pending=0 in the heartbeat (alerts.ps1 reads them) · v0.1.1: listener survives a store error, heartbeat, start-up line · v0.2: Folio v0.3 tools + a person's feedback; Loupe reads dates with folio_tools; Cachet re-decides unless a person has · v0.3: the photograph (Folio v0.4, off until FOLIO_READ_IMAGES=1); Loupe carries Folio's image flags as needs_attention · v0.3.1: any refusal of the picture message -> text only · v0.3.2: Folio v0.4.2, the picture message in the build's unified types (Message + Content) · v0.4: Folio v0.5 (every field from a source, the national catalogue, gap rows); Loupe passes declared gaps · v0.5: Trace after Cachet (OFF until TRACE_ENABLED=1) with the deferral schedule · v0.5.2: Folio v0.5.2 · v0.6: an AssistantsRequested {for: trace} (the curator's *Try the research again*) runs Trace alone; Trace searches the title alone · v0.6.1: Trace failing never takes the pass down (6 Oct: trace_v0.py missing from the image) · v0.6.2: the request's national_ref (a person's 'Use this record') reaches Folio
+# v0.7.4 line kept (the held U9 build): HOST_VERSION = "host-v0.7.4-2026-10-16"     # v0.7.4: request traces (decision 9i, option b; src/agents/app_telemetry.py) - per assistant run its name, outcome (ok, error, skipped), duration and Loupe's verdict, nothing else; OFF unless APPLICATIONINSIGHTS_CONNECTION_STRING is set (infra/app-telemetry.ps1), and the start-up line ends with the telemetry state · v0.7.3: Folio's route in the host's own lines - the start-up line asks folio_agent (FOLIO_AGENT_NAME, the 2.x agent by name, or the older FOLIO_AGENT_ID; it read only FOLIO_AGENT_ID and said 'direct call' while the agent ran), and each proposal's Folio line ends with the runtime its event carries (the live check reads it in the log - register-agents.ps1 -Runtime) · v0.7.2: AssistantsRequested {for: cachet} re-runs the rights rule alone (the depositor's consent recorded - E-23; Cachet v0.4 reads it from the record) · v0.7.1: Folio v0.6.0 - the registered Foundry agent when FOLIO_AGENT_ID is set (option B); the proposal event carries `runtime`; the start-up line says the route · v0.7.0: Cachet v1 licences - LicenceRequested answered by rule each tick (LicenceAssessed; open access issued), open licences revoked after a revocation · v0.6.3: a pending=N line per tick while something waits, pending=0 in the heartbeat (alerts.ps1 reads them) · v0.1.1: listener survives a store error, heartbeat, start-up line · v0.2: Folio v0.3 tools + a person's feedback; Loupe reads dates with folio_tools; Cachet re-decides unless a person has · v0.3: the photograph (Folio v0.4, off until FOLIO_READ_IMAGES=1); Loupe carries Folio's image flags as needs_attention · v0.3.1: any refusal of the picture message -> text only · v0.3.2: Folio v0.4.2, the picture message in the build's unified types (Message + Content) · v0.4: Folio v0.5 (every field from a source, the national catalogue, gap rows); Loupe passes declared gaps · v0.5: Trace after Cachet (OFF until TRACE_ENABLED=1) with the deferral schedule · v0.5.2: Folio v0.5.2 · v0.6: an AssistantsRequested {for: trace} (the curator's *Try the research again*) runs Trace alone; Trace searches the title alone · v0.6.1: Trace failing never takes the pass down (6 Oct: trace_core.py missing from the image) · v0.6.2: the request's national_ref (a person's 'Use this record') reaches Folio
+# v0.7.3 line kept: HOST_VERSION = "host-v0.7.3-2026-10-13"     # v0.7.3: Folio's route in the host's own lines - the start-up line asks folio_agent (FOLIO_AGENT_NAME, the 2.x agent by name, or the older FOLIO_AGENT_ID; it read only FOLIO_AGENT_ID and said 'direct call' while the agent ran), and each proposal's Folio line ends with the runtime its event carries (the live check reads it in the log - register-agents.ps1 -Runtime) · v0.7.2: AssistantsRequested {for: cachet} re-runs the rights rule alone (the depositor's consent recorded - E-23; Cachet v0.4 reads it from the record) · v0.7.1: Folio v0.6.0 - the registered Foundry agent when FOLIO_AGENT_ID is set (option B); the proposal event carries `runtime`; the start-up line says the route · v0.7.0: Cachet v1 licences - LicenceRequested answered by rule each tick (LicenceAssessed; open access issued), open licences revoked after a revocation · v0.6.3: a pending=N line per tick while something waits, pending=0 in the heartbeat (alerts.ps1 reads them) · v0.1.1: listener survives a store error, heartbeat, start-up line · v0.2: Folio v0.3 tools + a person's feedback; Loupe reads dates with folio_tools; Cachet re-decides unless a person has · v0.3: the photograph (Folio v0.4, off until FOLIO_READ_IMAGES=1); Loupe carries Folio's image flags as needs_attention · v0.3.1: any refusal of the picture message -> text only · v0.3.2: Folio v0.4.2, the picture message in the build's unified types (Message + Content) · v0.4: Folio v0.5 (every field from a source, the national catalogue, gap rows); Loupe passes declared gaps · v0.5: Trace after Cachet (OFF until TRACE_ENABLED=1) with the deferral schedule · v0.5.2: Folio v0.5.2 · v0.6: an AssistantsRequested {for: trace} (the curator's *Try the research again*) runs Trace alone; Trace searches the title alone · v0.6.1: Trace failing never takes the pass down (6 Oct: trace_core.py missing from the image) · v0.6.2: the request's national_ref (a person's 'Use this record') reaches Folio
 AGENT_MAY_WRITE = ("MetadataProposed", "ProposalChecked", "RightsDetermined", "AssistantsCompleted",
-                   "ProvenanceAssessed", "ProvenanceDeferred",     # v0.5: Trace's two events (never ProvenanceReviewed - a person's)
+                   "ProvenanceAssessed", "ProvenanceDeferred",     # Trace's two events (never ProvenanceReviewed - a person's)
                    "LicenceAssessed", "LicenceIssued", "LicenceRevoked")   # v0.7: Cachet v1 - assesses every request, ISSUES open access only, revokes open licences after a revocation
-SOURCES_CONTAINER = os.environ.get("SOURCES_CONTAINER", "sources")   # v0.7.5 (unit 14): the sources added on the Workbench's Sources page
+SOURCES_CONTAINER = os.environ.get("SOURCES_CONTAINER", "sources")   # the sources added on the Workbench's Sources page
 _sources_client = None
 
 
@@ -71,10 +71,10 @@ def source_events() -> list[dict]:
     return list(_sources_client.query_items("SELECT * FROM c", enable_cross_partition_query=True))
 
 
-LICENSING_ENABLED = os.environ.get("LICENSING_ENABLED", "1").strip().lower() in ("1", "true", "yes")   # v0.7: on by default - rules only, no model call
+LICENSING_ENABLED = os.environ.get("LICENSING_ENABLED", "1").strip().lower() in ("1", "true", "yes")   # on by default - rules only, no model call
 OPEN_LICENCE_FILE = os.path.join(REPO_ROOT, "data", "curated", "images_open_licence.json")
 TRACE_ENABLED = os.environ.get("TRACE_ENABLED", "").strip().lower() in ("1", "true", "yes")   # v0.5: OFF until switched on (like the photograph)
-TRACE_MAX_ATTEMPTS = 4                                     # quick retries inside the run, then 1 h, 24 h, 24 h (trace_v0.deferral) - the fourth is final
+TRACE_MAX_ATTEMPTS = 4                                     # quick retries inside the run, then 1 h, 24 h, 24 h (trace_core.deferral) - the fourth is final
 PERSON_ONLY = ("RecordValidated", "RecordEdited", "ProvenanceReviewed", "Withdrawn", "Published", "ObjectRegistered", "MetadataImported")
 
 
@@ -94,9 +94,9 @@ def write_agent_event(container, ref: str, events: list[dict], etype: str, actor
     return create_event(container, ref, events, build)
 
 
-# BEGIN: another writer took the number - read the object again and take the next one
-# Seen live on 21 Oct (14:14-14:16 UTC, three new objects): Trace's event asked for a number another writer had just taken -
-# Conflict (409) - and the pass's AssistantsCompleted after it too, so the page showed no time. The ledger stays append-only:
+# BEGIN: another writer took the number - read the object again and take the next one Seen live (14:14-14:16 UTC, three new
+# objects): Trace's event asked for a number another writer had just taken - Conflict (409) - and the pass's
+# AssistantsCompleted after it too, so the page showed no time. The ledger stays append-only:
 # nothing is overwritten; the event is built again on the next free number.
 def is_conflict(ex: Exception) -> bool:
     return getattr(ex, "status_code", None) == 409 or type(ex).__name__ == "CosmosResourceExistsError"
@@ -131,7 +131,7 @@ def events_for(container, ref: str) -> list[dict]:
     return evs
 
 
-# ---- BEGIN unit 46b (22 Oct 2026): people first, then the bulk queue
+# ---- BEGIN: people first, then the bulk queue
 BULK_VIA = "bulk-queue"     # bulk_intake.queue_proposals() marks its requests payload.via = "bulk-queue"; every other request is a person's
 LOOK_BACK_S = 300           # the first look reads this far back on the host's clock, only when the store gave no _ts
 WAITING_QUERY = ("SELECT c.objectId, c.type, c.seq, c.ts, c._ts, c.payload.via FROM c "
@@ -280,7 +280,7 @@ def serve_waiting(container, run=None, say=None, clock=time.time) -> dict:
 # END
 
 
-# ----------------------------------------------------------------------------- licences (Cachet v1, E-05b - rules only, no model)
+# ----------------------------------------------------------------------------- licences (Cachet, - rules only, no model)
 _open_refs: set[str] | None = None
 
 
@@ -394,8 +394,8 @@ def pending_trace(container, now: str | None = None) -> list[str]:
     return sorted(due)
 
 
-# ----------------------------------------------------------------------------- v0.7.4: one assistant run, timed for the request traces
-# ---- BEGIN unit 24b (21 Oct 2026, builder conversation): one run, one trace - tracker F-14 (app telemetry v1.2.0) ----
+# ----------------------------------------------------------------------------- one assistant run, timed for the request traces
+# ---- BEGIN: one run, one trace
 # The host's version line is left to the merge with and 53, which edit this file too: this block is the whole change here.
 def _trace(name: str, outcome: str, seconds: float, verdict: str | None = None, ids=None) -> None:
     """Hands one run to app_telemetry (its name, outcome, duration and Loupe's verdict - never a reference, a title or a message);
@@ -426,8 +426,8 @@ def _run(name: str, fn, *args):
 
 # ----------------------------------------------------------------------------- the assistants
 def run_folio(container, ref: str, events: list[dict]) -> dict:
-    import folio_v0 as folio
-    notice, _ = folio.notice_for(container, ref)                       # v0.3: the corrected record when a curator corrected it
+    import folio_core as folio
+    notice, _ = folio.notice_for(container, ref)                       # the corrected record when a curator corrected it
     req = latest_request(events)
     feedback = req.get("reason")                                        # a person's reason when a proposal was sent back or asked again
     image = folio.image_for(ref) if notice.get("has_image") else None      # v0.3 host: the photograph, when the switch is on (E-03b)
@@ -462,14 +462,14 @@ def run_loupe(container, ref: str, events: list[dict], proposal_event: dict) -> 
         if not isinstance(spec, dict):
             continue
         val, conf, srcs = spec.get("value"), spec.get("confidence"), spec.get("source_fields") or []
-        if spec.get("gap") and val in (None, "", []):        # v0.5: a declared gap is honest, not a fault - nothing to flag
+        if spec.get("gap") and val in (None, "", []):        # a declared gap is honest, not a fault - nothing to flag
             continue
         if val not in (None, "", []) and not srcs:
             flags.append({"code": "no_source", "field": field, "fr": f"« {field} » proposé sans champ source", "en": f"'{field}' proposed without a source field"})
         if conf is not None and float(conf) < 0.6 and val not in (None, "", []):
             flags.append({"code": "low_confidence", "field": field, "fr": f"« {field} » : confiance {float(conf):.2f}", "en": f"'{field}': confidence {float(conf):.2f}"})
         if field == "date_normalised" and val:
-            c = tools.date_consistent_with_author(str(val), record.get("author"))     # v0.2: the same reading of dates and authors as Folio's tools
+            c = tools.date_consistent_with_author(str(val), record.get("author"))     # the same reading of dates and authors as Folio's tools
             if c.get("consistent") is False:
                 a = c.get("author") or {}
                 flags.append({"code": "date_outside_author_life", "field": field, "fr": f"date proposée {val} hors de la vie de l'auteur ({a.get('born')}–{a.get('died')})", "en": f"proposed date {val} outside the author's lifetime ({a.get('born')}–{a.get('died')})"})
@@ -479,7 +479,7 @@ def run_loupe(container, ref: str, events: list[dict], proposal_event: dict) -> 
                 flags.append({"code": "authority_mismatch", "field": field, "fr": f"l'auteur proposé ne reprend pas la forme d'autorité « {spec['authority'].get('preferred')} »", "en": f"the proposed author does not use the authority form '{spec['authority'].get('preferred')}'"})
         if field == "title_display" and val and record.get("title") and str(val).strip().lower() not in str(record.get("title")).strip().lower() and str(record.get("title")).strip().lower() not in str(val).strip().lower():
             flags.append({"code": "title_changed_words", "field": field, "fr": "le titre proposé ne reprend pas les mots du titre source", "en": "the proposed title does not keep the source title's words"})
-    # v0.3: Folio's own image flags (mismatch / out of place) are a checker matter too - a person must look before anything else happens
+    # Folio's own image flags (mismatch / out of place) are a checker matter too - a person must look before anything else happens
     for fl in proposal_event["payload"].get("data_quality_flags") or []:
         if isinstance(fl, dict) and fl.get("code") in ("image_mismatch", "image_out_of_place"):
             flags.append({"code": fl["code"], "field": "photograph", "fr": fl.get("fr") or "photographie à vérifier", "en": fl.get("en") or "photograph to check"})
@@ -487,14 +487,14 @@ def run_loupe(container, ref: str, events: list[dict], proposal_event: dict) -> 
     actor = {"type": "agent", "id": "loupe", "display": "Loupe - assistant de contrôle"}
     payload = {"checked_seq": proposal_event["seq"], "verdict": verdict, "flags": flags, "checker": "loupe-v0.1-deterministic", "via": HOST_ID,
                "note": {"fr": "Relecture de la proposition contre la notice source.", "en": "The proposal read against the source record."}}
-    if loupe_judge_on():                                   # unit 53 (v0.8.1): the judge reads next - the page says "being checked" beside each field
+    if loupe_judge_on():                                   # the judge reads next - the page says "being checked" beside each field
         payload["judge"] = judge_pending()
     return write_agent_event(container, ref, events, "ProposalChecked", actor, payload, agent={"name": "Loupe", "model": "rules"})
 
 
 def run_cachet(container, ref: str, events: list[dict]) -> dict | None:
-    import cachet_v0 as cachet
-    # v0.2: a PERSON's rights decision stands - an assistant never overrides it. An earlier decision by the assistant is
+    import cachet_core as cachet
+    # a PERSON's rights decision stands - an assistant never overrides it. An earlier decision by the assistant is
     # re-made (the record may have been corrected since); the Workbench shows the latest, the register keeps both.
     if any(e.get("type") == "RightsDetermined" and isinstance(e.get("actor"), dict) and e["actor"].get("type") == "person" for e in events):
         return None
@@ -515,11 +515,11 @@ def run_trace(container, ref: str, events: list[dict], folio_event: dict | None 
     a ProvenanceDeferred that schedules the retry (1 h, 24 h, 24 h; the fourth attempt is final -> the curator's button)."""
     if not TRACE_ENABLED:
         return None
-    import trace_v0 as trace
-    import folio_v0 as folio
+    import trace_core as trace
+    import folio_core as folio
     notice, _ = folio.notice_for(container, ref)
     seen = ((folio_event or {}).get("payload") or {}).get("image_seen") or {}
-    # ---- host v0.8.0 BEGIN (21 Oct 2026, unit 52): Trace v1.0 - the model step when TRACE_MODEL is on; off = v0.4's assess() as before
+    # ---- host BEGIN: Trace - the model step when TRACE_MODEL is on; off = 's assess as before
     if trace.model_on():
         payload = trace.research(notice, seen.get("en") if isinstance(seen, dict) else None)
         agent = ({"name": "Trace", "model": f"rules + {payload.get('model_version') or ''}".strip(), "runtime": payload.get("runtime")}
@@ -529,18 +529,18 @@ def run_trace(container, ref: str, events: list[dict], folio_event: dict | None 
               f" · {len(payload.get('model_links') or [])} links kept · {payload.get('dropped', 0)} dropped · {len(payload.get('leads') or [])} leads · "
               f"{len(payload.get('suggestions') or [])} suggestions · {u.get('calls', 0)} calls · tokens {u.get('input_tokens')}/{u.get('output_tokens')}"
               if payload.get("model_status") == "read" else f" ({payload.get('model_reason') or 'nothing to read'})") + f" · {payload.get('model_seconds')} s", flush=True)
-        if payload.get("model_status") == "read":              # ---- host v0.8.4 (52c): each link's role, checked against its quote
+        if payload.get("model_status") == "read":              # ---- host (52c): each link's role, checked against its quote
             rs = payload.get("roles") or {}
             print(f"  Trace   ROLES   {ref}  links checked {rs.get('checked', 0)} · roles corrected {rs.get('corrected', 0)} · "
                   f"roles not stated {rs.get('not_stated', 0)}", flush=True)
     else:
         payload = trace.assess(notice, seen.get("en") if isinstance(seen, dict) else None)
         agent = {"name": "Trace", "model": "rules"}
-    # ---- host v0.8.0 END
+    # ---- host END
     attempts_before = sum(1 for e in events if e["type"] == "ProvenanceDeferred" and
                           int(e.get("seq") or 0) > max([int(x.get("seq") or 0) for x in events if x["type"] == "ProvenanceAssessed" and
                                                         not (x.get("payload") or {}).get("unverified_externally")] + [0]))
-    ev = write_agent_event(container, ref, events, "ProvenanceAssessed", trace.ACTOR, {**payload, "via": HOST_ID}, agent=agent)   # v0.8.0: the agent's model and route
+    ev = write_agent_event(container, ref, events, "ProvenanceAssessed", trace.ACTOR, {**payload, "via": HOST_ID}, agent=agent)   # the agent's model and route
     if payload.get("external_status") == "unavailable":
         attempt = attempts_before + 1
         src = ", ".join(sorted({c.get("source", "source") for c in payload.get("sources_consulted") or [] if c.get("status") == "unavailable"})) or "national catalogue"
@@ -590,11 +590,10 @@ def process_rights(container, ref: str, events: list[dict], quiet: bool = False)
 
 
 # ----------------------------------------------------------------------------- BEGIN: Loupe's judge
-# Alex, 21 Oct 2026 11:54: "a model reads and proposes; rules decide and guard; a person signs". One model step behind ONE switch,
-# default off (off = v0.7.6 exactly: same events, same lines). It calls the model through the gateway's staff key when APIM_GATEWAY_URL
-# is set, direct by identity only as the fallback (model_route.py; 13:23: "Through the gateway"). On any error, refusal or time-out the
-# rules' check is written as before, and the event says which route produced it (runtime: rules · model:<deployment>) and why the
-# model step did not count.
+# "a model reads and proposes; rules decide and guard; a person signs". One model step behind ONE switch, default off (off = exactly:
+# same events, same lines). It calls the model through the gateway's staff key when APIM_GATEWAY_URL is set, direct by identity only as
+# the fallback (model_route.py; 13:23: "Through the gateway"). On any error, refusal or time-out the rules' check is written as before,
+# and the event says which route produced it (runtime: rules · model:<deployment>) and why the model step did not count.
 ON_WORDS = ("1", "true", "yes", "on")
 LOUPE_JUDGE_BUDGET_S = 45.0          # a proposal's judge, after the proposal is written (Folio's M7 time does not move)
 _pool = None
@@ -643,7 +642,7 @@ def judge_start(events: list[dict], ref: str, prop: dict) -> dict:
     is the one Folio read (the corrected record when a curator corrected it); the lookups and sources are the proposal's own."""
     t0 = time.monotonic()
     try:
-        import judge_core as jc, folio_v0 as folio
+        import judge_core as jc, folio_core as folio
         from load_events import current_record
         rec, _ = current_record(sorted([dict(e) for e in events], key=lambda e: int(e.get("seq") or 0)))
         notice = folio.notice_from(rec or {}, ref)
@@ -653,7 +652,7 @@ def judge_start(events: list[dict], ref: str, prop: dict) -> dict:
         deployment = os.environ.get("LOUPE_JUDGE_DEPLOYMENT", "").strip() or None
         if not fields:
             return {"t0": t0, "error": ("empty", "the proposal has no field to judge")}
-        clock: dict = {}                                          # v0.8.2 (53b): the model call's own start and end
+        clock: dict = {}                                          # (53b): the model call's own start and end
         return {"t0": t0, "fields": fields, "proposal": p.get("proposal") or {}, "clock": clock,
                 "future": _steps_pool().submit(_judge_call, fields, evidence, deployment, clock)}
     except Exception as ex:                                       # the judge could not even start: the rules' check stands
@@ -689,7 +688,7 @@ def judge_finish(container, ref: str, events: list[dict], chk: dict, judge: dict
         except Exception as ex:
             kind, why = "error", f"{type(ex).__name__}: {str(ex)[:160]}"
     clock = judge.get("clock") or {}
-    model_s = round(clock["end"] - clock["start"], 2) if ("start" in clock and "end" in clock) else None   # v0.8.2: None = still answering at the time-out
+    model_s = round(clock["end"] - clock["start"], 2) if ("start" in clock and "end" in clock) else None   # None = still answering at the time-out
     base = {k: v for k, v in (chk.get("payload") or {}).items() if k != "judge"}
     flags = list(base.get("flags") or [])
     info = {"switch": "LOUPE_JUDGE", "budget_s": LOUPE_JUDGE_BUDGET_S, "model_s": model_s, "core": jc.VERSION}
@@ -705,7 +704,7 @@ def judge_finish(container, ref: str, events: list[dict], chk: dict, judge: dict
             info.update({"status": "done", "runtime": res["runtime"], "route": res["route"], "tokens": res.get("usage"), "marks": marks, "counts": counts})
     if info.get("status") != "done":
         info.update({"status": "did_not_run", "runtime": "rules", "why_not": why, "kind": kind})
-    info["seconds"] = round(time.monotonic() - judge["t0"], 2)   # v0.8.2 (53b): from the judge's start until its marks are written (the page's figure)
+    info["seconds"] = round(time.monotonic() - judge["t0"], 2)   # (53b): from the judge's start until its marks are written (the page's figure)
     payload = {**base, "flags": flags, "verdict": _loupe_verdict(flags), "rules_verdict": base.get("verdict"), "revises_seq": chk.get("seq"),
                "checker": "loupe-v0.2-rules+judge" if info["status"] == "done" else base.get("checker"), "judge": info}
     agent = {"name": "Loupe", "model": "rules+judge" if info["status"] == "done" else "rules", "runtime": info["runtime"]}
@@ -723,7 +722,7 @@ def process(container, ref: str, quiet: bool = False) -> dict:
         raise RuntimeError(f"{ref}: no record yet")
     if latest_request(events).get("for") == "trace":
         return process_research(container, ref, events, quiet)
-    if latest_request(events).get("for") == "cachet":            # v0.7.2: a consent recorded - the rights rule alone
+    if latest_request(events).get("for") == "cachet":            # a consent recorded - the rights rule alone
         return process_rights(container, ref, events, quiet)
     title = ((next((e for e in events if e["type"] == "MetadataImported"), {}).get("payload") or {}).get("record") or {}).get("title") or ref
     timings = {}
@@ -731,11 +730,11 @@ def process(container, ref: str, quiet: bool = False) -> dict:
     if not quiet: print(f"  Folio   {timings['folio_s']:5.1f} s  {prop['id']}  {len([f for f in ['title_display','author_display','date_normalised','description','keywords'] if (prop['payload']['proposal'].get(f) or {}).get('value') is not None])}/5 fields · flags {len(prop['payload']['data_quality_flags'])} · runtime {prop['payload'].get('runtime') or 'direct'}")
     t = time.time(); chk = _run("Loupe", run_loupe, container, ref, events, prop); timings["loupe_s"] = round(time.time() - t, 2)
     if not quiet: print(f"  Loupe   {timings['loupe_s']:5.2f} s  {chk['id']}  verdict {chk['payload']['verdict']} · flags {len(chk['payload']['flags'])}")
-    judge = judge_start(events, ref, prop) if loupe_judge_on() else None   # unit 53 (v0.8.1): the judge reads while Cachet runs
+    judge = judge_start(events, ref, prop) if loupe_judge_on() else None   # the judge reads while Cachet runs
     t = time.time(); rd = _run("Cachet", run_cachet, container, ref, events); timings["cachet_s"] = round(time.time() - t, 2)
     if not quiet: print(f"  Cachet  {timings['cachet_s']:5.2f} s  " + (f"{rd['id']}  {rd['payload']['rights_status']} {rd['payload']['rule']}" if rd else "decided by a person - left as it is"))
     judged = False
-    if judge is not None:                                        # v0.8.2 (53b): the judge's marks - or why it did not count - as soon as it answers, before Trace
+    if judge is not None:                                        # (53b): the judge's marks - or why it did not count - as soon as it answers, before Trace
         chk2 = judge_finish(container, ref, events, chk, judge)
         j = chk2["payload"]["judge"]; judged = j.get("status") == "done"
         timings["judge_s"] = j.get("seconds"); timings["judge_model_s"] = j.get("model_s")
@@ -747,7 +746,7 @@ def process(container, ref: str, quiet: bool = False) -> dict:
         t = time.time()
         try:
             tr = _run("Trace", run_trace, container, ref, events, prop)
-        except Exception as ex:                                  # v0.6.1 (6 Oct): Trace failing must not take Folio's answer down - the pass completes, the gap is said
+        except Exception as ex:                                  # Trace failing must not take Folio's answer down - the pass completes, the gap is said
             trace_error = f"{type(ex).__name__}: {str(ex)[:160]}"
             if not quiet: print(f"  Trace   failed - {trace_error} (the proposal, the check and the rights decision stand)")
         timings["trace_s"] = round(time.time() - t, 2)
@@ -760,12 +759,12 @@ def process(container, ref: str, quiet: bool = False) -> dict:
 
 
 # ----------------------------------------------------------------------------- main ---- host
-# v0.8.0 BEGIN: the start-up line says how Trace reads
+# BEGIN: the start-up line says how Trace reads
 def _trace_sources_line(tr) -> str:
     """52b (Trace's brief item 6): each source's time on this work, appended to Trace's line ('' when no source carries a time)."""
     try:
-        import trace_v0
-        t = trace_v0.source_times((tr or {}).get("payload") or {})
+        import trace_core
+        t = trace_core.source_times((tr or {}).get("payload") or {})
     except Exception:
         return ""
     return f" · sources {t}" if t else ""
@@ -778,14 +777,14 @@ def provenance_reading() -> str:
     with TRACE_AGENT_NAME set (production), ' (read by foundry-agent:<name>, then the model)'."""
     if not TRACE_ENABLED:
         return ""
-    import trace_v0
-    if not trace_v0.model_on():
+    import trace_core
+    if not trace_core.model_on():
         return " (rules)"
-    agent = os.environ.get("TRACE_AGENT_NAME", "").strip()               # v0.8.3 (unit 57): the agent route, when its name is set
+    agent = os.environ.get("TRACE_AGENT_NAME", "").strip()               # the agent route, when its name is set
     if agent:
         return f" (read by foundry-agent:{agent}, then the model)"
     return " (read by the model via the gateway)" if os.environ.get("APIM_GATEWAY_URL") else " (read by the model direct by identity)"
-# ---- host v0.8.0 END
+# ---- host END
 
 
 def cataloguing_route() -> str:
@@ -806,18 +805,18 @@ def main():
     if not (args.once or args.listen or args.pending):
         ap.error("give --once REF, --listen or --pending")
     container = get_container(create=False)
-    if TRACE_ENABLED and (args.listen or args.once):                 # v0.7.5 (unit 14): the sources added on the Sources page, read through the host
+    if TRACE_ENABLED and (args.listen or args.once):                 # the sources added on the Sources page, read through the host
         import trace_sources
         trace_sources.STORE = source_events
     if args.listen or args.once:
         gateway = os.environ.get("APIM_GATEWAY_URL", "").rstrip("/")
         route = f"model via the gateway {gateway.split('//')[-1]}" if gateway else "model direct by identity"
-        traces = telemetry.start("agent-host", HOST_VERSION) if telemetry is not None else "off (app_telemetry.py not in the image)"   # v0.7.4
+        traces = telemetry.start("agent-host", HOST_VERSION) if telemetry is not None else "off (app_telemetry.py not in the image)"
         print(f"{HOST_VERSION} · {route} · deployment {os.environ.get('AZURE_OPENAI_CHAT_DEPLOYMENT_NAME', 'gpt-5.4')} · photograph {'on' if os.environ.get('FOLIO_READ_IMAGES') else 'off'} · provenance {'on' if TRACE_ENABLED else 'off'}{provenance_reading()} · cataloguing agent {cataloguing_route()} · telemetry {traces}", flush=True)
-        if loupe_judge_on():                                      # unit 53 (v0.8.1)
+        if loupe_judge_on():
             print(f"model steps · Loupe's judge on ({LOUPE_JUDGE_BUDGET_S:g} s) · route {model_route_label()}", flush=True)
     if args.pending:
-        p = waiting_requests(container); print(f"waiting: {len(p)}"); [print(" ", w["ref"], "(bulk queue)" if w["bulk"] else "") for w in p]   # v0.8.5: people first
+        p = waiting_requests(container); print(f"waiting: {len(p)}"); [print(" ", w["ref"], "(bulk queue)" if w["bulk"] else "") for w in p]   # people first
         lp = pending_licences(container); print(f"licence requests waiting: {len(lp)}"); [print(" ", r, e.get('seq')) for r, e in lp]
     if args.once:
         print(f"{args.once}:")
@@ -831,9 +830,9 @@ def main():
         polls, handled = 0, 0
         try:
             while True:
-                served = serve_waiting(container)   # v0.8.5 (unit 46b): people first, then the bulk queue; one pending=N line per tick while something waits (v0.6.3: the alert reads it); a store hiccup is logged inside
+                served = serve_waiting(container)   # people first, then the bulk queue; one pending=N line per tick while something waits (the alert reads it); a store hiccup is logged inside
                 handled += served["people"] + served["bulk"]
-                try:                                      # v0.5: Trace's scheduled retries (design note §2b)
+                try:                                      # Trace's scheduled retries
                     for ref in pending_trace(container):
                         print(f"{datetime.datetime.now().strftime('%H:%M:%S')}  {ref}: provenance retry", flush=True)
                         try:

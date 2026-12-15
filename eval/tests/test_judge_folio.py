@@ -138,7 +138,7 @@ try:
     check("--dry-run prints the §3 rows", "measurement plan §3 rows" in text)
     check("the score files are read, never written", before == (open(p_run, "rb").read(), open(p_res, "rb").read()))
     saved_glob = jf.DEFAULT_GLOB
-    jf.DEFAULT_GLOB = os.path.join(tmp, "no-such-score-*.json")       # never the dev box's real score files
+    jf.DEFAULT_GLOB = os.path.join(tmp, "no-such-score-*.json")       # never a workstation's real score files
     try:
         rc, text = quiet(jf.main, [])
     finally:

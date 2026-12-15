@@ -1,7 +1,7 @@
-"""Offline checks for trace_v0.py (no network, no model). Run: python src\\agents\\tests\\test_trace.py"""
+"""Offline checks for trace_core.py (no network, no model). Run: python src\\agents\\tests\\test_trace.py"""
 import os, sys, datetime
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import trace_v0 as T
+import trace_core as T
 
 ok = fail = 0
 def check(name, cond):
@@ -35,14 +35,14 @@ check("a clean chain with a 67-year gap between dated links -> gap listed, grade
 tight = T.assess({"title": "X", "author": "Y", "date": "1900", "history": "Achat par le musée, 1902 ; exposé 1910"}, None, consult=consult_none, best_match=bm, fetch=fetch_ok)
 check("no gap wider than 25 years and the source ok -> grade 'assuré'", tight["grade"] == "assuré" and tight["gaps"] == [])
 w = T.assess({"title": "X", "author": "Y", "history": "Saisie en 1941 ; MNR 1950 ; dépôt 1952"}, None, consult=consult_none, best_match=bm, fetch=fetch_ok)
-check("watch terms (saisie, MNR) collected and the person-must-read note set", "saisie" in w["watch"] and "mnr" in w["watch"] and "A gap, a watch term or a date touches 1933-1945" in w["note"]["en"])   # [v0.4: rewritten on purpose - a date counts too]
+check("watch terms (saisie, MNR) collected and the person-must-read note set", "saisie" in w["watch"] and "mnr" in w["watch"] and "A gap, a watch term or a date touches 1933-1945" in w["note"]["en"])   # rewritten on purpose - a date counts too]
 now = datetime.datetime(2026, 10, 5, 14, 2, tzinfo=datetime.timezone.utc)
 d1 = T.deferral(1, "national catalogue", "HTTP 503", "1h,24h,24h", now); d2 = T.deferral(2, "national catalogue", "HTTP 503", "1h,24h,24h", now); d4 = T.deferral(4, "national catalogue", "HTTP 503", "1h,24h,24h", now)
 check("deferrals follow the schedule 1 h, 24 h, 24 h; the fourth is final with the 'try again' wording", d1["retry_after"] == "2026-10-05T15:02:00Z" and d2["retry_after"] == "2026-10-06T14:02:00Z" and d1["final"] is False and d4["final"] is True and d4["retry_after"] is None and "try the research again" in d4["note"]["en"])
 demo = T.deferral(1, "national catalogue", "x", "1m,2m,5m", now)
 check("the demonstration schedule (1m,2m,5m) is a setting", demo["retry_after"] == "2026-10-05T14:03:00Z")
 check("no link without a source sentence: every link carries text and a source", all(l["text"] and l["source"] for l in p["chain"] + q["chain"] + clean["chain"]))
-# ---- v0.4 (20 Oct 2026, F-16 live: MNR01006 missed, M0277000411 a false flag)
+# ----
 p4 = T.assess({"title": "Ruines à Grandcamp", "author": "SEURAT Georges", "date": "1885 (vers)", "inventory": "MNR 1006",
                "history": "Le tableau figure dans l'atelier de Seurat à la mort du peintre en 1891. Il figure à la vente Fénéon, Paris, Hôtel Drouot, le 4 décembre 1941, et est adjugé à Martin Fabiani. Il est revendu peu après l'achat."},
               None, consult=consult_none, best_match=bm, fetch=fetch_ok)

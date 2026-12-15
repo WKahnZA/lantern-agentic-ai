@@ -44,4 +44,4 @@ The answer cache (Managed Redis) is a cache, not a store. Without it, the guide 
 1. **Portal:** open the Cosmos DB account `cosmos-museum-demo-frc` (resource group `rg-museum-demo`), then **Point In Time Restore**. It shows the restore window. Do not submit: a restore creates a new account, and every restore is charged (`day-2-operations.md` §4.3).
 2. **Or the command:** `az cosmosdb show -n cosmos-museum-demo-frc -g rg-museum-demo --query backupPolicy`. It should show the type `Continuous` and the tier `Continuous7Days` (`environment.md` §3).
 
-Describe the demo's copy as what it is: one copy, taken by hand on 19 Oct. Never say that a restore was tested or measured.
+Describe the demo's copy as what it is: one copy, taken by hand. Never say that a restore was tested or measured.

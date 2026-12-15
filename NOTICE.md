@@ -6,7 +6,7 @@ Source : base Joconde, Ministère de la Culture, sous Licence Ouverte / Open Lic
 
 The records are adapted for the worked example. The holding institution is replaced by MNAR, the Musée National des Arts Réunis, a fictional museum. The real holder is kept in each record's `source_museum` field. Titles and descriptions are kept as the national catalogue gives them, including historic wording that the museum's curators would review before publication.
 
-`data/joconde_curate.py` downloads the open data from data.gouv.fr and rebuilds the curated set.
+`data/joconde_curate.py` downloads the open data from data.gouv.fr and rebuilds the curated set. The sample museum used to try Lantern on a laptop (`data/sample/events.json`) holds records adapted from the same extract, and synthetic records marked `isSynthetic`.
 
 ## Photographs
 

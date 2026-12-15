@@ -1,19 +1,19 @@
-"""Offline checks for Trace v1.0's model step (unit 52, 21 Oct 2026): trace_model.py, trace_v0.research() and the host's switch.
+"""Offline checks for Trace's model step: trace_model.py, trace_core.research and the host's switch.
 No network, no model: every model answer is recorded (eval/trace_model_recorded.json, or written here), every source is a fake.
 Run: python src\\agents\\tests\\test_trace_model.py
 
-  A off = Trace v0.4 exactly: assess gives v0.4's payload, the refactor too B rule 1 in code: a quote must be in its text, the holder
+  A off = Trace exactly: assess gives 's payload, the refactor too B rule 1 in code: a quote must be in its text, the holder
   and the date in the quote; any other value too - every drop counted
   C  names are proposals; D  suggestions come from the fixed list, at most 3 a gap or flag, never links
   E  the provenance set read with the recorded answers: nothing invented, the flags kept, the grade never stronger
   F  leads: 5 names an object at most, 2 rounds, every query logged, a silent source a deferral, another object never read
-  G  fallbacks: an error, a refusal, an answer that is not JSON, a time-out - v0.4's result as it is, runtime "rules", the reason
-  H  the routes: the gateway, then direct as its fallback (52b: no Foundry agent - Alex, 21 Oct 13:23); runtime says which
+  G fallbacks: an error, a refusal, an answer that is not JSON, a time-out - 's result as it is, runtime "rules", the reason
+  H the routes: the gateway, then direct as its fallback; runtime says which
      (57: the production design restores the agent route behind TRACE_AGENT_NAME, off in the demo - test_trace_agent.py checks it)
-  I  the host v0.8.0: off writes what v0.7.6 wrote; on writes the reading; a lead's silent source schedules the retry
+  I the host off writes what wrote; on writes the reading; a lead's silent source schedules the retry
   J  (52b) the origin first: documented under rule 1, or an explicit first gap the rules count like any gap
   K  (52b) the chain in the profession's written form: earliest first, ; or . as the sources allow, dealers in parentheses, notes
-  L  (52b) the worker runs in the caller's context: the host's run span is current there (one Trace run, one trace - F-14)
+  L (52b) the worker runs in the caller's context: the host's run span is current there (one Trace run, one trace)
   M  (52b) the switch script: three switches (Cachet's part of 53 dropped)
 """
 import copy, hashlib, json, os, sys, time
@@ -28,7 +28,7 @@ for _k in ("TRACE_MODEL", "TRACE_AGENT_NAME", "TRACE_ENABLED", "TRACE_SOURCES", 
     os.environ.pop(_k, None)
 for _m in ("azure.search.documents", "azure.ai.projects"):
     sys.modules[_m] = None          # never a real client, installed or not
-import trace_v0 as T                 # noqa: E402
+import trace_core as T                 # noqa: E402
 import trace_model as TM             # noqa: E402
 
 ok = fail = 0
@@ -91,7 +91,7 @@ def reader_of(answers, usage=None, route="gateway", runtime="model:gpt-5.4", see
 
 EMPTY = {"links": [], "names": [], "suggestions": []}
 
-# ---------------------------------------------------------------- A  off = Trace v0.4 exactly
+# ---------------------------------------------------------------- A off = Trace exactly
 V04 = {"fixture_ok": "a7058bbeab347055f3e1aa7f3519088c", "fixture_down": "ddcadc2a24dad748286ba1a0331ffd0d", "P1": "44d29916b50c08589c4ecdc087800e3e",
        "P2": "58c98b5ffc5f79c4507f6b6e27cae1ed", "P3": "71bccd4bcc7b581e8fdd56d3cf5402e0", "P4": "9d7b84d746145b7c9778ba63d9ab21fe", "P5": "0cc43a3ed9e361d9e8b079294e909ee8"}
 cases = {"fixture_ok": (FIX, consult_ok, "a woman in a blue shawl"), "fixture_down": (FIX, consult_down, None)}
@@ -103,9 +103,9 @@ check("A1 off: assess() gives Trace v0.4's payload, field for field, on the fixt
 check("A2 the version is Trace v1.1 (trace-v1.1-2026-10-21) [52b: rewritten on purpose - v1.0's line kept] [52c: rewritten on purpose - Trace v1.2 leads, v1.1's line kept] "
       "[52d: rewritten on purpose - Trace v1.2.1 leads, v1.2's line kept] [52e: rewritten on purpose - Trace v1.2.2 leads, v1.2.1's line kept]; "
       "the switch is off by default and read at each run",
-      T.VERSION == "trace-v1.2.2-2026-10-22" and '# v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read() and '# v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read()
-      and '# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read()
-      and '# v1.0 line kept: VERSION = "trace-v1.0-2026-10-21"' in open(os.path.join(AGENTS, "trace_v0.py"), encoding="utf-8").read()
+      T.VERSION == "trace-v1.2.2-2026-10-22" and '# v1.2.1 line kept: VERSION = "trace-v1.2.1-2026-10-22"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read() and '# v1.2 line kept: VERSION = "trace-v1.2-2026-10-22"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
+      and '# v1.1 line kept: VERSION = "trace-v1.1-2026-10-21"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
+      and '# v1.0 line kept: VERSION = "trace-v1.0-2026-10-21"' in open(os.path.join(AGENTS, "trace_core.py"), encoding="utf-8").read()
       and T.model_on() is False and TM.on() is False)
 os.environ["TRACE_MODEL"] = "on"; _on = T.model_on(); os.environ["TRACE_MODEL"] = "0"; _off = T.model_on(); os.environ.pop("TRACE_MODEL")
 check("A3 TRACE_MODEL=on turns it on, 0 turns it off - no restart of the module", _on is True and _off is False)
@@ -214,7 +214,7 @@ check("E2 invented 0: every kept link's quote is in the field it cites, its hold
       all(invented(c, p) == [] for c, p in results.values()) and sum(len(p["model_links"]) for _, p in results.values()) == 28)
 flag = {k: bool(p["watch"]) or any(g.get("touches_1933_1945") for g in p["gaps"]) for k, (c, p) in results.items()}
 check("E3 the rules still flag 4 of 4 where 1933-1945 applies and raise no false flag on the control (P5)", flag == {"P1": True, "P2": True, "P3": True, "P4": True, "P5": False})
-_plain = lambda gs: [{k: v for k, v in g.items() if k != "origin"} for g in gs]   # 52b: v0.4's gap between the making and the first owner may be marked as the origin's
+_plain = lambda gs: [{k: v for k, v in g.items() if k != "origin"} for g in gs]   # 52b: 's gap between the making and the first owner may be marked as the origin's
 check("E4 the grade is never stronger than the rules' alone (rules_only), and v0.4's gaps all stay [52b: rewritten on purpose - a gap may carry the origin's mark]",
       all(TM.GRADE_RANK[p["grade"]] >= TM.GRADE_RANK[p["rules_only"]["grade"]] and all(g in _plain(p["gaps"]) for g in T.assess(dict(c["record"]), consult=consult_none,
           best_match=lambda *a, **k: None, fetch=lambda cand: None)["gaps"]) for c, p in results.values()))
@@ -337,7 +337,7 @@ bad_read = TM.Research(LEAD_NOTICE, {}, set(), consult_lead, bm, fetch_lead, 1e9
 check("F11 read_record refuses a record no search marked as this object (the model cannot read another object's history)",
       "error" in bad_read.tools()["read_record"]("SRC-reg", "X1"))
 
-# ---------------------------------------------------------------- G  fallbacks: v0.4's result as it is, with the reason
+# ---------------------------------------------------------------- G fallbacks: 's result as it is, with the reason
 base = T.assess(dict(FIX), None, consult=consult_ok, best_match=bm, fetch=fetch_ok)
 
 
@@ -424,7 +424,7 @@ check("H5 the tokens a framework run reports are read (usage_details), never gue
       TM.usage_of(type("R", (), {"usage_details": {"input_token_count": 900, "output_token_count": 120}})()) == {"input_tokens": 900, "output_tokens": 120}
       and TM.usage_of(object()) == {"input_tokens": None, "output_tokens": None})
 
-# ---------------------------------------------------------------- I  the host v0.8.0
+# ---------------------------------------------------------------- I the host
 try:
     import load_events  # noqa: F401
 except Exception:
@@ -434,7 +434,7 @@ except Exception:
     stub.now_iso = lambda: "2026-10-21T00:00:00+00:00"
     sys.modules["load_events"] = stub
 import host  # noqa: E402
-import folio_v0  # noqa: E402
+import folio_core  # noqa: E402
 
 
 class FakeContainer:
@@ -449,8 +449,8 @@ class FakeContainer:
 
 
 host.TRACE_ENABLED = True
-_orig = (folio_v0.notice_for, T.default_hooks, TM.call_route)
-folio_v0.notice_for = lambda c, ref: (dict(FIX), [])
+_orig = (folio_core.notice_for, T.default_hooks, TM.call_route)
+folio_core.notice_for = lambda c, ref: (dict(FIX), [])
 T.default_hooks = lambda consult=None, best_match=None, fetch=None: (consult or consult_ok, best_match or bm, fetch or fetch_ok)   # the host passes none; research() passes its own
 try:
     fc = FakeContainer()
@@ -477,7 +477,7 @@ try:
     os.environ["APIM_GATEWAY_URL"] = "https://apim.example"; line_gw = host.provenance_reading()
     os.environ["TRACE_AGENT_NAME"] = "Trace"; line_ag = host.provenance_reading()        # 57: the agent route's line (52b: a leftover name changed nothing)
 finally:
-    folio_v0.notice_for, T.default_hooks, TM.call_route = _orig
+    folio_core.notice_for, T.default_hooks, TM.call_route = _orig
     for k in ("TRACE_MODEL", "APIM_GATEWAY_URL", "TRACE_AGENT_NAME"):
         os.environ.pop(k, None)
 line_off = host.provenance_reading()
@@ -517,7 +517,7 @@ _df = open(os.path.join(AGENTS, "Dockerfile"), encoding="utf-8").read()
 check("I8 the host image carries trace_model.py (the 6 Oct lesson: a module left out crashed the host) [52b: rewritten on purpose - no agent module] [57: rewritten on purpose - the production design restores the agent route behind TRACE_AGENT_NAME, off in the demo]: and trace_agent.py",
       "COPY src/agents/trace_model.py src/agents/trace_agent.py /app/src/agents/" in _df)
 check("I9 nothing a visitor touches is changed: the guide and the visitor page do not import Trace's model step",
-      "trace_model" not in open(os.path.join(AGENTS, "echo_v0.py"), encoding="utf-8").read()
+      "trace_model" not in open(os.path.join(AGENTS, "echo_core.py"), encoding="utf-8").read()
       and not any("trace_model" in open(os.path.join(dp, f), encoding="utf-8").read() for dp, _, fs in os.walk(os.path.join(REPO, "src", "visitor")) for f in fs if f.endswith(".py")))
 
 # ---------------------------------------------------------------- J  (52b) the origin first
@@ -629,8 +629,8 @@ check("N2 52b the host's two Trace lines end with each source's time (' · sourc
       and host._trace_sources_line({"payload": {}}) == "" and host._trace_sources_line(None) == "")
 
 # ---------------------------------------------------------------- O (52d) a holder written with its article: rule 1 tolerates one, nothing more
-# INPUTS.md of unit 52d: the nine links Trace v1.2 dropped as "holder not in the quote" in 52c's live re-measure (22 Oct 14:4x), with
-# the model's holder and its quote exactly as printed by Alex at 14:58. The texts here hold those quotes (the museum's own fields).
+# INPUTS.md of: the nine links Trace dropped as "holder not in the quote" in 52c's live re-measure, with the model's holder and its quote
+# exactly as printed by at 14:58. The texts here hold those quotes (the museum's own fields).
 TX52D = {"P2": {"text": "puis déposé par Heinrich Hoffmann, Munich, au Führerbau lors de la débâcle allemande ; Le tableau arrive au Central "
                         "Collecting Point de Munich le 22 avril 1947. Le tableau est attribué au musée du Louvre (département des Peintures) par "
                         "l'Office des Biens et Intérêts Privés en 1950, puis déposé au musée Calvet d'Avignon en 1953.",

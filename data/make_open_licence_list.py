@@ -1,4 +1,4 @@
-"""make_open_licence_list.py - Lantern (sample museum: MNAR) - which photographs may the museum give away? (8 Oct 2026)
+"""make_open_licence_list.py - Lantern (sample museum: MNAR) - which photographs may the museum give away?
 
 The visitor page, the licence tiers and the board's "licensable images" count all rest on one list: data/curated/images_open_licence.json,
 the photographs the museum may publish and give away. Nothing produced it until now. This script builds it from the only two

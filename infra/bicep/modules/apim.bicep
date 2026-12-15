@@ -66,10 +66,10 @@ resource apim 'Microsoft.ApiManagement/service@2024-05-01' = {
   }
 }
 
-// The apps call {gateway}/models/openai/deployments/<name>/... with the header api-key (echo_v0.py, folio_v0.py): the API's path
-// is 'models' and its backend the Foundry resource's own address, as on the demo gateway since 29 Sept.
+// The apps call {gateway}/models/openai/deployments/<name>/... with the header api-key (echo_core.py, folio_core.py): the API's path
+// is 'models' and its backend the Foundry resource's own address, as on the demo gateway.
 // Scheme and host only (foundry.bicep's openAiEndpoint is https://<name>.openai.azure.com/): no trailing slash, no length
-// arithmetic (unit 34 v2: the 19 Oct build's BCP329).
+// arithmetic.
 var backendUrl = 'https://${split(openAiEndpoint, '/')[2]}'
 
 resource api 'Microsoft.ApiManagement/service/apis@2024-05-01' = {
@@ -121,7 +121,7 @@ resource apiPolicy 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = 
 
 var callers = ['agents', 'visitor']
 
-// unit 57: suspended while the AI Gateway is in force - a key outside the projects could not fit the deployment beside their limits
+// suspended while the AI Gateway is in force - a key outside the projects could not fit the deployment beside their limits
 // (main.bicep: the capacity check). Emptying aiGatewayUrls makes them active again: every caller back on its key and its cap.
 resource subs 'Microsoft.ApiManagement/service/subscriptions@2024-05-01' = [for c in callers: {
   parent: apim
@@ -159,7 +159,7 @@ resource projectKeysKv 'Microsoft.KeyVault/vaults/secrets@2026-02-01' = [for c i
   }
 }]
 
-// unit 57: the inbound private endpoint (sub-resource Gateway, zone privatelink.azure-api.net)
+// the inbound private endpoint (sub-resource Gateway, zone privatelink.azure-api.net)
 module pe 'pe.bicep' = if (privateEndpoint) {
   name: 'pe-${name}'
   params: {

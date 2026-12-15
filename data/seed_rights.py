@@ -25,7 +25,7 @@ Runs on the dev box (Cosmos DB is private). Safe to run twice (upsert on a deter
 
 Hint rules (deliberately simple, documented so they can be defended):
     DEPOT          a clause of legal_status or deposit states a deposit       -> depositor's consent needed before any publication (statement stays UND)
-                   (13 Oct 2026: cachet_v0.deposit_clause's test - it begins with "dépôt"/"depot" or says "en dépôt"; the musée Condé's
+                   (13 Oct 2026: cachet_core.deposit_clause's test - it begins with "dépôt"/"depot" or says "en dépôt"; the musée Condé's
                    « interdiction de prêt et de dépôt » is a donor's loan ban, not a deposit)
     IN_COPYRIGHT   Joconde rights flag true, or artist_under_rights == oui, or the author's death year > (this year - 71)
     PUBLIC_DOMAIN  public_domain_date in the past, or the author's death year <= (this year - 71), or a date before 1850
@@ -38,7 +38,7 @@ import argparse, datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "agents"))
 from load_events import get_container, now_iso  # same connection settings as the loader
-from cachet_v0 import deposit_clause            # 13 Oct 2026: the rights rule's one deposit test (v0.5.1)
+from cachet_core import deposit_clause            # the rights rule's one deposit test
 
 ACTOR = {"type": "system", "id": "rights-seed", "display": "Rights model seed (seed_rights.py)"}
 THIS_YEAR = datetime.date.today().year
@@ -80,7 +80,7 @@ def first_year(text):
 
 def hint_for(rec):
     basis = {}
-    clause = deposit_clause(rec)                 # 13 Oct 2026: a clause that states a deposit, never a donor's « interdiction de prêt et de dépôt »
+    clause = deposit_clause(rec)                 # a clause that states a deposit, never a donor's « interdiction de prêt et de dépôt »
     if clause:
         basis["deposit"] = clause[:80]
         return "DEPOT", basis

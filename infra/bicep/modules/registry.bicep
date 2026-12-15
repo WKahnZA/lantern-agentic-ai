@@ -1,5 +1,5 @@
 // registry.bicep - the images' registry: Premium (private endpoint, zone redundancy), admin user off (identity pull only - closed
-// in the demo on 29 Sept), no public network access; CI pushes through a runner inside the network or a trusted-services task.
+// in the demo), no public network access; CI pushes through a runner inside the network or a trusted-services task.
 param location string
 param tags object
 param name string

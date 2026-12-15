@@ -1,4 +1,4 @@
-"""drill_compare.py - the restore drill's proof (tracker F-19; unit 24, 16 Oct 2026). Compares a RESTORED event store with the live
+"""drill_compare.py - the restore drill's proof. Compares a RESTORED event store with the live
 one, as of the restore point, and measures the recovery point:
   events     every event type counted in both, up to the restore time (the live side is filtered to ts <= the restore time)
   objects    each object's highest sequence number in both (an object short of events is named)

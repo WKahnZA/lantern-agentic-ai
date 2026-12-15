@@ -74,7 +74,7 @@ check("the fallbacks, each tried only when the refusal names what it leaves out:
 
 # ----------------------------------------------------------------------------- the stand-ins: a run file, the records, the Foundry client
 TMP = tempfile.mkdtemp(prefix="u63-")
-# 65: the sources as the runner records them - the page's source lines as text (v0.3's stand-in gave record ids, which no run file holds)
+# 65: the sources as the runner records them - the page's source lines as text ('s stand-in gave record ids, which no run file holds)
 RUN = {"run_at": "2026-10-22T18:01:00Z", "page": "https://visitor.invalid", "results": [
     {"kind": "practical", "lang": "en", "question": "When is the museum open today?", "ref": "INFO1", "outcome": "answered",
      "answer": "The museum is open from 10:00 to 18:00 today.", "sources": ["Source MNAR practical information — Opening hours, updated 12 October 2026"]},
@@ -207,7 +207,7 @@ check("what is sent is the row and nothing else: the set's question, the guide's
       "characters), the rule's result and what it found unsupported - each field in the schema",
       all(set(x["item"]) == set(fe.GUIDE_SCHEMA["properties"]) for x in items) and all(len(x["item"]["context"]) <= 8000 for x in items)
       and items[2]["item"]["citation_rule"] == "fail" and "Jean" in items[2]["item"]["unsupported"] and items[0]["item"]["citation_rule"] == "pass"
-      and cl.meta[0]["unit"] == "72" and cl.meta[0]["context"] == "every cited record"   # 65: rewritten on purpose (was unit "63", no context) [72: rewritten on purpose - unit 72's evaluator, was "65"]
+      and cl.meta[0]["unit"] == "72" and cl.meta[0]["context"] == "every cited record"   # 65: rewritten on purpose (was unit "63", no context) [72: rewritten on purpose - 's evaluator, was "65"]
       and cl.meta[0]["threshold"] == "4" and "key" not in json.dumps(cl.meta).lower())
 ans = doc_f["answers"]
 check("the scores read back into the local file by row: groundedness, relevance and coherence with their reasons WHOLE; the rule's check as Foundry saw it; the context never written to the file",
@@ -317,7 +317,7 @@ check("--judges: one evaluation per judge, named for the judge's version and day
 check("the newest live result file is taken, never a dry run; the judges' own scripts are not imported", 
       fe.newest("judge_trace-dry-run.json") is None and "judge_folio" not in sys.modules and "judge_trace" not in sys.modules)
 
-# ----------------------------------------------------------------------------- 7 what the judges' scripts read from the evaluator
+# -----------------------------------------------------------------------------
 _ea = open(os.path.join(EVAL, "evaluate_answers.py"), encoding="utf-8").read()
 _fe = open(os.path.join(EVAL, "foundry_evals.py"), encoding="utf-8").read()
 check('(note)',

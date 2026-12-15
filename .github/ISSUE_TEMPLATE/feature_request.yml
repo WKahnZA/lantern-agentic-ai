@@ -1,0 +1,26 @@
+name: Idea or improvement
+description: Suggest a change to Lantern, its documentation or its templates.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Who needs this, and what they cannot do today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+    validations:
+      required: true
+  - type: textarea
+    id: people
+    attributes:
+      label: Who decides
+      description: Lantern lets AI draft, while a person decides and signs. Say where a person stays in charge in your proposal.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other options you considered

@@ -695,7 +695,7 @@ def can_trust(roles) -> bool:
 BUILT_IN = [{"id": "joconde", "name": "Joconde — catalogue collectif des musées de France", "kind": "built_in", "status": "built_in",
              "holds": {"fr": "Le catalogue national des collections des musées de France (Ministère de la Culture, Licence Ouverte 2.0)",
                        "en": "The national catalogue of the collections of the musées de France (Ministry of Culture, Licence Ouverte 2.0)"}}]
-# No example source ships with the product (Alex, 16 Oct 2026 16:55: "I want the solution to be able to do that, for a prod deployment"):
+# No example source ships with the product:
 # the museum adds its own sources; the page explains how to make a search link.
 
 

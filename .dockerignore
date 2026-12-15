@@ -19,7 +19,7 @@ infra
 infra/**
 src/workbench
 src/workbench/**
-# unit 14 (16 Oct 2026): the ONE file the host shares with the Workbench (source_kinds.py) - re-included, as data/fixtures is below
+# the ONE file the host shares with the Workbench (source_kinds.py) - re-included, as data/fixtures is below
 !src/workbench/
 !src/workbench/app/
 !src/workbench/app/source_kinds.py
@@ -32,6 +32,7 @@ data/raw/**
 data/curated/**
 !data/curated/authorities.json
 !data/curated/images_open_licence.json
+!data/curated/PUT-CURATED-FILES-HERE.md
 data/fixtures
 data/fixtures/**
 !data/fixtures/
@@ -48,13 +49,17 @@ data/eval/**
 *.xlsx
 *.pdf
 *.mp4
-# 15 Oct 2026 - the build-exclusion fix (Thursday readiness report, F3): keep the nightly export (it holds names) and the
-# generated read-model files out of the build context. The visitor build (deploy-visitor.ps1) sends the repo root with this file
-# too. A pattern without "**/" matches in the context root only (Docker's .dockerignore rules; az acr build packs the context the
-# same way), so "*.jsonl" above never reached data/*.jsonl. No Dockerfile copies any of these files.
+# The build-exclusion fix (Thursday readiness report, F3): keep the nightly export (it holds names) and the generated read-model
+# files out of the build context. The visitor build (deploy-visitor.ps1) sends the repo root with this file too. A pattern
+# without "**/" matches in the context root only (Docker's .dockerignore rules; az acr build packs the context the same way), so
+# "*.jsonl" above never reached data/*.jsonl. No Dockerfile copies any of these files.
 data/backup
 data/backup/**
 records_view.json
 **/records_view.json
 **/*.jsonl
 **/*.jsonl.gz
+
+# Trying it on a laptop (run-local.py): never part of an image
+.local
+.venv-local

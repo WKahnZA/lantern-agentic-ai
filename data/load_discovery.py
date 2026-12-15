@@ -5,7 +5,7 @@ the photograph, the national catalogue), Trace assembles the ownership chain, a 
 (discovery_answers.json) are never loaded anywhere; eval/score_discovery.py reads them.
 
 DRY RUN BY DEFAULT: prints what would be written and saves it to data/curated/discovery_events.jsonl. Nothing reaches the store
-until --go is given (Alex's decision, 6 Nov gate at the latest). Run on the dev box from the repo root, after the photographs
+until --go is given. Run on a workstation from the repo root, after the photographs
 were mirrored (data\\mirror_images.py --records data\\curated\\discovery_mirror.json):
     python data\\load_discovery.py                       # dry run: shows the events
     python data\\load_discovery.py --go                  # writes ObjectRegistered + MetadataImported (+ MediaAttached) per object

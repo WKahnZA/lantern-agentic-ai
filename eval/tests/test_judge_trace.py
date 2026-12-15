@@ -82,13 +82,13 @@ try:
     rc4, text4 = quiet(jt.main, ["--files", out, "--dry-run", "--out", jout, "--md"])
     jd = json.load(open(jout, encoding="utf-8")) if os.path.exists(jout) else {}
     js = jd.get("summary") or {}
-    # 52f: rewritten on purpose (v1.1: controls n 5, agree 5) - the two side controls join, and the stub (rule 1) cannot refuse them
+    # 52f: rewritten on purpose (controls n 5, agree 5) - the two side controls join, and the stub (rule 1) cannot refuse them
     check('judge_trace --dry-run reads the result file: every kept link judged (28); one control per chain refused (5 of 5); the two side controls added (7 in all), which the stub - rule 1 - cannot refuse, and the line says so',
           rc4 == 0 and js.get("links") == 28 and js.get("chains") == 5 and js.get("controls", {}).get("n") == 7 and js.get("controls", {}).get("agree") == 5
           and js.get("controls", {}).get("sides") == {"n": 2, "agree": 0} and "DRY RUN" in text4
           and "on 5 of 7 control links - 71.4 % (the side controls: 0 of 2) (by construction: the stub IS rule 1, so it cannot tell the sides apart)" in text4)
     rc5, text5 = quiet(jt.main, ["--files", out, "--estimate"])
-    # 52f: rewritten on purpose (v1.1: "5 chain(s), 28 link(s) and 5 control(s)")
+    # 52f: rewritten on purpose
     check('estimate prices the live run before any call (one call per chain, and one for the side controls)',
           rc5 == 0 and "5 chain(s), 28 link(s) and 7 control(s) (2 of them the side controls, in a call of their own); 6 call(s)" in text5 and "about USD" in text5)
     empty = os.path.join(tmp, "trace_eval-offline.json")
@@ -101,7 +101,7 @@ try:
     sys.argv = ["trace_eval.py", "selftest"]
     rc8, text8 = quiet(te.main)
     check("trace_eval's selftest passes, with its model checks", rc8 == 0 and "0 failed" in text8, text8[-200:])
-    # ---- 52f: judge-trace v1.2 ----
+    # ---- 52f: judge-trace
     SIDES = ("received_on_deposit", "deposited", "returned", "received_back")
     check("52f: judge-trace v1.2 (v1.1's line kept); its role list is v1.1's 16, in order, then Trace's four sides, read from Trace's own "
           "list - every role Trace may write is on it",
@@ -176,9 +176,9 @@ try:
     def v(i, sup, fm=None, why=""):
         return {"id": i, "supported": sup, "failure_mode": fm, "why": why}
     WR, NS, NH = "wrong_role", "not_supported", "not_a_holder"
-    # 22 Oct, judge-trace v1.1 on 52e's file, as printed (INPUTS.md): the seven links that carry the new names, each wrong_role with the
-    # judge's reason. Written for this test: the two added links supported and the four controls refused (22 Oct: 4 of 4; their reasons
-    # were not printed). v1.1 had no side controls: no answer for them.
+    # Judge-trace on 52e's file, as printed (INPUTS.md): the seven links that carry the new names, each wrong_role with the judge's
+    # reason. Written for this test: the two added links supported and the four controls refused (4 of 4; their reasons were not
+    # printed). had no side controls: no answer for them.
     rec_22oct = {"P2": {"links": [v("L1", NS, WR, "Role should be deposit, not deposited; quote says Heinrich Hoffmann deposited it at the Führerbau."),
                                   v("L2", NS, WR, "Received_on_deposit is not an allowed/source role; quote only gives location/deposit destination, Führerbau."),
                                   v("L3", NS, WR, "Quote says deposited at musée Calvet d'Avignon in 1953; role should be deposit, not received_on_deposit."),
@@ -200,7 +200,7 @@ try:
           and s22["failure_modes"][WR]["count"] == 7 and per == {"P2": 3, "P3": 1, "P4": 2, "P5": 1} and s22["chains"] == 4
           and s22["controls"]["n"] == 6 and s22["controls"]["agree"] == 4 and s22["controls"]["sides"] == {"n": 2, "agree": 0}
           and [d["link"] for d in s22["controls"]["disagree"]] == ["S1", "S2"] and {d["judge"] for d in s22["controls"]["disagree"]} == {"no_verdict"})
-    # Written for this test - the answers of a judge that reads the new names (an example of the run the brief asks for, not a forecast):
+    # Written for this test - the answers of a judge that reads the new names:
     # every link supported, every control refused, the side controls as wrong_role.
     rec_v12 = {cid: {"links": [v(l, "supported") for l in ids] + [v(c, NS, NH, "the quote does not name this holder")]}
                for cid, ids, c in (("P2", ("L1", "L2", "L3"), "C4"), ("P3", ("L1", "L2"), "C3"), ("P4", ("L1", "L2"), "C3"), ("P5", ("L1", "L2"), "C3"))}

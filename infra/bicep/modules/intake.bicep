@@ -1,4 +1,4 @@
-// intake.bicep - unit 46 (20 Oct 2026): bulk intake at production scale (docs/bulk-intake.md). Never deployed to the demo.
+// intake.bicep: bulk intake at production scale (docs/bulk-intake.md). Never deployed to the demo.
 //   intake container  'intake' in the images account: the batches (batches/<name>/: the export, the photographs, the mapping, the
 //                     reports). Private like the account; every file is deleted retentionDays after it was last written, loaded or not.
 //   intake job        the Workbench's own image and code (python -m app.bulk_intake), under its own identity, started by an operator after
@@ -109,8 +109,8 @@ resource cosmosAcc 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' existing =
   name: cosmosAccountName
 }
 
-// the intake identity writes the events container only, append-only: MNAR Ledger Append-Only, as the apps' writers (24b part G, 21 Oct
-// 2026; it held the built-in Data Contributor until then). The job creates and reads events only (CosmosStore, app/bulk_intake.py).
+// the intake identity writes the events container only, append-only: MNAR Ledger Append-Only, as the apps' writers (24b part G; it
+// held the built-in Data Contributor until). The job creates and reads events only (CosmosStore, app/bulk_intake.py).
 resource cosmosRa 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2026-03-15' = {
   parent: cosmosAcc
   name: guid(cosmosAcc.id, identityPrincipalId, '/dbs/museum/colls/events')

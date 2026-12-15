@@ -1,4 +1,4 @@
-"""Offline test of data/stage_collection.py - the collection's starting position (testing approach D-32: no Azure, no model).
+"""Offline test of data/stage_collection.py - the collection's starting position (testing approach no Azure, no model).
 Run from the repo root:  python data\\tests\\test_stage_collection.py
 Builds a small event store in memory (real-looking records, a fixture, practical information, objects a person touched, the
 pool, an open-licence photograph) and checks: who is chosen and who is left alone, the shape of the events, what the sequence's
@@ -7,8 +7,8 @@ import json, os, sys, types
 
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.dirname(HERE); REPO = os.path.dirname(DATA)
 sys.path.insert(0, DATA); sys.path.insert(0, os.path.join(REPO, "src", "agents")); sys.path.insert(0, os.path.join(REPO, "src", "functions"))
-# 12 Oct 2026: this test once wrote its fixtures over the REAL demo pool and open-licence list on the dev box (the picture upgrade
-# then saw 1 work instead of 60). Every file it writes now lives in a temporary folder, set before the module reads its paths.
+# This test once wrote its fixtures over the REAL demo pool and open-licence list on a workstation (the picture upgrade then saw 1
+# work instead of 60). Every file it writes now lives in a temporary folder, set before the module reads its paths.
 import shutil, tempfile               # noqa: E402
 TMP = tempfile.mkdtemp(prefix="stage-test-")
 os.environ["STAGE_POOL_FILE"] = os.path.join(TMP, "demo-set.json")
@@ -43,7 +43,7 @@ def store():
     add("M0001PD")                                                     # public domain, photograph -> pool-eligible (reserve)
     add("M0002PD")                                                     # public domain, photograph -> pool-eligible (reserve)
     add("M0003PD", has_image=False)                                    # public domain, no photograph -> carried over, publishes
-    add("M0004DEP", legal_status="dépôt de l'État", has_image=False)   # deposit -> decided by copyright like any work (13 Oct 2026), publishes
+    add("M0004DEP", legal_status="dépôt de l'État", has_image=False)   # deposit -> decided by copyright like any work, publishes
     add("M0005UND", author="Anonyme", date=None, has_image=False)      # undetermined -> rights officer
     add("M0006INC", author="Martin, Paul (1920-1990)", has_image=False)  # in copyright: text publishes
     add("M0007WATCH", history="Saisie en 1942, récupération artistique MNR 1950", has_image=False)  # provenance to read
@@ -51,7 +51,7 @@ def store():
     add("M0009OPEN")                                                   # open-licence photograph -> untouched
     add("M0010PERSON", has_image=False)                                # a person validated it -> untouched
     add("M0011PUBLIC", has_image=False)                                # already public -> untouched
-    add("M0012PROP", has_image=False)                                  # an assistant's proposal waiting for the curator -> untouched (v0.1.2)
+    add("M0012PROP", has_image=False)                                  # an assistant's proposal waiting for the curator -> untouched
     events, _ = L.build_events(sheet, records, [])
     for e in events:
         e["ts"] = TS
@@ -70,7 +70,7 @@ def store():
     events.append(person_validated("INFO-0001", 4))
     events.append(person_validated("M0011PUBLIC", 3))
     r11, _ = L.current_record(by["M0011PUBLIC"])
-    import cachet_v0 as C
+    import cachet_core as C
     d = C.licences(C.decide(r11), r11, False, "mba")
     events.append(C.make_event("M0011PUBLIC", by["M0011PUBLIC"] + [events[-1]], d, {"isSynthetic": False, "source_museum": "mba"}))
     events.append({"id": "M0011PUBLIC:0005", "objectId": "M0011PUBLIC", "seq": 5, "type": "Published", "ts": TS, "actor": P.SAGA_ACTOR, "payload": {"corpus_version": "pub-2026-10-05"}})

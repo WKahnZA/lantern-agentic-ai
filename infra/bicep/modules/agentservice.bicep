@@ -1,8 +1,8 @@
-// agentservice.bicep - unit 57 (21 Oct 2026; Alex 18:55, "C: production only"): Foundry Agent Service for the STAFF project, where
-// Folio, Trace and Maquette run as Foundry agents in production. The demo keeps today's split (ADR-005, amendment of 21 Oct 2026).
+// agentservice.bicep: Foundry Agent Service for the STAFF project, where Folio, Trace and Maquette run as Foundry agents in production.
+// The demo keeps today's split (ADR-005, amendment of).
 // Never deployed to the demo.
-//   1. The standard agent setup (GDPR, Alex 19:01): the agents' state stays in the museum's own resources in the deployment's
-//      region - conversations, messages, agent definitions and run state in its Cosmos DB account (the database enterprise_memory, which
+//   1. The standard agent setup: the agents' state stays in the museum's own resources in the deployment's region - conversations,
+//      messages, agent definitions and run state in its Cosmos DB account (the database enterprise_memory, which
 // the service creates), files in a storage account of their own (this module), vector stores in the RESEARCH search service (staff
 // only, never the public one). Declared through the project's capability host, which cannot be updated once set (the project would
 //      have to be recreated): so it is in the templates from the start. The project's own identity gets the roles Microsoft's
@@ -12,7 +12,7 @@
 //      model calls routed through API Management. Before the AI Gateway is in force it targets the gateway's own 'models' API with the
 //      staff key, so the per-key cap applies; once the portal step is done (main.bicep: aiGatewayUrls and aiGatewayKeys), the staff
 //      project's AI Gateway URL with that project's key. [to confirm] Microsoft Learn does not say that the AI Gateway's per-project
-//      limit applies to calls arriving through such a connection: the first run reads it from the gateway's own logs (STEPS) before
+//      limit applies to calls arriving through such a connection: the first run reads it from the gateway's own logs before
 // any document says so.
 param location string
 param tags object

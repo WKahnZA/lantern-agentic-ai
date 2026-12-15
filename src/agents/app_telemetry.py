@@ -86,10 +86,10 @@ VERSION = "app-telemetry-v1.2.2-2026-10-22"   # v1.2.2 (22 Oct 2026, unit 24d - 
 # v1.1.0 line kept: VERSION = "app-telemetry-v1.1.0-2026-10-21"   # v1.1.0 (21 Oct 2026, unit 48): the Workbench's route templates (register_routes, request_route)
 # v1.0.1 line kept: VERSION = "app-telemetry-v1.0.1-2026-10-20"   # (20 Oct 2026): the exporter's resource metric switched off - see RESOURCE_METRIC_ENV
 CONNECTION_ENV = "APPLICATIONINSIGHTS_CONNECTION_STRING"
-GATEWAY_ENV = "APIM_GATEWAY_URL"                                # v1.2.0: the one host the traceparent header is sent to
-MODELS_ENV = "APIM_MODELS_URL"                                  # v1.2.1: unit 57's AI Gateway URL, taken whole when set - its host gets the header too
+GATEWAY_ENV = "APIM_GATEWAY_URL"                                # the one host the traceparent header is sent to
+MODELS_ENV = "APIM_MODELS_URL"                                  # 's AI Gateway URL, taken whole when set - its host gets the header too
 STATSBEAT_ENV = "APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL"   # the exporter's own usage reports to Microsoft: off, so only our list leaves
-RESOURCE_METRIC_ENV = "APPLICATIONINSIGHTS_OPENTELEMETRY_RESOURCE_METRIC_DISABLED"   # v1.0.1: the exporter's resource metric (_OTELRESOURCE_):
+RESOURCE_METRIC_ENV = "APPLICATIONINSIGHTS_OPENTELEMETRY_RESOURCE_METRIC_DISABLED"   # the exporter's resource metric (_OTELRESOURCE_):
 # off. It is not on our list, and it reads the PROCESS-WIDE provider, which this module deliberately leaves alone: the exporter then
 # logged "Failed to derive Resource from Tracer Provider" with an AttributeError traceback at every export (: 33 in the
 # visitor page's log in three hours; the spans were still sent). With the switch on, the exporter skips that step.
@@ -97,15 +97,15 @@ PACKAGE = "azure-monitor-opentelemetry==1.8.11"
 MAX_SECONDS = 3600.0                                            # a duration outside 0..1 h is not a duration we measured: dropped
 
 # ----------------------------------------------------------------------------- the list - everything that may leave
-LANGS = ("fr", "en", "es", "de", "it", "pt", "nl", "zh", "ja", "ko", "ar", "ru")   # the page's twelve (core.LANGS, echo_v0.LANGS)
+LANGS = ("fr", "en", "es", "de", "it", "pt", "nl", "zh", "ja", "ko", "ar", "ru")   # the page's twelve (core.LANGS, echo_core.LANGS)
 METHODS = ("GET", "POST", "HEAD")
 PAGE_ROUTES = ("/", "/ask", "/useful", "/titles", "/health", "/images/{ref}/thumb", "/images/{ref}/large", "/static/{path}", "(other)")
-CACHE_STATES = ("hit", "miss", "stale", "off", "bypass", "skipped", "slow", "none")   # echo_v0's cache states; "none" = no cache configured
+CACHE_STATES = ("hit", "miss", "stale", "off", "bypass", "skipped", "slow", "none")   # echo_core's cache states; "none" = no cache configured
 QUESTION_OUTCOMES = ("answered", "refused", "error", "rate_limited", "stub")
 ASSISTANTS = ("Folio", "Loupe", "Cachet", "Trace")
 RUN_OUTCOMES = ("ok", "error", "skipped")
 VERDICTS = ("clear", "minor", "needs_attention")                # Loupe's three (host.run_loupe)
-STORE_SYSTEMS = ("cosmosdb",)                                   # v1.2.0: the event store (Azure Cosmos DB)
+STORE_SYSTEMS = ("cosmosdb",)                                   # the event store (Azure Cosmos DB)
 STORE_OPS = ("create", "upsert", "replace", "patch", "delete", "read")
 STORE_OUTCOMES = ("ok", "error")
 
@@ -113,7 +113,7 @@ ALLOWED = {
     "request": {"http.request.method": METHODS, "http.route": PAGE_ROUTES, "http.response.status_code": (100, 599)},
     "question": {"visitor.lang": LANGS, "echo.cache": CACHE_STATES, "echo.outcome": QUESTION_OUTCOMES},
     "assistant": {"assistant.name": ASSISTANTS, "assistant.outcome": RUN_OUTCOMES, "loupe.verdict": VERDICTS},
-    "store": {"db.system": STORE_SYSTEMS, "db.operation": STORE_OPS, "store.outcome": STORE_OUTCOMES},   # v1.2.0
+    "store": {"db.system": STORE_SYSTEMS, "db.operation": STORE_OPS, "store.outcome": STORE_OUTCOMES},
 }
 OPTIONAL = {"loupe.verdict"}                                     # every other listed field must be there, or the record is dropped
 SPAN_KIND = {"request": "SERVER", "question": "INTERNAL", "assistant": "INTERNAL", "store": "CLIENT"}
@@ -123,8 +123,8 @@ _ROUTES = [(re.compile(r"/"), "/"), (re.compile(r"/ask"), "/ask"), (re.compile(r
            (re.compile(r"/images/[A-Za-z0-9._-]{1,64}/large"), "/images/{ref}/large"), (re.compile(r"/static/[A-Za-z0-9._/-]{1,200}"), "/static/{path}")]
 
 
-# v1.1.0 (21 Oct 2026): an app's own route templates, registered once at start-up (the Workbench: FastAPI's app.routes). Only these
-# may travel as http.route besides PAGE_ROUTES; a template is code, never a request's data, and its shape is checked.
+# an app's own route templates, registered once at start-up (the Workbench: FastAPI's app.routes). Only these may travel as
+# http.route besides PAGE_ROUTES; a template is code, never a request's data, and its shape is checked.
 _EXTRA_ROUTES: tuple = ()
 _TEMPLATE = re.compile(r"/[A-Za-z0-9_./{}-]{0,200}")
 
@@ -156,7 +156,7 @@ def clean(kind: str, fields: dict) -> dict | None:
     out = {}
     for key, allowed in spec.items():
         if key == "http.route":
-            allowed = allowed + _EXTRA_ROUTES                     # v1.1.0: the registered templates, a closed list too
+            allowed = allowed + _EXTRA_ROUTES                     # the registered templates, a closed list too
         if key not in fields or fields[key] is None:
             if key in OPTIONAL:
                 continue
@@ -282,7 +282,7 @@ def start(service: str, version: str, exporter=None) -> str:
             try:
                 _state["tracer"], _state["provider"] = _pipeline(cs, service, version, exporter)
                 _state["value"] = "on"
-                install_trace_header()                            # v1.2.0: the traceparent header to the gateway (trace_header() says)
+                install_trace_header()                            # the traceparent header to the gateway (trace_header says)
             except ImportError:
                 _state["value"] = f"off (package missing: pip install {PACKAGE})"
             except Exception as ex:                               # never a message: it could carry the connection string
@@ -304,7 +304,7 @@ def shutdown() -> None:
 
 def _pipeline(cs: str, service: str, version: str, exporter=None):
     os.environ.setdefault(STATSBEAT_ENV, "true")
-    os.environ.setdefault(RESOURCE_METRIC_ENV, "true")          # v1.0.1: no resource metric (not on our list; it logged a traceback per export)
+    os.environ.setdefault(RESOURCE_METRIC_ENV, "true")          # no resource metric (not on our list; it logged a traceback per export)
     from opentelemetry.sdk.resources import Resource
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExporter, SpanExportResult
@@ -351,11 +351,11 @@ def _pipeline(cs: str, service: str, version: str, exporter=None):
     return provider.get_tracer("app_telemetry", VERSION), provider
 
 
-# ----------------------------------------------------------------------------- v1.2.0: one question, one trace
+# ----------------------------------------------------------------------------- one question, one trace
 SpanIds = namedtuple("SpanIds", "trace_id span_id parent_id")   # W3C ids as lower-case hex (32, 16, 16 or None) - random, nothing else
 _current = contextvars.ContextVar("app_telemetry_current", default=None)
 _preset = threading.local()                                     # the ids the next span is written with (read by the provider's id generator)
-_hook = {"state": "off (not installed)", "hosts": ()}           # v1.2.1: the hosts read by the installed hooks at each call (the last install's)
+_hook = {"state": "off (not installed)", "hosts": ()}           # the hosts read by the installed hooks at each call (the last install's)
 
 
 def _on() -> bool:
@@ -434,7 +434,7 @@ def _as_hosts(hosts) -> tuple:
     return (hosts.lower(),) if isinstance(hosts, str) else tuple(hosts or ())
 
 
-_watch = {"sink": None}                                         # v1.2.2: watch() - the hooks' decisions, for the probe and the tests
+_watch = {"sink": None}                                         # watch - the hooks' decisions, for the probe and the tests
 
 
 def watch(sink: list | None) -> None:
@@ -536,14 +536,14 @@ def install_trace_header(httpx_module=None, urllib_module=None) -> str:
     Maquette's model calls). Installed once by start() when telemetry is on; returns its state. `urllib_module` defaults to the
     standard library's urllib.request (a stand-in in the tests)."""
     hosts = _gateway_hosts()
-    _hook["hosts"] = hosts                                        # v1.2.1: every hook installed in this process reads these at each call
+    _hook["hosts"] = hosts                                        # every hook installed in this process reads these at each call
     if not hosts:
         _hook["state"] = f"off (no {GATEWAY_ENV})"
         return _hook["state"]
     if httpx_module is None:
         try:
             import httpx as httpx_module
-        except ImportError:                                       # v1.2.1: urllib still carries it
+        except ImportError:                                       # urllib still carries it
             httpx_module = None
     for cls, is_async in ((getattr(httpx_module, "Client", None), False), (getattr(httpx_module, "AsyncClient", None), True)):
         orig = getattr(cls, "send", None)
@@ -563,7 +563,7 @@ def trace_header() -> str:
     return _hook["state"]
 
 
-# ----------------------------------------------------------------------------- v1.2.2: the model client's own HTTP client, and per request
+# ----------------------------------------------------------------------------- the model client's own HTTP client, and per request
 _SCALARS = (str, bytes, bytearray, int, float, complex, bool, type(None))
 WALK_DEPTH, WALK_LIMIT = 5, 1000                                  # attributes read at most 5 deep, 1,000 objects: a model client is shallow
 _SKIP_MODULES = ("asyncio", "_asyncio", "threading", "_thread", "concurrent", "selectors", "socket", "ssl", "logging",
@@ -744,8 +744,8 @@ def _emit(kind: str, fields: dict, seconds, ids: SpanIds | None = None) -> bool:
         from opentelemetry.context import Context
         from opentelemetry.trace import SpanKind, Status, StatusCode
         end = time.time_ns()
-        parent = Context()                                        # v1.1.0: every span a trace of its own - still so without ids
-        if ids is not None:                                       # v1.2.0: the span with the ids chosen at its start, under its parent
+        parent = Context()                                        # every span a trace of its own - still so without ids
+        if ids is not None:                                       # the span with the ids chosen at its start, under its parent
             _preset.trace, _preset.span = int(ids.trace_id, 16), int(ids.span_id, 16)
             if ids.parent_id:
                 up = otel.SpanContext(int(ids.trace_id, 16), int(ids.parent_id, 16), is_remote=False, trace_flags=otel.TraceFlags(otel.TraceFlags.SAMPLED))

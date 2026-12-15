@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ t('sign.title.' ~ mode) }} · {{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.36 (16 Oct 2026, L-08): sign a paid licence with the licensee's billing details and issue its invoice in the same request - or issue
-   the invoice of a paid licence signed without one. Only a licensee in France is invoiced for now (decisions page 10d). #}
+{# sign a paid licence with the licensee's billing details and issue its invoice in the same request - or issue the invoice of a paid
+   licence signed without one. Only a licensee in France is invoiced for now. #}
 {% set a = q.assessment or {} %}{% set d = q.decision or {} %}
 <p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}#lane-lic">{{ title }}</a> <span class="sep">/</span> {{ t('sign.title.' ~ mode) }}</p>
 <section class="page-head">

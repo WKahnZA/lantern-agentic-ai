@@ -53,11 +53,10 @@ form on the answer).
 """
 import argparse, base64, collections, html, http.cookiejar, json, os, re, statistics, struct, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
-VERSION = "voice-check-v1.4-2026-10-27"   # unit 76: asked twice named and counted; --rounds
-# voice-check-v1.3-2026-10-26 (unit 75): fresh answers and speech by default (--use-cache); a fallback named and counted
-# voice-check-v1.2-2026-10-26 (unit 73): no language hint - the language detected, "detected n of 12"
-# voice-check-v1.1-2026-10-26 (unit 71): the first sound; the pace from the page's limits; a 429 waited out and retried once
-# voice-check-v1.0-2026-10-26 (unit 69): one question per language - the answer, its speech, its first 15 s recognised back, the loop
+VERSION = "voice-check-v1.4-2026-10-27"   # asked twice named and counted; --rounds
+# voice-check--: fresh answers and speech by default (--use-cache); a fallback named and counted voice-check--: no language hint -
+# the language detected, "detected n of 12" voice-check--: the first sound; the pace from the page's limits; a 429 waited out and
+# retried once voice-check--: one question per language - the answer, its speech, its first 15 s recognised back, the loop
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.environ.get("VISITOR_PAGE", "")
 LANGS = ["fr", "en", "es", "de", "it", "pt", "nl", "zh", "ja", "ko", "ar", "ru"]
@@ -69,10 +68,10 @@ QUESTIONS = {   # one per language, the same question everywhere (the opening ho
 CJK = {"zh", "ja"}
 MAX_S = 15.0
 UA = {"User-Agent": "voice-check/1.4 (Mozilla/5.0; like a phone)"}
-FRESH_ASK = {"X-Echo-Cache": "bypass"}       # v1.3: the guide, not the answer cache (the question runner's header)
-FRESH_SPEAK = {"X-Voice-Cache": "bypass"}    # v1.3: Speech, not the voice cache (the page keeps the new clip for visitors)
-RECOGNISE_S_26OCT = 2.31    # v1.2: recognised back, median, 26 Oct 14:24 (voice-check v1.0; the short-audio call, the language given) - decisions log 26 Oct 14:26
-# v1.1: the page's limits, a minute a visit (src/visitor/app: core.RATE_PER_MINUTE; main.VOICE_SPEAK_PER_MINUTE = 3 x it), and what one
+FRESH_ASK = {"X-Echo-Cache": "bypass"}       # the guide, not the answer cache (the question runner's header)
+FRESH_SPEAK = {"X-Voice-Cache": "bypass"}    # Speech, not the voice cache (the page keeps the new clip for visitors)
+RECOGNISE_S_26OCT = 2.31    # recognised back, median (voice-check; the short-audio call, the language given)
+# the page's limits, a minute a visit (src/visitor/app: core.RATE_PER_MINUTE; main.VOICE_SPEAK_PER_MINUTE = 3 x it), and what one
 # language here asks of each - the default pace comes from them (eval/tests/test_voice_check.py checks them against the page's code)
 PAGE_LIMITS = {"/ask": 10, "/voice/text": 10, "/voice/speak": 30}
 CALLS_PER_LANG = {"/ask": 1, "/voice/text": 1, "/voice/speak": 3}
@@ -98,7 +97,7 @@ def post(opener, path: str, form: dict, timeout: float = 120.0, headers: dict | 
             headers = {k.lower(): v for k, v in (r.headers.items() if getattr(r, "headers", None) else [])}
     except urllib.error.HTTPError as ex:
         body, status = b"", ex.code
-        headers = {k.lower(): v for k, v in (ex.headers.items() if getattr(ex, "headers", None) else [])}   # v1.1: a 429's Retry-After
+        headers = {k.lower(): v for k, v in (ex.headers.items() if getattr(ex, "headers", None) else [])}   # a 429's Retry-After
     return status, headers, body, round(time.perf_counter() - t0, 2)
 
 
@@ -183,13 +182,13 @@ def why(fell: str) -> str:
 
 def check_one(opener, lang: str, fresh: bool = True) -> dict:
     out = {"lang": lang, "question": QUESTIONS[lang]}
-    ha, hs = (FRESH_ASK, FRESH_SPEAK) if fresh else ({}, {})     # v1.3: fresh by default
+    ha, hs = (FRESH_ASK, FRESH_SPEAK) if fresh else ({}, {})     # fresh by default
     st, hd, body, s_ask = post(opener, "/ask", {"q": QUESTIONS[lang], "lang": lang, "ref": ""}, headers=ha)
     page = body.decode("utf-8", "replace")
     out["ask_s"] = s_ask
     m = re.search(r'<section id="answer" class="answer-card (answered|refused)', page)
     out["outcome"] = (m.group(1) if m else "error") if st == 200 else f"http_{st}"
-    if st == 429 or (st == 200 and not m and '<p class="notice"' in page):     # v1.1: the page's limit on questions (its notice, no answer)
+    if st == 429 or (st == 200 and not m and '<p class="notice"' in page):     # the page's limit on questions (its notice, no answer)
         out["voice"] = "no answer (the page's notice: too many questions)" if st == 200 else "no answer (HTTP 429)"
         out["limited"] = {"what": "the page's notice" if st == 200 else "HTTP 429", "retry_after": retry_after(hd)}
         return out
@@ -198,7 +197,7 @@ def check_one(opener, lang: str, fresh: bool = True) -> dict:
         out["voice"] = "no voice form on the answer (VOICE off?)"
         return out
     out["answer_id"], out["chars"], out["parts"] = form.get("answer_id", ""), len(form["text"]), voice_parts(page)
-    # v1.1: the first sound - the first sentence, as the page asks for it first (the whole answer when it is one sentence)
+    # the first sound - the first sentence, as the page asks for it first (the whole answer when it is one sentence)
     st, hd, mp3, s_first = post(opener, "/voice/speak", dict(form, part="first" if out["parts"] == 2 else "all", fmt="mp3"), headers=hs)
     if st == 429:
         out["voice"] = "no speech (HTTP 429)"; out["limited"] = {"what": "HTTP 429", "retry_after": retry_after(hd)}
@@ -229,12 +228,12 @@ def check_one(opener, lang: str, fresh: bool = True) -> dict:
         return out
     cut = first_seconds(wav)
     out["sent_back_s"] = wav_seconds(cut)
-    st, hd, rb, s_rec = post(opener, "/voice/text", {"audio": base64.urlsafe_b64encode(cut).decode("ascii").rstrip("="), "lang": ""})   # v1.2: no hint
+    st, hd, rb, s_rec = post(opener, "/voice/text", {"audio": base64.urlsafe_b64encode(cut).decode("ascii").rstrip("="), "lang": ""})   # no hint
     out["recognise_s"] = s_rec
-    out["stt"] = hd.get("x-voice-stt", "")                            # v1.3: which recognition the page used and why
+    out["stt"] = hd.get("x-voice-stt", "")                            # which recognition the page used and why
     out["fell_back"] = out["stt"][6:] if out["stt"].startswith("short_") else ""    # the real-time words: timeout, http_503, empty, ...
-    out["asked_twice"] = hd.get("x-voice-asked", "") == "2"          # v1.4: the page asked the detection a second time
-    out["detect_by"] = hd.get("x-voice-detect", "")                  # v1.4: which detection request answered (first, second, neither)
+    out["asked_twice"] = hd.get("x-voice-asked", "") == "2"          # the page asked the detection a second time
+    out["detect_by"] = hd.get("x-voice-detect", "")                  # which detection request answered (first, second, neither)
     if st == 429:
         out["voice"] = "not recognised (HTTP 429)"; out["limited"] = {"what": "HTTP 429", "retry_after": retry_after(hd)}
         return out
@@ -244,15 +243,15 @@ def check_one(opener, lang: str, fresh: bool = True) -> dict:
         j = {}
     if not j.get("ok"):
         out["voice"] = ("not recognised (" + str(j.get("reason") or f"HTTP {st}") + ")" + (f", after falling back after {why(out['fell_back'])}" if out["fell_back"] else "")
-                        + twice(out))                                # v1.4
+                        + twice(out))
         return out
     mm = match(j.get("text", ""), form["text"], lang)
     out.update({"recognised_chars": len(j.get("text", "")), "words_recognised": mm["recognised"], "words_matched": mm["matched"], "words_pct": mm["pct"]})
-    # v1.2: the language - detected only when the page names the locale Speech detected and it is the language spoken (never the fallback)
+    # the language - detected only when the page names the locale Speech detected and it is the language spoken (never the fallback)
     out.update({"heard_locale": str(j.get("detected") or ""), "heard_lang": str(j.get("lang") or "")})
-    out["detected"] = bool(out["heard_locale"]) and out["heard_lang"] == lang and not out["fell_back"]   # v1.3: a fallback is never detected
+    out["detected"] = bool(out["heard_locale"]) and out["heard_lang"] == lang and not out["fell_back"]   # a fallback is never detected
     out["loop_s"] = round(out["recognise_s"] + out["ask_s"] + out["speak_s"], 2)
-    out["first_sound_s"] = round(out["recognise_s"] + out["ask_s"] + out["first_s"], 2)    # v1.1: the first sound after the question
+    out["first_sound_s"] = round(out["recognise_s"] + out["ask_s"] + out["first_s"], 2)    # the first sound after the question
     out["voice"] = "ok"
     return out
 
@@ -298,16 +297,16 @@ def summary(rows: list) -> dict:
             "chars_all": sum(r.get("chars", 0) for r in ok), "speech_s_median": med("speak_s"), "recognise_s_median": med("recognise_s"),
             "loop_s_median": med("loop_s"), "loop_s_max": max((r["loop_s"] for r in ok), default=None),
             "match_pct_median": med("words_pct"), "match_pct_min": min((r["words_pct"] for r in ok), default=None),
-            # v1.1: the first sound - the first sentence's speech, and after the question (recognition + answer + first sentence)
+            # the first sound - the first sentence's speech, and after the question (recognition + answer + first sentence)
             "first_s_median": med("first_s"), "first_s_max": max((r["first_s"] for r in ok), default=None),
             "first_sound_s_median": med("first_sound_s"), "first_sound_s_max": max((r["first_sound_s"] for r in ok), default=None),
             "two_part_answers": sum(1 for r in ok if r.get("parts") == 2), "retried": sum(1 for r in rows if r.get("retried")),
-            # v1.2: the language detected with no hint, and the recognition's time beside 26 Oct's (the language given)
+            # the language detected with no hint, and the recognition's time beside 's (the language given)
             "detected": sum(1 for r in ok if r.get("detected")), "recognise_s_26oct": RECOGNISE_S_26OCT,
-            # v1.3: the fallbacks (any language the page fell back on, recognised or not) and the speech still from the cache
+            # the fallbacks (any language the page fell back on, recognised or not) and the speech still from the cache
             "fell_back": sum(1 for r in rows if r.get("fell_back")), "fell_back_timeout": sum(1 for r in rows if r.get("fell_back") == "timeout"),
             "speech_cached": sum(1 for r in ok if r.get("cached") or r.get("first_cached")),
-            # v1.4: the detection asked twice, and answered by the second request
+            # the detection asked twice, and answered by the second request
             "asked_twice": sum(1 for r in rows if r.get("asked_twice")),
             "answered_by_second": sum(1 for r in rows if r.get("asked_twice") and r.get("detect_by") == "second")}
 
@@ -327,15 +326,15 @@ def main(argv=None, opener=None, out_print=print, sleep=time.sleep, clock=time.m
         return 2
     langs = [x for x in a.langs.split(",") if x in LANGS]
     opener = opener or opener_with_cookies()
-    rounds = max(1, a.rounds)                                                # v1.4
+    rounds = max(1, a.rounds)
     rows, started = [], None
     for rnd in range(1, rounds + 1):
         for L in langs:
-            if started is not None and clock() - started < a.pause:            # v1.1: the pace (never the page's limit), across rounds too
+            if started is not None and clock() - started < a.pause:            # the pace (never the page's limit), across rounds too
                 sleep(a.pause - (clock() - started))
             started = clock()
             r = check_one(opener, L, not a.use_cache)
-            if r.get("limited"):                                                 # v1.1: waited out, and that language run once more
+            if r.get("limited"):                                                 # waited out, and that language run once more
                 waited = r["limited"]["retry_after"] or WINDOW_S
                 sleep(waited)
                 started = clock()

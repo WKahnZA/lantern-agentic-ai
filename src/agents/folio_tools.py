@@ -1,7 +1,7 @@
-"""folio_tools.py - Lantern (sample museum: MNAR) - the tools Folio may call (tracker E-03)
+"""folio_tools.py - Lantern (sample museum: MNAR) - the tools Folio may call
 
 Three deterministic functions, written so the model LOOKS THINGS UP instead of guessing them. Each is a plain Python
-function with a docstring: Microsoft Agent Framework turns such functions into tools the model can call (folio_v0.py v0.3
+function with a docstring: Microsoft Agent Framework turns such functions into tools the model can call (folio_core.py
 registers them). Loupe uses the same functions to check what Folio proposed, so the checker and the proposer share one
 definition of "what the date means" and "who the author is".
 
@@ -12,18 +12,18 @@ definition of "what the date means" and "who the author is".
     find_similar_objects(query)   how has the museum catalogued comparable objects? -> the RESEARCH index (hybrid search),
                                   read with id-agents (Search Index Data Reader); never the PUBLIC index
 
-Tool rule (ADR-013, design note §3): the tools only READ. Nothing here writes an event, a record or an index.
+Tool rule: the tools only READ. Nothing here writes an event, a record or an index.
 
-v0.1.1 (16 Oct 2026, M1 - an object that arrives with no record; design note m1-no-record-test-2026-10-15.md §3): a run may hold
+a run may hold
 references back from every lookup (FOLIO_WITHHOLD). Unset - every run but the timed test's - nothing changes. The tool definitions the
 model sees are unchanged, so TOOLS_VERSION (the agent definition's) stays.
 
-v0.1.2 (19 Oct 2026, unit 29 - M7, Folio p95 at most 20 s): every lookup that leaves the machine has a time limit. The national
-catalogue and the comparable objects read their deadline from lookup_deadline() - the one folio_v0.lookups_for() set for the call, else
+every lookup that leaves the machine has a time limit. The national
+catalogue and the comparable objects read their deadline from lookup_deadline() - the one folio_core.lookups_for() set for the call, else
 FOLIO_LOOKUP_TIMEOUT_S from now (a lookup the model asks for) - and no request or retry runs past it: each request of the national
 catalogue gets at most the time left, and Folio's one retry (after 2 s) is made only when the time left still holds it. A lookup that
 ran out of time says so ("not answered in time", timed_out) and proposes nothing. The national search asks the national catalogue only,
-never the sources added on the Sources page (they are Trace's; unit 14). The tools the model sees are unchanged: TOOLS_VERSION stays.
+never the sources added on the Sources page (they are Trace's). The tools the model sees are unchanged: TOOLS_VERSION stays.
 
     python src\\agents\\folio_tools.py --authority "Barye"                 # try the lookup
     python src\\agents\\folio_tools.py --date "2e quart 19e siècle"         # try the date normaliser
@@ -35,25 +35,25 @@ import argparse, inspect, json, os, re, threading, time, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))                        # <repo>/src/agents
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 AUTHORITIES_FILE = os.environ.get("AUTHORITIES_FILE", os.path.join(REPO_ROOT, "data", "curated", "authorities.json"))
-TOOLS_VERSION = "folio-tools-v0.1-2026-10-02"   # the agent definition's tool version (folio_agent metadata): unchanged by v0.1.1 - the tools the model
+TOOLS_VERSION = "folio-tools-v0.1-2026-10-02"   # the agent definition's tool version (folio_agent metadata): unchanged by - the tools the model
                                                  # sees (names, parameters, descriptions) are the same, so the registered agent needs no new version
 
-# v0.1.1 (16 Oct 2026) - the timed test (M1) catalogues objects that arrive with no record. For those runs only, eval/m1_intake.py sets
-# FOLIO_WITHHOLD in its own child process - never on the agent host, never in the store: the references of each object's own records,
-# separated by commas (in the stand-in collection the national catalogue's reference is also the museum copy's objectId). The lookups
-# leave them out: no national-catalogue candidate or match, no "use this record", no comparable object. Nothing a person sees names
-# what was left out; each removal is printed for the run's log (the evidence that the hold-back fired).
+# the timed test (M1) catalogues objects that arrive with no record. For those runs only, eval/m1_intake.py sets FOLIO_WITHHOLD in its
+# own child process - never on the agent host, never in the store: the references of each object's own records, separated by commas (in
+# the stand-in collection the national catalogue's reference is also the museum copy's objectId). The lookups leave them out: no
+# national-catalogue candidate or match, no "use this record", no comparable object. Nothing a person sees names what was left out;
+# each removal is printed for the run's log (the evidence that the hold-back fired).
 WITHHELD = {r.strip() for r in os.environ.get("FOLIO_WITHHOLD", "").split(",") if r.strip()}
 
-# v0.1.2 - the time limits. Read at each call, so a host setting takes effect without a new image.
+# the time limits. Read at each call, so a host setting takes effect without a new image.
 LOOKUP_TIMEOUT_DEFAULT_S = 4.0     # FOLIO_LOOKUP_TIMEOUT_S: each lookup that leaves the machine
-LOOKUPS_BUDGET_DEFAULT_S = 6.0     # FOLIO_LOOKUPS_BUDGET_S: all of a proposal's lookups together (folio_v0.lookups_for)
-REQUEST_CAP_S = 6.0                # one request of the national catalogue, as since 5 Oct - never more than the time left
-RETRY_AFTER_S = (2.0,)             # Folio's own retry of the national search (since 5 Oct; Trace's QUICK_RETRIES_S 2/10/30 are not used)
+LOOKUPS_BUDGET_DEFAULT_S = 6.0     # FOLIO_LOOKUPS_BUDGET_S: all of a proposal's lookups together (folio_core.lookups_for)
+REQUEST_CAP_S = 6.0                # one request of the national catalogue, as - never more than the time left
+RETRY_AFTER_S = (2.0,)             # Folio's own retry of the national search (Trace's QUICK_RETRIES_S 2/10/30 are not used)
 MIN_ATTEMPT_S = 1.0                # a retry is made only if this much time is left after its wait
 MIN_REQUEST_S = 0.25               # less time than this left: no new request is started
 NOT_IN_TIME = "not answered in time"
-_CALL = threading.local()          # the deadline folio_v0.lookups_for() gives a lookup thread (time.monotonic())
+_CALL = threading.local()          # the deadline folio_core.lookups_for() gives a lookup thread (time.monotonic())
 
 
 def _seconds(name: str, default: float) -> float:
@@ -72,7 +72,7 @@ def lookup_limits() -> tuple[float, float]:
 
 
 def set_lookup_deadline(at: float | None) -> None:
-    """folio_v0.lookups_for(): the deadline (time.monotonic()) of the lookup this thread runs; None clears it."""
+    """folio_core.lookups_for(): the deadline (time.monotonic()) of the lookup this thread runs; None clears it."""
     _CALL.at = at
 
 
@@ -332,7 +332,7 @@ def find_similar_objects(query: str, top: int = 5) -> dict:
     Args: query - a few words, e.g. 'Barye bronze lion' or the object's title."""
     endpoint = os.environ.get("SEARCH_RESEARCH_ENDPOINT", "https://srch-museum-researcher-frc.search.windows.net")
     index = os.environ.get("SEARCH_RESEARCH_INDEX", "museum-research")
-    deadline = lookup_deadline(); limit_s = max(0.0, _left(deadline))                    # v0.1.2 (unit 29)
+    deadline = lookup_deadline(); limit_s = max(0.0, _left(deadline))
     if limit_s <= MIN_REQUEST_S:
         return {"query": query, "results": [], "note": NOT_IN_TIME, "timed_out": True, "limit_s": round(limit_s, 1)}
     try:
@@ -341,11 +341,11 @@ def find_similar_objects(query: str, top: int = 5) -> dict:
     except ImportError:
         return {"query": query, "results": [], "note": "search client not installed (azure-search-documents)"}
     client = SearchClient(endpoint=endpoint, index_name=index, credential=DefaultAzureCredential(process_timeout=90))
-    # 5 Oct 2026: select only fields the index HAS (data/create_indexes.py) - the first live run asked for denomination /
-    # keywords / description, which the one schema does not carry, and the service answered 400 (HttpResponseError).
+    # Select only fields the index HAS (data/create_indexes.py) - the first live run asked for denomination / keywords /
+    # description, which the one schema does not carry, and the service answered 400 (HttpResponseError).
     kw = dict(search_text=query, top=top, query_type="simple", select=["objectId", "title", "author", "date", "domain", "group", "content"])
     left = max(MIN_REQUEST_S, _left(deadline))
-    try:     # v0.1.2: the SDK's own limits within the time left - the whole call with its retries (timeout), and each request
+    try:     # the SDK's own limits within the time left - the whole call with its retries (timeout), and each request
         rows = list(client.search(**kw, timeout=left, connection_timeout=left, read_timeout=left))
     except TypeError:                                   # a client that takes no such options (a test's stand-in): as before
         rows = client.search(**kw)
@@ -357,7 +357,7 @@ def find_similar_objects(query: str, top: int = 5) -> dict:
     for r in rows:
         results.append({k: r.get(k) for k in ("objectId", "title", "author", "date", "domain", "group")}
                        | {"description": (r.get("content") or "")[:300], "score": round(float(r.get("@search.score") or 0), 2)})
-    kept = [r for r in results if not withheld(r.get("objectId"))]          # v0.1.1: never a held-back record as a comparable object
+    kept = [r for r in results if not withheld(r.get("objectId"))]          # never a held-back record as a comparable object
     _held_back("the comparable objects", len(results) - len(kept))
     return {"query": query, "results": kept, "index": "RESEARCH (staff only)"}
 
@@ -366,14 +366,14 @@ def national_record(ref: str, chosen_by: str = "") -> dict:
     """A person has said WHICH national record is this object (the 'Use this record' button, 6 Oct 2026): read that record and
     return it in the same shape as a found match, marked as a person's choice. No search, no guess - the reference came from the
     candidates the museum's own card listed. None-shaped (match None, note) when the record cannot be read."""
-    if withheld(ref):                                                      # v0.1.1: a held-back record is never read
+    if withheld(ref):                                                      # a held-back record is never read
         _held_back("the chosen national record", 1)
         return {"ref": ref, "chosen_by": chosen_by or None, "consulted": [], "candidates": 0, "match": None, "note": "not available"}
     try:
         import trace_sources as sources
     except ImportError:
         return {"ref": ref, "consulted": [], "match": None, "note": "source layer not installed"}
-    deadline = lookup_deadline(); limit_s = max(0.0, _left(deadline))                    # v0.1.2 (unit 29)
+    deadline = lookup_deadline(); limit_s = max(0.0, _left(deadline))
     src = _bounded_national(sources, deadline)
     out = {"ref": ref, "chosen_by": chosen_by or None, "consulted": [], "candidates": 1, "match": None}
     try:
@@ -406,11 +406,11 @@ def search_national_catalogue(title: str, author: str = "", date: str = "", dime
     if not q:
         return {"title": title, "author": author, "consulted": [], "match": None}
     for cls in sources.SOURCES.values():
-        cls.timeout_s = 6                                   # a cataloguing proposal must not wait on a slow public portal (5 Oct: 43 s) - kept: the class-wide value other users read
-    deadline = lookup_deadline(); limit_s = max(0.0, _left(deadline))                    # v0.1.2 (unit 29): Folio's own calls stop at the deadline
+        cls.timeout_s = 6                                   # a cataloguing proposal must not wait on a slow public portal - kept: the class-wide value other users read
+    deadline = lookup_deadline(); limit_s = max(0.0, _left(deadline))                    # Folio's own calls stop at the deadline
     src = _bounded_national(sources, deadline)
     res = _consult_in_time(sources, src, q, title, deadline)   # the extract is searched on the title alone (25 rows: a famous title has copies and prints); the maker's name decides the match
-    cands = [c for c in res["candidates"] if not withheld(c.get("ref"))]    # v0.1.1: held-back records leave before matching - never the match
+    cands = [c for c in res["candidates"] if not withheld(c.get("ref"))]    # held-back records leave before matching - never the match
     _held_back("the national-catalogue search", len(res["candidates"]) - len(cands))
     out = {"title": title, "author": author, "query": q, "consulted": res["consulted"], "candidates": len(cands), "match": None,
            "near": [{"ref": c.get("ref"), "title": c.get("title"), "author": c.get("author"), "holder": c.get("holder")} for c in cands[:5]]}
@@ -423,7 +423,7 @@ def search_national_catalogue(title: str, author: str = "", date: str = "", dime
         return out
     m = narrowed[0] if len(narrowed) == 1 else None
     if any(c.get("status") == "unavailable" for c in out["consulted"]) and not cands:
-        _mark_in_time(out, deadline, limit_s)                           # v0.1.2: out of time, not 'nothing found'
+        _mark_in_time(out, deadline, limit_s)                           # out of time, not 'nothing found'
     if m:
         if m.get("source") not in (None, "", getattr(src, "name", "joconde")):          # (an older source layer's other sources)
             src = sources.SOURCES.get(m.get("source"), sources.JocondeSource)()
@@ -439,7 +439,7 @@ def search_national_catalogue(title: str, author: str = "", date: str = "", dime
     return out
 
 
-TOOLS = [lookup_authority, normalise_date, find_similar_objects, search_national_catalogue]   # what folio_v0.py registers with the agent (v0.5: + the national catalogue)
+TOOLS = [lookup_authority, normalise_date, find_similar_objects, search_national_catalogue]   # what folio_core.py registers with the agent (+ the national catalogue)
 
 
 # ----------------------------------------------------------------------------- try it

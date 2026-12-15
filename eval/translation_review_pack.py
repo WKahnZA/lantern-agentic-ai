@@ -1,6 +1,6 @@
 """translation_review_pack.py. The native-review pack, regenerated from the code: every string the visitor
-sees in a language other than French - the visitor page (src/visitor/app/core.py) and the guide's fixed wording (src/agents/echo_v0.py,
-unit 15's reserves wording included) - one sheet per language, French source and English beside it, so that a native speaker reviews a
+sees in a language other than French - the visitor page (src/visitor/app/core.py) and the guide's fixed wording (src/agents/echo_core.py,
+'s reserves wording included) - one sheet per language, French source and English beside it, so that a native speaker reviews a
 language in under an hour. Read-only on the code: it only writes the workbook.
     python eval/translation_review_pack.py                                   (writes docs/translation-review/translation-review-pack.xlsx)
     python eval/translation_review_pack.py --out C:\\Temp\\pack.xlsx
@@ -12,7 +12,7 @@ the same code gives the same rows, in the same order.
 import argparse, ast, datetime, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCES = ["src/visitor/app/core.py", "src/agents/echo_v0.py"]
+SOURCES = ["src/visitor/app/core.py", "src/agents/echo_core.py"]
 LANGS = ["fr", "en", "es", "de", "it", "pt", "nl", "zh", "ja", "ko", "ar", "ru"]
 TARGETS = [l for l in LANGS if l != "fr"]                     # French is the museum's own wording; every other language is a translation
 NAMES = {"en": "English", "es": "Español", "de": "Deutsch", "it": "Italiano", "pt": "Português", "nl": "Nederlands", "zh": "中文",

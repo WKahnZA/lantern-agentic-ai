@@ -98,7 +98,7 @@ import base64, hashlib, hmac, json, os, queue, re, struct, threading, time, unic
 from collections import OrderedDict
 from xml.sax.saxutils import escape as _xml
 
-VERSION = "voice-v1.6-2026-10-27"      # v1.6 (unit 81): every clip read aloud carries the AI Act's machine-readable mark in its own metadata - MP3 an ID3v2.4 tag (TXXX DigitalSourceType: the IPTC term "trainedAlgorithmicMedia"; COMM a plain note), WAV a LIST/INFO chunk before its data (ICMT the same term); the sound itself unchanged
+VERSION = "voice-v1.6-2026-10-27"      # every clip read aloud carries the AI Act's machine-readable mark in its own metadata - MP3 an ID3v2.4 tag (TXXX DigitalSourceType: the IPTC term "trainedAlgorithmicMedia"; COMM a plain note), WAV a LIST/INFO chunk before its data (ICMT the same term); the sound itself unchanged
 # v1.5 line kept: VERSION = "voice-v1.5-2026-10-27"      # v1.5 (unit 77): the defaults as live since 27 Oct 13:20 - the detection 8 s, the window 8 s, the second request off; VOICE_FAST_TRANSCRIPTION
 # v1.4 line kept: VERSION = "voice-v1.4-2026-10-27"
 # v1.3 line kept: VERSION = "voice-v1.3-2026-10-26"
@@ -114,20 +114,20 @@ MAX_AUDIO_BYTES = 44 + int(RATE * 2 * (MAX_SECONDS + 1))    # what the route rea
 MAX_TEXT_CHARS = 2500                    # read aloud at most (an answer is shorter; the cost model counts characters)
 TICKET_TTL_S = 86400                     # the spoken answer's life, the answer cache's (24 h)
 STT_TIMEOUT_S = float(os.environ.get("VOICE_STT_TIMEOUT_S", "8") or 8)
-FAST_API_VERSION = "2025-10-15"          # v1.2: Speech to text REST API, the latest GA version on Learn (26 Oct 2026); fast transcription needs 2024-11-15 or later
-FAST_TIMEOUT_S = float(os.environ.get("VOICE_FAST_TIMEOUT_S", "8") or 8)    # v1.5: 8 s, the visitor's whole limit, as live since 27 Oct 13:20 (v1.3: 6 s; v1.2: 10)
-FAST_WINDOW_S = float(os.environ.get("VOICE_FAST_WINDOW_S", "8") or 8)      # how long the real-time words wait for the detection - v1.5: 8 s, as live (v1.4: 3.1; v1.3: 1.5)
-FAST_HEDGE_S = float(os.environ.get("VOICE_FAST_HEDGE_S", "0") or 0)        # v1.4: a detection not in by then is asked once more (0 or FAST_TIMEOUT_S and over: never) - v1.5: 0, off (v1.4: 1.5)
-FAST_ON = os.environ.get("VOICE_FAST_TRANSCRIPTION", "on").strip().lower() not in ("off", "0", "false", "no")   # v1.5: off where the region has no fast transcription
-GRACE_S = 0.25                           # v1.3: thread scheduling, beyond each call's own wall-clock limit
+FAST_API_VERSION = "2025-10-15"          # Speech to text REST API, the latest GA version on Learn; fast transcription needs 2024-11-15 or later
+FAST_TIMEOUT_S = float(os.environ.get("VOICE_FAST_TIMEOUT_S", "8") or 8)    # 8 s, the visitor's whole limit, as live 13:20 (6 s; 10)
+FAST_WINDOW_S = float(os.environ.get("VOICE_FAST_WINDOW_S", "8") or 8)      # how long the real-time words wait for the detection - 8 s, as live
+FAST_HEDGE_S = float(os.environ.get("VOICE_FAST_HEDGE_S", "0") or 0)        # a detection not in by then is asked once more (0 or FAST_TIMEOUT_S and over: never) - 0, off
+FAST_ON = os.environ.get("VOICE_FAST_TRANSCRIPTION", "on").strip().lower() not in ("off", "0", "false", "no")   # off where the region has no fast transcription
+GRACE_S = 0.25                           # thread scheduling, beyond each call's own wall-clock limit
 TTS_TIMEOUT_S = float(os.environ.get("VOICE_TTS_TIMEOUT_S", "10") or 10)
 SCOPE = "https://cognitiveservices.azure.com/.default"
 FORMATS = {"mp3": ("audio-24khz-48kbitrate-mono-mp3", "audio/mpeg"), "wav": ("riff-16khz-16bit-mono-pcm", "audio/wav")}
-AI_SOURCE_TYPE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"    # v1.6: the IPTC digital source type (core.AI_MARK["iptc"])
+AI_SOURCE_TYPE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"    # the IPTC digital source type (core.AI_MARK["iptc"])
 AI_AUDIO_NOTE = "AI-generated speech: an AI voice (Azure AI Speech) reads an answer written by the museum's AI guide."
 NO_SPEECH = {"NoMatch", "InitialSilenceTimeout", "BabbleTimeout"}
-LEAD_MS = 400                            # v1.1: the silence the first clip begins with - the phone's audio switches from recording to playback
-PARTS = ("all", "first", "rest")         # v1.1: what /voice/speak reads - the whole answer, its first sentence, the rest after it
+LEAD_MS = 400                            # the silence the first clip begins with - the phone's audio switches from recording to playback
+PARTS = ("all", "first", "rest")         # what /voice/speak reads - the whole answer, its first sentence, the rest after it
 
 
 def is_on() -> bool:
@@ -327,7 +327,7 @@ def page_context(ui: str, lang: str | None, browser: str | None, t, on: bool | N
     if not (is_on() if on is None else on):
         return None
     msgs = {k: t(k) for k in ("voice_listening", "voice_working", "voice_too_long", "voice_no_speech", "voice_blocked",
-                              "voice_rec_none", "voice_none", "voice_stop", "voice_speak")}   # v1.1: voice_check gone - the words are sent at once
+                              "voice_rec_none", "voice_none", "voice_stop", "voice_speak")}   # voice_check gone - the words are sent at once
     return {"max_s": int(MAX_SECONDS), "msgs": json.dumps(msgs, ensure_ascii=False)}
 
 
@@ -366,7 +366,7 @@ class Speech:
         self.endpoint, self.region, self.resource_id = (endpoint or "").rstrip("/"), (region or "").strip(), (resource_id or "").strip()
         self.credential, self.opener, self.clock = credential, opener, clock
         self.auth = "aad" if self.resource_id else "plain"
-        self.auth_fast = "plain"                                 # v1.2: fast transcription - the plain form first, aad# once on a 401
+        self.auth_fast = "plain"                                 # fast transcription - the plain form first, aad# once on a 401
         self._tok, self._tok_exp = None, 0.0
         self._lock = threading.Lock()
         self.last_failure: dict | None = None
@@ -448,7 +448,7 @@ class Speech:
     def recognise(self, wav: bytes, locale: str) -> dict:
         """{"status": RecognitionStatus, "text": DisplayText} - the short-audio API's simple result."""
         data = self._post(self.stt_url(locale), wav, {"Content-Type": f"audio/wav; codecs=audio/pcm; samplerate={RATE}", "Accept": "application/json"},
-                          STT_TIMEOUT_S, bounded=True)                      # v1.3: within STT_TIMEOUT_S of wall-clock time
+                          STT_TIMEOUT_S, bounded=True)                      # within STT_TIMEOUT_S of wall-clock time
         try:
             j = json.loads(data.decode("utf-8"))
         except ValueError:
@@ -472,7 +472,7 @@ class Speech:
         data = self._post(self.fast_url(), self.fast_body(wav, locales, boundary),
                           {"Content-Type": f"multipart/form-data; boundary={boundary}", "Accept": "application/json"},
                           FAST_TIMEOUT_S if limit is None else limit, "auth_fast",
-                          bounded=True)                                     # v1.3: within FAST_TIMEOUT_S of wall-clock time
+                          bounded=True)                                     # within FAST_TIMEOUT_S of wall-clock time
         try:
             j = json.loads(data.decode("utf-8"))
         except ValueError:
@@ -486,7 +486,7 @@ class Speech:
             text = " ".join(x for _, _, x in phrases if x).strip()
         return {"text": text, "phrases": phrases}
 
-    lead_ok = True                                               # v1.1: Speech took the leading silence (a 400 turns it off for the process)
+    lead_ok = True                                               # Speech took the leading silence (a 400 turns it off for the process)
 
     @staticmethod
     def ssml(text: str, locale: str, voice: str, lead_ms: int = 0) -> str:
@@ -512,9 +512,9 @@ class Speech:
     def status(self) -> dict:
         return {"configured": self.configured(), "endpoint": "resource" if self.endpoint else ("region" if self.region else "none"), "lead_in": self.lead_ok,
                 "auth": self.auth, "auth_fast": self.auth_fast, "last_failure": self.last_failure,
-                "recognition": "fast transcription, the language detected" if FAST_ON else "real-time recognition alone, the page's language",   # v1.5
-                "limits_s": {"fast": FAST_TIMEOUT_S, "real_time": STT_TIMEOUT_S, "window": FAST_WINDOW_S, "hedge": FAST_HEDGE_S,   # v1.4: hedge
-                             "worst_case": max(FAST_TIMEOUT_S, STT_TIMEOUT_S)}}   # v1.3: both together, so the longer of the two
+                "recognition": "fast transcription, the language detected" if FAST_ON else "real-time recognition alone, the page's language",
+                "limits_s": {"fast": FAST_TIMEOUT_S, "real_time": STT_TIMEOUT_S, "window": FAST_WINDOW_S, "hedge": FAST_HEDGE_S,   # hedge
+                             "worst_case": max(FAST_TIMEOUT_S, STT_TIMEOUT_S)}}   # both together, so the longer of the two
 
 
 # ----------------------------------------------------------------------------- the spoken answers kept 24 hours, in memory
@@ -677,7 +677,7 @@ def recognise(field: str, lang: str, speech: Speech, table: dict | None = None, 
     if not speech.configured():                                  # both calls would fail the same way: none is made
         speech.last_failure = {"step": "recognise", "kind": "not_configured", "at": int(time.time())}
         return done("error", "not_configured", secs)
-    if not (FAST_ON if fast is None else fast):                  # v1.5: no fast transcription here - the real-time recognition alone
+    if not (FAST_ON if fast is None else fast):                  # no fast transcription here - the real-time recognition alone
         base.update(lang=page, lang_from="page")                 # in the page's language (bounded by STT_TIMEOUT_S, as below)
         s0 = time.monotonic()
         try:
@@ -710,11 +710,11 @@ def recognise(field: str, lang: str, speech: Speech, table: dict | None = None, 
         threading.Thread(target=run, args=(name, fn), name="speech-" + name, daemon=True).start()
     cands, loc = candidates(tab), tab[likely]["locale"]
     start = time.monotonic()
-    fast_end = start + FAST_TIMEOUT_S                            # v1.4: both detection requests end by it - the second never extends it
+    fast_end = start + FAST_TIMEOUT_S                            # both detection requests end by it - the second never extends it
     call("fast", lambda w=wav: speech.transcribe(w, cands))
     call("short", lambda w=wav: speech.recognise(w, loc))
     base["fast_asked"] = 1
-    again = wav if 0 < hdg < FAST_TIMEOUT_S else None            # v1.4: held for a second request until it is sent or not needed
+    again = wav if 0 < hdg < FAST_TIMEOUT_S else None            # held for a second request until it is sent or not needed
     wav = None                                                   # the audio is not kept (each call holds it until it ends)
     hedge_at = start + hdg
     end = {"fast": fast_end + GRACE_S, "fast2": fast_end + GRACE_S, "short": start + STT_TIMEOUT_S + GRACE_S}
@@ -736,7 +736,7 @@ def recognise(field: str, lang: str, speech: Speech, table: dict | None = None, 
                 got[name] = ("err", "timeout"); order.append(name)
         if got["fast"] is not None:
             again = None                                         # the first has answered: no second request
-        if again is not None and now >= hedge_at:                # v1.4: a slow detection asked again, once
+        if again is not None and now >= hedge_at:                # a slow detection asked again, once
             left = fast_end - now
             if left > 0.05:
                 call("fast2", lambda w=again, s=left: speech.transcribe(w, cands, limit=s))
@@ -843,7 +843,7 @@ def speak(text: str, lang: str, speech: Speech, fmt: str = "mp3", part: str = "a
     lead = LEAD_MS if part != "rest" else 0
     cache = CACHE if cache is None else cache
     k = cache.key(fmt, entry["voice"], f"{lead}|{words}")
-    audio = None if fresh else cache.get(k)                      # v1.3: fresh - a new clip past the cache (still kept for visitors)
+    audio = None if fresh else cache.get(k)                      # fresh - a new clip past the cache (still kept for visitors)
     if audio is not None:
         return {"outcome": "ok", "audio": audio, "mime": FORMATS[fmt][1], "kind": "", "seconds": round(time.perf_counter() - t0, 3), "chars": 0, "cached": True}
     try:
@@ -851,17 +851,17 @@ def speak(text: str, lang: str, speech: Speech, fmt: str = "mp3", part: str = "a
     except VoiceError as ex:
         speech.last_failure = {"step": "speak", "kind": ex.kind, "at": int(time.time())}
         return {"outcome": "error", "audio": b"", "mime": "", "kind": ex.kind, "seconds": round(time.perf_counter() - t0, 3), "chars": 0, "cached": False}
-    audio = mark_audio(audio, fmt)                               # v1.6: the AI mark in the clip's own metadata (cached with it)
+    audio = mark_audio(audio, fmt)                               # the AI mark in the clip's own metadata (cached with it)
     cache.put(k, audio)
     return {"outcome": "ok", "audio": audio, "mime": FORMATS[fmt][1], "kind": "", "seconds": round(time.perf_counter() - t0, 3), "chars": len(words), "cached": False}
 
 
 def event(kind: str, ref: str, payload: dict, actor: dict | None, version: str, now_iso) -> dict:
     """A voice step's event for the page's log or event store: its outcome's type, its seconds and counts - never audio or words."""
-    allowed = {"lang", "outcome", "kind", "seconds", "audio_s", "chars", "cached", "part", "fmt",   # v1.1: "part" (no "first": no disclosure is read)
-               "detected", "differed", "stt",             # v1.2: the locale Speech detected, whether it differed from the page's language, which recognition ran
-               "lang_from", "fast_s", "short_s",          # v1.3: where the language came from, each recognition's seconds (stt says which was used and why)
-               "asked_twice", "fast_by", "fast2_s"}       # v1.4: the detection asked again, which request answered, the second's seconds
+    allowed = {"lang", "outcome", "kind", "seconds", "audio_s", "chars", "cached", "part", "fmt",   # "part" (no "first": no disclosure is read)
+               "detected", "differed", "stt",             # the locale Speech detected, whether it differed from the page's language, which recognition ran
+               "lang_from", "fast_s", "short_s",          # where the language came from, each recognition's seconds (stt says which was used and why)
+               "asked_twice", "fast_by", "fast2_s"}       # the detection asked again, which request answered, the second's seconds
     return {"id": f"{ref}:{kind}", "answerId": ref, "type": kind, "ts": now_iso(), "actor": actor, "writtenBy": version,
             "payload": {k: v for k, v in payload.items() if k in allowed}}
 

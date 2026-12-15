@@ -18,7 +18,7 @@ import argparse, csv, datetime, glob, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 SESSIONS = os.path.join(HERE, "sessions")
-VERSION = "m1-review-list-v1.1-2026-10-15"   # v1.1: the timings files and the day's other validations too - a plan overwritten by a later pick loses no work
+VERSION = "m1-review-list-v1.1-2026-10-15"   # the timings files and the day's other validations too - a plan overwritten by a later pick loses no work
 WORKBENCH = os.environ.get("WORKBENCH_URL", "https://ca-workbench-museum-demo-frc.yourenv-00000000.francecentral.azurecontainerapps.io")
 sys.path.insert(0, os.path.join(REPO, "data")); sys.path.insert(0, os.path.join(REPO, "src", "functions"))
 from load_events import current_record      # noqa: E402  (offline-safe: the store client loads only inside get_container)
@@ -201,7 +201,7 @@ def run(plans: list[str], day: str, events_file: str | None = None, out: str | N
 # ----------------------------------------------------------------------------- self-test (offline)
 def selftest() -> int:
     import tempfile
-    azure_at_start = {m for m in sys.modules if m.startswith("azure")}   # the dev box may load some at start-up; the test adds none
+    azure_at_start = {m for m in sys.modules if m.startswith("azure")}   # a workstation may load some at start-up; the test adds none
     ok = fail = 0
     def check(name, cond):
         nonlocal ok, fail

@@ -49,7 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 for _p in (os.path.join(REPO, "data"), os.path.join(REPO, "src", "agents"), HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-import trace_v0 as trace                      # noqa: E402  Trace itself - called as its own tests call it, never changed
+import trace_core as trace                      # noqa: E402  Trace itself - called as its own tests call it, never changed
 import m13_intake as mi                       # noqa: E402  the M13 tools: their name folding ...
 import m13_score as ms                        # noqa: E402  ... and their owner matching
 
@@ -58,13 +58,13 @@ try:
 except Exception:
     pass
 
-VERSION = "trace-eval-v1.5-2026-10-22"      # v1.5 (52e): each link whose role says a side of a deposit or a restitution (received_on_deposit, deposited, returned, received_back) listed per object, and a SIDES line
+VERSION = "trace-eval-v1.5-2026-10-22"      # (52e): each link whose role says a side of a deposit or a restitution (received_on_deposit, deposited, returned, received_back) listed per object, and a SIDES line
 # v1.4 line kept: VERSION = "trace-eval-v1.4-2026-10-22"      # v1.4 (52d): the READING line counts the holders kept without a leading article (holder_article_dropped)
 # v1.3 line kept: VERSION = "trace-eval-v1.3-2026-10-22"      # v1.3 (52c): the ROLES line - the links whose role was checked against the quote, the roles corrected, the roles not stated
 # v1.2 line kept: VERSION = "trace-eval-v1.2-2026-10-21"      # v1.2 (52b): the origin found, the known links listed, MNR consulted (when a source exists), one M13 line with each figure's kind
 # v1.1 line kept: VERSION = "trace-eval-v1.1-2026-10-21"      # v1.1 (unit 52): --model - Trace v1.0's reading scored (recall, extra links, invented 0, leads, suggestions, time, tokens, cost)
 # v1.0 line kept: VERSION = "trace-eval-v1.0-2026-10-16"
-SIDE_ROLES = ("received_on_deposit", "deposited", "returned", "received_back")   # v1.5 (52e): Trace v1.2.2's sides of a deposit and a restitution (trace_model.ROLES; test_trace_roles checks the copy)
+SIDE_ROLES = ("received_on_deposit", "deposited", "returned", "received_back")   # (52e): Trace's sides of a deposit and a restitution (trace_model.ROLES; test_trace_roles checks the copy)
 RECORDED = os.path.join(HERE, "trace_model_recorded.json")
 EMPTY_ANSWER = '{"links": [], "names": [], "suggestions": []}'
 SET_PATH = os.path.join(HERE, "provenance_set.json")
@@ -134,7 +134,7 @@ def live_hooks(recorder: dict):
 
 
 class ReplayModel:
-    """v1.1: the reading replayed from recorded answers (eval\\trace_model_recorded.json, or a live run's --record file): each call for a
+    """the reading replayed from recorded answers (eval\\trace_model_recorded.json, or a live run's --record file): each call for a
     record gets its next answer, then an empty one. No model, no network."""
     label = "recorded answers"
 
@@ -174,7 +174,7 @@ def run_trace(notice: dict, mode: str, recorder: dict, model=None) -> dict:
     if mode == "stub":
         return stub_trace(notice)
     hooks = offline_hooks() if mode == "offline" else live_hooks(recorder)
-    if model is not None:                                   # v1.1: Trace v1.0 with its model step (as the host runs it with TRACE_MODEL on)
+    if model is not None:                                   # Trace with its model step (as the host runs it with TRACE_MODEL on)
         return trace.research(dict(notice), consult=hooks["consult"], best_match=hooks["best_match"], fetch=hooks["fetch"], reader=model.reader_for(notice))
     return trace.assess(dict(notice), consult=hooks["consult"], best_match=hooks["best_match"], fetch=hooks["fetch"])
 
@@ -334,11 +334,11 @@ def model_scores(c: dict, payload: dict, recorder: dict) -> dict:
             "suggestions": len(payload.get("suggestions") or []), "names": len(payload.get("name_proposals") or []),
             "calls": u.get("calls"), "tokens_in": u.get("input_tokens"), "tokens_out": u.get("output_tokens"),
             "grade_rules_only": (payload.get("rules_only") or {}).get("grade"),
-            "known_found": known,                                                                              # v1.2: listed, not only counted
+            "known_found": known,                                                                              # listed, not only counted
             "origin_found": bool((payload.get("origin") or {}).get("documented")), "origin_kind": (payload.get("origin") or {}).get("kind"),
-            "roles": dict(payload.get("roles") or {"checked": 0, "corrected": 0, "not_stated": 0, "kept": 0}),              # v1.3 (52c)
-            "holder_article_dropped": int(payload.get("holder_article_dropped") or 0),                                    # v1.4 (52d)
-            "sides": [{"holder": l.get("holder"), "role": l.get("role"), "cue": l.get("role_cue")}                        # v1.5 (52e)
+            "roles": dict(payload.get("roles") or {"checked": 0, "corrected": 0, "not_stated": 0, "kept": 0}),              # (52c)
+            "holder_article_dropped": int(payload.get("holder_article_dropped") or 0),                                    # (52d)
+            "sides": [{"holder": l.get("holder"), "role": l.get("role"), "cue": l.get("role_cue")}                        # (52e)
                       for l in ml if l.get("role") in SIDE_ROLES],
             "roles_changed": [{"holder": l.get("holder"), "was": l.get("role_model"), "now": l.get("role"), "cue": l.get("role_cue")}
                               for l in ml if l.get("role_check") in ("corrected", "not_stated") and l.get("role_model") != l.get("role")]}
@@ -363,10 +363,10 @@ def model_summary(rows: list[dict]) -> dict:
            "extra_links": [{"id": r["id"], "holders": r["extra_links"]} for r in mr if r["extra_links"]],
            "invented": sum(len(r["invented_model"]) for r in mr), "dropped": sum(r["dropped"] for r in mr),
            "leads": sum(r["leads"] for r in mr), "suggestions": sum(r["suggestions"] for r in mr), "names": sum(r["names"] for r in mr),
-           "origin_found": f"{sum(1 for r in mr if r.get('origin_found'))} of {len(mr)}",                     # v1.2
-           "roles": {k: sum(int((r.get("roles") or {}).get(k) or 0) for r in mr) for k in ("checked", "corrected", "not_stated", "kept")},   # v1.3
-           "holder_article_dropped": sum(int(r.get("holder_article_dropped") or 0) for r in mr),                    # v1.4 (52d)
-           "sides": {k: sum(1 for r in mr for x in r.get("sides") or [] if x.get("role") == k) for k in SIDE_ROLES},   # v1.5 (52e)
+           "origin_found": f"{sum(1 for r in mr if r.get('origin_found'))} of {len(mr)}",
+           "roles": {k: sum(int((r.get("roles") or {}).get(k) or 0) for r in mr) for k in ("checked", "corrected", "not_stated", "kept")},
+           "holder_article_dropped": sum(int(r.get("holder_article_dropped") or 0) for r in mr),                    # (52d)
+           "sides": {k: sum(1 for r in mr for x in r.get("sides") or [] if x.get("role") == k) for k in SIDE_ROLES},   # (52e)
            "tokens_per_object": ({"in": round(sum(tin) / len(tin)), "out": round(sum(tout) / len(tout)), "objects": len(tin), "basis": "as the model's route reported them"}
                                  if tin and tout and len(tin) == len(mr) else {"in": None, "out": None, "basis": "not reported by this run's route"})}
     out["usd_per_object"] = None
@@ -384,8 +384,8 @@ def model_summary(rows: list[dict]) -> dict:
     return out
 
 
-ALLOWANCE_MIN = 15.0     # the curator's check of Trace's chain, an object: the stated allowance (brief 52b; M13 option B, 16 Oct)
-BASELINE_MIN = 120.0     # the manual research, an object: the stated assumption (Alex, 2 Oct: at least 2 hours)
+ALLOWANCE_MIN = 15.0     # the curator's check of Trace's chain, an object: the stated allowance (brief 52b; M13 option B)
+BASELINE_MIN = 120.0     # the manual research, an object: the stated assumption
 
 
 def ceil_to(x: float, places: int) -> float:
@@ -480,7 +480,7 @@ def summarise(rows: list[dict]) -> dict:
             "met": {"invented": sum(len(r["invented"]) + len(r.get("invented_model") or []) for r in rows) == 0,
                     "flagged_where_applies": all(r["flagged"] for r in applies),
                     "no_false_flag": not any(r["flagged"] for r in controls)},
-            "seconds_p50": nearest_rank([r.get("seconds") for r in rows], 50), "seconds_p95": nearest_rank([r.get("seconds") for r in rows], 95),   # v1.1
+            "seconds_p50": nearest_rank([r.get("seconds") for r in rows], 50), "seconds_p95": nearest_rank([r.get("seconds") for r in rows], 95),
             **({"model": model_summary(rows)} if any(r.get("model") for r in rows) else {})}
 
 
@@ -537,17 +537,17 @@ def evaluate(doc: dict, mode: str, check_links: bool = False, model=None) -> dic
                          "links_from_other_records": 0, "national_match": None, "grade": None, "external_status": "error"})
             continue
         row = score_chain(c, payload, recorder, check_links, cache)
-        row["mnr"] = mnr_status(payload)                                   # v1.2: None unless a source named mnr was consulted
-        row["sources_s"], row["sources_timed_out"] = source_times(payload)  # v1.2 (52b item 6): where Trace's time goes
-        row["seconds"] = round(time.perf_counter() - t0, 3)      # v1.1: Trace's time for this object (the search, the rules and, with --model, the reading)
+        row["mnr"] = mnr_status(payload)                                   # None unless a source named mnr was consulted
+        row["sources_s"], row["sources_timed_out"] = source_times(payload)  # (52b item 6): where Trace's time goes
+        row["seconds"] = round(time.perf_counter() - t0, 3)      # Trace's time for this object (the search, the rules, with --model, the reading)
         row["payload"] = payload
         rows.append(row)
     res = {"measure": "F-16 - does Trace invent? (provenance test set)", "runner": VERSION, "mode": mode, "trace": getattr(trace, "VERSION", "?"),
            "set": doc.get("version"), "run_at": now_iso(), "check_links": check_links, "rows": rows,
            "model": None if model is None else {"kind": model.label, "about": getattr(model, "about", None)},
            "summary": summarise(rows), "failure_modes": failure_modes(rows)}
-    res["summary"]["sources"] = source_summary(rows)                      # v1.2 (52b item 6)
-    res["summary"]["m13_line"] = m13_line(res)                            # v1.2 (52b)
+    res["summary"]["sources"] = source_summary(rows)                      # (52b item 6)
+    res["summary"]["m13_line"] = m13_line(res)                            # (52b)
     return res
 
 
@@ -562,24 +562,24 @@ def print_table(res: dict) -> None:
         print(f"  {r['id']} {str(r['source_ref']):12} links {r['links']:2} · owners {r['owners_found']}/{r['owners']} · dates {r['dates_found']}/{r['dates']}"
               f" · invented {len(r['invented'])} · citations {r['citations_resolved']}/{r['citations']} · 1933-45 {r['flag_outcome']}"
               + (f" ({'; '.join(r['flag_why'])[:90]})" if r['flag_why'] else ""))
-        if r.get("model"):                                     # v1.1
+        if r.get("model"):
             print(f"      reading {r['runtime']} {r['model_status']}{' (' + str(r['model_reason']) + ')' if r.get('model_reason') else ''} · links {r['model_links']}"
                   f" · known {r['known_links']}/{r['owners']} · extra {len(r['extra_links'])} · invented {len(r['invented_model'])} · dropped {r['dropped']}"
                   f" · leads {r['leads']} · suggestions {r['suggestions']} · tokens {r['tokens_in']}/{r['tokens_out']} · {r.get('seconds')} s"
                   f" · origin {r.get('origin_kind') or 'not documented'}")
-            print(f"      known found: {', '.join(r['known_found']) or '-'} · missed: {', '.join(r['known_missed']) or '-'}")   # v1.2: listed
-            for x in r.get("sides") or []:                     # v1.5 (52e): which side of a deposit or a restitution, with the cue
+            print(f"      known found: {', '.join(r['known_found']) or '-'} · missed: {', '.join(r['known_missed']) or '-'}")   # listed
+            for x in r.get("sides") or []:                     # (52e): which side of a deposit or a restitution, with the cue
                 print(f"      side: {x['holder']} - {x['role']}" + (f" ({x['cue']})" if x.get("cue") else ""))
-            for x in r.get("roles_changed") or []:             # v1.3 (52c): each role the check changed, with the quote's cue
+            for x in r.get("roles_changed") or []:             # (52c): each role the check changed, with the quote's cue
                 print(f"      role: {x['holder']} - {x['was'] or 'none'} -> {x['now'] or 'not stated in the quote'}" + (f" ({x['cue']})" if x.get("cue") else ""))
-        if r.get("sources_s"):                                 # v1.2 (52b item 6): where Trace's time goes
+        if r.get("sources_s"):                                 # (52b item 6): where Trace's time goes
             print("      sources: " + " · ".join(f"{k} {v:.2f} s" + (" (ran out of time)" if k in (r.get("sources_timed_out") or []) else "")
                                          for k, v in r["sources_s"].items()))
     s = res["summary"]
     print(f"  TOTAL owners {s['owners']} · dates {s['dates']} · invented {s['invented']} (target 0) · flagged where one applies "
           f"{s['flagged_where_applies']} (target all) · false flags {s['false_flags']} (target 0) · citations {s['citations']}")
     print(f"  TIME Trace an object: p50 {s.get('seconds_p50')} s · p95 {s.get('seconds_p95')} s (nearest rank, {len(res['rows'])} objects)")
-    if s.get("sources"):                                       # v1.2 (52b item 6)
+    if s.get("sources"):                                       # (52b item 6)
         for name, x in s["sources"].items():
             print(f"  SOURCE {name}: p50 {x['p50']} s · p95 {x['p95']} s ({x['objects']} objects) · ran out of time on {x['ran_out']}"
                   " (limits: TRACE_SOURCE_TIMEOUT_S a source, TRACE_SEARCH_BUDGET_S the search with the model off)")
@@ -601,7 +601,7 @@ def print_table(res: dict) -> None:
         rs = m.get("roles") or {}
         print(f"  ROLES links checked {rs.get('checked', 0)} · roles corrected {rs.get('corrected', 0)} · roles not stated {rs.get('not_stated', 0)}"
               " (Trace v1.2: each link's role checked against its quote's own words - the quote's role, or not stated; never one it does not support)")
-        sd = m.get("sides") or {}                              # v1.5 (52e)
+        sd = m.get("sides") or {}                              # (52e)
         print("  SIDES " + " · ".join(f"{k} {sd.get(k, 0)}" for k in SIDE_ROLES)
               + " (Trace v1.2.2: which side of a deposit or a restitution each holder is on, from its quote's own words)")
         if (res.get("model") or {}).get("kind") == "recorded answers":
@@ -652,7 +652,7 @@ def selftest() -> int:
     bad = copy.deepcopy(off["rows"][0]["payload"])
     bad["chain"].append({"text": "Collection Durand, Paris, 1939", "years": [1939], "source": {"kind": "museum_record", "ref": doc["chains"][0]["record"]["ref"], "field": "history"}})
     check("an added passage is caught as invented", len(score_chain(doc["chains"][0], bad, {})["invented"]) == 1)
-    # v1.1 (unit 52): Trace v1.0's reading, replayed from the recorded answers (no model, no network)
+    # Trace's reading, replayed from the recorded answers (no model, no network)
     mo = evaluate(doc, "offline", model=ReplayModel())
     sm = mo["summary"].get("model") or {}
     check("model (recorded answers): the five chains read; every expected owner is the holder of a kept link (25 of 25)",
@@ -667,7 +667,7 @@ def selftest() -> int:
     forged["model_links"][0]["quote"] = "Collection Durand, Paris, 1939"
     check("model: a model link whose quote is not in its text is caught as invented by the scorer itself", len(model_scores(doc["chains"][3], forged, {})["invented_model"]) == 1)
     check("nearest rank: 5 objects - p50 is the third, p95 the slowest", nearest_rank([5, 1, 4, 2, 3], 50) == 3 and nearest_rank([5, 1, 4, 2, 3], 95) == 5)
-    # v1.2 (52b): the origin, the known links listed, MNR, the M13 line
+    # (52b): the origin, the known links listed, MNR, the M13 line
     check("v1.2 model: origin found 2 of 5 with the recorded answers (P4 the maker, P5 a commission); the known links are listed, not only counted",
           sm.get("origin_found") == "2 of 5" and [r.get("origin_kind") for r in mo["rows"]] == [None, None, None, "maker", "commission"]
           and mo["rows"][1]["known_found"] == doc["chains"][1]["expected"]["owners"])

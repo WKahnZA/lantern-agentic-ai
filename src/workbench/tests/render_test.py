@@ -10,16 +10,16 @@ from app import i18n
 # import fold() and title_of() from main.py without FastAPI: load the source and exec only the read-model part
 src = open(os.path.join(WB, 'app', 'main.py'), encoding='utf-8').read()
 part = src[src.index('def fold('):src.index('# ----------------------------------------------------------------------------- pages')]
-part += '\n' + src[src.index('def intray_lane('):src.index('def _safe_next(')]   # v5.5 in-tray helpers
-part += '\n' + src[src.index('WORKBENCH_EVENTS = ('):src.index('def csrf_token(')] + '\n' + src[src.index('def merged_record('):src.index('def _proposal(')]   # v5.7 decision helpers
+part += '\n' + src[src.index('def intray_lane('):src.index('def _safe_next(')]   # in-tray helpers
+part += '\n' + src[src.index('WORKBENCH_EVENTS = ('):src.index('def csrf_token(')] + '\n' + src[src.index('def merged_record('):src.index('def _proposal(')]   # decision helpers
 part += '\n' + src[src.index('WATCH_TERMS = ('):src.index('def _thumb(')]   # v5.8 intake helpers
-part += '\n' + src[src.index('INFO_CATEGORIES = ('):src.index('@app.get("/information/new"')]   # v5.18 practical-information helpers
-part += '\n' + src[src.index('# ----------------------------------------------------------------------------- v5.26 (12 Oct 2026 night): the visitor box'):src.index('@app.post("/objects/{ref}/rights")')]   # v5.26 visitor-box helpers
+part += '\n' + src[src.index('INFO_CATEGORIES = ('):src.index('@app.get("/information/new"')]   # practical-information helpers
+part += '\n' + src[src.index('# ----------------------------------------------------------------------------- the visitor box'):src.index('@app.post("/objects/{ref}/rights")')]   # visitor-box helpers
 ns = {'__builtins__': __builtins__, 'os': os, 'time': __import__('time'), 'datetime': __import__('datetime'), '_cache': {}, '_lock': None, 'json': json, 'Any': object, 'CACHE_SECONDS': 30, '_events': lambda: [], 'i18n': i18n, 're': __import__('re'), 'unicodedata': __import__('unicodedata'), 'HTTPException': Exception}
 exec(part.replace('def read_model', 'def _unused_read_model'), ns)   # one namespace, so fold() can call lanes_of()
 fold, title_of, lanes_of, intray_lane, lane_open = ns['fold'], ns['title_of'], ns['lanes_of'], ns['intray_lane'], ns['lane_open']
 
-# realistic events (shapes from data/load_events.py and the Folio v0 run)
+# realistic events (shapes from data/load_events.py and the Folio run)
 events = [
  {"objectId":"M1111160020167","seq":1,"type":"ObjectRegistered","ts":"2026-09-22T12:01:00Z","actor":"loader","payload":{"inventory":"GDUT416","museum":"MNAR","source_museum":"musée du Louvre, département des Arts graphiques"}},
  {"objectId":"M1111160020167","seq":2,"type":"MetadataImported","ts":"2026-09-22T12:01:01Z","actor":"loader","payload":{"record":{"inventory":"GDUT416","has_image":True,"title":"La Vache qui s'abreuve (Hollstein 1)","author":"Berchem Nicolaes Pietersz (1620-1683)","date":"En 1600","domain":"estampe","technique":"eau-forte","dimensions":"H. 12 ; L. 16 cm","description":"Une vache s'abreuve à une mare.","history":"Collection Edmond de Rothschild","location":"Paris ; musée du Louvre"},"scope":"public","screen_flags":[],"provenance_watch":[],"source":"joconde"}},
@@ -157,7 +157,7 @@ for lang in ("fr", "en"):
     out[f"objects-empty-{lang}"] = env.get_template("objects.html").render(ctx(lang, user, rows=[], count=0, totals=totals, rights_totals=rights_totals, kpis=kpis, status="PUBLISHED", q="zz", rights="", qs="&q=zz&status=PUBLISHED", page=1, pages=1, start=0, title_of=title_of))
     out[f"events-{lang}"] = env.get_template("events.html").render(ctx(lang, user, rows=[{"e": ev, "title": title_of(view.get(ev["objectId"], {"objectId": ev["objectId"]})), "inventory": (view.get(ev["objectId"]) or {}).get("inventory")} for ev in sorted(events, key=lambda x: (x["ts"], x["seq"]), reverse=True)], total=len(events), shown=len(events), active_tab="register"))
     for ref in ("M1111160020167", "000SC016040", "FX-001", "SYN-0004", "LOST-001", "GONE-002", "GONE-003", "PUB-001", "TR-001", "TR-002", "TR-003", "TR-004", "INFO-0001", "INFO-0024", "WK-001"):
-        rec = view[ref]; record, info_note = ns["info_display"](rec.get("record") or {}, lang)   # v5.18.1: an information entry in the reader's language
+        rec = view[ref]; record, info_note = ns["info_display"](rec.get("record") or {}, lang)   # an information entry in the reader's language
         checks = rec.get("checks") or {}
         proposals = [{**p, "rows": i18n.proposal_rows(record, p.get("proposal") or {}, lang), "flags": [i18n.flag_text(fl, lang) for fl in (p.get("data_quality_flags") or [])], "check": checks.get(int(p.get("seq") or 0)), "tools": [i18n.tool_text(u, lang) for u in (p.get("tools_used") or [])]} for p in rec.get("proposals", [])]
         v57 = dict(csrf="test-token", done=None, flash_error=None, rights_statuses=list(ns["DECISION_STATUSES"]), collection_statuses=ns["COLLECTION_STATUSES"])
@@ -181,7 +181,7 @@ for lang in ("fr", "en"):
     out[f"object-done-{lang}"] = env.get_template("object.html").render(ctx(lang, user, rec=view["M1111160020167"], record=view["M1111160020167"]["record"], rec_status="PROPOSED", proposals=[], source_museum=None, events=[], title="x",
                                                                                 lanes=view["M1111160020167"]["lanes"], rx=i18n.rights_texts(view["M1111160020167"].get("rights_decision"), lang),
                                                                                 can_cat=True, can_validate=True, can_rights=False, can_prov=True, csrf="t", done="cat_validated", flash_error=None, rights_statuses=[]))
-    # v5.5 in-tray: the rights officer's Proposals tab lists only the objects whose rights lane waits for a person
+    # in-tray: the rights officer's Proposals tab lists only the objects whose rights lane waits for a person
     julien = {"name": "Julien Costa", "roles": ["RightsOfficer"], "mode": "simulated"}
     jl = intray_lane(julien); jrows = [r for r in rows if lane_open(r, jl)]
     lane_totals = {l: sum(1 for r in view.values() if lane_open(r, l)) for l in ("cat", "rights", "prov")}
@@ -227,10 +227,10 @@ checks = [
  ("v5 no photo when none", 'with-photo' not in out["object-000SC016040-fr"]),
  ("v5.4 rights panel with a decision", 'class="pill rs-in_copyright"' in out["object-FX-001-fr"] and "Règle appliquée" in out["object-FX-001-fr"] and "R3" in out["object-FX-001-fr"] and "image bloquée" in out["object-FX-001-fr"]),
  ("v5.4 rights panel without a decision", "Aucune décision pour l'instant" in out["object-000SC016040-fr"] and "No decision yet" in out["object-000SC016040-en"]),
- # v5.5 — three lanes, English in EN mode, coloured pills, what-happens-next, in-tray
+ # three lanes, English in EN mode, coloured pills, what-happens-next, in-tray
  ("v5.5 three lanes on the object page", all(f'id="lane-{l}"' in out["object-M1111160020167-fr"] for l in ("cat", "rights", "prov")) and 'class="object-grid"' in out["object-M1111160020167-fr"] and 'class="two"' not in out["object-M1111160020167-fr"]),
  ("v5.5 lane states GDUT416", view["M1111160020167"]["lanes"] == {"cat": "review", "rights": "review", "prov": "clear", "next": [("cat", "Curator"), ("rights", "RightsOfficer")], "gone": False}),
- ("v5.5 lane states deposit confirmed by a person", view["SYN-0004"]["lanes"]["rights"] == "confirmed" and view["SYN-0004"]["lanes"]["next"] == [("cat", "Curator")] and view["SYN-0004"]["rights_decision"]["by_person"]),   # v5.12: the fresh proposal (seq 10) is the only open action
+ ("v5.5 lane states deposit confirmed by a person", view["SYN-0004"]["lanes"]["rights"] == "confirmed" and view["SYN-0004"]["lanes"]["next"] == [("cat", "Curator")] and view["SYN-0004"]["rights_decision"]["by_person"]),   # the fresh proposal (seq 10) is the only open action
  ("v5.5 lane states provenance flag", lanes_of({"status": "IMPORTED", "provenance_watch": ["Saisie"]})["prov"] == "flag" and ("prov", "Curator") in lanes_of({"status": "IMPORTED", "provenance_watch": ["Saisie"]})["next"] and view["000SC016040"]["lanes"]["prov"] == "done" and view["000SC016040"]["lanes"]["next"] == []),
  ("v5.7 flagged provenance blocks", lanes_of({"status": "IMPORTED", "provenance_watch": ["Saisie"], "provenance_reviewed": {"outcome": "flagged"}})["prov"] == "blocked"),
  ("v5.5 EN reader sees English rule text for a v0 (French-only) event", "The author died more than 70 years ago." in out["object-M1111160020167-en"] and "Auteur décédé" not in out["object-M1111160020167-en"]),
@@ -267,7 +267,7 @@ checks = [
  ("v5.22.2 the queue table lays itself out to its content and the Proposals header never wraps or shrinks below its word", ".grid.queue{table-layout:auto" in css and ".grid.queue th.c-pro{white-space:nowrap}" in css and ".grid.queue th.c-pro{min-width:7rem}" in css),
  ("v5.22.2 the planning table is a styled grid in a scroll wrap, not a bare browser table", 'class="grid plan"' in open(os.path.join(WB, 'app', 'templates', 'plan.html'), encoding='utf-8').read() and ".grid.plan{" in css and 'class="objects plan"' not in open(os.path.join(WB, 'app', 'templates', 'plan.html'), encoding='utf-8').read()),
  ("v5.6.1 rights pills never truncated", "text-overflow:ellipsis" not in css.split(".grid.queue td.rig")[1].split("\n")[0]),
- # v5.7 — the decision screen writes events
+ # the decision screen writes events
  ("v5.7 curator sees real forms on GDUT416", 'action="/objects/M1111160020167/cataloguing"' in out["object-M1111160020167-en"] and 'name="action" value="validate"' in out["object-M1111160020167-en"] and "Accept and validate the record" in out["object-M1111160020167-en"] and 'href="/objects/M1111160020167/edit/4"' in out["object-M1111160020167-en"] and "Send back to the assistant" in out["object-M1111160020167-en"]),
  ("v5.7 curator cannot decide rights; rights officer can", "This step is decided by the Rights Officer." in out["object-M1111160020167-en"] and 'action="/objects/M1111160020167/rights"' not in out["object-M1111160020167-en"] and 'action="/objects/M1111160020167/rights"' in out["object-M1111160020167-julien-en"] and "Confirm the decision" in out["object-M1111160020167-julien-en"] and 'name="status"' in out["object-M1111160020167-julien-en"]),
  ("v5.7 rights officer cannot decide cataloguing", 'action="/objects/M1111160020167/cataloguing"' not in out["object-M1111160020167-julien-en"] and "This step is decided by the Curator." in out["object-M1111160020167-julien-en"]),
@@ -288,7 +288,7 @@ checks = [
  ("v5.8.1 v0.1 flags and rationale per language", "<b>photograph needed</b>" in out["object-FX-001-en"] and "photographie nécessaire" in out["object-FX-001-fr"] and "Title kept as it is." in out["object-FX-001-en"] and "Titre repris tel quel." in out["object-FX-001-fr"]),
  ("v5.8.1 untranslatable v0 flag is marked", not i18n.flag_text("mention étrange sans équivalent connu avec les anciens", "en")["translated"] and i18n.flag_text("doublon probable", "en") == {"code": "", "text": "probable duplicate", "translated": True, "label": ""}),
  ("v5.8.2 /objects/new is not swallowed by /objects/{ref}", 'if ref == "new"' in src and src.index('@app.get("/objects/{ref}"') < src.index('@app.get("/objects/new"')),
- ("v5.9 correction supersedes: the later validation counts", view["SYN-0004"]["status"] == "VALIDATED" and view["SYN-0004"]["record"]["date"] == "vers 1850" and view["SYN-0004"]["validations"] == 2 and view["SYN-0004"]["corrected"]["reason"] == "Date corrigée d'après le dossier." and view["SYN-0004"]["lanes"]["cat"] == "review"),   # v5.12: a newer proposal (seq 10) waits for the curator; the record stays VALIDATED
+ ("v5.9 correction supersedes: the later validation counts", view["SYN-0004"]["status"] == "VALIDATED" and view["SYN-0004"]["record"]["date"] == "vers 1850" and view["SYN-0004"]["validations"] == 2 and view["SYN-0004"]["corrected"]["reason"] == "Date corrigée d'après le dossier." and view["SYN-0004"]["lanes"]["cat"] == "review"),   # a newer proposal (seq 10) waits for the curator; the record stays VALIDATED
  ("v5.9 Correct-the-record link for the curator on a validated record", 'href="/objects/SYN-0004/correct"' in out["object-SYN-0004-en"] and "Correct the record" in out["object-SYN-0004-en"] and "corrected on" in out["object-SYN-0004-en"] and 'href="/objects/SYN-0004/correct"' not in out["object-SYN-0004-julien-en"] and 'href="/objects/M1111160020167/correct"' not in out["object-M1111160020167-en"]),
  ("v5.9 correction form", 'action="/objects/SYN-0004/correct"' in out["correct-SYN-0004-en"] and 'name="reason"' in out["correct-SYN-0004-en"] and "Save the correction and validate" in out["correct-SYN-0004-en"] and 'value="vers 1850"' in out["correct-SYN-0004-en"] and "Corriger la notice" in out["correct-SYN-0004-fr"]),
  ("v5.9 decide again / review again", "Decide again" in out["object-SYN-0004-julien-en"] and "Decide again" not in out["object-SYN-0004-en"] and "Review again" in out["object-000SC016040-en"] and "Review again" not in out["object-000SC016040-julien-en"]),
@@ -360,7 +360,7 @@ checks += [
   and not any("Lantern" in open(os.path.join(WB, "..", "visitor", "app", "templates", n), encoding="utf-8").read()
               for n in os.listdir(os.path.join(WB, "..", "visitor", "app", "templates")))),
 ]
-# v5.15 — the provenance lane shows Trace's research
+# the provenance lane shows Trace's research
 t1, t1e = out["object-TR-001-fr"], out["object-TR-001-en"]; t2e = out["object-TR-002-en"]; t3e = out["object-TR-003-en"]; t3j = out["object-TR-003-julien-en"]; t4e = out["object-TR-004-en"]
 checks += [
  ("v5.15 lanes: Trace's watch raises the flag; a clean chain stays clear; a final deferral alone is clear; a reading OLDER than Trace's raising counts for nothing (flag again)",
@@ -389,7 +389,7 @@ checks += [
  ("v5.15 boards render: the tiles carry their unit and a plain label [rewritten on purpose - 47]", "objects whose provenance Trace has researched" in out["boards-museum-en"] and "chains backed by a national-catalogue record" in out["boards-museum-en"] and "national catalogue: 3 answer(s) out of 4 consultation(s)" in out["boards-museum-en"] and "last outage: 5 Oct 2026, 16:06 UTC" in out["boards-museum-en"] and "grades of the chains: incomplete 2 · probable 2" in out["boards-museum-en"] and "catalogue national : 3 réponse(s) sur 4 consultation(s)" in out["boards-museum-fr"]),
  ("v5.15 every chain link carries a source sentence (no link without <q>)", t1e.count('<li class="link') == t1e.count('<q class="passage">') == 4),
 ]
-# v5.16 — practical information through the same gate; the collection numbers keep information and the pool apart
+# practical information through the same gate; the collection numbers keep information and the pool apart
 i1, i1f, i24 = out["object-INFO-0001-en"], out["object-INFO-0001-fr"], out["object-INFO-0024-en"]
 checks += [
  ("v5.16 an information entry: the badge with its category, the explanation, and the curator's 'Validate the information as written' (no proposal needed)",
@@ -401,7 +401,7 @@ checks += [
   bb["museum"]["collection"]["objects"] == 13 and bb["museum"]["information"] == {"entries": 2, "published": 1, "awaiting_validation": 1, "expiring_30d": 0, "expired": 1} and bb["museum"]["pool"]["objects"] == 1),
  ("v5.16 boards render: the information section with plain labels and the pool line", "Practical information" in out["boards-museum-en"] and "entries registered" in out["boards-museum-en"] and "published (the guide answers from them)" in out["boards-museum-en"] and "1 objects of the hidden-answer test set (counted apart)" in out["boards-museum-en"] and "Informations pratiques" in out["boards-museum-fr"]),
 ]
-# v5.17 — several national records: the curator says which
+# several national records: the curator says which
 l2, l2f, l2j = out["object-TR-002-en"], out["object-TR-002-fr"], out["object-TR-002-julien-en"]; t4c = out["object-TR-004-en"]
 checks += [
  ("v5.17 the candidates are listed under the lookup line with holder, reference, figures and a link, and a 'Use this record' button each (curator)",
@@ -411,7 +411,7 @@ checks += [
   "record M0600 chosen by Margaux Delaunay" in t4c and 'class="tag tool  person"' in t4c and "record chosen by Margaux Delaunay" in t4c),
  ("v5.17 the request is recorded with the reference in the fold", (view["TR-004"].get("assistants_requested") or {}).get("national_ref") == "M0600"),
 ]
-# v5.17.1 — the assistants at work: the page says so, hides the buttons that would ask twice, and refreshes itself
+# the assistants at work: the page says so, hides the buttons that would ask twice, and refreshes itself
 w = out["object-WK-001-en"]
 checks += [
  ("v5.17.1 an open request: the working box names who asked and the chosen record, the page auto-refreshes, 'Use this record' and 'Ask again' are hidden; an answered request shows no box",
@@ -420,9 +420,9 @@ checks += [
  ("v5.17.1 the research request shows the same working box in lane 3", "Trace is researching the provenance…" in out["object-TR-003-en"]),
 ]
 
-# v5.18 - practical information's front door
+# practical information's front door
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(WB)), "agents")); sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "..", "agents"))
-import cachet_v0 as _cachet
+import cachet_core as _cachet
 from dataclasses import asdict as _asdict
 _rec = ns["info_record"]("INFO-0030", {"category": "access", "title": "Accès", "title_en": "Access", "text_fr": "Entrée par la cour.", "text_en": "Entrance via the courtyard.", "valid_from": "", "valid_to": "2026-12-31", "location": ""}, "2026-10-07")
 _mine = ns["r0_rights_payload"](_rec, "cachet")
@@ -464,7 +464,7 @@ checks += [
   and not lane_open(fold(info_evs + [{"objectId": "INFO-0030", "seq": 4, "type": "RecordValidated", "ts": "2026-10-07T08:05:00Z", "actor": {"type": "person", "id": "claire@demo", "display": "Claire Moreau"}, "payload": {"proposal_seq": None, "decision": "validated_as_imported", "record_after": _rec}}])[0]["INFO-0030"], "info")),
  ("v5.18 the next information reference follows the highest existing number", ns["_next_info_ref"]({"view": {"INFO-0001": {}, "INFO-0029": {}, "MNAR-1": {}}}) == "INFO-0030" and ns["_next_info_ref"]({"view": {}}) == "INFO-0001"),
 ]
-# v5.19 - licences (E-05b): the register, the lane, the board, the form
+# licences: the register, the lane, the board, the form
 _pd = {"rights_status": "PUBLIC_DOMAIN", "rule": "R4", "basis": {}, "needs_human": False, "escalate_to": None, "metadata_licence_code": "TEXT_PUBLISHABLE",
        "media_licence_code": "MEDIA_SEPARATE", "media_cleared": True, "rightsstatements_uri": "https://creativecommons.org/publicdomain/mark/1.0/", "rule_version": "cachet-policy-v0.3-2026-10-07", "exhibition_code": "EXHIBIT_FREE"}
 _julien = {"type": "person", "id": "julien@demo", "display": "Julien Costa", "roles": ["RightsOfficer"]}
@@ -516,13 +516,13 @@ checks += [
  ("v5.19 the licence events the Workbench may write are the person's three; the assistant's two are not on its allow-list",
   all(t in ns["WORKBENCH_EVENTS"] for t in ("LicenceRequested", "LicenceIssued", "LicenceDeclined")) and not any(t in ns["WORKBENCH_EVENTS"] for t in ("LicenceAssessed", "LicenceRevoked"))),
 ]
-# v5.20 - Maquette v0 (E-13b): the exhibitions-and-loans page, rendered from the same read model
+# Maquette: the exhibitions-and-loans page, rendered from the same read model
 sys.path.insert(0, os.path.join(WB, "app"))
 import maquette as _mq
-_mq.TARIFF_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "no-such-dir", "loan-tariff.json")   # G-36: the fictional tariff the checks pin
+_mq.TARIFF_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "no-such-dir", "loan-tariff.json")   # the fictional tariff the checks pin
 _plan_rows = _mq.shortlist("paysage vaches", list(view.values()), destination="Abu Dhabi", k=12, today=__import__("datetime").date(2026, 10, 7))
 _plan_sum = _mq.summary(_plan_rows)
-# v5.23: the dossier (one agreed value typed, one left blank) and the loans half, from the same read model
+# the dossier (one agreed value typed, one left blank) and the loans half, from the same read model
 _first_ref = _plan_rows[0]["ref"] if _plan_rows else ""
 _doss = _mq.dossier(_plan_rows, view, "Abu Dhabi", {_first_ref: "120000"})
 _loans = _mq.loans_overview(list(view.values()), ns["loan_requests"] if "loan_requests" in ns else (lambda rec: []), today=__import__("datetime").date(2026, 10, 7))
@@ -540,7 +540,7 @@ checks += [
   and "œuvres proposées" in _plan_fr and "Peut-elle voyager\u00a0?" in _plan_fr and 'href="/plan"' in _plan_en and "Exhibitions and loans" in _plan_en),
  ("v5.20 an empty result says so plainly", "No work matches" in _plan_empty),
  ("v5.20 a rights officer has no planning tab (curators and the head of collections do)", 'href="/plan"' not in out["object-M1111160020167-julien-en"] and 'href="/plan"' in out["objects-en"]),
- # v5.23 - what happens next: the dossier; the loans half; the nav order; no level code on the screen
+ # what happens next: the dossier; the loans half; the nav order; no level code on the screen
  ("v5.23 the dossier follows the shortlist: paperwork per work from its conditions (export outside the EU on every travelling work, the rights holder where in copyright), condition report and loan agreement always",
   _doss["rows"] and all(("export" in [x["code"] for x in d["paperwork"]]) for d in _doss["rows"] if d["travels"]) and all(("agreement" in [x["code"] for x in d["paperwork"]] and "condition" in [x["code"] for x in d["paperwork"]]) for d in _doss["rows"] if d["travels"])),
  ("v5.23 the dossier's money is the museum's tariff, never a valuation: the premium exists only where a value was typed; the total adds fee, packing, condition report, the shared shipment and couriers, and the premium",
@@ -556,7 +556,7 @@ checks += [
  ("v5.23 Exhibitions and loans sits before Dashboards in the navigation", _base_en.index('href="/plan"') < _base_en.index('href="/boards"')),
  ("v5.23 no level code on the planning screen (the voice rule): the eyebrow says what the assistant does", "level 1" not in _plan_en.lower() and "niveau 1" not in _plan_fr.lower() and "it never writes" in _plan_en),
 ]
-# v5.21 - a loan is a status, not a disappearance: ON_LOAN keeps the record public and in the queues; the page says where the work is
+# a loan is a status, not a disappearance: ON_LOAN keeps the record public and in the queues; the page says where the work is
 _loan_ev = {"objectId": "LIC-001", "seq": 9, "type": "ObjectStatusChanged", "ts": "2026-10-07T12:00:00Z", "actor": _julien,
             "payload": {"collection_status": "ON_LOAN", "previous_status": "IN_COLLECTION", "reason": "exposition partenaire", "keep_public": True, "borrower": "Rijksmuseum", "venue": "Rijksmuseum", "city": "Amsterdam", "country": "Pays-Bas", "loan_from": "2026-11-02", "until": "2027-02-14", "agreement": "PRT-2026-014"}}
 _lv2, _lp2, _lc2 = fold(events + lic_evs + [_loan_ev])
@@ -574,7 +574,7 @@ checks += [
  ("v5.21 Maquette says NO for a work on loan, with the return date", _mq_loan["flag"] == "NO" and "2027-02-14" in _mq_loan["reasons"][0]["en"]),
  ("v5.21 a loan never withdraws a published record (keep_public is forced for ON_LOAN by the route; the fold leaves the status PUBLISHED)", _L2.get("status") != "WITHDRAWN"),
 ]
-# v5.22 - loan requests (E-21, second half): a partner's request, Maquette's live view, the decision in the person's name
+# loan requests: a partner's request, Maquette's live view, the decision in the person's name
 _loan_req = {"objectId": "LIC-001", "seq": 9, "type": "LoanRequested", "ts": "2026-10-07T12:00:00Z", "actor": user | {"upn": "margaux@demo"},
              "payload": {"borrower": "Rijksmuseum", "venue": "", "city": "Amsterdam", "country": "Pays-Bas", "loan_from": "2026-11-02", "until": "2027-02-14", "exhibition": "Paysages du Nord", "purpose": ""}}
 _lv3, _lp3, _lc3 = fold(events + lic_evs + [_loan_req])
@@ -593,7 +593,7 @@ checks += [
   "Rijksmuseum" in _pl3 and "2026-11-02 → 2027-02-14" in _pl3 and "Paysages du Nord" in _pl3 and "Assistant&#39;s view" in _pl3 and 'action="/objects/LIC-001/loan/9"' in _pl3 and "Agree the loan" in _pl3),
  ("v5.22 once agreed, the lane closes, the register shows the decision with the view the person saw, and the board counts it",
   not lane_open(_lv4["LIC-001"], "loan") and ns["loan_requests"](_lv4["LIC-001"])[0]["decision"]["type"] == "LoanAgreed"
-  and {k: v for k, v in ns["boards"](_lv4, _lp4, _lc4)["museum"]["partnerships"].items() if k in ("requests", "waiting", "agreed", "declined", "feasible_decided", "on_loan")} == {"requests": 1, "waiting": 0, "agreed": 1, "declined": 0, "feasible_decided": 1, "on_loan": 0}   # v5.40: + the money keys (their own block)
+  and {k: v for k, v in ns["boards"](_lv4, _lp4, _lc4)["museum"]["partnerships"].items() if k in ("requests", "waiting", "agreed", "declined", "feasible_decided", "on_loan")} == {"requests": 1, "waiting": 0, "agreed": 1, "declined": 0, "feasible_decided": 1, "on_loan": 0}   # + the money keys (their own block)
   and ns["boards"](_lv4, _lp4, _lc4)["museum"]["partnerships"]["terms_missing"] == 1 and ns["boards"](_lv4, _lp4, _lc4)["museum"]["partnerships"]["money_tile"] is None),
  ("v5.22 the loan request form renders in French with the assistant's view beside it", "Demande de prêt" in _lf and "Institution emprunteuse" in _lf and "Avis de l&#39;assistant" in _lf and "Enregistrer la demande" in _lf),
  ("v5.22 the board renders the Loans and partnerships section", "Loans and partnerships" in env.get_template("boards.html").render(ctx("en", user, board=ns["boards"](_lv4, _lp4, _lc4), which="museum", museum=ns["boards"](_lv4, _lp4, _lc4)["museum"], operator=ns["boards"](_lv4, _lp4, _lc4)["operator"], active_tab="boards", insights_url="", version="t"))),
@@ -604,7 +604,7 @@ checks += [
  ("v5.22 the person's loan events are on the Workbench's allow-list; no 'LoanAssessed' exists anywhere (the feasibility is derived, never stored in the assistant's name)",
   all(t in ns["WORKBENCH_EVENTS"] for t in ("LoanRequested", "LoanAgreed", "LoanDeclined")) and "LoanAssessed" not in ns["WORKBENCH_EVENTS"]),
 ]
-# v5.23 - the loans overview over the three loan views: a request waiting (with the assistant's view), a loan agreed, a work out on loan
+# the loans overview over the three loan views: a request waiting (with the assistant's view), a loan agreed, a work out on loan
 _ov_wait = _mq.loans_overview(list(_lv3.values()), ns["loan_requests"], today=__import__("datetime").date(2026, 10, 7))
 _ov_agreed = _mq.loans_overview(list(_lv4.values()), ns["loan_requests"], today=__import__("datetime").date(2026, 10, 7))
 _ov_out = _mq.loans_overview(list(_lv2.values()), ns["loan_requests"], today=__import__("datetime").date(2026, 10, 7))
@@ -616,7 +616,7 @@ checks += [
  ("v5.23 the page lists the work out on loan with where and until when", "Rijksmuseum" in _ov_page and "2027-02-14" in _ov_page),
 ]
 
-# ---------------------------------------------------------------- v5.24 (9 Oct 2026, E-23): one consent per depositor - its screens went in v5.28 (13 Oct 2026)
+# ---------------------------------------------------------------- one consent per depositor - its screens went in
 julien = {"name": "Julien Costa", "roles": ["RightsOfficer"], "mode": "simulated"}
 checks_consent = []
 _rec_c = {"objectId": "D1", "status": "PROPOSED", "record": {"title": "Vase de jardin", "legal_status": "dépôt du musée du Louvre", "deposit_consent": {"reference": "MNAR-DEP-2026-003", "letter_date": "2026-09-12", "scope": "texts"}},
@@ -625,7 +625,7 @@ _rec_c = {"objectId": "D1", "status": "PROPOSED", "record": {"title": "Vase de j
           "proposals": [], "lanes": {"cat": "waiting", "rights": "done", "prov": "none"}}
 out["object-consent-en"] = env.get_template("object.html").render(ctx("en", julien, rec=_rec_c, record=_rec_c["record"], rec_status="PROPOSED", proposals=[], source_museum=None, events=[], title="Vase de jardin", info_note=None,
                                                                  lanes=_rec_c["lanes"], rx=i18n.rights_texts(_rec_c["rights_decision"], "en"), csrf="tok", done=None, flash_error=None, prov=None, history=[], feas=None, licences=None, loan=None, plan_hint=None))
-# ---------------------------------------------------------------- v5.25: busy buttons, the loan request with its dossier
+# ---------------------------------------------------------------- busy buttons, the loan request with its dossier
 _base_src = open(os.path.join(WB, 'app', 'templates', 'base.html'), encoding='utf-8').read()
 checks_consent.append(("v5.25 every posting form shows it is working and cannot be sent twice (Alex: 'a user will easily press 20 times') - the label in the reader's language, the pressed button keeps its value",
                        'data-working="Working…"' in out["objects-en"] and "f.dataset.sent === '1'" in _base_src and "aria-busy" in _base_src and "setTimeout(function () { b.disabled = true; }, 0)" in _base_src
@@ -643,7 +643,7 @@ checks_consent.append(("v5.25 a loan request carries its dossier - the register 
                        _lq[0]["dossier_id"] == "DOS-20261012-130000" and len(_lq[0]["dossier"]["works"]) == 2 and _lq[0]["this_work"]["total"] == 1850.0
                        and _ov["waiting"][0]["dossier_id"] == "DOS-20261012-130000" and _ov["waiting"][0]["dossier_n"] == 2 and _ov["waiting"][0]["dossier_total"] == 3100.0))
 _pl_blank = env.get_template("plan.html").render(ctx("en", user, rows=[], summary=None, dossier=None, loans=_ov, can_loan_request=True, can_loan=True, theme="", destination="eu", k=12, domain="", year_from="", year_to="", title_of=title_of, active_tab="plan", maquette_version=_mq.VERSION))
-# v5.40.3: a period alone is a search - its empty result says so; a year typed in the theme shows the period searched
+# a period alone is a search - its empty result says so; a year typed in the theme shows the period searched
 _py_en = env.get_template("plan.html").render(ctx("en", user, rows=[], summary=None, dossier=None, loans=_ov, can_loan_request=True, can_loan=True, theme="", destination="eu", k=12, domain="", year_from="1600", year_to="1610", title_of=title_of, active_tab="plan", maquette_version=_mq.VERSION))
 _pt_en = env.get_template("plan.html").render(ctx("en", user, rows=[], summary=None, dossier=None, loans=_ov, can_loan_request=True, can_loan=True, theme="1600", destination="eu", k=12, domain="", year_from="", year_to="", title_of=title_of, active_tab="plan", maquette_version=_mq.VERSION, theme_period=(1575, 1625)))
 _pt_fr = env.get_template("plan.html").render(ctx("fr", user, rows=[], summary=None, dossier=None, loans=_ov, can_loan_request=True, can_loan=True, theme="1600", destination="eu", k=12, domain="", year_from="", year_to="", title_of=title_of, active_tab="plan", maquette_version=_mq.VERSION, theme_period=(1575, 1625)))
@@ -660,7 +660,7 @@ _od = env.get_template("object.html").render(ctx("en", julien, rec=_rec_c, recor
 checks_consent.append(("v5.25 the object's loan lane shows the dossier it came with - the dossier line with the total, this work's costs line by line, the works of the dossier (the others linked)",
                        "Dossier DOS-20261012-130000 · 2 work(s) · total 3100 € (this work: 1850 €)" in _od and "loan fee 600 €" in _od and "packing and condition report 550 €" in _od and "transport and courier 700 €" in _od
                        and "agreed value not entered" in _od and 'href="/objects/X2#lane-loan"' in _od and "The works in the dossier" in _od))
-# ---------------------------------------------------------------- v5.26: the boards follow the features that went live
+# ---------------------------------------------------------------- the boards follow the features that went live
 _resp = {"tables": [{"name": "PrimaryResult", "columns": [{"name": n, "type": "long"} for n in ("Answered", "Refused", "Languages", "P50_ms", "Useful", "Thumbs")],
                      "rows": [[44, 6, 12, 2800.0, 9, 11]]}]}
 _vcs = ns["visitor_counts_from"](_resp, 7)
@@ -682,7 +682,7 @@ checks_consent.append(("v5.26 the visitor box shows the guide's own numbers when
                        and "questions the guide answered (last 7 days)" in _vh and "9 of the 11 visitors who rated an answer found it useful." in _vh
                        and 'href="https://visitor.example/"' in _vh and "they join this board as soon as the reading role is granted" not in _vh and "<b></b>" not in _vh
                        and "questions auxquelles le guide a répondu (7 derniers jours)" in _vhf and "dès que le rôle de lecture est accordé" not in _vhf))
-# ---------------------------------------------------------------- v5.27 (12 Oct 2026; Alex: "the dashboards are starting to look shoddy again -
+# ---------------------------------------------------------------- "the dashboards are starting to look shoddy again
 # the visitors piece had the number on one line and the % symbol on the line below"; and no visitor figures on the operator tab)
 _resp2 = {"tables": [{"name": "PrimaryResult", "columns": [{"name": n, "type": t} for n, t in (("Answered", "long"), ("Refused", "long"), ("Languages", "long"),
           ("P50_ms", "real"), ("P95_ms", "real"), ("Useful", "long"), ("Thumbs", "long"), ("Reasons", "dynamic"), ("Langs", "dynamic"))],
@@ -707,9 +707,9 @@ _css = open(os.path.join(WB, "app", "static", "workbench.css"), encoding="utf-8"
 _kb = _css[_css.index(".kpi b{"):_css.index("}", _css.index(".kpi b{"))]
 checks_consent.append(("v5.27 a number never splits from its unit (the tile's value does not wrap) and the museum board's last three sections run full width (no half-width grid)",
                        "white-space:nowrap" in _kb and '<div class="two">' not in out["boards-museum-en"]))
-# ---------------------------------------------------------------- v5.28 (13 Oct 2026): deposits as Cachet v0.5 handles them (ADR-011, amendment of 13 Oct)
+# ---------------------------------------------------------------- deposits as Cachet handles them (ADR-011, amendment of)
 import asyncio
-import cachet_v0 as _cachet_v0                                 # the rights rule itself (the name _cachet above now holds an actor)
+import cachet_core as _cachet_v0                                 # the rights rule itself (the name _cachet above now holds an actor)
 _who = {"name": "Julien Costa", "upn": "julien@demo", "roles": ["RightsOfficer"], "mode": "simulated"}
 def _raise(request, ref, ex): raise ex
 _dr = dict(ns, Request=object, Form=lambda *a, **k: None, RedirectResponse=lambda *a, **k: None, require_user=lambda request: _who, _check=lambda *a: None,
@@ -768,7 +768,7 @@ checks_consent += [
   '"/deposits/consent"' not in src and not any(k in _tpl for k in ("/deposits/consent", "consent-card", "consent-letters", "deposit_consent"))
   and "consents" not in ns["boards"]({}, {}, {})["museum"]["rights"] and "Depositor's consent" not in _oc and "letter of 2026-09-12" not in _oc),
 ]
-# ---------------------------------------------------------------- v5.29 (13 Oct 2026): the rights side under rule v0.5 - the deposits tile, the old letters' label,
+# ---------------------------------------------------------------- the rights side under rule - the deposits tile, the old letters' label,
 # today's statuses, one rule for a person's decision codes (ADR-011 open item 4)
 _bd = ns["boards"]({**fold(_dep_evs)[0], "PUB-001": view["PUB-001"]}, {}, {})   # DEP-001: a deposit decided by copyright; PUB-001: a person's old BLOCKED_DEPOT, no deposit in its record
 _bdh = {lang: _html.unescape(env.get_template("boards.html").render(ctx(lang, user, board=_bd, which="museum", museum=_bd["museum"], operator=_bd["operator"], active_tab="boards", insights_url="", version="t"))) for lang in ("en", "fr")}
@@ -782,7 +782,7 @@ _refused = [_post(view["M1111160020167"], "override", st, "Motif.") for st in ("
 _taken = [_person(view["M1111160020167"], "override", st, "Motif.") for st in ns["DECISION_STATUSES"]]
 _CODES = ("metadata_licence_code", "media_licence_code", "rightsstatements_uri", "exhibition_code")
 def _codes_in_step(status, deposit, third_party):
-    """cachet_v0.licences() and the Workbench's licence_codes() give the same four codes for one status, with or without a deposit and a third party's photograph."""
+    """cachet_core.licences() and the Workbench's licence_codes() give the same four codes for one status, with or without a deposit and a third party's photograph."""
     r = {"title": "Paysage", "comments": "Photograph © Studio Lumière, sous droits" if third_party else "photographie du musée",
          "legal_status": "propriété de l'Etat ; dépôt du musée du Louvre" if deposit else "propriété de l'Etat"}
     d = _cachet_v0.Decision(status, "-")
@@ -802,7 +802,7 @@ checks_consent += [
   _bd["museum"]["rights"]["deposits"] == 1 and _bd["museum"]["rights"]["deposits_pct"] == 50.0 and _bd["museum"]["rights"]["distribution"] == {"PUBLIC_DOMAIN": 1, "BLOCKED_DEPOT": 1}
   and ns["boards"](fold(_dep_evs)[0], {}, {})["museum"]["rights"]["deposits"] == 1 and ns["boards"]({"PUB-001": view["PUB-001"]}, {}, {})["museum"]["rights"]["deposits"] == 0),
  ("v5.29 the deposits tile is neutral and says the v0.5 position in both languages - held, not owned; the public page credits the owner; a loan needs the owner's agreement - and the rights sentence says copyright decides; 'the depositor decides' is gone (v5.32: the tile counts the deposits received) [rewritten on purpose - 47]",
-  "<a class=\"kpi titled drill\" href=\"/boards/museum/deposits\" id=\"tile-deposits\"><b>1</b><strong class=\"kpi-title\">Deposits received</strong><span class=\"kpi-note\">held, not owned; the public page credits the owner; a loan needs the owner's agreement</span>" in _bdh["en"]   # v5.33: under its short title
+  "<a class=\"kpi titled drill\" href=\"/boards/museum/deposits\" id=\"tile-deposits\"><b>1</b><strong class=\"kpi-title\">Deposits received</strong><span class=\"kpi-note\">held, not owned; the public page credits the owner; a loan needs the owner's agreement</span>" in _bdh["en"]   # under its short title
   and "<a class=\"kpi titled drill\" href=\"/boards/museum/deposits\" id=\"tile-deposits\"><b>1</b><strong class=\"kpi-title\">Dépôts reçus</strong><span class=\"kpi-note\">vous les détenez sans en être propriétaire ; la page publique crédite le propriétaire ; un prêt suppose son accord</span>" in _bdh["fr"]
   and "Who may publish what: copyright decides what may be published, deposits are credited to their owners and travel only with the owner's agreement, undetermined cases wait for a person's judgement, and decisions a person made or confirmed." in _bdh["en"]
   and "le droit d'auteur décide de ce qui peut être publié, les dépôts sont crédités à leur propriétaire et ne voyagent qu'avec son accord" in _bdh["fr"]
@@ -815,7 +815,7 @@ checks_consent += [
   and "rights_statuses=list(DECISION_STATUSES)" in src and set(ns["DECISION_STATUSES"]) - {"ORPHAN"} == set(_cachet_v0.RS) - {"BLOCKED_DEPOT"}
   and all(r == (None, i18n.t("en", "err.reason")) for r in _refused) and [p["rights_status"] for p in _taken] == list(ns["DECISION_STATUSES"])
   and all(st in i18n.LABELS["rights"] for st in ("DEPOT", "UNKNOWN", "NOT_CLEARED", "BLOCKED_DEPOT")) and "Blocked — deposit" in out["object-SYN-0004-en"]),
- ("v5.29 a person's decision codes are the rule's: for every status Cachet writes, with and without a deposit and a third party's photograph, the text code, the photograph code, the rights statement and the travel permission equal cachet_v0.licences(); ORPHAN keeps InC-OW-EU",
+ ("v5.29 a person's decision codes are the rule's: for every status Cachet writes, with and without a deposit and a third party's photograph, the text code, the photograph code, the rights statement and the travel permission equal cachet_core.licences(); ORPHAN keeps InC-OW-EU",
   all(_codes_in_step(st, dep, tp) for st in _cachet_v0.RS for dep in (False, True) for tp in (False, True))
   and {k: v for k, v in ns["licence_codes"]({"rights_status": "ORPHAN", "basis": {}}, {}).items() if k in _CODES} == {"metadata_licence_code": "TEXT_BLOCKED", "media_licence_code": "MEDIA_BLOCKED",
       "rightsstatements_uri": "http://rightsstatements.org/vocab/InC-OW-EU/1.0/", "exhibition_code": "EXHIBIT_UNDETERMINED"}),
@@ -824,8 +824,8 @@ checks_consent += [
   and _info_again["media_licence_code"] == "MEDIA_NONE" and _info_again["rightsstatements_uri"] == "https://creativecommons.org/licenses/by/4.0/"
   and _person(view["SYN-0004"])["rightsstatements_uri"] == "http://rightsstatements.org/vocab/UND/1.0/"),
 ]
-# ---------------------------------------------------------------- v5.30 (13 Oct 2026): one deposit test (rule v0.5.1) - the musée Condé's real legal statuses
-# (pop.culture.gouv.fr, verified 13 Oct) carry the duc d'Aumale's « interdiction de prêt et de dépôt »: a loan ban, not a deposit
+# ---------------------------------------------------------------- one deposit test - the musée Condé's real legal statuses
+# Carry the duc d'Aumale's « interdiction de prêt et de dépôt »: a loan ban, not a deposit
 _CONDE = ["propriété privée personne morale ; interdiction de prêt et de dépôt ; donation sous réserve d'usufruit ; Chantilly ; musée Condé",    # 000PE018875
           "propriété privée personne morale ; donation sous réserve d'usufruit ; Chantilly ; musée Condé ; interdiction de prêt et de dépôt",    # 00000105273
           "propriété privée personne morale ; donation sous réserve d'usufruit ; Chantilly ; musée Condé ; interdiction de prêt ou de dépôt"]    # M5052000118
@@ -837,7 +837,7 @@ _works = [{"title": "Portrait", "author": "CLOUET François (vers 1515-1572)", "
 _v530 = [{**w, "legal_status": x} for w in _works for x in _STATUSES] + [{"title": "Coupe", "author": "anonyme", "date": "1650", "deposit": "interdiction de prêt et de dépôt"},
          {"title": "Horaires", "record_type": "info", "legal_status": _CONDE[0]}]
 def _codes_ban(status):
-    """cachet_v0.licences() and licence_codes() give the same four codes for one status when the record carries the Condé ban."""
+    """cachet_core.licences() and licence_codes() give the same four codes for one status when the record carries the Condé ban."""
     r = {"title": "Portrait", "legal_status": _CONDE[0]}
     d = _cachet_v0.Decision(status, "-"); d.basis["loan_prohibited"] = _cachet_v0.loan_ban_clause(r)       # as decide() records it
     rule = _cachet_v0.licences(d, r, False, None)
@@ -885,11 +885,11 @@ checks_consent += [
   f"Loan forbidden (donor's conditions): {_cd_ban}" in _cd_page["en"] and f"Prêt interdit (conditions du don) : {_cd_ban}" in _cd_page["fr"]
   and "deposit mention" not in _cd_page["en"] and "mention de dépôt" not in _cd_page["fr"]),
  ("v5.32 the version line carries v5.32 in French, v5.31 and v5.30 after it, and R0's rule version is Cachet's (v0.6 since 19 Oct)",
-  "· v5.32 · 13 Oct 2026 · dépôts lus par le lieu (règle v0.5.2) : reçu en dépôt ou placé hors les murs · v5.31 : contraste ≥ 7:1 pour la projection" in _wb_version   # v5.33 leads (its own check)
+  "· v5.32 · 13 Oct 2026 · dépôts lus par le lieu (règle v0.5.2) : reçu en dépôt ou placé hors les murs · v5.31 : contraste ≥ 7:1 pour la projection" in _wb_version   # leads (its own check)
   and "· v5.30 : dépôts lus comme la règle v0.5.1" in _wb_version and "· v5.29 · 13 Oct 2026 ·" in _wb_version
-  and re.search(r'^R0_RULE_VERSION = "([^"]+)"', src, re.M).group(1) == _cachet_v0.RULE_VERSION == "cachet-policy-v0.6-2026-10-19"),   # v5.40: Cachet v0.6
+  and re.search(r'^R0_RULE_VERSION = "([^"]+)"', src, re.M).group(1) == _cachet_v0.RULE_VERSION == "cachet-policy-v0.6-2026-10-19"),   # Cachet
 ]
-# ---------------------------------------------------------------- v5.31 (.
+# ----------------------------------------------------------------
 # definitely be an issue on a projector"): every rule that sets a text colour and a background, both resolvable to a hex colour with the day theme's
 # variables (the demo is projected in the day theme), is at least 7:1 (WCAG AAA); night rules are not read
 def _lin(c):
@@ -948,9 +948,9 @@ checks_consent += [
   and {".count", ".tab-count", ".btn.newobj", ".btn.approve", ".sim", ".btn.secondary", ".pill.registered"} <= {s for _, s in _pairs31}
   and len(_gold31) == 3 and set(_gold31.values()) == {"var(--gold-text)"}),
 ]
-# ---------------------------------------------------------------- v5.32: rule v0.5.2 - the deposit field is Joconde's « Lieu de dépôt »: a PLACE.
-# The eight Augustins "deposits" of v0.5.1, read on pop.culture.gouv.fr (13 Oct): seven are the museum's own works placed elsewhere; one, 00000083429 (Brayer),
-# is the State's work deposited at the museum. The records as the store holds them (load_events.stand_in): museum_name MNAR, the real holder in source_museum.
+# ---------------------------------------------------------------- rule - the deposit field is Joconde's « Lieu de dépôt »: a PLACE.
+# The eight Augustins "deposits" of, read on pop.culture.gouv.fr: seven are the museum's own works placed elsewhere; one, 00000083429 (Brayer), is the State's
+# work deposited at the museum. The records as the store holds them (load_events.stand_in): museum_name MNAR, the real holder in source_museum.
 _AUG32 = {"museum_name": "Musée National des Arts Réunis", "museum_key": "Musée National des Arts Réunis — Paris", "source_museum": "musée des Augustins",
           "source_museum_key": "musée des Augustins — Toulouse"}
 _OWN32 = "propriété de la commune ; {} ; Toulouse ; musée des Augustins"
@@ -997,13 +997,13 @@ _grid32 = [{**m, "legal_status": l, "deposit": d} for m in ({}, _AUG32, {"museum
 _FN32 = ("holding_museum", "deposit_place", "deposit_received", "deposit_clause", "placed_at", "loan_ban_clause")
 _drift32 = [(f, r.get("legal_status"), r.get("deposit")) for r in _grid32 + list(_recs32.values()) + [_syn32] for f in _FN32 if ns[f](r) != getattr(_cachet_v0, f)(r)]
 checks_consent += [
- ("v5.32 one reading, the rule's (v0.5.2): the Workbench's place reading - holding museum, place, deposit received, credit, placed elsewhere, loan ban - equals cachet_v0's on the eight Augustins records, SYN-0004 and a grid of 288 variants (a longer official museum name among them); the deposit mirror (notes, basis, travel permission) stays in step"
+ ("v5.32 one reading, the rule's (v0.5.2): the Workbench's place reading - holding museum, place, deposit received, credit, placed elsewhere, loan ban - equals cachet_core's on the eight Augustins records, SYN-0004 and a grid of 288 variants (a longer official museum name among them); the deposit mirror (notes, basis, travel permission) stays in step"
   + (f" - DRIFT: {_drift32[:3]}" if _drift32 else ""),
   not _drift32 and len(_grid32) == 288 and all(_in_step(r) for r in list(_recs32.values()) + [_syn32])
   and [ns["placed_at"](_recs32[r]) for r in _PLACED32] == [f"{p}, Toulouse" for _, p in _PLACED32.values()] and ns["deposit_clause"](_recs32["00000083429"]) == "Dépôt de l'Etat"),
  ("v5.32 (1) the museum board: the tile counts the deposits RECEIVED among the real works (00000083429 - the fixture SYN-0004 stays out, as in every rights count), and a plain line counts the works of yours placed elsewhere (7), in both languages [rewritten on purpose - 47]",
   _b32["museum"]["rights"]["deposits"] == 1 and _b32["museum"]["rights"]["placed"] == 7 and _b32["museum"]["collection"]["real"] == 9
-  and "<a class=\"kpi titled drill\" href=\"/boards/museum/deposits\" id=\"tile-deposits\"><b>1</b><strong class=\"kpi-title\">Deposits received</strong><span class=\"kpi-note\">held, not owned; the public page credits the owner; a loan needs the owner's agreement</span>" in _b32h["en"]   # v5.33: titled tiles
+  and "<a class=\"kpi titled drill\" href=\"/boards/museum/deposits\" id=\"tile-deposits\"><b>1</b><strong class=\"kpi-title\">Deposits received</strong><span class=\"kpi-note\">held, not owned; the public page credits the owner; a loan needs the owner's agreement</span>" in _b32h["en"]   # titled tiles
   and "<a class=\"kpi titled drill\" href=\"/boards/museum/deposits\" id=\"tile-deposits\"><b>1</b><strong class=\"kpi-title\">Dépôts reçus</strong><span class=\"kpi-note\">vous les détenez sans en être propriétaire ; la page publique crédite le propriétaire ; un prêt suppose son accord</span>" in _b32h["fr"]
   and '<a class="kpi titled drill" href="/boards/museum/placed" id="tile-placed"><b>7</b><strong class="kpi-title">Works placed elsewhere</strong><span class="kpi-note">the museum\'s own, held at another institution; recalled before any loan</span>' in _b32h["en"]
   and '<a class="kpi titled drill" href="/boards/museum/placed" id="tile-placed"><b>7</b><strong class="kpi-title">Œuvres placées hors les murs</strong><span class="kpi-note">propriété du musée, déposées dans une autre institution ; rappelées avant tout prêt</span>' in _b32h["fr"]),
@@ -1037,7 +1037,7 @@ checks_consent += [
   == "http://rightsstatements.org/vocab/InC/1.0/" and ns["RS_URI"]["ORPHAN"] == "http://rightsstatements.org/vocab/InC-OW-EU/1.0/"
   and all(ns["RS_URI"][s] == u for s, u in _cachet_v0.RS.items())),
 ]
-# ---------------------------------------------------------------- v5.33 (14 Oct 2026; Alex: "ask the agents again doesn't refresh once the agent is finished -
+# ---------------------------------------------------------------- "ask the agents again doesn't refresh once the agent is finished
 # I had to press refresh myself"; "I don't see a deposits tile in the museum dashboards"). The routes as written run against a faked store whose events
 # change between two calls (the host answers in between) and a stale shared copy; no Azure, no network.
 import threading as _th, time
@@ -1141,7 +1141,7 @@ _add33("v5.33 the working page carries the watch - every 3 s to /api/objects/RUN
                        and '<meta http-equiv="refresh"' not in _w1.replace("<noscript><meta http-equiv=\"refresh\" content=\"12\"></noscript>", "")
                        and "fetch(url, {cache: 'no-store'" in _w1 and "setTimeout(tick, every)" in _w1 and "if (s.seq > seq || !s.working) { reload(); }" in _w1 and "location.reload()" in _w1
                        and 'data-watch-late hidden>Still working — refresh later.</p>' in _w1 and "/api/objects/" not in _base33 and len(_st.calls) == 1))
-# (3) the limit: 3 minutes from the request, then no watch, no reload, and the line says so (both languages); a request from 6 Oct no longer reloads for ever
+# (3) the limit: 3 minutes from the request, then no watch, no reload, and the line says so (both languages); a request no longer reloads for ever
 _old_before, _ = _run_evs(240)
 _stale(_old_before); _st = _Store(_old_before); ns["_container"] = lambda: _st
 _kw3, _w3 = _page(_Req(_cur))
@@ -1188,7 +1188,7 @@ for _k, _v in _saved33.items():
 _add33("v5.33 the banners after asking say the answer appears without refreshing (no '(refresh)'), both languages; the version line carries v5.33 in French, v5.32 after it", lambda: (
                        all("without refreshing" in i18n.t("en", k) and "(refresh)" not in i18n.t("en", k) and "sans actualiser" in i18n.t("fr", k) and "(actualiser)" not in i18n.t("fr", k)
                            for k in ("done.cat_asked", "done.cat_chosen", "done.prov_research"))
-                       and "· v5.33 · 14 Oct 2026 · la page d'un objet suit les assistants" in _wb_version and "(3 min au plus)" in _wb_version and "« Dépôts reçus »" in _wb_version   # v5.34 leads (its own check)
+                       and "· v5.33 · 14 Oct 2026 · la page d'un objet suit les assistants" in _wb_version and "(3 min au plus)" in _wb_version and "« Dépôts reçus »" in _wb_version   # leads (its own check)
                        and "· v5.32 · 13 Oct 2026 · dépôts lus par le lieu" in _wb_version))
 # (7) the deposits tile has a title: "Deposits received" / "Dépôts reçus" above its explanation, as its siblings - the works placed elsewhere a tile among them
 _rs33 = {lang: h[h.index("<h2>" + i18n.t(lang, "board.sec.rights") + "</h2>"):h.index("</section>", h.index("<h2>" + i18n.t(lang, "board.sec.rights") + "</h2>"))] for lang, h in _b32h.items()}
@@ -1220,7 +1220,7 @@ _c33 = {(n, th): round(_contrast(_hex33(fg, theme), bg(theme)), 2)
                           ("late", "var(--ink)", lambda T: _over(_work_bg, _hex33("var(--paper)", T))))}
 _add33("v5.33 contrast stays at least 7:1: the tile title (ink) and its explanation (muted) on the tile, and the 'still working' line on the working box's gold tint, by day and by night" + (f" - LOW: {_c33}" if min(_c33.values()) < 7 else ""), lambda: (
                        len(_c33) == 6 and min(_c33.values()) >= 7 and not _low31))
-# ---------------------------------------------------------------- v5.34 (14 Oct 2026; Alex: "make the dashboard click through to get more information where
+# ---------------------------------------------------------------- "make the dashboard click through to get more information where
 # applicable for example 7 Works placed elsewhere, this means little without more information so clicking on it should give me what 7 works and where are
 # they. the same should be true for all relevant dashboard tiles"). Every tile that stands for a set of things is one link to /boards/{view}/{set}; the set's
 # rows (BOARD_SETS) are what the board counts. Hermetic: the fixtures folded here, the routes as written over a faked read model - no Azure, no network, no
@@ -1299,11 +1299,11 @@ def _agree34(key):
         return lst["value"] == f'{n} / {_b34["operator"]["assistants"]["runs"]}'
     if key == "consultations":
         return lst["value"] == f'{sum(1 for x in rows if x["status"] == "ok")}/{n}'
-    if key == "loan-money":                                                            # v5.40: fees + costs recovered, rounded down; '—' until the first terms
+    if key == "loan-money":                                                            # fees + costs recovered, rounded down; '—' until the first terms
         return lst["value"] == ("—" if not rows else ns["eur_down"](sum((ns["money"](x["q"]["terms"]["amount_eur"]) for x in rows if x["q"]["terms"]["basis"] != "no-charge"), ns["_Dec"]("0.00"))))
-    if key == "loan-partnerships":                                                     # v5.40: each partnership's income once; '—' until the first
+    if key == "loan-partnerships":                                                     # each partnership's income once; '—' until the first
         return lst["value"] == ("—" if not rows else ns["eur_down"](sum((ns["money"](p["income_eur"]) for p in {x["q"]["partnership"]["partnership_id"]: x["q"]["partnership"] for x in rows}.values()), ns["_Dec"]("0.00"))))
-    if key == "licence-revenue":                                                       # v5.36: invoiced / received excl. VAT, '—' until the first invoice
+    if key == "licence-revenue":                                                       # invoiced / received excl. VAT, '—' until the first invoice
         return lst["value"] == ("—" if not rows else f'{ns["eur_whole"](sum(x["inv"]["net"] for x in rows))} / {ns["eur_whole"](sum(x["inv"]["received_net"] for x in rows))}')
     return lst["value"] == str(n)
 _bad34 = [k for k in _BS if not _agree34(k)]
@@ -1374,7 +1374,7 @@ _add34("v5.34 every list page reads in English and in French - title, sentence, 
 _raw34 = {k: [x for x in (r"MetadataProposed", r"RecordValidated", r"RightsDetermined", r"AssistantsCompleted", r"\bE-0\d", r"saga", r"gpt-", r"\bNone\b", r"\{'") if re.search(x, _en34[k] + _fr34[k])]
           for k, sp in _BS.items() if sp["view"] == "museum"}
 _add34("v5.34 the museum view's lists keep the board's voice rule: no event type names, release codes, model names or raw values, in either language" + (f" - RAW: {[(k, v) for k, v in _raw34.items() if v][:3]}" if any(_raw34.values()) else ""),
-       lambda: not any(_raw34.values()) and len(_raw34) == 60)   # v5.36: 54 + the licence-revenue list; v5.40: + the rights-ready list, + the three loan-money lists; [70: rewritten on purpose - the licence time, one list per path: 59 + 1]
+       lambda: not any(_raw34.values()) and len(_raw34) == 60)   # 54 + the licence-revenue list; + the rights-ready list, + the three loan-money lists; [70: rewritten on purpose - the licence time, one list per path: 59 + 1]
 ns["BOARD_LIST_PAGE"] = 4
 _pg34 = [_bl34("objects", page=p) for p in (1, 2, 3, 4, 5, 6, 7)]
 ns["BOARD_LIST_PAGE"] = 500
@@ -1434,27 +1434,27 @@ _add34("v5.34 the link tiles keep 7:1: the cue, the title, the explanation and e
        lambda: (min(_cr34.values()) >= 7 and len(_cr34) == 36 and not _low31 and int(_ring34.group(1)) >= 3
                 and "text-decoration:underline" in _rule34(".board-kpis a.kpi.drill:hover .kpi-cue,.board-kpis a.kpi.drill:focus-visible .kpi-cue")
                 and not re.search(r"(?<![-\w])(transition|animation|transform)\s*:", _cssv34[_cssv34.index(".board-kpis a.kpi.drill{"):_cssv34.index(".bl-grid td.num{")])))
-# the board v5.33 computed on this very fixture (its boards() run once on 14 Oct 2026, the visitor page's address - a setting of the machine - left out)
+# the board computed on this very fixture (its boards run once, the visitor page's address - a setting of the machine - left out)
 _PIN34 = json.loads('{"museum":{"cataloguing":{"acceptance_pct":92.3,"accepted_as_is":11,"decided":13,"edited":1,"n_timed":3,"proposals":10,"returned":1,"time_to_validate_median_min":30.0},"collection":{"awaiting_review":7,"catalogued":11,"gone":3,"not_started":6,"objects":26,"on_loan":1,"published":1,"real":24,"visible_pct":3.8},"information":{"awaiting_validation":2,"entries":3,"expired":1,"expiring_30d":1,"published":1},"licensing":{"declined":1,"fees_eur":60.0,"issued_card":1,"issued_open":1,"licensable":1,"licensable_public":0,"public_domain_text":3,"requests":3,"revoked":0,"waiting":0},"partnerships":{"agreed":1,"declined":1,"feasible_decided":1,"on_loan":1,"requests":2,"waiting":0},"pool":{"answered":0,"objects":1},"provenance":{"blocking":1,"deferred":1,"flagged":4,"grades":{"incomplet":2,"probable":2},"read":3,"researched":4,"researched_pct":15.4,"screened":26,"screened_pct":100.0,"source":{"answered":3,"asked":4,"down":1,"last_outage":"2026-10-05T16:06:50Z"},"with_national":2},"rights":{"confirmed_by_person":1,"deposits":1,"deposits_pct":4.2,"distribution":{"BLOCKED_DEPOT":1,"IN_COPYRIGHT":2,"NOT_CLEARED":12,"PUBLIC_DOMAIN":3,"UNDETERMINED":6},"needs_judgement":6,"needs_judgement_pct":25.0,"placed":7},"visitors":{"counts":null,"languages":12,"questions":null,"resolved_pct":null,"since":"2026-10-06"}},"operator":{"assistants":{"folio_p50_s":8.2,"folio_p95_s":11.6,"loupe_verdicts":{"needs_attention":1},"runs":2,"target_s":20,"total_p50_s":8.4,"total_p95_s":11.6,"under_target":2},"ledger":{"by_agent":37,"by_person":39,"by_system":12,"by_type":{"AssistantsCompleted":2,"AssistantsRequested":4,"LicenceAssessed":3,"LicenceDeclined":1,"LicenceIssued":2,"LicenceRequested":3,"LoanAgreed":1,"LoanDeclined":1,"LoanRequested":2,"MetadataImported":30,"MetadataProposed":10,"ObjectRegistered":30,"ObjectStatusChanged":4,"ProposalChecked":1,"ProvenanceAssessed":4,"ProvenanceDeferred":1,"ProvenanceReviewed":3,"Published":4,"RecordEdited":3,"RecordValidated":13,"RightsDetermined":18,"RightsSeeded":3,"Unpublished":2},"events":145,"objects":26},"publishing":{"published":1,"withdrawn":2},"visitors":null}}')
 def _unpinned34(b):
     b = json.loads(json.dumps({k: v for k, v in b.items() if k != "links"}, default=str, sort_keys=True)); b["museum"]["visitors"].pop("url", None)
     for k in ("invoices", "invoiced_eur", "received_eur", "revenue_tile", "ready_waiting",
-              "hours_by_assistant", "n_by_assistant", "hours_by_person", "n_by_person"):   # [70: rewritten on purpose - the time to licence per path (test_licence_time.py); the pin's overall median left]   # v5.36: the revenue tile's figures are new (checked in the v5.36 block); v5.40: the rights-ready tile (its own block); every older number stays pinned
+              "hours_by_assistant", "n_by_assistant", "hours_by_person", "n_by_person"):   # [70: rewritten on purpose - the time to licence per path (test_licence_time.py); the pin's overall median left]   # the revenue tile's figures are new (checked in the block); the rights-ready tile (its own block); every older number stays pinned
         b["museum"]["licensing"].pop(k, None)
     for k in ("terms_recorded", "terms_missing", "no_charge", "fees_eur", "cost_recovered_eur", "money_tile", "partnership_count", "partnership_loans",
-              "partnership_income_eur", "partnership_per_year_eur", "partnership_tile"):   # v5.40 (unit 42): the money on loans - its own block
+              "partnership_income_eur", "partnership_per_year_eur", "partnership_tile"):   # the money on loans - its own block
         b["museum"]["partnerships"].pop(k, None)
     return b
 _add34("v5.34 changes no number and no meaning: on the combined fixture the board is, key for key and number for number, what v5.33 computed (pinned 14 Oct 2026 from the v5.33 boards()), plus the tiles' links "
        "[70: rewritten on purpose - the overall licence median (0.0, the lower of two licences) left the pin; the two paths' medians are checked in test_licence_time.py]",
        lambda: (_unpinned34(_b34) == _PIN34
                 and set(_b34) == {"museum", "operator", "links"} and _b34["links"] == {k: f"/boards/{s['view']}/{k}" for k, s in _BS.items()}))
-_add34("v5.34 the version line carries v5.34 in French, v5.33 after it", lambda: (   # v5.35 leads (its own check)
+_add34("v5.34 the version line carries v5.34 in French, v5.33 after it", lambda: (   # leads (its own check)
        "· v5.34 · 14 Oct 2026 · tableaux de bord : chaque tuile qui compte des choses ouvre leur liste" in _wb_version and "« Œuvres placées hors les murs » : lesquelles, où" in _wb_version
        and "· v5.33 · 14 Oct 2026 · la page d'un objet suit les assistants" in _wb_version))
 ns["BOARD_LIST_PAGE"] = _blp34
 checks_consent += checks34
-# ---------------------------------------------------------------- v5.35 (16 Oct 2026; Alex, 15 Oct 15:54: "the 5x claim is an object with no record and
+# ---------------------------------------------------------------- "the 5x claim is an object with no record
 # manual cataloguing"). Catalogue by hand an object with no proposal: the photograph beside the seven fields of the M1 bar, a reason for each field left
 # empty, one RecordValidated in the person's name. The routes as written over a faked read model and a faked ledger - no Azure, no network, no browser.
 checks35 = []
@@ -1488,8 +1488,8 @@ class _App35:
     def get(self, *a, **k): return lambda f: f
     def post(self, *a, **k): return lambda f: f
 _hand35 = dict(ns, app=_App35(), HTMLResponse=object, Request=object)
-exec(src[src.index('# ----------------------------------------------------------------------------- v5.35 (16 Oct 2026): catalogue by hand'):src.index('# ----------------------------------------------------------------------------- v5.26 (12 Oct 2026 night): the visitor box')], _hand35)
-_add35("v5.35 the version line keeps v5.35 in French, right after v5.35.1 - the hand form with the archive entry beside the photograph, a reason per empty field, both on the edit page - and v5.34 after it",   # v5.35.1 leads (its own check)
+exec(src[src.index('# ----------------------------------------------------------------------------- catalogue by hand'):src.index('# ----------------------------------------------------------------------------- the visitor box')], _hand35)
+_add35("v5.35 the version line keeps v5.35 in French, right after v5.35.1 - the hand form with the archive entry beside the photograph, a reason per empty field, both on the edit page - and v5.34 after it",   # leads (its own check)
        lambda: ("· v5.35 · 16 Oct 2026 · cataloguer à la main un objet sans proposition : la photographie et, s'il y en a une, l'inscription au registre d'inventaire (archive)" in _wb_version
                 and "la photographie et l'inscription aussi sur la fiche et sur la page de modification d'une proposition" in _wb_version
                 and "· v5.34 · 14 Oct 2026 · tableaux de bord : chaque tuile qui compte des choses ouvre leur liste" in _wb_version))
@@ -1609,7 +1609,7 @@ _add35("v5.35 (inputs b) the record after holds what the person wrote; the archi
        lambda: (sorted(_hrb35[1]) == ["description", "dimensions"] and _hrb35[0]["register_entry"] == _v35["H35-1"]["record"]["register_entry"]
                 and not ({"title", "author", "date", "technique", "keywords"} & set(_hrb35[0]))))
 checks_consent += checks35
-# ---------------------------------------------------------------- v5.35.1: Bar v2, the basic
+# ----------------------------------------------------------------
 # catalogue record - the hand form takes Folio's eleven fields under the record's own names, the rule under each in French and English; the POST reads them
 # through HAND_FIELDS, its logic unchanged. The assisted half is checked, not changed: the edit page offers every field, the inscription included.
 checks351 = []
@@ -1622,7 +1622,7 @@ def _add351(name, cond):
     checks351.append((name, ok))
 import ast as _ast351
 def _const351(path, name):
-    """A module-level constant read from a file's source without importing it (folio_v0 and the stopwatch need what the Workbench does not)."""
+    """A module-level constant read from a file's source without importing it (folio_core and the stopwatch need what the Workbench does not)."""
     for node in _ast351.parse(open(path, encoding="utf-8").read()).body:
         if isinstance(node, _ast351.Assign) and any(getattr(t, "id", None) == name for t in node.targets):
             return _ast351.literal_eval(node.value)
@@ -1639,13 +1639,13 @@ _form351 = {"csrf": "tok", "f_title": "Tableau : Portrait de fillette", "f_autho
             "f_inscription": "signé et daté en bas à gauche : L.Boilly 1807", "f_description": "Fillette debout en robe blanche devant un paysage.",
             "f_keywords": "portrait, fillette, capeline, paysage, peinture à l'huile"}
 _base351 = {"inventory": "MNAR 2026.40.1", "dimensions": "H. 65 ; L. 54,5 cm", "has_image": True}
-_add351("v5.35.1 the version line keeps v5.35.1 in French, right after v5.35.2 - Bar v2: the hand form takes Folio's eleven fields under the record's names, the rule under each in French and English - and v5.35 after it",   # v5.36 leads, then v5.35.2 (their own checks) - U11 merge, 16 Oct
+_add351("v5.35.1 the version line keeps v5.35.1 in French, right after v5.35.2 - Bar v2: the hand form takes Folio's eleven fields under the record's names, the rule under each in French and English - and v5.35 after it",   # leads, then (their own checks) - U11 merge
         lambda: ("· v5.35.1 · 16 Oct 2026 · grille v2, la notice de base : le formulaire « cataloguer à la main » prend les onze champs de Folio" in _wb_version
                  and "la règle de chaque champ en français et en anglais" in _wb_version
                  and _wb_version.index("v5.35.2 ·") < _wb_version.index("· v5.35.1 ·") < _wb_version.index("· v5.35 · 16 Oct 2026 ·") < _wb_version.index("· v5.34 ·")))
-_add351("v5.35.1 the hand form's fields are Folio's eleven (folio_v0.FIELDS_OUT), in its order, under the record's own names (i18n.PROPOSAL_TO_RECORD; keywords under their own)",
+_add351("v5.35.1 the hand form's fields are Folio's eleven (folio_core.FIELDS_OUT), in its order, under the record's own names (i18n.PROPOSAL_TO_RECORD; keywords under their own)",
         lambda: (_hand35["HAND_FIELDS"] == _bar351
-                 == tuple(i18n.PROPOSAL_TO_RECORD.get(f, f) or f for f in _const351(os.path.join(_REPO351, "src", "agents", "folio_v0.py"), "FIELDS_OUT"))))
+                 == tuple(i18n.PROPOSAL_TO_RECORD.get(f, f) or f for f in _const351(os.path.join(_REPO351, "src", "agents", "folio_core.py"), "FIELDS_OUT"))))
 _after_hand351 = _hand35["hand_record"](_base351, _form351)[0]
 _after_folio351 = ns["merged_record"](_base351, _prop351, {"school": "France", "inscription": "signé et daté en bas à gauche : L.Boilly 1807"})
 _add351("v5.35.1 both halves write the same fields: the hand form's record after and the assisted half's merged_record carry the same eleven, under the same names",
@@ -1704,10 +1704,10 @@ _add351("v5.35.1 every field filled on the edit page, the inscription included, 
 _add351("v5.35.1 the stopwatch reads the same bar: eval/timed_sessions.py's Bar v2 is these eleven fields, in this order",
         lambda: _const351(os.path.join(_REPO351, "eval", "timed_sessions.py"), "BAR_V2_FIELDS") == _hand35["HAND_FIELDS"])
 checks_consent += checks351
-# ---------------------------------------------------------------- v5.35.2: the review in place - the latest
+# ---------------------------------------------------------------- the review in place - the latest
 # proposal's eleven fields are boxes on the object page, under the diff, which stays; Validate with no box changed is still "accepted as is", a changed box is an
 # edit; a declared gap is an empty box with the assistant's reason, on the object page and on the edit page (no « — » to clear). The send-back and the full edit
-# page stay. The route as written, over the faked read model and ledger of the v5.35 checks - no Azure, no network, no browser.
+# page stay. The route as written, over the faked read model and ledger of the checks - no Azure, no network, no browser.
 checks352 = []
 def _add352(name, cond):
     """A v5.35.2 check: an error while evaluating it fails that check, not the run."""
@@ -1734,7 +1734,7 @@ _o352 = {lang: _obj352("H351-1", lang=lang) for lang in ("fr", "en")}
 _form_of352 = lambda h: h[h.index('<form class="decide review"'):h.index("</form>", h.index('<form class="decide review"'))]
 _add352("v5.35.2 the version line leads with v5.35.2 in French - the eleven fields of the latest proposal as boxes on the object page under the diff, Validate unchanged still "
         "« accepted as is », a gap an empty box with the assistant's reason, on the edit page too - and v5.35.1 after it",
-        lambda: (re.match(r"v5\.(35\.[2-9]|3[6-9]|[4-9]\d)\b", _wb_version) is not None   # v5.35.2 leads - or a later version, merged on top, leads before it (U3: v5.35.3 too)
+        lambda: (re.match(r"v5\.(35\.[2-9]|3[6-9]|[4-9]\d)\b", _wb_version) is not None   # leads - or a later version, merged on top, leads before it
                  and "v5.35.2 · 16 Oct 2026 · relire sur place : les onze champs de la dernière proposition sont des cases sur la fiche de l'objet, sous la comparaison qui reste" in _wb_version
                  and "une validation sans case modifiée reste « acceptée telle quelle »" in _wb_version and "plus de « — » à effacer" in _wb_version
                  and _wb_version.index("v5.35.2 · 16 Oct 2026 ·") < _wb_version.index("· v5.35.1 ·")))
@@ -1811,10 +1811,10 @@ _add352("v5.35.2 the edit page: a declared gap is an empty box with its reason, 
                  and _edv352.url == "/objects/H351-1?done=cat_validated#lane-cat"
                  and 'name="f_title" type="text" value="Tableau : X"' in _html.unescape(_cor352) and 'name="f_keywords" type="text" value="a, b"' in _html.unescape(_cor352)))
 checks_consent += checks352
-# ---------------------------------------------------------------- v5.35.3 (16 Oct 2026; decisions page item F - Alex, 10:46: "inscriptions yes, with the guards as
-# recommended"; Folio v0.8.0, rule 16): what the assistant read on the photograph is shown as read - « lu sur la photographie — à confirmer », in the comparison and
-# under the box - with each uncertain reading and its place; validated unchanged it is the record's inscription and nothing else. Over the faked read model and ledger
-# of the v5.35 checks - no Azure, no network, no browser.
+# ---------------------------------------------------------------- 10:46: "inscriptions yes, with the guards as
+# recommended"; Folio, rule 16): what the assistant read on the photograph is shown as read - « lu sur la photographie — à confirmer », in the comparison and under
+# the box - with each uncertain reading and its place; validated unchanged it is the record's inscription and nothing else. Over the faked read model and ledger of
+# the checks - no Azure, no network, no browser.
 checks353 = []
 def _add353(name, cond):
     """A v5.35.3 check: an error while evaluating it fails that check, not the run."""
@@ -1836,7 +1836,7 @@ _note353 = dict(_prop351, inscription={"value": "signé sous le pied : J.D.", "s
 _v353, _p353, _c353 = fold(_reg35("H353-1", entry=_entry35, extra=[_mp352("2026-10-16T07:05:00Z", _prop353)]) + _reg35("H353-2", entry=_entry35, extra=[_mp352("2026-10-16T07:05:00Z", _none353)])
                            + _reg35("H353-3", entry=_entry35, extra=[_mp352("2026-10-16T07:05:00Z", _note353)]))
 for _r in ("H353-1", "H353-2", "H353-3"):
-    _v351[_r], _p351[_r] = _v353[_r], _p353[_r]             # the cataloguing routes read _v351 (the v5.35.1 checks' faked read model)
+    _v351[_r], _p351[_r] = _v353[_r], _p353[_r]             # the cataloguing routes read _v351
 def _obj353(ref, lang="en", who=_cur35, can_validate=True):
     rec = _v353[ref]
     return _html.unescape(env.get_template("object.html").render(ctx(lang, who, rec=rec, record=rec.get("record") or {}, rec_status=rec.get("status"),
@@ -1849,7 +1849,7 @@ _diff353 = lambda h: h[h.index('class="grid small diff"'):h.index("</table>", h.
 _box353 = lambda h: h[h.index('id="rv-inscription"'):h.index("</dd>", h.index('id="rv-inscription"'))]
 _add353("v5.35.3 the version line leads with v5.35.3 in French - the inscriptions the assistant read on the photograph said so, each uncertain reading with its place, never "
         "the maker, the date or the title - and v5.35.2 after it",
-        lambda: (re.match(r"v5\.(35\.[3-9]|3[6-9]|[4-9]\d)\b", _wb_version) is not None   # v5.35.3 leads - or a later version, merged on top, leads before it
+        lambda: (re.match(r"v5\.(35\.[3-9]|3[6-9]|[4-9]\d)\b", _wb_version) is not None   # leads - or a later version, merged on top, leads before it
                  and "v5.35.3 · 16 Oct 2026 · les inscriptions lues par l'assistant sur la photographie (Folio v0.8.0)" in _wb_version
                  and "montrent les lectures incertaines ; une signature ou une date lue ne fixe jamais l'auteur, la date ni le titre" in _wb_version
                  and _wb_version.index("v5.35.3 · 16 Oct 2026 ·") < _wb_version.index("· v5.35.2 · 16 Oct 2026 ·") < _wb_version.index("· v5.35.1 ·")))
@@ -1889,11 +1889,11 @@ _add353("v5.35.3 the edit page says it too, under the inscription's box, with th
                  and _ed353.index('name="f_inscription"') < _ed353.index("read-why") < _ed353.index('name="f_description"')
                  and "read-why" not in _cor352))
 checks_consent += checks353
-# ---------------------------------------------------------------- v5.36 (16 Oct 2026; decisions log 15 Oct 21:04, decisions page item 10; tracker L-08, M15's revenue
-# leg): signing a paid licence issues its invoice in the same request; "Issue the invoice" for a paid licence that has none; a payment recorded once even if
-# the form is posted twice; the board's revenue tile. The routes as written over a faked ledger (an in-memory events container: create_item refuses a taken
-# id as Cosmos DB does; the Workbench's three queries are answered from memory) - no Azure, no network. eval/licensing_report.py (uploaded 16 Oct 01:37) is
-# the contract: its own invoices_of, its board check and its fixture run against this file.
+# ----------------------------------------------------------------
+# leg): signing a paid licence issues its invoice in the same request; "Issue the invoice" for a paid licence that has none; a payment recorded once even if the form
+# is posted twice; the board's revenue tile. The routes as written over a faked ledger (an in-memory events container: create_item refuses a taken id as Cosmos DB
+# does; the Workbench's three queries are answered from memory) - no Azure, no network. eval/licensing_report.py is the contract: its own invoices_of, its board check
+# and its fixture run against this file.
 checks36 = []
 def _add36(name, cond):
     """A v5.36 check: an error while evaluating it fails that check, not the run."""
@@ -1954,7 +1954,7 @@ def _routes36(ledger, model=None, lang="en"):
     r["read_model"] = _model
     for a, b in (('def current_user(', '@app.get("/login")'), ('def csrf_token(', 'def _container('), ('def now_iso(', 'def write_many('),
                  ('def _redirect_done(', 'def merged_record('), ('def object_events(', 'def title_of('),
-                 ('# ----------------------------------------------------------------------------- licences (v5.19, E-05b) - the routes', '@app.post("/admin/refresh")')):
+                 ('# ----------------------------------------------------------------------------- licences - the routes', '@app.post("/admin/refresh")')):
         exec(src[src.index(a):src.index(b)], r)
     return r
 _sys36 = {"type": "system", "id": "loader", "display": "loader"}
@@ -1996,7 +1996,7 @@ _add36("v5.36 signing a paid licence writes, in ONE request and in this order, L
        "both in the rights officer's name, written by v5.36; the number is the series' first (MNAR-LIC-000001); then the record says so [v5.37: rewritten on purpose - written by main.py's own version]",
        lambda: (len(_new1_36) == 2 and _lic36["type"] == "LicenceIssued" and _inv36["type"] == "InvoiceIssued"
                 and _lic36["payload"]["licensee"] == _payee36 and _lic36["payload"]["fee_eur"] == 60.0 and not _lic36["payload"]["issued_by_rule"] and _lic36["payload"]["request_seq"] == 4
-                and _lic36["payload"]["licence_id"] == f'LIC-INV-1-{_lic36["seq"]:04d}' and all(e["actor"]["id"] == "julien@demo" and e["writtenBy"] == "workbench " + _wb_version.split(" · ")[0] for e in _new1_36)   # v5.37: rewritten on purpose - the writer's version follows main.py's
+                and _lic36["payload"]["licence_id"] == f'LIC-INV-1-{_lic36["seq"]:04d}' and all(e["actor"]["id"] == "julien@demo" and e["writtenBy"] == "workbench " + _wb_version.split(" · ")[0] for e in _new1_36)   # rewritten on purpose - the writer's version follows main.py's
                 and _p36["invoice_no"] == "MNAR-LIC-000001" and _p36["invoice_seq"] == 1 and _p36["series"] == "MNAR-LIC" and _p36["licence_id"] == _lic36["payload"]["licence_id"]
                 and _p36["buyer"] == _payee36 and _s1_36.url == "/objects/INV-1?done=lic_invoiced#lane-lic" and _s1_36.status_code == 303))
 _due36 = lambda iso, days=30: (__import__("datetime").date.fromisoformat(iso) + __import__("datetime").timedelta(days=days)).isoformat()
@@ -2100,7 +2100,7 @@ _add36("v5.36 a payment is recorded once even if the form is posted twice (the f
                 and _pc_36.url == "/objects/INV-1?done=error#lane-lic" and _pd36.url == "/objects/INV-1?done=error#lane-lic" and _pe36.url == "/objects/INV-1?done=pay_recorded#lane-lic"
                 and [(p["payload"]["amount"], p["payload"]["balance_after"], p["payload"]["form_id"], p["payload"]["method"], p["payload"]["date"]) for p in _pays36()]
                     == [("30.00", "42.00", "MNAR-LIC-000001-p1", "transfer", _today36), ("42.00", "0.00", "MNAR-LIC-000001-p2", "transfer", _today36)]
-                and all(p["payload"]["invoice_no"] == "MNAR-LIC-000001" and p["payload"]["invoice_seq"] == 1 and p["payload"]["currency"] == "EUR" and p["writtenBy"] == "workbench " + _wb_version.split(" · ")[0] for p in _pays36())   # v5.37: rewritten on purpose - the writer's version follows main.py's
+                and all(p["payload"]["invoice_no"] == "MNAR-LIC-000001" and p["payload"]["invoice_seq"] == 1 and p["payload"]["currency"] == "EUR" and p["writtenBy"] == "workbench " + _wb_version.split(" · ")[0] for p in _pays36())   # rewritten on purpose - the writer's version follows main.py's
                 and (_inv1_36()["state"], str(_inv1_36()["balance"]), str(_inv1_36()["received_net"]), _inv1_36()["form_id"]) == ("paid", "0.00", "60.00", "MNAR-LIC-000001-p3")))
 _c2_36 = _n36()
 _bad_inv36 = _try36(lambda: _call35(_R36["invoice_issue"], _Req35(_jul36, _bill36), "INV-OLD", 4))
@@ -2148,7 +2148,7 @@ _Rfix36 = _try36(lambda: _rep36.compute(_rfix36, _ol36, _rep36.read_plan(None), 
 _bcfix36 = _try36(lambda: _rep36.board_check(_Rfix36, _rfix36, _ol36["refs"], os.path.join(WB, "app", "main.py")), {})
 _add36("v5.36 on the licensing report's own fixture, invoices_of is the report's key for key on every object and three days (due, due today, overdue), and the report's board check agrees with this main.py "
        "on all its figures, the revenue ones included (3 invoices, 450.00 invoiced, 143.33 received excluding VAT, the test record out)",
-       lambda: (not _same36 and _bcfix36["status"] == "agree" and len(_bcfix36["figures"]) == 22   # v5.40 (unit 42): 15 + the rights-ready list + the 5 loan-money figures; [70: rewritten on purpose - the report compares the time per path: 21 + 1]
+       lambda: (not _same36 and _bcfix36["status"] == "agree" and len(_bcfix36["figures"]) == 22   # 15 + the rights-ready list + the 5 loan-money figures; [70: rewritten on purpose - the report compares the time per path: 21 + 1]
                 and {f["figure"]: f["board"] for f in _bcfix36["figures"]}["invoices (test records out)"] == 3
                 and {f["figure"]: f["board"] for f in _bcfix36["figures"]}["invoiced, excl. VAT"] == "450.00"
                 and {f["figure"]: f["board"] for f in _bcfix36["figures"]}["received, excl. VAT (pro rata)"] == "143.33"))
@@ -2240,7 +2240,7 @@ ns["_rate_card"] = None
 checks_consent += checks36
 checks = checks + checks_consent
 
-# ----------------------------------------------------------------------------- M13 option B (16 Oct 2026): Read / Flag on every Trace chain of a test object
+# ----------------------------------------------------------------------------- M13 option B: Read / Flag on every Trace chain of a test object
 checksM13 = []
 def _addM13(name, cond):
     """An M13 check: an error while evaluating it fails that check, not the run."""
@@ -2295,8 +2295,8 @@ _addM13("M13 a rights officer sees a test object's chain but no Read / Flag", la
 checks = checks + checksM13
 
 # ---------------------------------------------------------------------------------------------------------------------------------
-# v5.38: the content check at intake. The fold keeps the flag and its clearing; the
-# object page shows an open flag (what was found, where), the gate's sentence and - for a curator - the clear form with a reason;
+# the content check at intake. The fold keeps the flag and its clearing; the object page shows an open flag (what was found, where),
+# the gate's sentence and - for a curator - the clear form with a reason;
 # a rights officer sees the flag but no form; a cleared flag shows who cleared it and why; a check that could not run is a flag too.
 checks538 = []
 def _add538(name, cond):
@@ -2351,7 +2351,7 @@ _add538("v5.38 the two events have labels in both languages, and the Workbench m
         lambda: (i18n.label("event", "ContentFlagged", "en") == "Content flagged (check at intake)" and i18n.label("event", "ContentCleared", "fr") == "Signalement de contenu levé"
                  and "ContentFlagged" in ns["WORKBENCH_EVENTS"] and "ContentCleared" in ns["WORKBENCH_EVENTS"]))
 
-# v5.40 (19 Oct 2026, unit 42) - who holds each photograph's rights; the museum's photography policy; the rights-ready tile
+# who holds each photograph's rights; the museum's photography policy; the rights-ready tile
 import licensing as _lic40
 checks540 = []
 def _add540(name, f):
@@ -2427,14 +2427,14 @@ _add540("v5.40.1 Sources and Dashboards sit at the right end of the tabs, after 
 _pf_path = os.path.join(WB, "app", "static", "photo-fallback.js")
 _pf = open(_pf_path, encoding="utf-8").read() if os.path.exists(_pf_path) else ""
 _add540("v5.40.2 a photograph that storage cannot serve never shows a broken-image icon: the page loads photo-fallback.js in its head, which removes the image (or its figure) so the initial tile shows (Alex, 20 Oct 2026)",
-        lambda: "v5.40.2 · 20 Oct 2026 · " in _wb_version   # v5.41 (unit 46) took the front of the version line
+        lambda: "v5.40.2 · 20 Oct 2026 · " in _wb_version   # took the front of the version line
                 and '<script src="/static/photo-fallback.js"></script>' in _base_en
                 and _base_en.index('<script src="/static/photo-fallback.js"></script>') < _base_en.index("</head>")
                 and 'addEventListener("error"' in _pf and "figure.photo" in _pf and '"/images/"' in _pf and "naturalWidth" in _pf)
 _add540("v5.41.1 a dropdown or a file field never runs past its block - the photograph's rights holder on New object, whose longest choice is a sentence (Alex, 20 Oct 2026)",
-        lambda: "v5.41.1 · 20 Oct 2026 · " in _wb_version and "· v5.41 · 20 Oct 2026 · " in _wb_version   # [47, 48: rewritten on purpose] v5.41.3 (unit 48), then v5.41.2 (unit 47), took the front of the version line
+        lambda: "v5.41.1 · 20 Oct 2026 · " in _wb_version and "· v5.41 · 20 Oct 2026 · " in _wb_version   # [47, 48: rewritten on purpose], took the front of the version line
                 and ".edit-fields select{width:100%;max-width:100%" in _css and ".edit-fields dd{min-width:0}" in _css and "select,input[type=file]{max-width:100%}" in _css)
-# v5.40 (19 Oct 2026, unit 42, brief step 8) - the money on a loan, and a partnership's income: recorded, never a zero when nothing is
+# the money on a loan, and a partnership's income: recorded, never a zero when nothing is
 checks540b = []
 def _add540b(name, f):
     try: checks540b.append((name, bool(f())))
@@ -2486,7 +2486,7 @@ _add540b("v5.40 the terms form reads amounts as typed and never rounds; it refus
                   and [_lt540(**kw)[1] for kw in ({"basis": "gift"}, {"amount_eur": "0"}, {"amount_eur": "12.345"}, {"amount_eur": "-5"}, {"period_from": "2027-02-30"},
                                                   {"period_from": "2027-05-01"}, {"agreement_url": "http://x.example/a.pdf"}, {"agreement_url": "https://x/\"onmouseover=1"}, {"agreement_url": ""})]
                   == ["loan.terms.err.basis", "loan.terms.err.amount", "loan.terms.err.amount", "loan.terms.err.amount", "info.err.date", "loan.terms.err.period",
-                      "loan.terms.err.link", "loan.terms.err.link", "agreement.err.none"]))   # [48: rewritten on purpose] no link and no PDF: v5.41.3 asks for one or the other (test_loan_agreement.py)
+                      "loan.terms.err.link", "loan.terms.err.link", "agreement.err.none"]))   # [48: rewritten on purpose] no link and no PDF: asks for one or the other (test_loan_agreement.py)
 _ag540l = ns["agreed_loans"](list(_v540.values()))
 _pf540 = lambda picked, known=None, **kw: ns["partnership_from_form"]({"partnership_id": "", "name": "Expo", "partner": "MBA Lyon", "period_from": "2027-01-01", "period_to": "2027-12-31",
                                                                        "income_eur": "0", "agreement_url": "https://x.sharepoint.com/p.pdf", **kw}, picked, _ag540l,
@@ -2524,7 +2524,7 @@ _add540b("v5.40 the Partnerships page lists each partnership once with its yearl
          lambda: ("Paysages du Nord" in _pr540["en"] and "600000.00 €" in _pr540["en"] and "200000.00 € a year" in _pr540["en"] and _pr540["en"].count('id="PTN-20261019-110000"') == 1
                   and 'value="LN-2:3">' in _pr540["en"] and 'value="LN-1:3" disabled>' in _pr540["en"] and "(in PTN-20261019-110000)" in _pr540["en"]
                   and 'action="/partnerships"' in _pr540["en"] and 'action="/partnerships"' not in _pr540["fr"] and "Partenariats" in _pr540["fr"]))
-# v5.41.5 (21 Oct 2026, unit 24b part E): "Record a partnership" styled like every other form - the loan request form's classes and structure
+# "Record a partnership" styled like every other form - the loan request form's classes and structure
 _pf545 = _pr540["en"][_pr540["en"].index('<form method="post" action="/partnerships"'):_pr540["en"].index("</form>", _pr540["en"].index('action="/partnerships"'))]
 _add540b("v5.41.5 the Partnerships form uses the shared form classes: each label above its field (edit-fields one, label for = the field's id, * on the required), "
          "the two dates side by side, the agreement's link and PDF together, the agreed loans a checklist, the loan form's save button - no inline label, no bare fieldset",
@@ -2545,10 +2545,10 @@ _add540b("v5.40 every new wording exists in French and English, and the version 
          lambda: (all(i18n.t("fr", k) != k and i18n.t("en", k) != k and i18n.t("fr", k) != i18n.t("en", k) for k in ("loan.terms.none", "loan.terms.err.link", "partner.lead", "partner.err.taken",
                   "board.partners.money.none", "bl.what.loan-money", "bl.what.loan-terms-missing", "bl.what.loan-partnerships", "done.loan_terms", "loan.terms.basis.no-charge"))
                   and "l'argent des prêts" in _wb_version.split(" · v5.39.1")[0]))
-# ---------------------------------------------------------------- v5.42.3 (21 Oct 2026, unit 24b part K - the E-05b walk: Cachet answered each licence
+# ---------------------------------------------------------------- (- the walk: Cachet answered each licence
 # request within 0.1 s of the host's poll, but the object page kept "waiting for the assistant's answer (within the minute)" for a minute or more,
-# until reloaded twice). A licence request is watched like an assistants' run, and the licence lane's badge says a short state. The routes as
-# written, against v5.33's faked store (its events change between two calls) and a stale shared copy; no Azure, no network.
+# until reloaded twice). A licence request is watched like an assistants' run, and the licence lane's badge says a short state. The routes as written,
+# against 's faked store (its events change between two calls) and a stale shared copy; no Azure, no network.
 checks542k = []
 def _addk(name, cond):
     """A v5.42.3 check: an error while evaluating it fails that check, not the run."""
@@ -2697,21 +2697,21 @@ _addk("v5.42.3 the version line names v5.42.3 first, in French with its no-break
                     and _wb_version.index(" · v5.42.3 · ") < _wb_version.index(" · v5.42.2 · ") and _wb_version.count(" · v5.42.4 · ") == 0)
                     or ((_wb_version.startswith("v5.42.5 · 22 Oct 2026 · ") or (_wb_version.startswith("v5.42.6 · 22 Oct 2026 · ")
                                                                and _wb_version.index(" · v5.42.5 · ") < _wb_version.index(" · v5.42.4 · "))
-                                                          or (_wb_version.startswith("v5.42.7 · 23 Oct 2026 · ")      # 61: v5.42.7 may lead, then v5.42.6
+                                                          or (_wb_version.startswith("v5.42.7 · 23 Oct 2026 · ")      # 61: may lead
                                                               and _wb_version.index(" · v5.42.6 · ") < _wb_version.index(" · v5.42.5 · ") < _wb_version.index(" · v5.42.4 · "))
-                                                          or (_wb_version.startswith("v5.42.8 · 23 Oct 2026 · les licences (unité 66)")      # 66: v5.42.8 may lead, then v5.42.7
+                                                          or (_wb_version.startswith("v5.42.8 · 23 Oct 2026 · les licences (unité 66)")      # 66: may lead
                                                               and _wb_version.index(" · v5.42.7 · ") < _wb_version.index(" · v5.42.6 · ") < _wb_version.index(" · v5.42.5 · ") < _wb_version.index(" · v5.42.4 · "))
-                                                          or (_wb_version.startswith("v5.42.9 · 26 Oct 2026 · les licences (unité 68)")      # 68: v5.42.9 may lead, then v5.42.8
+                                                          or (_wb_version.startswith("v5.42.9 · 26 Oct 2026 · les licences (unité 68)")      # 68: may lead
                                                               and _wb_version.index(" · v5.42.8 · ") < _wb_version.index(" · v5.42.7 · ") < _wb_version.index(" · v5.42.6 · ") < _wb_version.index(" · v5.42.5 · ") < _wb_version.index(" · v5.42.4 · "))
-                                                          or (_wb_version.startswith("v5.42.10 · 26 Oct 2026 · les licences (unité 70)")      # 70: v5.42.10 may lead, then v5.42.9
+                                                          or (_wb_version.startswith("v5.42.10 · 26 Oct 2026 · les licences (unité 70)")      # 70: may lead
                                                               and _wb_version.index(" · v5.42.9 · ") < _wb_version.index(" · v5.42.8 · ") < _wb_version.index(" · v5.42.7 · ") < _wb_version.index(" · v5.42.6 · ") < _wb_version.index(" · v5.42.5 · ") < _wb_version.index(" · v5.42.4 · "))
-                                                          or (_wb_version.startswith("v5.42.11 · 26 Oct 2026 · le nom Lantern (unité 74)")      # 74: v5.42.11 may lead, then v5.42.10
+                                                          or (_wb_version.startswith("v5.42.11 · 26 Oct 2026 · le nom Lantern (unité 74)")      # 74: may lead
                                                               and _wb_version.index(" · v5.42.10 · ") < _wb_version.index(" · v5.42.9 · ") < _wb_version.index(" · v5.42.8 · ") < _wb_version.index(" · v5.42.7 · ") < _wb_version.index(" · v5.42.6 · ") < _wb_version.index(" · v5.42.5 · ") < _wb_version.index(" · v5.42.4 · ")))
                         and _wb_version.count(" · v5.42.4 · 21 Oct 2026 · en production seulement") == 1
                         and _wb_version.index(" · v5.42.4 · ") < _wb_version.index(" · v5.42.3 · ") < _wb_version.index(" · v5.42.2 · ")))
                and "«\u00a0Concédable\u00a0»" in _wb_version and " · v5.42.2 · 21 Oct 2026 · la recherche de provenance" in _wb_version))
-checks = checks + checks538 + checks540 + checks540b + checks542k   # [24b part K: v5.42.3's checks join]
+checks = checks + checks538 + checks540 + checks540b + checks542k
 
 bad = [n for n, ok in checks if not ok]
 print(f"{len(checks) - len(bad)}/{len(checks)} checks passed"); print("FAILED:", bad) if bad else None
-sys.exit(1 if bad else 0)   # v5.28: a failed check fails the run
+sys.exit(1 if bad else 0)   # a failed check fails the run

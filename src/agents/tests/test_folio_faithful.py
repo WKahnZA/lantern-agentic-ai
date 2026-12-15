@@ -5,7 +5,7 @@ docs/measurement-plan.md §3): what a photograph can give, and nothing beyond th
     with its reason; a value held by another source than the one it names gets that source.
 Each fault the judge counted is reproduced on a record shaped like its examples (the golden set and the v0.8.0 score files are on the dev box only;
 the live re-measure there runs on the real ones) and caught by the new guards; what Folio got right stays exactly as it was.
-Hermetic: the model is a stub answering fixed JSON (folio_v0.build_agent replaced); the authority list, the comparable objects, the national
+Hermetic: the model is a stub answering fixed JSON (folio_core.build_agent replaced); the authority list, the comparable objects, the national
 catalogue and the images container are stubs; every socket is refused. Run: python src/agents/tests/test_folio_faithful.py
 """
 import asyncio, contextlib, importlib.util, io, json, os, socket, sys, types
@@ -31,8 +31,8 @@ ts = types.ModuleType("trace_sources"); ts.SOURCES = {}; sys.modules["trace_sour
 os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.json")
 for k in ("FOLIO_WITHHOLD", "FOLIO_AGENT_NAME", "FOLIO_AGENT_ID", "APIM_GATEWAY_URL"):
     os.environ.pop(k, None)
-sys.modules.pop("folio_tools", None); sys.modules.pop("folio_v0", None); sys.modules.pop("folio_agent", None)
-import folio_v0 as fv                                       # noqa: E402
+sys.modules.pop("folio_tools", None); sys.modules.pop("folio_core", None); sys.modules.pop("folio_agent", None)
+import folio_core as fv                                       # noqa: E402
 import folio_agent                                          # noqa: E402
 spec_gs = importlib.util.spec_from_file_location("golden_set_run_for_faithful", os.path.join(REPO, "eval", "golden_set_run.py"))
 gs = importlib.util.module_from_spec(spec_gs); spec_gs.loader.exec_module(gs)

@@ -1,4 +1,4 @@
-// main.bicep - the museum solution's PRODUCTION target state (tracker G-16; unit 23, 16 Oct 2026).
+// main.bicep - the museum solution's PRODUCTION target state.
 // Subscription scope: the resource group, the subscription's guardrails (Azure Policy, Defender for Cloud, the budget), then one
 // module per service. It is the reusable accelerator, NOT the demonstration: never deployed to the demo subscription.
 // Run order (README): resolve-roles.ps1 (names -> ids, read-only) -> az bicep build -> az deployment sub what-if -> (a person decides).
@@ -64,13 +64,13 @@ param modelSteps object = {
   maquetteModel: false
 }
 
-// ---- unit 52 BEGIN (21 Oct 2026): the Trace v1.0 model step - a switch, off by default (docs/runbook.md: what on and off mean)
+// ---- BEGIN: the Trace model step - a switch, off by default (docs/runbook.md: what on and off mean)
 @description('Trace reads the provenance texts with a model, follows leads and says where to look next (TRACE_MODEL on the agent host). Off = the rules alone. Turn on only after the measurement (eval/trace_eval.py with the model).')
 param traceModel bool = false
 
 // END
 
-// ---- unit 69 BEGIN (26 Oct 2026): the guide's voice on the visitor page - a visitor speaks a question and hears the answer, in the twelve
+// ---- BEGIN: the guide's voice on the visitor page - a visitor speaks a question and hears the answer, in the twelve
 // languages. Azure Speech on the Foundry resource (the region of `location`), with the visitor identity (Cognitive Services Speech User);
 // no key and no token reaches the browser. The voices are src/visitor/app/voices.json's unless visitorVoices names others.
 @description('Unit 69: the guide\'s voice - on (a microphone beside the question box, the answer read aloud, a Listen button; the visitor identity gets Cognitive Services Speech User on the Foundry resource) or off (none of them; the voice routes answer 404). The visitor page\'s app setting VOICE.')
@@ -93,7 +93,7 @@ param visitorVoices object = {}
   'off'
 ])
 param visitorVoiceFastTranscription string = ''
-// ---- unit 77 END
+// ---- END
 
 @description('Availability-test probe locations (Application Insights location ids; two or more). Empty = the probes regions.json lists for the region\'s residency area.')
 param availabilityTestLocations array = []
@@ -104,12 +104,12 @@ param tags object
 @description('Address space of the solution VNet (must not overlap the demo, 10.60.0.0/22).')
 param vnetAddressPrefix string = '10.70.0.0/22'
 
-// ---- BEGIN unit 55 (21 Oct 2026; Alex 17:33-17:46): staff reach the Workbench only from inside the museum's network - never through Front Door
+// ---- BEGIN: staff reach the Workbench only from inside the museum's network - never through Front Door
 @description('The landing zone\'s hub VNet (resource id), where the museum\'s VPN or ExpressRoute arrives. When set, the Workbench\'s private DNS zone is also linked to it, so the museum\'s resolvers find the Workbench\'s private name. Empty: the zone is linked to the solution VNet only, and the platform team forwards it (output workbenchPrivateZone). The spoke\'s connection to the hub and the VPN or ExpressRoute are the platform team\'s: a stated assumption, not built here.')
 param hubVnetId string = ''
 // END
 
-// ---- BEGIN unit 57 (21 Oct 2026; Alex 18:55, "C: production only"): every model call through Foundry's AI Gateway (our API Management),
+// ---- BEGIN: every model call through Foundry's AI Gateway (our API Management),
 // a visitor project and a staff project, each with its own token limit; Folio, Trace and Maquette as Foundry agents in the staff project.
 @description('Unit 57: tokens a minute the VISITOR project may use - the AI Gateway\'s limit for the guide, typed in the Foundry portal after the deployment (output aiGatewayLimits; no Bicep or CLI step is documented). 150,000 = the 21 Oct measurement (M16 met: 20 visitors at once, p95 7.51 s).')
 @minValue(1000)
@@ -191,7 +191,7 @@ param defenderPlans array
 @description('AI Search: replicas per service (2 or more for the read SLA, 3 for read-write) and tier. partitions: optional, 1 if absent.')
 param search object
 
-// unit 24b (21 Oct 2026): each key its own cap, and the caps together within the model deployment (docs/runbook.md, "The gateway's caps").
+// each key its own cap, and the caps together within the model deployment (docs/runbook.md, "The gateway's caps").
 @description('Tokens a minute the gateway allows the visitor guide\'s key (caller-visitor), its own counter.')
 @minValue(1000)
 param gatewayVisitorTokensPerMinute int
@@ -209,9 +209,9 @@ param gatewayModelDeployment string = 'gpt-5.4'
 
 // What is left of that deployment's capacity (thousands of tokens a minute) after the caps and the allowance. The gateway module
 // takes it with @minValue(0): caps that do not fit stop the deployment before the policy is written.
-// Unit 57 (21 Oct 2026): still ONE check - every allowance a caller can reach on the deployment, summed. Before the AI Gateway is in force,
-// each key's cap (every caller uses its key); with it, the two projects' limits (the per-key subscriptions are then suspended: no key
-// can reach the deployment beside the projects); and, always, the direct calls' allowance.
+// Still ONE check - every allowance a caller can reach on the deployment, summed. Before the AI Gateway is in force, each key's cap (every
+// caller uses its key); with it, the two projects' limits (the per-key subscriptions are then suspended: no key can reach the deployment
+// beside the projects); always, the direct calls' allowance.
 var aiGatewayOn = !empty(aiGatewayUrls.?visitor ?? '') && !empty(aiGatewayUrls.?staff ?? '') && !empty(aiGatewayKeys.?visitor ?? '') && !empty(aiGatewayKeys.?staff ?? '')
 var gatewayHeadroomTokensPerMinute = filter(modelDeployments, md => md.name == gatewayModelDeployment)[0].capacity * 1000 - (aiGatewayOn ? aiGatewayVisitorTokensPerMinute + aiGatewayStaffTokensPerMinute : gatewayVisitorTokensPerMinute + gatewayStaffTokensPerMinute) - gatewayDirectTokensPerMinute
 
@@ -248,7 +248,7 @@ param deleteLocks bool = true
 @description('An alert on any Delete, Replace, Upsert or Patch on the event store\'s append-only containers (events, sources), to the on-call action group (24b part G). On by default: the apps only create and read events, so any such operation is an incident.')
 param eventStoreDeleteAlert bool = true
 
-// ------------------------------------------------------------------ unit 46 (20 Oct 2026): bulk intake (modules/intake.bicep, docs/bulk-intake.md)
+// ------------------------------------------------------------------ bulk intake (modules/intake.bicep, docs/bulk-intake.md)
 @description('Bulk intake: X, the objects one run of the intake job loads at most (BULK_BATCH_ROWS). 20,000 is the PoC\'s batch only; X is set for the whole collection - docs/bulk-intake.md gives the rule (measured objects a second x the window) and the time and cost.')
 @minValue(1)
 param bulkBatchRows int = 50000
@@ -285,7 +285,7 @@ param proposalsDailyBudgetUsd int = 50
 @minValue(1)
 param proposalsMaxBacklog int = 20
 
-// ------------------------------------------------------------------ unit 48 (20 Oct 2026): signed agreements (modules/documents.bicep, docs/loan-agreements.md)
+// ------------------------------------------------------------------ signed agreements (modules/documents.bicep, docs/loan-agreements.md)
 @description('Signed loan and partnership agreements: years each one is kept. The museum\'s setting, to be confirmed with its legal adviser; 10 by default.')
 @minValue(1)
 @maxValue(100)
@@ -299,9 +299,9 @@ param contractImmutability bool = false
 param documentsScanCapGBPerMonth int = 10
 
 // ------------------------------------------------------------------ regions (regions.json: one table, every row sourced from Learn)
-// Sources, title and last-updated date: "Azure region pairs and nonpaired regions" (25 Jun 2026); "List of Azure regions"
-// (12 Oct 2026); "Support matrix for Azure VM disaster recovery between Azure regions" (restricted regions; read 19 Oct 2026);
-// "Define your naming convention - Cloud Adoption Framework" (25 Jun 2026); "Application Insights availability tests" (28 Sep 2026).
+// Sources, title and last-updated date: "Azure region pairs and nonpaired regions"; "List of Azure regions"; "Support matrix for
+// Azure VM disaster recovery between Azure regions" (restricted regions; read);
+// "Define your naming convention - Cloud Adoption Framework"; "Application Insights availability tests".
 var regionTable = loadJsonContent('regions.json')
 var rows = regionTable.regions
 var inTable = contains(rows, location)
@@ -318,7 +318,7 @@ var geoPairHere = inTable ? !empty(rows[location].pair) : false
 var usedRegions = union([location, drUsed], cosmosReadCopy ? [readRegion] : [], ['global'])
 var allowedRegions = !empty(allowedLocations) ? allowedLocations : usedRegions
 var probes = !empty(availabilityTestLocations) ? availabilityTestLocations : (inTable ? regionTable.probes[rows[location].area] : [])
-// unit 77: the voice follows the table too - Speech in the region, and its fast transcription
+// the voice follows the table too - Speech in the region, and its fast transcription
 var speechHere = inTable ? rows[location].speech : true
 var fastHere = inTable ? rows[location].fastTranscription : true
 var voiceUsed = visitorVoice == 'on' && speechHere ? 'on' : 'off'
@@ -368,7 +368,7 @@ var names = {
 }
 
 // Role and policy definition ids are RESOLVED BY NAME at run time (resolve-roles.ps1 writes roles.resolved.json and stops on an
-// unknown name - the 9 Oct rule: no GUID written from memory). The names live in roles.json.
+// unknown name - the rule: no GUID written from memory). The names live in roles.json.
 var resolved = loadJsonContent('roles.resolved.json')
 
 // ------------------------------------------------------------------ the resource group
@@ -490,7 +490,7 @@ module storage 'modules/storage.bicep' = {
   }
 }
 
-// unit 48: the signed loan and partnership agreements, in an account of their own (write-once retention cannot share the images
+// the signed loan and partnership agreements, in an account of their own (write-once retention cannot share the images
 // account's point-in-time restore). The Workbench writes and reads its 'documents' container only; Defender scans each upload.
 module documents 'modules/documents.bicep' = {
   name: 'documents'
@@ -605,8 +605,8 @@ module gateway 'modules/apim.bicep' = {
   }
 }
 
-// unit 57 (21 Oct 2026): Foundry Agent Service for the staff project - the standard setup (the agents' state in the museum's own
-// Cosmos DB, storage and RESEARCH search) and the connection that routes the agents' model calls through API Management
+// Foundry Agent Service for the staff project - the standard setup (the agents' state in the museum's own Cosmos DB, storage and
+// RESEARCH search) and the connection that routes the agents' model calls through API Management
 module agentService 'modules/agentservice.bicep' = {
   name: 'agentservice'
   scope: rg
@@ -687,9 +687,9 @@ module apps 'modules/containerapps.bicep' = {
   }
 }
 
-// unit 43: with eventArchive, the event archive's two functions register on this app (EVENT_ARCHIVE_ENABLED=1). These templates are
-// the only place that sets it, so the demo's Function app never runs them, even after a demo deploy. The archive's alerts read trace
-// lines, so trace sampling is switched off here by an app setting (host.json keeps sampling them elsewhere).
+// with eventArchive, the event archive's two functions register on this app (EVENT_ARCHIVE_ENABLED=1). These templates are the only
+// place that sets it, so the demo's Function app never runs them, even after a demo deploy. The archive's alerts read trace lines,
+// so trace sampling is switched off here by an app setting (host.json keeps sampling them elsewhere).
 module functions 'modules/functions.bicep' = {
   name: 'functions'
   scope: rg
@@ -733,7 +733,7 @@ module functions 'modules/functions.bicep' = {
   }
 }
 
-// unit 43: layer 4, the write-once event archive in the recovery region, and its grants (modules/archive.bicep)
+// layer 4, the write-once event archive in the recovery region, and its grants (modules/archive.bicep)
 module archive 'modules/archive.bicep' = if (eventArchive) {
   name: 'archive'
   scope: rg
@@ -751,7 +751,7 @@ module archive 'modules/archive.bicep' = if (eventArchive) {
   }
 }
 
-// unit 43: CanNotDelete locks on the three accounts that hold the data (modules/locks.bicep)
+// CanNotDelete locks on the three accounts that hold the data (modules/locks.bicep)
 module locks 'modules/locks.bicep' = if (deleteLocks) {
   name: 'locks'
   scope: rg
@@ -800,7 +800,7 @@ module access 'modules/roles.bicep' = {
   }
 }
 
-// unit 46: bulk intake - the intake container and its lifecycle rule, the grants, and (with the apps) the intake and proposals jobs
+// bulk intake - the intake container and its lifecycle rule, the grants, and (with the apps) the intake and proposals jobs
 module intake 'modules/intake.bicep' = {
   name: 'intake'
   scope: rg
@@ -863,7 +863,7 @@ module alerts 'modules/alerts.bicep' = if (deployApps) {
   }
 }
 
-// unit 55 (21 Oct 2026): the Workbench's private name - a private DNS zone for the internal environment's domain
+// the Workbench's private name - a private DNS zone for the internal environment's domain
 module staffDns 'modules/staffdns.bicep' = {
   name: 'staffdns'
   scope: rg
@@ -888,12 +888,12 @@ module budget 'modules/budget.bicep' = {
 
 output resourceGroup string = rg.name
 output visitorUrl string = deployApps ? edge!.outputs.visitorUrl : ''
-// 21 Oct 2026: the Workbench's address is private - staff open it from the museum's network (README section 5, step 10)
+// The Workbench's address is private - staff open it from the museum's network (README section 5, step 10)
 output workbenchUrl string = deployApps ? 'https://${apps.outputs.workbenchFqdn}' : ''
 output workbenchHost string = '${names.caWorkbench}.${apps.outputs.defaultDomain}'
 output workbenchPrivateZone string = apps.outputs.defaultDomain
 output gatewayUrl string = gateway.outputs.gatewayUrl
-// unit 57: what the portal step needs (README section 5, step 11) - the projects and the limits to type, the agents' connection
+// what the portal step needs (README section 5, step 11) - the projects and the limits to type, the agents' connection
 output aiGatewayLimits object = {
   deployment: gatewayModelDeployment
   visitor: { project: names.aifProjectVisitor, tokensPerMinute: aiGatewayVisitorTokensPerMinute }

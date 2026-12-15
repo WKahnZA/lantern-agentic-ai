@@ -41,14 +41,14 @@ def _env_num(name: str, default, kind=float):
 
 
 # ----------------------------------------------------------------------------- settings (each a production setting; the templates set them)
-BATCH_ROWS = _env_num("BULK_BATCH_ROWS", 50000, int)           # X: objects a load run takes at most (Alex, 20 Oct 13:53; docs/bulk-intake.md)
+BATCH_ROWS = _env_num("BULK_BATCH_ROWS", 50000, int)           # X: objects a load run takes at most
 PACE_PER_S = _env_num("BULK_PACE_PER_S", 10.0)                  # objects started a second, at most
 WORKERS = _env_num("BULK_WORKERS", 4, int)                      # objects in flight at once
 PAGE_MAX_ROWS = _env_num("BULK_PAGE_MAX_ROWS", 500, int)        # the Import page: a few hundred; larger batches go through the intake container
 PAGE_MAX_CSV_MB = _env_num("BULK_PAGE_MAX_CSV_MB", 20, int)
 PAGE_MAX_ZIP_MB = _env_num("BULK_PAGE_MAX_ZIP_MB", 500, int)
 PHOTO_MAX_MB = _env_num("BULK_PHOTO_MAX_MB", 50, int)
-COST_PER_RECORD_USD = _env_num("PROPOSALS_COST_PER_RECORD_USD", 0.0335)   # measured: Folio v0.8.2, M2 run 4, 19 Oct 2026 (cost-model-v2.md)
+COST_PER_RECORD_USD = _env_num("PROPOSALS_COST_PER_RECORD_USD", 0.0335)   # measured: Folio, M2 run 4 (cost-model-v2.md)
 DAILY_BUDGET_USD = _env_num("PROPOSALS_DAILY_BUDGET_USD", 50.0)
 MAX_BACKLOG = _env_num("PROPOSALS_MAX_BACKLOG", 20, int)        # objects waiting for the agent host, bulk and interactive together
 PER_RUN = _env_num("PROPOSALS_PER_RUN", 100, int)

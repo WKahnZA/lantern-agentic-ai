@@ -1,4 +1,4 @@
-"""build_echo_questions.py - builds the Visitor Guide's evaluation set  data/eval/echo_questions.json  (E-10 / F-05 / F-06).
+"""build_echo_questions.py - builds the Visitor Guide's evaluation set data/eval/echo_questions.json.
 
 Three kinds of question, 60 in all:
   40 collection  - about objects of the museum's own collection, drawn from the record view (records_view.json, written by
@@ -11,7 +11,7 @@ Three kinds of question, 60 in all:
   10 off-corpus  - questions the guide must refuse with a hand-off: another institution, booking, staff-only, opinion, an
                    instruction hidden in the question, personal data, current events. The five in museum-info.json plus five here.
 
-Run on the dev box from the repo root, after --replay (records_view.json in the current folder):
+Run on a workstation from the repo root, after --replay (records_view.json in the current folder):
     python data\\build_echo_questions.py
     python data\\build_echo_questions.py --view records_view.json --out data\\eval\\echo_questions.json --seed 34
 No Azure call, no write anywhere except --out. Re-running with the same seed gives the same file; the chosen records are

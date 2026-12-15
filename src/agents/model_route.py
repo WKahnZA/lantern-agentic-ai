@@ -1,6 +1,6 @@
 """model_route.py - one model call for a model step in the agent host (unit 53, 21 Oct 2026: Loupe's judge).
 
-The route is the host's own (folio_v0.build_agent, ADR-005): through the gateway when APIM_GATEWAY_URL and APIM_SUBSCRIPTION_KEY are
+The route is the host's own (folio_core.build_agent, ADR-005): through the gateway when APIM_GATEWAY_URL and APIM_SUBSCRIPTION_KEY are
 set - the staff key, so API Management counts, caps and logs the call - and direct to the model deployment by the host's identity
 only as the fallback (or when no gateway is set, as on the dev box). The wire format is the one the gateway's API already serves:
 POST {gateway}/models/openai/deployments/<name>/chat/completions?api-version=... with the header api-key (apim.bicep), or the same
@@ -21,7 +21,7 @@ Gateway in the staff project, not a hosted agent. Unset (the demo): exactly v1.0
 from __future__ import annotations
 import json, os, socket, time, urllib.error, urllib.request
 
-VERSION = "model-route-v1.1-2026-10-21"   # v1.1 (unit 57): APIM_MODELS_URL - the project's AI Gateway URL taken whole; unset = v1.0
+VERSION = "model-route-v1.1-2026-10-21"   # APIM_MODELS_URL - the project's AI Gateway URL taken whole; unset =
 # v1.0 line kept: VERSION = "model-route-v1.0-2026-10-21"
 API_VERSION = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21")
 AOAI_ENDPOINT = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://aif-museum-demo.openai.azure.com/")

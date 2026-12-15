@@ -1,9 +1,8 @@
 # get_demo_photos.ps1 - Lantern
-# Downloads the ten demo objects' photographs from the museum's private
-# storage container "images" (written by data/mirror_images.py as
-# <ref>/original.jpg or .png) into Downloads\lantern-demo, each named
-# "<ref> - <title>.<ext>". Run on the dev box (inside the network),
-# signed in with az login (Storage Blob Data Reader or Contributor).
+# Downloads the ten demo objects' photographs from the museum's private storage container "images"
+# (written by data/mirror_images.py as <ref>/original.jpg .png) into Downloads\lantern-demo, each
+# named "<ref> - <title>.<ext>". Run on a workstation (inside the network), signed in with az login
+# (Storage Blob Data Reader or Contributor).
 #   powershell -ExecutionPolicy Bypass -File get_demo_photos.ps1
 param([string]$Dest = (Join-Path $HOME "Downloads\lantern-demo"))
 

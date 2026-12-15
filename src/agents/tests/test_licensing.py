@@ -1,14 +1,14 @@
-"""Offline tests of Cachet v1's licence tiers (src/agents/licensing.py) - no Azure, no model (testing approach D-32).
+"""Offline tests of Cachet's licence tiers (src/agents/licensing.py) - no Azure, no model.
 Run from the repo root:  python src\\agents\\tests\\test_licensing.py
-The rights decisions are the rights engine's own (cachet_v0.decide + licences on small records), so the two halves of the agent are
+The rights decisions are the rights engine's own (cachet_core.decide + licences on small records), so the two halves of the agent are
 tested together: what the rules decide about rights, and what the licence tiers do with that decision."""
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); AGENTS = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(AGENTS))
 sys.path.insert(0, AGENTS); sys.path.insert(0, os.path.join(REPO, "data"))
-os.environ.pop("MUSEUM_PHOTO_POLICY", None); os.environ.pop("MUSEUM_STUDIO_CREDIT", None)   # unit 42: the photo policy's default, never the machine's
+os.environ.pop("MUSEUM_PHOTO_POLICY", None); os.environ.pop("MUSEUM_STUDIO_CREDIT", None)   # the photo policy's default, never the machine's
 import licensing as L      # noqa: E402
-import cachet_v0 as C      # noqa: E402
+import cachet_core as C      # noqa: E402
 
 TS = "2026-10-08T03:00:00+00:00"
 CARD = L.load_rate_card()
@@ -25,11 +25,11 @@ DEP = rights({"title": "Vase", "author": "Anonyme", "date": "1750", "legal_statu
 UND = rights({"title": "Portrait", "author": "Anonyme", "date": None})
 PERSON = rights({"title": "Portrait de M. X", "domain": "photographie", "author": "Studio Y (1890-1960)", "date": "1930", "description": "photographie d'une personne identifiable"})
 INFO = rights({"record_type": "info", "category": "hours", "title": "Horaires"}, synthetic=True)
-# 13 Oct 2026 (Cachet v0.5.1): a real musée Condé status - the duc d'Aumale's gift forbids loans; it is no deposit (000PE018875)
+# A real musée Condé status - the duc d'Aumale's gift forbids loans; it is no deposit (000PE018875)
 CONDE = rights({"title": "Portrait", "author": "CLOUET François (vers 1515-1572)", "date": "1540",
                 "legal_status": "propriété privée personne morale ; interdiction de prêt et de dépôt ; donation sous réserve d'usufruit ; Chantilly ; musée Condé"})
-# 13 Oct 2026 (Cachet v0.5.2): the deposit field is the Lieu de dépôt - a place. The museum's own work placed at the chamber of commerce
-# (00000071827's statuses) and the State's work deposited at the museum (00000083429's), as the stand-in record holds them.
+# The deposit field is the Lieu de dépôt - a place. The museum's own work placed at the chamber of commerce (00000071827's statuses) and
+# the State's work deposited at the museum (00000083429's), as the stand-in record holds them.
 _AUG = {"museum_name": "Musée National des Arts Réunis", "source_museum": "musée des Augustins"}
 PLACED = rights({**_AUG, "title": "Paysage", "author": "Dupont, Jean (1801-1870)", "date": "1850",
                  "legal_status": "propriété de la commune ; achat ; Toulouse ; musée des Augustins", "deposit": "dépôt ; Toulouse ; chambre de commerce"})
@@ -132,7 +132,7 @@ def main():
     reg = L.fold_licences(evs)
     check("the register after revocation: the open licence marked revoked, fees unchanged (the contract stands)",
           any(i["revoked"] for i in reg["issued"]) and reg["fees_eur"] == 350.0 and len(reg["revoked"]) == 1)
-    # a blocking rights decision (13 Oct: an undetermined one - a deposit no longer blocks) revokes open licences too
+    # a blocking rights decision (an undetermined one - a deposit no longer blocks) revokes open licences too
     evs2 = [e for e in evs if e["type"] not in ("RightsRevoked", "LicenceRevoked")]
     evs2.append({"id": "M1:0010", "objectId": "M1", "seq": 10, "type": "RightsDetermined", "ts": TS, "actor": {"type": "person"}, "payload": UND})
     check("a later blocking rights decision revokes the open licence with reason rights_blocked", [r["payload"]["reason"] for r in L.revocations(evs2, TS)] == ["rights_blocked"])
@@ -145,7 +145,7 @@ def main():
     # --- the rate card is labelled fictional
     check("the rate card says it is fictional and names the legal cap", "FICTIONAL" in CARD["notice"] and "L. 324-2" in CARD["notice"])
 
-    # --- v0.3 (19 Oct 2026, unit 42): who holds the photograph's rights, and the museum's policy
+    # --- who holds the photograph's rights, and the museum's policy
     museum = {"blob": "X/original.jpg", "rights_holder": "museum", "credit": "Atelier MNAR", "licence": ""}
     def pd_with(media, policy):
         old = os.environ.get("MUSEUM_PHOTO_POLICY"); os.environ["MUSEUM_PHOTO_POLICY"] = policy

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ t('partner.title') }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.40 (19 Oct 2026, unit 42): a partnership groups agreed loans (an exhibition, or several loans to one partner) and records its income,
-   from the signed agreement. The board's tile and the licensing report count its income once, at its latest version. #}
+{# a partnership groups agreed loans (an exhibition, or several loans to one partner) and records its income, from the signed agreement.
+   The board's tile and the licensing report count its income once, at its latest version. #}
 <section class="page-head">
   <div>
     <p class="eyebrow">{{ t('board.sec.partnerships') }}</p>
@@ -22,7 +22,7 @@
         <td class="nowrap">{{ p.period_from }} → {{ p.period_to }}</td>
         <td class="nowrap">{{ p.income_text }}{% if p.per_year %}<br><span class="muted small">{{ t('partner.per_year', amount=p.per_year) }}</span>{% endif %}</td>
         <td><ul class="small">{% for x in p.loans %}<li><a href="/objects/{{ x.ref }}#lane-loan">{{ x.title }}</a></li>{% endfor %}</ul></td>
-        <td class="small">{% if p.agreement_url %}<a href="{{ p.agreement_url }}" target="_blank" rel="noopener">{{ t('loan.terms.agreement') }} ↗</a>{% endif %}{% set av = p.agreement %}{# v5.41.3: the signed PDF #}
+        <td class="small">{% if p.agreement_url %}<a href="{{ p.agreement_url }}" target="_blank" rel="noopener">{{ t('loan.terms.agreement') }} ↗</a>{% endif %}{% set av = p.agreement %}{# the signed PDF #}
           {% if av %}{% set f = av.files[0] %}<br>{% if can_loan_doc %}<a href="/partnerships/{{ p.partnership_id }}/agreement">{{ t('agreement.file', size=f.size_text, who=f.uploaded_by.display or f.uploaded_by.id, when=f.when_text) }}</a>{% else %}{{ t('agreement.file', size=f.size_text, who=f.uploaded_by.display or f.uploaded_by.id, when=f.when_text) }}{% endif %} <span class="muted">· {{ t('agreement.version', n=f.version) }} · <span title="{{ t('agreement.sha', sha=f.sha256) }}">SHA-256 {{ f.sha256[:12] }}…</span></span>{% if av.state in ('changed', 'missing') %} <span class="tag warn">{{ t('agreement.state.' ~ av.state) }}</span>{% endif %}
           {% if av.files|length > 1 %}<details class="fold small"><summary>{{ t('agreement.earlier', n=av.files|length - 1) }}</summary><ul class="small">{% for g in av.files[1:] %}<li>{% if can_loan_doc %}<a href="/partnerships/{{ p.partnership_id }}/agreement?v={{ g.version }}">{{ t('agreement.version', n=g.version) }}</a>{% else %}{{ t('agreement.version', n=g.version) }}{% endif %} · {{ g.size_text }} · {{ g.uploaded_by.display or g.uploaded_by.id }} · {{ g.when_text }}</li>{% endfor %}</ul></details>{% endif %}{% endif %}
           {% if can_loan %}<br><a href="/partnerships?id={{ p.partnership_id }}#ptn-form">{{ t('partner.edit') }}</a>{% endif %}</td>
@@ -37,8 +37,8 @@
   {% if not can_loan %}<p class="muted small">{{ t('act.notyours', role=L('role', 'HeadOfCollections')) }}</p>
   {% elif not agreed %}<p class="muted small">{{ t('partner.loans.none') }}</p>
   {% else %}
-  {# v5.41.5 (21 Oct 2026, unit 24b part E): styled like the loan request form - each label above its field, the two dates side by side,
-     the agreement's link and its PDF together (as on the loan's terms form), the agreed loans a checklist. Same fields, words and route. #}
+  {# styled like the loan request form - each label above its field, the two dates side by side, the agreement's link and its PDF together
+     (as on the loan's terms form), the agreed loans a checklist. Same fields, words and route. #}
   <form method="post" action="/partnerships" class="ptn-form" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="partnership_id" value="{{ edit.partnership_id if edit else '' }}">

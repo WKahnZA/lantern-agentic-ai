@@ -19,7 +19,7 @@ for _p in (EVAL, os.path.join(REPO, "data"), os.path.join(REPO, "src", "function
 import publish_scale as ps                    # noqa: E402
 import publishing                             # noqa: E402
 import public_index_check as pic              # noqa: E402
-import cachet_v0 as cachet                    # noqa: E402
+import cachet_core as cachet                    # noqa: E402
 from public_doc import record_to_doc          # noqa: E402
 MAIN = os.path.join(REPO, "src", "workbench", "app", "main.py")
 FIXTURES = os.path.join(REPO, "data", "fixtures", "fixtures.json")
@@ -280,7 +280,7 @@ try:
     src = open(MAIN, encoding="utf-8").read(); tree = ast.parse(src)
     FUNCS = {"_fold", "states_deposit", "_clauses", "_field", "_key", "holding_museum", "_names_one_of", "deposit_place", "deposit_received",
              "_owner_credit", "_names_depositor", "deposit_clause", "placed_at", "loan_ban_clause", "keep_deposit", "licence_codes",
-             "photo_policy", "studio_credit", "photo_rights"}                       # unit 42 (Workbench v5.40): the photograph's rights
+             "photo_policy", "studio_credit", "photo_rights"}                       # the photograph's rights
     CONSTS = {"DECISION_STATUSES", "RIGHTS_TEXT_OK", "EXHIBITION", "RS_URI", "PERSONAS", "PHOTO_HOLDERS", "PHOTO_POLICIES", "PHOTO_OPEN_WORDS"}
     body = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name in FUNCS)
             or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in CONSTS for t in n.targets))]
@@ -327,7 +327,7 @@ try:
                               {k: (back.get(k), want_back.get(k)) for k in set(back) | set(want_back) if back.get(k) != want_back.get(k)}))
     check(f"the take-out and the put-back are, field by field, what the Workbench's Decide again writes ({len(grid)} records x 5 statuses: deposit, place, loan ban, photographs)",
           not diffs, diffs[:2])
-    # unit 42: a museum photograph under the studio-owned policy - the put-back keeps its holder and clearing, as the Workbench writes them
+    # a museum photograph under the studio-owned policy - the put-back keeps its holder and clearing, as the Workbench writes them
     _old42 = os.environ.get("MUSEUM_PHOTO_POLICY"); os.environ["MUSEUM_PHOTO_POLICY"] = "studio-owned"
     try:
         rec42 = {**real_record("R5", "Vue du port"), "_media": {"rights_holder": "museum", "credit": "Atelier MNAR"}}

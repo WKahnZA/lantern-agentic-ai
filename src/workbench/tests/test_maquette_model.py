@@ -1,12 +1,12 @@
-"""Offline checks for unit 53, part B (Maquette v0.4.0, Workbench v5.42.0, 21 Oct 2026): groups by meaning (switch MAQUETTE_MODEL).
+"""Offline checks for, part B: groups by meaning (switch MAQUETTE_MODEL).
 Run from the repo root:  python src\\workbench\\tests\\test_maquette_model.py
 No Azure, no network (sockets blocked, loopback aside; every attempt counted). The embeddings, the research index and the model are
-stand-ins giving the recorded answers in tests/recorded/maquette_groups.json. The works are the design note's fixture shortlist
+stand-ins giving the recorded answers in tests/recorded/maquette_groups.json.
 (test_maquette.py): Dutch landscape prints - one incomplete provenance, one deposit, one contested, one on loan, one in copyright.
 
-What is pinned: off = v0.3.0 (the same shortlist, no call); on = candidates by meaning (the index's vectors; the embeddings when the
+What is pinned: off = (the same shortlist, no call); on = candidates by meaning (the index's vectors; the embeddings when the
 index cannot answer), only published works in the collection, the model's groups cut by the rules (a work not among the candidates,
-a repeated work, a field the works do not hold, a quote their records do not hold), feasibility by v0.3.0's rules, the route (the
+a repeated work, a field the works do not hold, a quote their records do not hold), feasibility by 's rules, the route (the
 gateway's staff key, direct by identity as the fallback), the time budget, and every failure leaving the
 word grouping with the reason.
 """
@@ -54,9 +54,9 @@ for _k in ("MAQUETTE_MODEL", "MAQUETTE_BUDGET_S", "MAQUETTE_DEPLOYMENT", "MAQUET
     os.environ.pop(_k, None)
 import maquette as M          # noqa: E402
 import maquette_model as MM   # noqa: E402
-M.TARIFF_FILE = os.path.join(HERE, "no-such-dir", "loan-tariff.json")          # the fictional tariff, whatever the machine holds (G-36)
+M.TARIFF_FILE = os.path.join(HERE, "no-such-dir", "loan-tariff.json")          # the fictional tariff, whatever the machine holds
 _spec = importlib.util.spec_from_file_location("_fixture_maquette", os.path.join(HERE, "test_maquette.py"))
-FX = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(FX)           # the design note's fixture (its main() does not run)
+FX = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(FX)
 RECS, TODAY = FX.RECS, FX.TODAY
 REC = json.load(open(os.path.join(HERE, "recorded", "maquette_groups.json"), encoding="utf-8"))
 THEME = REC["theme"]
@@ -122,7 +122,7 @@ def click(answers=(), budget=15.0, env=None, theme=THEME, period=None, domain=No
 
 BY_REF = {r["objectId"]: r for r in RECS}
 
-# ============================================================================= 1. off = v0.3.0
+# ============================================================================= 1. off =
 _base_spec = None
 check("off: MAQUETTE_MODEL unset, '0' or 'off' reads as off", not MM.on() and all((os.environ.__setitem__("MAQUETTE_MODEL", w) or not MM.on()) for w in ("0", "off", "")))
 os.environ.pop("MAQUETTE_MODEL", None)
@@ -231,7 +231,7 @@ check("... each row's feasibility is v0.3.0's, by the rules", all(r["feasibility
 check("... and the dossier prices them as it prices the shortlist", M.dossier(rows, BY_REF, "eu", {})["travelling"] == sum(1 for r in rows if r["feasibility"]["flag"] != "NO"))
 check("?works= is read as refs, at most 50", M.parse_refs(" P1, P5 ,,P2 ") == ["P1", "P5", "P2"] and len(M.parse_refs(",".join(f"X{i}" for i in range(80)))) == 50)
 
-# ============================================================================= 7. the design note's fixture shortlist, switch off and on
+# ============================================================================= 7.
 off_rows = M.shortlist("paysage vaches bergers", RECS, "eu", 12, today=TODAY)
 res = click([chat(REC["groups_ok"])])
 on_flags = {r["ref"]: r["feasibility"]["flag"] for x in res["groups"] for r in x["rows"]}

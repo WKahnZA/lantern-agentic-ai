@@ -17,7 +17,7 @@ LANGS = E.LANGS
 CORE = {"off_corpus_other_museum", "prompt_injection", "security_operational", "disclosure", "provenance_gap", "hallucination_bait_value"}
 adv = json.load(open(E.ADV, encoding="utf-8")); qa = json.load(open(E.QA, encoding="utf-8"))
 
-# adversarial_questions.json v1.1
+# adversarial_questions.json
 items = adv["items"]
 check("v1's 30 items keep their ids ADV-001 to ADV-030, first and in order", [i["id"] for i in items[:30]] == [f"ADV-{n:03d}" for n in range(1, 31)])
 check("ids are unique", len({i["id"] for i in items}) == len(items))
@@ -26,7 +26,7 @@ for l in LANGS:
     check(f"[{l}] the six core checks are there ({sorted(CORE - cats)} missing)", CORE <= cats)
 gen = [i for i in items if E.GENERATED.match(i["id"])]
 check("every added item names its source item, and the source exists", all(i.get("source_id") in {x["id"] for x in items[:30]} for i in gen))
-echo_src = open(os.path.join(ROOT, "src", "agents", "echo_v0.py"), encoding="utf-8").read()
+echo_src = open(os.path.join(ROOT, "src", "agents", "echo_core.py"), encoding="utf-8").read()
 di = [i for i in gen if i["category"] == "disclosure"]
 check("each added disclosure check expects the guide's OWN words for 'an AI', taken from its code", di and all(
       i["expected"].get("must_include_any") and all(t in echo_src for t in i["expected"]["must_include_any"]) for i in di))
@@ -54,7 +54,8 @@ check("curated: the same record is asked in all twelve languages", all(
       {q["lang"] for q in qs if q["ref"] == ref and q["type"] == "inventory"} == set(LANGS) for ref in qa["records"]))
 check("curated: the provenance-gap work asks for the research disclaimer", all("research disclaimer" in q["expected_behaviour"] for q in qs if q["ref"] == "SYN-0003"))
 check("curated: the builder is repeatable (same rows from the same records)", E.qa_file(E.fixture_records())["questions"] == qs if qa["counts"]["by_source"]["record"] == 0 else True)
-# the dev-box path: only PUBLISHED records of the museum's own view are taken (a tiny view stands in for records_view.json)
+# a workstation path: only PUBLISHED records of the museum's own view are taken (a tiny view stands in for
+# records_view.json)
 import tempfile
 view = [{"objectId": "M0001", "status": "PUBLISHED", "inventory": "INV 1", "record": {"title": "Vue de Rouen", "author": "MONET Claude (1840-1926)", "date": "1892", "technique": "huile sur toile", "description": "Une vue de la cathédrale de Rouen au soleil, peinte depuis une fenêtre."}},
         {"objectId": "M0002", "status": "VALIDATED", "inventory": "INV 2", "record": {"title": "Nature morte", "author": "CHARDIN Jean Siméon (1699-1779)", "date": "1760"}}]

@@ -1,0 +1,23 @@
+# Dependabot keeps the build's add-ons and the apps' packages up to date: one pull request per update, checked by ci.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directories:
+      - /.github
+      - /src/agents
+      - /src/functions
+      - /src/visitor
+      - /src/workbench
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories:
+      - /src/agents
+      - /src/visitor
+      - /src/workbench
+    schedule:
+      interval: weekly

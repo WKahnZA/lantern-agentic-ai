@@ -1,7 +1,7 @@
-# saga-check.ps1 - v1.2, 5 Oct 2026 (v1.2: step 3 only with -Run) - why has the publishing sequence not written the first public copy?
-# Dev box, any folder: <repo>\infra\saga-check.ps1 (or.\infra\saga-check.ps1 from the repo root)
-# Read-only. With -Run, step 3 starts one publication by hand (the same orchestration the timer starts; since sequence v0.1.2 it
-# uses the timer's instance id, so running it twice is harmless).
+# saga-check.ps1 - - why has the publishing sequence not written the first public copy?
+# Dev box, any folder: <repo>\infra\saga-check.ps1 (.\infra\saga-check.ps1 from the repo root) Read-only. With -Run, step 3 starts one
+# publication by hand (the same orchestration the timer starts; since sequence it uses the timer's instance id, so running it twice is
+# harmless).
 # Prints: 1 what the gate thinks is pending - 2 the sequence's own decision for Lion au serpent -
 #         3 a manual run of the publication - 4 the public index count 30 seconds later.
 
@@ -13,7 +13,7 @@ $check = Join-Path $root "data\public_index_check.py"
 $app = "func-saga-museum-demo-frc"
 $rg  = "rg-museum-demo"
 $ref = "MNAR-2026.10.2"
-$f   = "https://func-saga-museum-demo-frc-efc9ftdsdsdwc7fh.francecentral-01.azurewebsites.net"
+$f   = "https://func-saga-museum-demo-frc-yourfunchost0000.francecentral-01.azurewebsites.net"
 
 Write-Host "== 1. What the gate thinks is pending (from the store) =="
 python $check --pending

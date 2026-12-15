@@ -2,7 +2,7 @@
 design note m1-bar-v2-2026-10-16.md 1b.6, P1): Folio transcribes the inscriptions and marks it can SEE on the photograph, with the guards that keep
 "say only what you can point to" - only what is visible, each with its place; unreadable characters [...], never guessed; a signature or an inscribed
 date never sets the author, the date or the title (only the curator may use a signature); the uncertain readings shown to the review.
-The model is a stub answering fixed JSON (folio_v0.build_agent replaced); the authority list, the comparable objects, the national catalogue and the
+The model is a stub answering fixed JSON (folio_core.build_agent replaced); the authority list, the comparable objects, the national catalogue and the
 images container are stubbed; nothing is read from the machine, no network, no Azure, no agent framework.
 Run: python src/agents/tests/test_folio_inscriptions.py
 """
@@ -21,7 +21,7 @@ def check(name, cond):
 for name in ("azure", "azure.identity", "azure.search", "azure.search.documents", "azure.storage", "azure.storage.blob"):
     sys.modules.setdefault(name, types.ModuleType(name))
 sys.modules["azure.identity"].DefaultAzureCredential = lambda **kw: object()
-sys.modules["agent_framework"] = None   # 16 Oct: as on a machine without the framework, so the picture message is always the list form (on the dev box the installed framework built its own Message and one check failed; probe_framework.py checks that form)
+sys.modules["agent_framework"] = None   # as on a machine without the framework, so the picture message is always the list form (on a workstation the installed framework built its own Message and one check failed; probe_framework.py checks that form)
 BLOBS = {}
 class _Blob:
     def __init__(self, name): self.name = name
@@ -37,8 +37,8 @@ sys.modules["azure.storage.blob"].ContainerClient = _Container
 ts = types.ModuleType("trace_sources"); ts.SOURCES = {}; sys.modules["trace_sources"] = ts
 os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.json")   # never the machine's authority list
 os.environ.pop("FOLIO_WITHHOLD", None)
-sys.modules.pop("folio_tools", None); sys.modules.pop("folio_v0", None); sys.modules.pop("folio_agent", None)
-import folio_v0 as fv
+sys.modules.pop("folio_tools", None); sys.modules.pop("folio_core", None); sys.modules.pop("folio_agent", None)
+import folio_core as fv
 import folio_agent
 
 AUTH = [{"id": "MNAR-AUTH-0001", "preferred": "BOILLY Louis Léopold", "born": 1761, "died": 1845, "object_count": 3, "identifiers": {}, "nationality": "France"},
@@ -101,7 +101,7 @@ check("rule 16 carries the guards: only what is seen ('ne dis que ce que tu peux
                              '"data_quality_flags" (code\n     other), sans rien corriger', "« aucune inscription visible »", 'Sans photographie, ou si tu ne t\'en sers pas : "gap": true'))
       and '"readings": [{"kind": "...", "text": "...", "place_fr": "...", "place_en": "...", "certain": true}]' in I)
 
-# ---------------------------------------------------------------- the design note's Boilly (1b.5), inputs (b), with the photograph read
+# ----------------------------------------------------------------
 ENTRY = {"inventory": "MNAR 2026.40.1", "designation": "tableau : Portrait de Mademoiselle Athénaïs d'Albenas", "technique": "huile sur toile",
          "dimensions": "H. 65 ; L. 54,5", "author": "BOILLY Louis Léopold (1761-1845)", "date": "En 1807", "acquisition_mode": "achat en vente publique", "acquisition_date": "1999"}
 notice_b = fv.notice_from({"inventory": "MNAR 2026.40.1", "dimensions": "H. 65 ; L. 54,5 cm", "has_image": True, "register_entry": ENTRY}, "MNAR-2026.40.1")

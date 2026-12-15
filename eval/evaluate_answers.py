@@ -45,7 +45,7 @@ v0.5 (26 Oct 2026, unit 72; run 12: the guide answered « Y a-t-il une grève de
 2026 » and the evaluators scored it groundedness 2 and relevance 2 - nothing told them the guide answered on Monday 26 October, so the
 date looked unsupported, and the citation rule missed « 27 » for the same reason): a practical answer's context - a practical question's,
 or any answer citing a practical entry - begins with the day the page answered, in the museum's time (Europe/Paris), as the guide was
-given it: the guide's own line for that day (today_line, read from src/agents/echo_v0.py) and, for an answer in another language, the
+given it: the guide's own line for that day (today_line, read from src/agents/echo_core.py) and, for an answer in another language, the
 same two dates as the guide writes them in it. The day is the run file's run_at (UTC, written when the run ended), or --answered-on when
 that is not the day (a rescored file; a run across midnight in Paris). The citation rule reads the same context, so the day's numbers
 pass. A work's answer is unchanged, and so are the evaluators, their instructions and the threshold. The printed context line says the
@@ -62,7 +62,7 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-VERSION = "echo-evaluate-answers-v0.5-2026-10-26"   # v0.5 (26 Oct 2026, unit 72): a practical answer's context begins with the day the page answered (Europe/Paris, from the run file's run_at or --answered-on), as the guide was given it; the citation rule accepts that date's numbers; both said in the printed context line; an earlier version's file (v0.4's too) never overwritten
+VERSION = "echo-evaluate-answers-v0.5-2026-10-26"   # a practical answer's context begins with the day the page answered (Europe/Paris, from the run file's run_at or --answered-on), as the guide was given it; the citation rule accepts that date's numbers; both said in the printed context line; an earlier version's file never overwritten
 # v0.4 line kept: VERSION = "echo-evaluate-answers-v0.4-2026-10-23"   # v0.4 (23 Oct 2026, unit 65): each answer's context is every record it cites (the page's source lines, found in the public copy by the page's own words), for the three evaluators and the citation rule alike; a work named but not cited listed as a guide finding; the reasons kept whole; --low; an earlier version's file never overwritten
 # v0.3 line kept: VERSION = "echo-evaluate-answers-v0.3-2026-10-23"   # v0.3 (23 Oct 2026, unit 63): --foundry - the three evaluators as Foundry's built-in evaluators in the museum's Foundry project (cloud evaluation), visible on its Evaluation page; the citation rule's result in the same run; --estimate and --max-usd; means and shares cut, never rounded up
 # v0.2 line kept: VERSION = "echo-evaluate-answers-v0.2-2026-10-12"   # v0.2: the judge model (gpt-5.4) refuses max_tokens / a fixed temperature - the SDK's is_reasoning_model=True (verified: azure-ai-evaluation source, fix of Jan 2026) plus a shim on the client for any path the SDK missed (seen live 12 Oct: 400 "Unsupported parameter: max_tokens")
@@ -104,8 +104,8 @@ def public_copy() -> list[dict]:
         skip += COPY_PAGE
 
 
-# ----------------------------------------------------------------------------- v0.4: every record the answer cites
-CONTEXT_V03 = "the question's record"                    # what v0.2 and v0.3 gave the evaluators (the run file's `ref`)
+# ----------------------------------------------------------------------------- every record the answer cites
+CONTEXT_V03 = "the question's record"                    # what and gave the evaluators (the run file's `ref`)
 CONTEXT_V04 = "every cited record"
 CONTEXT_LINES = "the answer's source lines as written (the public copy could not be read)"
 VISITOR_CORE = os.path.join(REPO, "src", "visitor", "app", "core.py")
@@ -269,8 +269,8 @@ def _older(version) -> bool:
     return bool(m) and int(m.group(1)) < 4
 
 
-# ----------------------------------------------------------------------------- v0.5: the day the page answered
-GUIDE_CODE = os.path.join(REPO, "src", "agents", "echo_v0.py")
+# ----------------------------------------------------------------------------- the day the page answered
+GUIDE_CODE = os.path.join(REPO, "src", "agents", "echo_core.py")
 DAY_FROM_RUN = "the run file's run_at, when the run ended"
 DAY_FROM_ARG = "--answered-on"
 _DAYS_EN = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
@@ -294,7 +294,7 @@ def _another_out(run_path: str, out_path: str) -> str:
 
 
 def guide_clock(path: str = GUIDE_CODE):
-    """v0.5: the guide's own clock, read from its code (src/agents/echo_v0.py: paris_now, today_line, clock_date) the way page_words
+    """v0.5: the guide's own clock, read from its code (src/agents/echo_core.py: paris_now, today_line, clock_date) the way page_words
     reads the page's words, so the day is written exactly as the guide was given it. None when the module cannot be read: then this
     script's copy of the same rule and of the same English line (the answer's own language left out) - the run says so."""
     try:
@@ -309,7 +309,7 @@ def guide_clock(path: str = GUIDE_CODE):
 
 
 def _paris_here(now_utc: datetime.datetime) -> datetime.datetime:
-    """The guide's rule (echo_v0.paris_now), for a run where its module cannot be read: UTC+1, and UTC+2 from the last Sunday of March
+    """The guide's rule (echo_core.paris_now), for a run where its module cannot be read: UTC+1, and UTC+2 from the last Sunday of March
     to the last Sunday of October, at 01:00 UTC."""
     def last_sunday(month: int) -> datetime.datetime:
         d = datetime.datetime(now_utc.year, month + 1, 1, 1, tzinfo=datetime.timezone.utc) - datetime.timedelta(days=1)
@@ -453,7 +453,7 @@ def score_of(result: dict, key: str):
 
 def _row_line(i: int, row: dict) -> str:
     g = row.get("groundedness")
-    rec = f" rec={len(row['cited'])}" if "cited" in row else ""          # v0.4: how many records the answer cites (its context)
+    rec = f" rec={len(row['cited'])}" if "cited" in row else ""          # how many records the answer cites (its context)
     return f"  {i:3} [{row.get('lang')}] {'ok  ' if row['passes'] else 'READ'} g={g if g is not None else '-'} cit={'ok' if row['citation']['faithful'] else 'MISS'}{rec}  {str(row.get('question') or '')[:60]}"
 
 
@@ -488,7 +488,7 @@ def foundry_run(a, rows: list[dict], run: dict, client_factory=None, sleep=time.
         proj = fe.project_settings()
     except fe.tn.NamesMissing as ex:
         print(f"NOT SENT: {ex}"); return 1, None
-    items = fe.guide_items([{**r, "context": r.get("_context")} for r in rows], context_chars=None)   # v0.4: each record already cut (context_of)
+    items = fe.guide_items([{**r, "context": r.get("_context")} for r in rows], context_chars=None)   # each record already cut (context_of)
     est = fe.estimate_guide(items, EVAL_DEPLOYMENT)
     usd = est["usd_at_most"]
     print(f"Foundry: project {proj['project']} ({proj['source']}); {est['rows']} answers with their record ({len(rows) - est['rows']} without, kept here); "
@@ -497,7 +497,7 @@ def foundry_run(a, rows: list[dict], run: dict, client_factory=None, sleep=time.
           f"(prices: {est['price_source']}; each evaluator's instructions taken as {fe.PROMPT_CHARS:,} characters; {fe.OUT_TOKENS_CAP} tokens out a "
           f"call, the evaluators' cap); the citation rule's check calls no model; each answer's context: {CONTEXT_V04 if a._copy_read else CONTEXT_LINES} "
           f"(the evaluators, their instructions and the threshold unchanged)"
-          + (f"; practical answers begin with the day the page answered, {a._day['date']}" if getattr(a, "_day", None) else ""))   # v0.5
+          + (f"; practical answers begin with the day the page answered, {a._day['date']}" if getattr(a, "_day", None) else ""))
     block = {"project": proj["project"], "endpoint": proj["endpoint"], "estimate": {k: v for k, v in est.items() if k != "price"}}
     if not items:
         print("  nothing to send: no answer has its record"); return 2, block
@@ -511,7 +511,7 @@ def foundry_run(a, rows: list[dict], run: dict, client_factory=None, sleep=time.
     name = f"MNAR guide - {os.path.basename(a.run)} ({str(run.get('run_at') or '')[:16]}) - {CONTEXT_V04 if a._copy_read else 'source lines'}"   # v0.4: beside v0.3's run of the same file
     meta = {"unit": "72", "run_file": os.path.basename(a.run), "run_at": str(run.get("run_at") or "")[:40], "runner": VERSION,
             "judge": EVAL_DEPLOYMENT, "threshold": str(int(a.threshold)), "context": ctx_used[:60],
-            "answered_on": (getattr(a, "_day", None) or {}).get("day", "")}   # v0.5 (72): unit 72's evaluator; the day the page answered
+            "answered_on": (getattr(a, "_day", None) or {}).get("day", "")}   # 's evaluator; the day the page answered
     try:
         client = (client_factory or fe.openai_client)(proj["endpoint"])
         got = fe.log_runs(client, name, fe.GUIDE_SCHEMA, fe.guide_variants(EVAL_DEPLOYMENT, int(a.threshold)),
@@ -537,7 +537,7 @@ def context_line(out: dict) -> str:
     return (f"context: {CONTEXT_V04} - {c.get('answers_one_record')} answers cite one record, {c.get('answers_several_records')} several "
             f"(up to {c.get('most_records')}); {nf} cited {'entry' if nf == 1 else 'entries'} not in the public copy (kept as the page wrote "
             f"{'it' if nf == 1 else 'them'}); {c.get('named_not_cited')} answers name a work they do not cite; the evaluators, their instructions "
-            f"and the threshold unchanged (v0.3's files used {CONTEXT_V03}: their figures stand as measured)" + _day_words(out))   # v0.5: the day
+            f"and the threshold unchanged (v0.3's files used {CONTEXT_V03}: their figures stand as measured)" + _day_words(out))   # the day
 
 
 def _figures(doc: dict) -> dict:
@@ -577,7 +577,7 @@ def low_report(paths: list[str], say=print) -> int:
     low = [x for x in doc.get("answers") or [] if any(isinstance(x.get(k), (int, float)) and x[k] < th for k in fe.GUIDE_EVALUATORS)]
     say(f"\n{name}: {len(low)} answer{'' if len(low) == 1 else 's'} below {int(th)} on an evaluator - context: {f0['context_name']}"
         + ("; the reasons as that version kept them (300 characters at most)" if _older(f0["version"]) else "; the reasons whole")
-        + (f"; practical answers began with the day the page answered, {f0['answered_on']['date']}" if f0.get("answered_on") else ""))   # v0.5
+        + (f"; practical answers began with the day the page answered, {f0['answered_on']['date']}" if f0.get("answered_on") else ""))
     for i, x in enumerate(low, 1):
         say(f"\n{i:2}. [{x.get('lang')}] {x.get('question')}")
         say(f"    answer: {' '.join(str(x.get('answer') or '').split())}")
@@ -586,7 +586,7 @@ def low_report(paths: list[str], say=print) -> int:
                 + (f"; not in the public copy: {'; '.join(x['cited_not_found'])}" if x.get("cited_not_found") else ""))
         else:
             say(f"    context: {CONTEXT_V03} ({x.get('ref') or 'none'})")
-        if x.get("answered_on"):                                  # v0.5: a practical answer's context began with the day
+        if x.get("answered_on"):                                  # a practical answer's context began with the day
             say(f"    the day answered: {_en_date(datetime.date.fromisoformat(x['answered_on']))} (Europe/Paris) - its context began with it")
         lowk = [k for k in fe.GUIDE_EVALUATORS if isinstance(x.get(k), (int, float)) and x[k] < th]
         for k in lowk:                                            # each score below the threshold with its reason, whole
@@ -625,19 +625,19 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
         print("choose one: --foundry (the evaluators in the Foundry project) or --rules-only (the citation rule alone)"); return 2
     if a.estimate and not a.foundry:
         print("--estimate goes with --foundry"); return 2
-    if a.answered_on:                                             # v0.5
+    if a.answered_on:
         try:
             datetime.date.fromisoformat(a.answered_on)
         except ValueError:
             print("--answered-on takes a date: 2026-10-26"); return 2
     if a.foundry and (a.threshold != int(a.threshold) or not 1 <= a.threshold <= 5):
         print("with --foundry the threshold is a whole score from 1 to 5 (Foundry's evaluators take a whole pass mark)"); return 2
-    if not a.estimate and os.path.exists(a.out):                  # v0.4: an earlier version's figures stand as measured - never written over
+    if not a.estimate and os.path.exists(a.out):                  # an earlier version's figures stand as measured - never written over
         try:
             prev = json.load(open(a.out, encoding="utf-8"))
         except (OSError, ValueError):
             prev = {}
-        if isinstance(prev, dict) and _before(prev.get("version"), 5):   # v0.5: v0.4's files too - their practical answers had no day
+        if isinstance(prev, dict) and _before(prev.get("version"), 5):   # 's files too - their practical answers had no day
             ctx = CONTEXT_V03 if _older(prev.get("version")) else f"{prev.get('context') or CONTEXT_V04}, without the day the page answered"
             print(f"NOT STARTED: {os.path.basename(a.out)} holds {prev.get('version')}'s figures ({ctx} as context) - they stand as "
                   f"measured and are never written over: give another --out, for example --out {_another_out(a.run, a.out)}"); return 2
@@ -647,14 +647,14 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
     print(f"run: {run.get('run_at')} on {run.get('page')} - {len(run.get('results', []))} questions, {len(answered)} answered - {VERSION}")
     if not answered:
         print("nothing to evaluate"); return 0
-    guide = guide_clock()                                          # v0.5: the day the page answered, as the guide was given it
+    guide = guide_clock()                                          # the day the page answered, as the guide was given it
     day = a._day = answered_on(run, a.answered_on, guide)
     if day:
         print(f"the day the page answered: {day['date']} (Europe/Paris, from {day['from']}) - a practical answer's context begins with it, "
               f"as the guide was given it" + ("" if guide is not None else " (the guide's code could not be read: its English line, written here)"))
     else:
         print("the day the page answered is not known (the run file has no run_at; give --answered-on): practical answers without it, as by v0.4")
-    copy, a._copy_read = None, False                               # v0.4: every record each answer cites, from the public copy
+    copy, a._copy_read = None, False                               # every record each answer cites, from the public copy
     try:
         words = page_words()
         copy = PublicCopy((public or public_copy)(), words)
@@ -670,7 +670,7 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
     rows, findings = [], []
     for i, r in enumerate(answered, 1):
         lines = [str(x) for x in (r.get("sources") or []) if x]
-        if copy is not None:                                       # v0.4: every record the answer cites, and nothing else
+        if copy is not None:                                       # every record the answer cites, and nothing else
             recs, missing = copy.cited(lines, r.get("ref"))
             ctx, ctx_eval = context_of(recs, missing) if (recs or missing) else ("", "")
             named = copy.named_not_cited(r["answer"], {x["objectId"] for x in recs})
@@ -679,7 +679,7 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
             recs, missing, named = [], [], []
             ctx = ctx_eval = "\n".join(lines)
             used = CONTEXT_LINES
-        dated = day is not None and bool(ctx_eval) and is_practical(r, recs)   # v0.5: a practical answer's context begins with the day
+        dated = day is not None and bool(ctx_eval) and is_practical(r, recs)   # a practical answer's context begins with the day
         if dated:
             dl = day_line(day["day"], r.get("answered_lang") or r.get("lang"), guide)
             ctx, ctx_eval = dl + "\n\n" + ctx, dl + "\n\n" + ctx_eval
@@ -698,12 +698,12 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
                     kw = {"query": r["question"], "response": r["answer"]}
                     if name == "groundedness": kw["context"] = ctx_eval
                     res = ev(**kw)
-                    row[name] = score_of(res, name); row[f"{name}_reason"] = str(res.get(f"{name}_reason") or res.get("reason") or "")   # v0.4: whole
+                    row[name] = score_of(res, name); row[f"{name}_reason"] = str(res.get(f"{name}_reason") or res.get("reason") or "")   # whole
                 except Exception as ex:
                     row[name] = None; row[f"{name}_reason"] = f"evaluator failed: {type(ex).__name__}"
             time.sleep(0.3)
         if a.foundry:
-            row["_context"] = ctx_eval                            # v0.3: sent to the project with the answer, never written to the file
+            row["_context"] = ctx_eval                            # sent to the project with the answer, never written to the file
         else:
             _decide(row, a.threshold)
             print(_row_line(i, row))
@@ -729,7 +729,7 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
         by["all" if L is None else L] = {"answers": len(xs), "pass": sum(1 for x in xs if x["passes"]), "pass_pct": share(sum(1 for x in xs if x["passes"]), len(xs)),
                                           "citation_faithful_pct": share(sum(1 for x in xs if x["citation"]["faithful"]), len(xs)),
                                           "groundedness_mean": fe.tn.cut(statistics.mean(g), 2) if g else None, "groundedness_min": min(g) if g else None,
-                                          "to_read": [x.get("ref") or str(x.get("question") or "")[:40] for x in xs if x["read_by_a_person"]]}   # v0.4: an answer with no record of its own is named by its question (v0.3 failed on it)
+                                          "to_read": [x.get("ref") or str(x.get("question") or "")[:40] for x in xs if x["read_by_a_person"]]}   # an answer with no record of its own is named by its question (failed on it)
     judge = None
     if a.foundry:
         judge = f"{EVAL_DEPLOYMENT} via the Foundry project {foundry['project']} (builtin.groundedness, builtin.relevance, builtin.coherence)"
@@ -742,7 +742,7 @@ def main(argv=None, public=None, client_factory=None, sleep=time.sleep, clock=ti
     out = {"version": VERSION, "run": a.run, "run_at": run.get("run_at"), "page": run.get("page"), "judge": judge,
            "threshold": a.threshold, "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "context": CONTEXT_V04 if copy is not None else CONTEXT_LINES, "cited_records": cited_summary, "named_not_cited": findings,
-           "answered_on": ({**day, "practical_answers": sum(1 for x in rows if x.get("answered_on"))} if day else None),   # v0.5
+           "answered_on": ({**day, "practical_answers": sum(1 for x in rows if x.get("answered_on"))} if day else None),
            "by_language": by, "answers": rows}
     if foundry is not None:
         out["foundry"] = foundry

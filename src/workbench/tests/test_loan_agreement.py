@@ -1,9 +1,9 @@
-"""Offline checks for unit 48 (Workbench v5.41.3): the signed agreement of a loan's terms or of a partnership - the PDF uploaded, its
+"""Offline checks for: the signed agreement of a loan's terms or of a partnership - the PDF uploaded, its
 link, or both.
 The file's rules (agreements.py); the form's rules and the routes as written in main.py, driven without an event loop; the object page
 and the Partnerships page in French and English, for a person who may open the file and one who may not; the downloads (who, which
 headers, which version, a file that no longer matches its fingerprint); the board and the licensing report, which count a loan with an
-uploaded agreement like one with a link; the new wording, to the wording sweep's standard (unit 47).
+uploaded agreement like one with a link; the new wording, to the wording sweep's standard.
 Needs only jinja2. No network, no store: storage is a fake in memory, and every socket the process tries to open is counted.
 Run: python src\\workbench\\tests\\test_loan_agreement.py"""
 import base64, contextlib, hashlib, html as _html, importlib.util, io, json, os, re, socket, sys, types
@@ -146,7 +146,7 @@ part += "\n" + src[src.index("def intray_lane("):src.index("def _safe_next(")]
 part += "\n" + src[src.index("WORKBENCH_EVENTS = ("):src.index("def csrf_token(")] + "\n" + src[src.index("def merged_record("):src.index("def _proposal(")]
 part += "\n" + src[src.index("WATCH_TERMS = ("):src.index("def _thumb(")]
 part += "\n" + src[src.index("INFO_CATEGORIES = ("):src.index('@app.get("/information/new"')]
-part += "\n" + src[src.index("# ----------------------------------------------------------------------------- v5.26 (12 Oct 2026 night): the visitor box"):src.index('@app.post("/objects/{ref}/rights")')]
+part += "\n" + src[src.index("# ----------------------------------------------------------------------------- the visitor box"):src.index('@app.post("/objects/{ref}/rights")')]
 ns = {"__builtins__": __builtins__, "os": os, "time": __import__("time"), "datetime": __import__("datetime"), "_cache": {}, "_lock": None, "json": json, "Any": object,
       "CACHE_SECONDS": 30, "_events": lambda: [], "i18n": i18n, "re": re, "unicodedata": __import__("unicodedata"), "HTTPException": Exception}
 exec(part.replace("def read_model", "def _unused_read_model"), ns)
@@ -391,7 +391,7 @@ check("the licensing report too: the same money, the same status, whether the ag
       _drop(_mf) == _drop(_ml) and _mf["status"] == "measured" and _mf["terms_recorded"] == 2 and _mf["partnership_income_eur"] == "50000.00"
       and [{k: v for k, v in r.items() if k != "agreement_url"} for r in _mf["partnerships"]] == [{k: v for k, v in r.items() if k != "agreement_url"} for r in _ml["partnerships"]])
 
-# ---------------------------------------------------------------- 7 the wording (unit 47's standard) and the version
+# ---------------------------------------------------------------- 7 the wording and the version
 _keys = sorted(k for k in i18n.S if k.startswith("agreement."))
 _fr_bad = [k for k in _keys if re.search(r"[^\u00a0\u202f][:;!?](\s|$)", i18n.S[k]["fr"]) or re.search(r"«[^\u00a0\u202f]|[^\u00a0\u202f]»", i18n.S[k]["fr"])]
 _mech = [k for k in _keys for l in ("fr", "en") if "  " in i18n.S[k][l] or i18n.S[k][l] != i18n.S[k][l].strip()]
@@ -404,7 +404,7 @@ check("no double space, no leading or trailing space; English: no five-digit num
 check("the size in French has its no-break space; the page's sizes never round up", AG.size_text(1_999_999, "fr") == "1,9\u00a0Mo" and AG.size_text(999, "fr") == "999\u00a0octets")
 _ver = re.search(r'^VERSION = "([^"]+)"', src, re.M).group(1)
 check("the version line names v5.41.3 (47, the wording sweep, takes v5.41.2; v5.41.4, the request traces, leads), in French with its no-break space",
-      "v5.41.3 · 20 Oct 2026 · la convention signée d'un prêt ou d'un partenariat\u00a0: le PDF déposé" in _ver and " · v5.41.1 · " in _ver)   # [48 part 2: rewritten on purpose] v5.41.4 leads
+      "v5.41.3 · 20 Oct 2026 · la convention signée d'un prêt ou d'un partenariat\u00a0: le PDF déposé" in _ver and " · v5.41.1 · " in _ver)   # [48 part 2: rewritten on purpose] leads
 check("the settings: the documents account defaults to the demonstration's one account, the container to 'documents'",
       'DOCUMENTS_ACCOUNT_URL = os.environ.get("DOCUMENTS_ACCOUNT_URL", "").strip() or IMAGES_ACCOUNT_URL' in src
       and 'DOCUMENTS_CONTAINER = os.environ.get("DOCUMENTS_CONTAINER", "").strip() or AG.CONTAINER' in src and AG.CONTAINER == "documents")

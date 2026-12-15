@@ -1,4 +1,4 @@
-"""make_discovery_pool.py - the "a photograph and a name" pool (Alex's idea, 4 Oct 2026).
+"""make_discovery_pool.py - the "a photograph and a name" pool.
 
 Fifty real records of the national catalogue (Joconde) that are NOT in the museum's corpus, reduced to a title and a photograph.
 The assistants must find the rest - maker, date, technique, description, and the ownership history - by searching the national
@@ -11,16 +11,16 @@ present - maker named (not anonymous) and not under rights (public domain; the p
 kept by mirror_images.py) - dated - history or former-owners text of 60+ characters (there is a chain to find) - domain mix from
 joconde_curate.DOMAIN_PLAN. 50 + 10 spares, seed 34, reproducible.
 
-Run on the laptop (REPO folder), where data\\raw\\joconde.parquet already is (joconde_curate.py downloaded it on 15 Sept):
+Run on the laptop, where data\\raw\\joconde.parquet already is (joconde_curate.py downloaded it):
     python data\\make_discovery_pool.py
     python data\\make_discovery_pool.py --parquet data\\raw\\joconde.parquet --n 50 --spares 10
 Outputs (data\\curated\\):
     discovery_pool.json     objectId DISC-0001..., inventory MNAR-D-2026.n, title            <- what the assistants will see
     discovery_mirror.json   ref = DISC id, pop_url, has_image                                <- for:  mirror_images.py --records
     discovery_answers.json  SEALED: every field, the Joconde reference, the holding museum, POP address  <- scorer only
-Nothing is loaded anywhere. load_discovery.py (to come) registers the pool in the store when Alex decides (6 Nov gate at the latest).
+Nothing is loaded anywhere. load_discovery.py (to come) registers the pool in the store when decides (gate at the latest).
 
-v0.2 (16 Oct 2026, M13 option B): --exclude may be given more than once (each file adds to the corpus, which is always left out);
+exclude may be given more than once (each file adds to the corpus, which is always left out);
 the works of every M13 sealed set (eval\\sessions\\M13-intake-*.json, m13_intake.py plan) are always left out, the swapped-out ones
 too - December's pool never redraws a work timed in M13.
 """
@@ -29,7 +29,7 @@ import argparse, glob, json, os, random, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 try:
-    from joconde_curate import COLUMN_CANDIDATES, resolve_columns, DOMAIN_PLAN, MUSEUMS      # the column names proven on 15 Sept
+    from joconde_curate import COLUMN_CANDIDATES, resolve_columns, DOMAIN_PLAN, MUSEUMS      # the column names proven
 except Exception as ex:                                                                      # pragma: no cover
     print(f"could not import joconde_curate.py from {HERE}: {ex}"); sys.exit(1)
 
@@ -38,7 +38,7 @@ TRUE = ("oui", "true", "1", "yes", "vrai", "o", "y")
 
 
 CORPUS = os.path.join(HERE, "curated", "joconde_candidates_500.json")
-M13_SESSIONS = os.path.join(os.path.dirname(HERE), "eval", "sessions")       # v0.2: where m13_intake.py keeps its sealed sets
+M13_SESSIONS = os.path.join(os.path.dirname(HERE), "eval", "sessions")       # where m13_intake.py keeps its sealed sets
 
 
 def s(v):

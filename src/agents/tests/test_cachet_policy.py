@@ -7,11 +7,11 @@ from dataclasses import asdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))                       # src/agents
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # repo root
-# G-36 (16 Oct 2026): the policy's own default, never a machine setting - with CACHET_CONFIRM_FIRST_PD=0 the "a person confirms" checks
-# compared the code with itself and passed while checking the opposite.
+# The policy's own default, never a machine setting - with CACHET_CONFIRM_FIRST_PD=0 the "a person confirms" checks compared the code
+# with itself and passed while checking the opposite.
 os.environ.pop("CACHET_CONFIRM_FIRST_PD", None)
-os.environ.pop("MUSEUM_PHOTO_POLICY", None); os.environ.pop("MUSEUM_STUDIO_CREDIT", None)   # unit 42: the photo policy's default, never the machine's
-import cachet_v0 as c
+os.environ.pop("MUSEUM_PHOTO_POLICY", None); os.environ.pop("MUSEUM_STUDIO_CREDIT", None)   # the photo policy's default, never the machine's
+import cachet_core as c
 
 TODAY = datetime.date(2026, 9, 30)
 
@@ -37,7 +37,7 @@ def test_default_is_not_cleared_for_an_empty_record():
 
 
 def test_seventy_year_boundary():
-    assert c.decide({"author": "X (1880-1955)"}, TODAY).rights_status == "PUBLIC_DOMAIN"     # 70 full years elapsed on 1 Jan 2026
+    assert c.decide({"author": "X (1880-1955)"}, TODAY).rights_status == "PUBLIC_DOMAIN"     # 70 full years elapsed
     assert c.decide({"author": "X (1880-1956)"}, TODAY).rights_status == "IN_COPYRIGHT"      # not yet
     assert c.decide({"author": "X (1962-)"}, TODAY).rights_status == "IN_COPYRIGHT"          # living
 
@@ -79,7 +79,7 @@ def test_r0_practical_information_is_the_museums_own_text():
     assert c.decide({k: v for k, v in info.items() if k != "record_type"}, TODAY).rule != "R0"
 
 
-# v0.5 deposit rules (13 Oct 2026, Alex: deposits as a live museum handles them) - they replace the v0.4 consent tests of 12 Oct.
+# deposit rules - they replace the consent tests of.
 # A deposit is not a rights status: the copyright rules decide; the decision records the deposit clause and its note; a loan needs the
 # owner's agreement; a depositor's consent letter on file changes nothing.
 DEP_PD = {"author": "LANDRIEU Célestin (1831-1904)", "legal_status": "dépôt"}
@@ -136,8 +136,8 @@ def test_a_consent_letter_on_file_changes_nothing():
             with_letter = {**rec, "deposit_consent": {"depositor": "Ville de Toulouse", "reference": "LET-2026-001", "letter_date": "2026-10-09", "scope": scope}}
             assert asdict(c.licences(c.decide(with_letter, TODAY), with_letter, False, None)) == asdict(c.licences(c.decide(rec, TODAY), rec, False, None)), (scope, rec)
 
-# v0.5.1 (13 Oct 2026) - one deposit test. The musée Condé's real legal statuses (pop.culture.gouv.fr, verified 13 Oct): « interdiction
-# de prêt et de dépôt » is the condition of the duc d'Aumale's gift - the works may never be lent or deposited. It is no deposit.
+# one deposit test. The musée Condé's real legal statuses: « interdiction de prêt et de dépôt » is the condition of the duc d'Aumale's
+# gift - the works may never be lent or deposited. It is no deposit.
 CONDE = {"000PE018875": "propriété privée personne morale ; interdiction de prêt et de dépôt ; donation sous réserve d'usufruit ; Chantilly ; musée Condé",
          "00000105273": "propriété privée personne morale ; donation sous réserve d'usufruit ; Chantilly ; musée Condé ; interdiction de prêt et de dépôt",
          "M5052000118": "propriété privée personne morale ; donation sous réserve d'usufruit ; Chantilly ; musée Condé ; interdiction de prêt ou de dépôt"}
@@ -154,10 +154,10 @@ def _both(work, legal_status):
 
 
 def test_the_rule_version_is_v0_6():
-    assert c.RULE_VERSION == "cachet-policy-v0.6-2026-10-19", c.RULE_VERSION   # v0.6 (19 Oct 2026, unit 42): the photograph's rights holder
+    assert c.RULE_VERSION == "cachet-policy-v0.6-2026-10-19", c.RULE_VERSION   # the photograph's rights holder
 
 
-# ----------------------------------------------------------------------------- v0.6 (unit 42): who holds the photograph's rights
+# ----------------------------------------------------------------------------- who holds the photograph's rights
 import contextlib
 import licensing as lic
 
@@ -326,10 +326,10 @@ def test_the_deposit_field_is_a_place_read_with_the_same_clause_test():
     assert c.deposit_place({"deposit": "DÉPÔT AU SÉNAT ; Paris"}) == ["SÉNAT", "Paris"] and c.deposit_place({"deposit": "en dépôt à la préfecture"}) == ["la préfecture"]
 
 
-# v0.5.2 - the deposit field is Joconde's « Lieu de dépôt » (DEPO): a PLACE, not "a work held for another owner". The eight
-# Augustins "deposits" of v0.5.1, read on pop.culture.gouv.fr (13 Oct): seven are the museum's OWN works placed elsewhere; one,
-# 00000083429 (Brayer, inventory D 1950 6), is the State's work deposited at the museum in 1950. The records as the store holds them -
-# the stand-in (load_events.stand_in): museum_name MNAR, the real holder in source_museum.
+# the deposit field is Joconde's « Lieu de dépôt » (DEPO): a PLACE, not "a work held for another owner". The eight Augustins
+# "deposits" of, read on pop.culture.gouv.fr: seven are the museum's OWN works placed elsewhere; one, 00000083429 (Brayer, inventory D
+# 1950 6), is the State's work deposited at the museum in 1950. The records as the store holds them - the stand-in
+# (load_events.stand_in): museum_name MNAR, the real holder in source_museum.
 STAND_IN = {"museum_name": "Musée National des Arts Réunis", "museum_key": "Musée National des Arts Réunis — Paris",
             "source_museum": "musée des Augustins", "source_museum_key": "musée des Augustins — Toulouse"}
 AUG_OWN = "propriété de la commune ; {} ; Toulouse ; musée des Augustins"
@@ -411,7 +411,7 @@ def test_staff_and_public_read_the_same_place_and_credit():
         assert c.placed_at(rec) == (where[len("Déposé à / Placed at : "):] if where else None), (rec, c.placed_at(rec), where)
     assert [pub.placed_mention(_placed(r)) for r in PLACED] == [f"Déposé à / Placed at : {p}" for _, _, p in PLACED.values()]
     assert pub.deposit_mention(BRAYER) == "Dépôt / On deposit : Dépôt de l'Etat" and pub.placed_mention(BRAYER) is None
-    assert all(pub.deposit_mention(_placed(r)) is None for r in PLACED)                      # v0.5.1 printed « Dépôt / On deposit : Dépôt » on all seven
+    assert all(pub.deposit_mention(_placed(r)) is None for r in PLACED)                      # printed « Dépôt / On deposit : Dépôt » on all seven
 
 
 def test_image_rights_and_out_of_commerce_say_in_copyright_not_eu_orphan_work():
@@ -433,9 +433,8 @@ def test_a_loan_ban_never_replaces_exhibit_na():
     assert d.rights_status == "LICENSED_PUBLIC" and d.exhibition_code == "EXHIBIT_NA", (d.rights_status, d.exhibition_code)
 
 
-# ----------------------------------------------------------------------------- v0.5.3 (16 Oct 2026): a work v0.5.2 sends to a person is read again
-# The record forms below are the national catalogue's own (POP, read 13-14 Oct: docs/rights-155-sample-2026-10-13.md,
-# docs/design-notes/m3-judgement-sample-2026-10-14.md). With c.READ_AGAIN = False, every test here fails but the last one.
+# ----------------------------------------------------------------------------- a work sends to a person is read again
+# The record forms below are the national catalogue's own. With c.READ_AGAIN = False, every test here fails but the last one.
 def _r(author, note=None, date=None, period=None, **more):
     return {k: v for k, v in {"author": author, "author_note": note, "date": date, "period": period, **more}.items() if v is not None}
 
@@ -504,7 +503,7 @@ def test_v053_a_part_of_a_century_counts_to_its_last_year():
     assert [c.date_bound(t)[0] for t in ("1er quart 19e siècle", "1ère moitié 19e siècle", "3e quart 19e siècle", "1er tiers 19e siècle", "19e siècle",
                                          "4e quart 18e siècle ; 1ère moitié 19e siècle", "1859 avant", "1858 vers", "1879-80", "1879-1986")] == \
            [1825, 1850, 1875, 1834, 1900, 1850, 1859, 1858, 1880, 1986]
-    d = c.decide(_r("ROBERT Hubert (attribué à)", period="1er quart 19e siècle"), TODAY)      # v0.5.2 read the century's middle, 1850
+    d = c.decide(_r("ROBERT Hubert (attribué à)", period="1er quart 19e siècle"), TODAY)      # read the century's middle, 1850
     assert (d.rights_status, d.rule, d.basis.get("work_date_year")) == ("PUBLIC_DOMAIN", "R5", 1825), (d.rights_status, d.rule, d.basis)
     d = c.decide(_r("ROBERT Hubert (attribué à)", period="2e quart 19e siècle"), TODAY)      # up to 1850: not before 1850
     assert d.rule == "R6" and d.basis.get("reason") == "attribution" and d.basis.get("work_year_latest") == 1850, d.basis

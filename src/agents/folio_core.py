@@ -1,4 +1,4 @@
-"""folio_v0.py - Lantern (sample museum: MNAR) - tracker D-00B, "engage with the agents"
+"""folio_core.py - Lantern (sample museum: MNAR), "engage with the agents"
 
 FOLIO, the Cataloguing assistant (autonomy level 2: recommends, never publishes), version 0.
 Reads ONE object's notice from the event store, asks the model for a catalogue PROPOSAL with a confidence and a
@@ -9,28 +9,28 @@ rationale per field, and appends ONE event:
                                              proposedBy: "folio", promptVersion: "folio-v0-2026-09", model: <deployment>,
                                              source_record_id: <ref>, transcript_file: <path> }
 
-Rules the agent is bound to (they are the museum's, from the brief):
+Rules the agent is bound to:
   - propose only from the fields it was given - never invent an author, a date, a provenance or a fact;
   - when a field is empty, propose nothing for it and say so;
   - every proposal is a recommendation: needs_human is always true; nothing here publishes anything;
   - museum-facing text in French; the rationale may be in French or English.
 
-Version 0 is TEXT-ONLY (the notice fields). Reading the image comes with v1 (E-03), when the rights-cleared image
+Version 0 is TEXT-ONLY (the notice fields).
 pipeline exists - proposing from a photograph the museum may not use would be the wrong first step.
 
 Built on the Microsoft Agent Framework (Python):   pip install agent-framework --pre
-(works with the Sept 2026 preview - Agent + OpenAIChatCompletionClient(azure_endpoint=...) - and with earlier previews)
+And with earlier previews)
 Settings (environment variables, defaults in brackets):
     AZURE_OPENAI_ENDPOINT               [https://aif-museum-demo.openai.azure.com/]  <- verify in the Foundry portal
     AZURE_OPENAI_CHAT_DEPLOYMENT_NAME   [gpt-5.4]
     APIM_GATEWAY_URL                    [unset]  when set (https://apim2-museum-demo-frc.azure-api.net), model calls go through the gateway
     APIM_SUBSCRIPTION_KEY               [unset]  the workbench-agents key (Key Vault secret apim-subscription-key) - header api-key
     AZURE_CLIENT_ID                     [unset]  on Container Apps: the user-assigned identity id-agents
-DefaultAzureCredential everywhere (az login on the dev box; the user-assigned identity on Container Apps); Cosmos DB as the loader.
+DefaultAzureCredential everywhere (az login on a workstation; the user-assigned identity on Container Apps); Cosmos DB as the loader.
 
-    python agents\folio_v0.py --ref 00000151                 # propose for one object and write the event
-    python agents\folio_v0.py --ref 00000151 --dry-run       # same, but only print and save the transcript
-    python agents\folio_v0.py --pick data-quality            # choose one of the six known data-quality records
+    python agents\folio_core.py --ref 00000151                 # propose for one object and write the event
+    python agents\folio_core.py --ref 00000151 --dry-run       # same, but only print and save the transcript
+    python agents\folio_core.py --pick data-quality            # choose one of the six known data-quality records
 """
 import argparse, asyncio, base64, datetime, functools, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
@@ -39,32 +39,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))                       # <repo>
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))                        # <repo>
 sys.path.insert(0, os.path.join(REPO_ROOT, "data"))                       # <repo>\data  for load_events
 from load_events import get_container, now_iso, current_record, latest_request
-import folio_tools as tools                                               # E-03: the three read-only lookups
-import folio_agent                                                        # v0.6.0: Folio's definition in Foundry Agent Service (off until FOLIO_AGENT_ID is set)
+import folio_tools as tools                                               # the three read-only lookups
+import folio_agent                                                        # Folio's definition in Foundry Agent Service (off until FOLIO_AGENT_ID is set)
 
 AOAI_ENDPOINT = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://aif-museum-demo.openai.azure.com/")
-# v0.4: Folio reads the
-# photograph. OFF by default (FOLIO_READ_IMAGES unset) so nothing changes until it is switched on with one setting on the host.
+# Folio reads the photograph. OFF by default (FOLIO_READ_IMAGES unset) so nothing changes until it is switched on with one
+# setting on the host.
 READ_IMAGES = os.environ.get("FOLIO_READ_IMAGES", "").strip().lower() in ("1", "true", "yes")
 IMAGES_ACCOUNT_URL = os.environ.get("IMAGES_ACCOUNT_URL", "https://stmuseumdemo002.blob.core.windows.net")
 IMAGES_CONTAINER = os.environ.get("IMAGES_CONTAINER", "images")
 VISION_ENDPOINT = os.environ.get("VISION_ENDPOINT", "")          # fallback route (b): Azure AI Vision caption, set only if the model route is refused
 MAX_IMAGE_BYTES = 4_000_000
 DEPLOYMENT = os.environ.get("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME", "gpt-5.4")
-PROMPT_VERSION = "folio-v0.9.0-2026-10-20"   # v0.9.0 (unit 49, F-15 - the judge's findings, Alex 17:58): a photograph gives only what is written or marked on the object - the inscriptions, to confirm (rule 11); every value is read in the passage of a source it names, nothing added (rules 1, 5, 6, 12, 17)
+PROMPT_VERSION = "folio-v0.9.0-2026-10-20"   # a photograph gives only what is written or marked on the object - the inscriptions, to confirm (rule 11); every value is read in the passage of a source it names, nothing added (rules 1, 5, 6, 12, 17)
 # v0.8.1 line kept: PROMPT_VERSION = "folio-v0.8.1-2026-10-16"   # v0.8.1 (unit 17, M7 - Folio under 20 s): shorter answers (each reason one short sentence, the gap texts no longer written twice - the code takes them from the reason), no tool call for what the lookups already gave; the two network lookups side by side; the parts of the time recorded (data["timings"]); two settings to try in M2: FOLIO_REASONING_EFFORT and FOLIO_MODEL_TOOLS
 # v0.8.0 line kept: PROMPT_VERSION = "folio-v0.8.0-2026-10-16"   # v0.1: English rationale, bilingual flags · v0.2: credential + gateway · v0.2.1: direct fallback · v0.3: tools (authority, dating, comparable objects), the corrected record, a person's feedback · v0.4: the photograph (off until FOLIO_READ_IMAGES=1) · v0.4.1: any refusal of the picture message falls back to text · v0.4.2: Message + Content.from_text/from_data (probed on the dev box) · v0.4.3: comparable-objects search fixed (index fields); failures in plain words · v0.5: every record field from a source, the national catalogue as a tool, gap rows, an English rendering of the French text · v0.5.1: a fresh message on the gateway fallback; the log says what was sent · v0.5.2: the record and tool results inside the instructions too · v0.5.3: a fruitless search reads 'no record found under this title' with the near names looked at (never 'no record of this object') · v0.5.4: several national records of one title and maker = ambiguous - nothing proposed, the candidates listed, the museum's own date/dimensions as the tie-break (6 Oct: the Louvre's sketch of the Radeau had been proposed at 100 % for the painting) · v0.5.5: 'Use this record' - a person's choice among the listed candidates (AssistantsRequested national_ref) is read as the match, cited, and named · v0.6.0: the registered agent in the Foundry project (folio_agent.py, option B of ADR-005) is tried first when FOLIO_AGENT_ID is set - same instructions, same tools, called by id; the direct call otherwise and as the fallback; the proposal says which runtime produced it · v0.7.0 (16 Oct 2026, design note m1-bar-v2-2026-10-16.md 1b.12, P2): each field in Bar v2's form, the national catalogue's - a 3-5 sentence description with the visible condition, the subject indexed, the technique normalised, the school only from a source, the author in the museum's form with life dates (rules 5, 9 and 15); in code, after the model: the period worked out from the record's date, the author's preferred form and life dates from the authority entry or the register line, an empty or placeholder value a gap with its reason; rules 11 and 12 unchanged · v0.8.0 (16 Oct 2026, decisions page item F - Alex 10:46 "inscriptions yes, with the guards as recommended"; log 03:58; design note m1-bar-v2-2026-10-16.md 1b.6, P1): Folio transcribes the inscriptions and marks it SEES on the photograph - each with its place, unreadable characters [...] never guessed, the uncertain ones shown to the review (rule 11 widened only for this, rule 12, new rule 16); in code, after the model: only placed readings are kept, a restoration becomes [...], nothing is taken from a photograph that was not read or does not match the record, and a signature or an inscribed date never sets the author, the date or the title (nor the period, the school, the dimensions); the original photograph is read before the 480-px thumbnail
 CODE_VERSION = "folio-v0.9.0-2026-10-20"   # v0.9.0 (unit 49): the photograph's guard on every field but the inscriptions; the source check (held_by_sources) - a value its sources do not hold is rebuilt from them or left a gap, a wrong citation corrected
 # v0.8.2 line kept: CODE_VERSION = "folio-v0.8.2-2026-10-19"   # v0.8.2 (unit 29, M7): the lookups get a time limit - code only; the prompt (PROMPT_VERSION) is unchanged
 AGENT_ID = "folio"
-LOOKUP_TIMES: dict = {}                 # v0.8.1 (unit 17): seconds per lookup in the last lookups_for() - propose() puts them in data["timings"]
-RUNTIME = {"name": "direct"}            # v0.6.0: what produced the last proposal - "direct" | "gateway" | "foundry-agent:<id>" (the event carries it)
+LOOKUP_TIMES: dict = {}                 # seconds per lookup in the last lookups_for - propose puts them in data["timings"]
+RUNTIME = {"name": "direct"}            # what produced the last proposal - "direct" | "gateway" | "foundry-agent:<id>" (the event carries it)
 ACTOR = {"type": "agent", "id": AGENT_ID, "display": "Folio - assistant de catalogage (niveau 2)"}
 
 FIELDS_IN = ["ref", "inventory", "title", "author", "date", "domain", "group", "denomination", "technique", "dimensions",
              "description", "history", "former_owners", "museum_name", "location", "has_image"]
 FIELDS_OUT = ["title_display", "author_display", "date_normalised", "technique", "dimensions", "period", "school", "subject",
-              "inscription", "description", "keywords"]        # v0.5: every field the record has - each from a source, or a gap
+              "inscription", "description", "keywords"]        # every field the record has - each from a source, or a gap
 GAP_FIELDS = ["technique", "dimensions", "period", "school", "subject", "inscription", "description"]   # may be a gap (value null + why)
 
 INSTRUCTIONS = f"""Tu es Folio, l'assistant de catalogage du Musée National des Arts Réunis (niveau d'autonomie 2 :
@@ -224,7 +224,7 @@ def notice_for(container, ref):
     if not events:
         raise SystemExit(f"no events for objectId {ref} - is the ref right? (column 'ref' of the curation sheet, e.g. 00000151)")
     events.sort(key=lambda e: int(e.get("seq") or 0))
-    rec, imported = current_record(events)          # v0.3: the corrected record when a curator corrected it, else the imported one
+    rec, imported = current_record(events)          # the corrected record when a curator corrected it, else the imported one
     if not imported:
         raise SystemExit(f"{ref}: no MetadataImported event - run load_events.py first")
     return notice_from(rec, ref), events
@@ -238,26 +238,26 @@ def build_agent(use_gateway: bool = True, agent_tools: list | None = None, conte
     """Agent Framework's client names changed in the September 2026 preview: one OpenAI client family, Azure selected
     by azure_endpoint (OpenAIChatCompletionClient). Older previews exposed agent_framework.azure.AzureOpenAIChatClient.
     Try the current API first, fall back to the older one, so the script runs on either."""
-    # v0.2 (2 Oct): one credential that works everywhere - on Container Apps DefaultAzureCredential picks the user-assigned
-    # identity named by AZURE_CLIENT_ID (id-agents); on the dev box it falls through to the az login. Through the GATEWAY
-    # when APIM_GATEWAY_URL is set: the call goes to API Management with the workbench-agents subscription key (header
-    # api-key, from Key Vault via APIM_SUBSCRIPTION_KEY) and the identity token is not needed for the model hop - the
-    # gateway's policy adds its own credential. Direct to the Foundry endpoint otherwise (dev box, today).
+    # one credential that works everywhere - on Container Apps DefaultAzureCredential picks the user-assigned identity
+    # named by AZURE_CLIENT_ID (id-agents); on a workstation it falls through to the az login. Through the GATEWAY when
+    # APIM_GATEWAY_URL is set: the call goes to API Management with the workbench-agents subscription key (header api-key,
+    # from Key Vault via APIM_SUBSCRIPTION_KEY) and the identity token is not needed for the model hop - the gateway's
+    # policy adds its own credential. Direct to the Foundry endpoint otherwise.
     from azure.identity import DefaultAzureCredential
     cred = DefaultAzureCredential(process_timeout=90)
     gateway = os.environ.get("APIM_GATEWAY_URL", "").rstrip("/") if use_gateway else ""
     key = os.environ.get("APIM_SUBSCRIPTION_KEY", "") if use_gateway else ""
     endpoint = f"{gateway}/models" if gateway else AOAI_ENDPOINT
-    if gateway and os.environ.get("APIM_MODELS_URL", "").strip():        # unit 57: the staff project's AI Gateway URL, taken whole (production)
+    if gateway and os.environ.get("APIM_MODELS_URL", "").strip():        # the staff project's AI Gateway URL, taken whole (production)
         endpoint = os.environ["APIM_MODELS_URL"].strip().rstrip("/")
     headers = {"api-key": key} if (gateway and key) else None
-    # v0.5.2 (5 Oct 13:36 run): the model answered "no record fields in this message" although the message carried them - so the
-    # record and the tool results now travel INSIDE the instructions as well; the user message carries the request and the picture.
+    # the model answered "no record fields in this message" although the message carried them - so the record and the tool results
+    # now travel INSIDE the instructions as well; the user message carries the request and the picture.
     instructions = INSTRUCTIONS + (("\n\n=== DONNÉES DE CETTE NOTICE (fournies par le système, pas par l'utilisateur) ===\n" + context) if context else "")
     if hosted:
-        # v0.6.0 (8 Oct, option B): the agent registered in the Foundry project, by id - its standing text and tool definitions live
-        # there (the portal shows them, with every run's tool calls and traces); this notice's data travels per run; the tools
-        # run here. Raises HostedAgentUnavailable when this build cannot reach it - propose then takes today's route.
+        # the agent registered in the Foundry project, by id - its standing text and tool definitions live there (the portal shows
+        # them, with every run's tool calls and traces); this notice's data travels per run; the tools run here. Raises
+        # HostedAgentUnavailable when this build cannot reach it - propose then takes today's route.
         return folio_agent.build_hosted(instructions, agent_tools)
     try:
         from agent_framework import Agent
@@ -324,11 +324,11 @@ def _summary(tool: str, query: str, out: dict) -> dict:
     if tool == "find_similar_objects":
         n = len(out.get("results") or [])
         titles = " · ".join(str(r.get("title") or r.get("objectId"))[:40] for r in (out.get("results") or [])[:3])
-        if out.get("note"):                                         # v0.4.3: plain words on screen; the technical detail is in the host log
+        if out.get("note"):                                         # plain words on screen; the technical detail is in the host log
             return {"en": "comparable objects → the collection search did not answer this time; the proposal rests on the record and the photograph",
                     "fr": "objets comparables → la recherche dans les collections n'a pas répondu cette fois ; la proposition s'appuie sur la notice et la photographie"}
         return {"en": f"{n} comparable objects already catalogued" + (f" : {titles}" if titles else ""), "fr": f"{n} objets comparables déjà catalogués" + (f" : {titles}" if titles else "")}
-    if tool == "national_record":                                     # v0.5.5: a person's choice among the listed candidates
+    if tool == "national_record":                                     # a person's choice among the listed candidates
         m = out.get("match"); who = out.get("chosen_by") or ("a person" if True else "")
         if m:
             cit = m.get("citation") or {}
@@ -343,7 +343,7 @@ def _summary(tool: str, query: str, out: dict) -> dict:
             return {"en": f"national catalogue → found: « {query} », {m.get('holder') or 'holder not stated'} ({cit.get('ref') or m.get('ref')}) - its date, technique and dimensions may be proposed with that citation",
                     "fr": f"catalogue national → trouvé : « {query} », {m.get('holder') or 'détenteur non précisé'} ({cit.get('ref') or m.get('ref')}) - sa date, sa technique et ses dimensions peuvent être proposées avec cette référence"}
         amb = out.get("ambiguous") or []
-        if amb:                                                     # v0.5.4 (6 Oct): the painting and its sketch share a title and a maker - a person says which
+        if amb:                                                     # the painting and its sketch share a title and a maker - a person says which
             def _one(c, lang):
                 bits = [c.get("holder") or ("détenteur non précisé" if lang == "fr" else "holder not stated"), c.get("ref") or ""]
                 facts = " · ".join(x for x in (c.get("date"), c.get("dimensions"), c.get("denomination")) if x)
@@ -374,7 +374,7 @@ def image_for(ref: str) -> bytes | None:
         from azure.identity import DefaultAzureCredential
         from azure.storage.blob import ContainerClient
         cc = ContainerClient(IMAGES_ACCOUNT_URL, IMAGES_CONTAINER, credential=DefaultAzureCredential(process_timeout=90))
-        for name in (f"{ref}/original.jpg", f"{ref}/thumb.jpg"):     # v0.8.0: the original first - a signature is unreadable at 480 px (the thumbnail when the original is missing or too big)
+        for name in (f"{ref}/original.jpg", f"{ref}/thumb.jpg"):     # the original first - a signature is unreadable at 480 px (the thumbnail when the original is missing or too big)
             try:
                 data = cc.get_blob_client(name).download_blob(max_concurrency=1).readall()
                 if data and len(data) <= MAX_IMAGE_BYTES:
@@ -428,13 +428,13 @@ def _recorded(fn, calls: list, outs: list | None = None):
         out = fn(*a, **kw)
         q = str(a[0] if a else next(iter(kw.values()), ""))
         calls.append({"tool": fn.__name__, "query": q, "by": "model", **_summary(fn.__name__, q, out if isinstance(out, dict) else {})})
-        if outs is not None:                                   # v0.9.0: what the lookup returned, for the source check (held_by_sources)
+        if outs is not None:                                   # what the lookup returned, for the source check (held_by_sources)
             outs.append((fn.__name__, q, out if isinstance(out, dict) else {}))
         return out
     return wrapper
 
 
-LOOKUPS_TIMED_OUT: list = []            # v0.8.2 (unit 29): the lookups of the last lookups_for() that ran out of time - propose() puts them in data["timings"]
+LOOKUPS_TIMED_OUT: list = []            # the lookups of the last lookups_for that ran out of time - propose puts them in data["timings"]
 LOOKUP_MARGIN_S = 0.2                   # a lookup's own requests stop this much before its limit, so it can still say what happened
 
 
@@ -751,10 +751,9 @@ def bar_v2_form(data: dict, notice: dict, results: dict) -> dict:
 #   - a signature or an inscribed date never sets the author, the date or the title - nor the period, the school or the dimensions: such a field loses the
 #     photograph (or an inscription) as a source, and a value that came from a reading (a name, a year or a title word read on the object and absent from
 #     the notice) is emptied, with its reason. Only a person - the curator - may use a signature.
-PHOTO_FIELDS = ("inscription",)        # v0.9.0 (unit 49), rules 11, 12 and 16: what a photograph may give - what is written or marked on the object
-# v0.8.0 line kept: PHOTO_FIELDS = ("description", "keywords", "technique", "subject", "inscription")
+PHOTO_FIELDS = ("inscription",)        # rules 11, 12 and 16: what a photograph may give - what is written or marked on the object
 NEVER_FROM_PHOTO = ("title_display", "author_display", "date_normalised", "period", "school", "dimensions",
-                    "technique", "subject", "description", "keywords")         # v0.9.0: every field but the inscriptions
+                    "technique", "subject", "description", "keywords")         # every field but the inscriptions
 INSCRIPTION_KINDS = {   # a reading's kind -> as written before its place (French, English)
     "signature": ("signé", "signed"), "date": ("daté", "dated"), "monogramme": ("monogrammé", "monogrammed"), "inscription": ("inscription", "inscription"),
     "marque": ("marque", "mark"), "cachet": ("cachet", "stamp"), "poinçon": ("poinçon", "hallmark"), "étiquette": ("étiquette", "label"), "numéro": ("numéro", "number")}
@@ -1373,16 +1372,16 @@ async def _run(agent, message, effort):
 
 
 async def propose(notice, feedback: str | None = None, image: bytes | None = None, national_ref: str | None = None, chosen_by: str = ""):
-    t_start = time.perf_counter()  # v0.8.1: the parts of the time, in data["timings"]
+    t_start = time.perf_counter()  # the parts of the time, in data["timings"]
     effort, model_tools = reasoning_effort(), model_tools_setting()
     results, used = lookups_for(notice, national_ref, chosen_by)
     t_lookups = time.perf_counter() - t_start
-    if image:                                                   # v0.8.0: and the inscriptions it shows (rule 16)
+    if image:                                                   # and the inscriptions it shows (rule 16)
         used.append({"tool": "photograph", "query": str(notice.get("ref")), "by": "pre",
                      "en": f"the photograph ({len(image) // 1024} KB) - read for what is written or marked on the object (the inscriptions, with their place, to confirm) and nothing else: never the description, the technique or the subject, never the author, the date or the title",
                      "fr": f"la photographie ({len(image) // 1024} Ko) - lue pour ce qui est écrit ou marqué sur l'objet (les inscriptions, avec leur place, à confirmer) et rien d'autre : jamais la description, la technique ni le sujet, jamais l'auteur, la date ni le titre"})
     calls: list = []
-    outs: list = []                                             # v0.9.0: what the model's own lookups returned (the source check reads them)
+    outs: list = []                                             # what the model's own lookups returned (the source check reads them)
     agent_tools = [_recorded(f, calls, outs) for f in tools.TOOLS]
     context = "Notice brute (JSON) :\n" + json.dumps(notice, ensure_ascii=False, indent=1)
     context += "\n\nRésultats des outils (référentiels du musée) :\n" + json.dumps(results, ensure_ascii=False, indent=1, default=str)
@@ -1394,10 +1393,10 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
               "La notice brute et les résultats des outils sont dans tes instructions, section DONNÉES DE CETTE NOTICE."
               + (" Une photographie de l'objet est jointe à ce message." if image else " Aucune photographie n'est jointe."))
     prompt_full = context + "\n\n" + prompt                     # kept for the transcript
-    # v0.6.0: the routes, in order - the first that answers wins, every failure is one line in the log, the last failure raises.
+    # the routes, in order - the first that answers wins, every failure is one line in the log, the last failure raises.
     #   hosted   the agent registered in the Foundry project (only when FOLIO_AGENT_ID is set on the host)
     #   gateway  through API Management with the subscription key (only when APIM_GATEWAY_URL is set) - else "direct"
-    #   direct   the model deployment by identity (v0.2.1's fallback when the gateway hop fails)
+    #   direct   the model deployment by identity ('s fallback when the gateway hop fails)
     gateway_set = bool(os.environ.get("APIM_GATEWAY_URL"))
     routes = ([("hosted", {"hosted": True})] if folio_agent.hosted() else []) + \
              [("gateway" if gateway_set else "direct", {})] + ([("direct", {"use_gateway": False})] if gateway_set else [])
@@ -1405,19 +1404,19 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
     t_model = time.perf_counter()
     for i, (label, opts) in enumerate(routes):
         try:
-            tools_here = agent_tools if (model_tools == "all" or label == "hosted") else None   # v0.8.1: FOLIO_MODEL_TOOLS=none - no round trip
+            tools_here = agent_tools if (model_tools == "all" or label == "hosted") else None   # FOLIO_MODEL_TOOLS=none - no round trip
             agent = build_agent(agent_tools=tools_here, context=context, **opts)
             if label == "hosted" and image is not None and folio_agent.photograph_on() and hasattr(agent, "picture"):
                 agent.picture = image                              # unit 18: the Foundry agent gets the photograph itself (FOLIO_AGENT_PHOTOGRAPH)
                 message = prompt
                 print(f"  Folio: calling the model ({label}) with the request and the photograph ({len(image) // 1024} KB)", flush=True)
             else:
-                message = _image_message(prompt, image)            # v0.5.1: a FRESH message per route - the framework may consume the first
+                message = _image_message(prompt, image)            # a FRESH message per route - the framework may consume the first
             if not (label == "hosted" and getattr(agent, "picture", None) is not None):
                 print(f"  Folio: calling the model ({label}) with {_describe(message)}", flush=True)
             try:
                 result = await _run(agent, message, effort)
-            except Exception as ex:                               # v0.4.1: ANY refusal of the picture message -> text only (was TypeError/ValueError;
+            except Exception as ex:                               # ANY refusal of the picture message -> text only (was TypeError/ValueError;
                 if image is None:                                 # the live build raised AttributeError and the object was retried for ever)
                     raise
                 print(f"  Folio: this agent_framework build did not accept the picture message ({type(ex).__name__}: {str(ex)[:120]}) - text only", flush=True)
@@ -1448,15 +1447,15 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
             t_retry = time.perf_counter() - t_r
             data = parse_json(text)
     finally:
-        if isinstance(agent, folio_agent.HostedRun):              # unit 57: the agent run is over - deleted with AGENT_DELETE_CONVERSATIONS (production),
+        if isinstance(agent, folio_agent.HostedRun):              # the agent run is over - deleted with AGENT_DELETE_CONVERSATIONS (production),
             agent.close_later()                                    # in the background: the proposal never waits for it
     t_post = time.perf_counter()
     # minimal schema check - the event must be well-formed even if the model drifted
     data.setdefault("proposal", {})
-    for f in FIELDS_OUT:                                       # v0.7.0: a field the model left out is a gap with its own reason (was "not proposed")
+    for f in FIELDS_OUT:                                       # a field the model left out is a gap with its own reason (was "not proposed")
         data["proposal"].setdefault(f, {"value": None, "confidence": 0.0, "rationale": GAP_REASONS[f][0], "rationale_en": GAP_REASONS[f][1], "source_fields": []})
     flags = []
-    for fl in data.get("data_quality_flags") or []:          # v0.1 shape {code, fr, en}; tolerate a plain string from an older answer
+    for fl in data.get("data_quality_flags") or []:          # shape {code, fr, en}; tolerate a plain string from an older answer
         if isinstance(fl, dict):
             flags.append({"code": str(fl.get("code") or "other"), "fr": str(fl.get("fr") or fl.get("en") or ""), "en": str(fl.get("en") or fl.get("fr") or "")})
         elif fl:
@@ -1468,8 +1467,8 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
             spec = data["proposal"][f] = {"value": spec, "confidence": 0.5, "rationale": "", "source_fields": []}
         if not spec.get("rationale_en"):
             spec["rationale_en"] = spec.get("rationale")
-        # v0.5: a field with no value is a GAP - said in both languages, never left silent; a value without a source is not allowed
-        # v0.7.0: a placeholder (« — », no letter or digit) is no value either, and a gap the model gave no reason for gets its field's own
+        # a field with no value is a GAP - said in both languages, never left silent; a value without a source is not allowed a placeholder
+        # (« — », no letter or digit) is no value either, and a gap the model gave no reason for gets its field's own
         if isinstance(spec.get("value"), list):
             spec["value"] = [v for v in spec["value"] if not blank(v)]
         if blank(spec.get("value")):
@@ -1481,7 +1480,7 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
         else:
             spec.pop("gap", None)
     nat = results.get("catalogue_national") or {}
-    if not nat.get("match"):                                  # v0.5.4: no single national record -> nothing may be proposed from "national_catalogue" (the model is told; this makes sure)
+    if not nat.get("match"):                                  # no single national record -> nothing may be proposed from "national_catalogue" (the model is told; this makes sure)
         why_fr = (f"{len(nat['ambiguous'])} notices du catalogue national portent ce titre et cet auteur : une personne doit dire laquelle est cet objet" if nat.get("ambiguous")
                   else "le catalogue national n'a pas répondu à temps : une personne fournit ce champ, ou demande une nouvelle proposition" if nat.get("timed_out")
                   else "aucune notice du catalogue national ne correspond : une personne devra fournir ce champ")
@@ -1500,8 +1499,8 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
                 spec["citation"] = {"source": cit.get("source", "joconde"), "ref": cit.get("ref") or nat["match"].get("ref"), "url": cit.get("url"), "holder": nat["match"].get("holder"), "licence": cit.get("licence"),
                                     **({"chosen_by": nat["match"]["chosen_by"]} if nat["match"].get("chosen_by") else {})}
     data["needs_human"] = True
-    # v0.3: the authority on the author field (deterministic - from the museum's list, not from the model's memory) and the record
-    # of what was looked up, pre-call and by the model
+    # the authority on the author field (deterministic - from the museum's list, not from the model's memory) and the record of
+    # what was looked up, pre-call and by the model
     auth = authority_for(notice, results)
     spec = data["proposal"].get("author_display")
     if auth and isinstance(spec, dict):
@@ -1510,19 +1509,19 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
     spec = data["proposal"].get("date_normalised")
     if isinstance(spec, dict) and dn.get("earliest") is not None:
         spec["range"] = {"earliest": dn.get("earliest"), "latest": dn.get("latest"), "precision": dn.get("precision"), "display_en": dn.get("display_en"), "display_fr": dn.get("display_fr")}
-    guard = photo_never_sets(data, notice, calls, results)     # v0.8.0: a signature or an inscribed date never sets the author, the date or the title
-    ins = inscriptions_read(data, notice, image is not None)   # v0.8.0: rule 16 - only placed readings, never guessed, the uncertain ones said (image: what was sent)
+    guard = photo_never_sets(data, notice, calls, results)     # a signature or an inscribed date never sets the author, the date or the title
+    ins = inscriptions_read(data, notice, image is not None)   # rule 16 - only placed readings, never guessed, the uncertain ones said (image: what was sent)
     if guard or ins:
         print("  Folio: inscriptions - " + "; ".join([f"{k} {v}" for k, v in ins.items()] + [f"{k}: {v}" for k, v in guard.items()]), flush=True)
-    bar = bar_v2_form(data, notice, results)                   # v0.7.0: the period from the date, the author's life dates - in code, from sources in hand
+    bar = bar_v2_form(data, notice, results)                   # the period from the date, the author's life dates - in code, from sources in hand
     if bar:
         print("  Folio: Bar v2's form - " + "; ".join(f"{k} {v.get('value')!r}" for k, v in bar.items()), flush=True)
-    held = held_by_sources(data, notice, results, outs)        # v0.9.0: each value held by the source it names - else rebuilt from the sources, or a gap
+    held = held_by_sources(data, notice, results, outs)        # each value held by the source it names - else rebuilt from the sources, or a gap
     if held:
         print("  Folio: sources - " + "; ".join(f"{k} {v['action']}" + (f" ({v['why']})" if v.get("why") else "") for k, v in held.items()), flush=True)
     data["tools_used"] = used + calls
     data["feedback"] = str(feedback).strip() if feedback else None
-    data["runtime"] = RUNTIME["name"]                          # v0.6.0: which route produced this proposal
+    data["runtime"] = RUNTIME["name"]                          # which route produced this proposal
     seen = data.get("image_seen")
     if image and isinstance(seen, dict) and (seen.get("en") or seen.get("fr")):
         data["image_seen"] = {"fr": str(seen.get("fr") or seen.get("en")), "en": str(seen.get("en") or seen.get("fr"))}
@@ -1531,7 +1530,7 @@ async def propose(notice, feedback: str | None = None, image: bytes | None = Non
     end = time.perf_counter()
     each_s, total_s = tools.lookup_limits()
     data["timings"] = {"total_s": round(end - t_start, 2), "lookups_s": round(t_lookups, 2), "lookup": dict(LOOKUP_TIMES),
-                       "lookups_timed_out": list(LOOKUPS_TIMED_OUT), "lookup_limits": {"each_s": each_s, "total_s": total_s}, "code": CODE_VERSION,   # v0.8.2
+                       "lookups_timed_out": list(LOOKUPS_TIMED_OUT), "lookup_limits": {"each_s": each_s, "total_s": total_s}, "code": CODE_VERSION,
                        "model_s": round(t_model, 2), "json_retry_s": round(t_retry, 2), "json_retried": retried, "after_model_s": round(end - t_post, 3),
                        "model_tool_calls": len(calls), "route": RUNTIME["name"], "reasoning_effort": effort, "model_tools": model_tools}
     return data, text, prompt_full
@@ -1585,9 +1584,9 @@ def main():
              "payload": {"proposal": data["proposal"], "data_quality_flags": data["data_quality_flags"], "needs_human": True,
                          "tools_used": data.get("tools_used") or [], "feedback": data.get("feedback"), "image_seen": data.get("image_seen"),
                          "proposedBy": AGENT_ID, "promptVersion": PROMPT_VERSION, "model": DEPLOYMENT, "runtime": data.get("runtime") or "direct",
-                         "archive_entry": bool(notice.get("registre_inventaire")),       # 16 Oct 2026: the notice carried the object's register line (M1, inputs b)
+                         "archive_entry": bool(notice.get("registre_inventaire")),       # the notice carried the object's register line (M1, inputs b)
                          "source_record_id": ref, "transcript_file": os.path.relpath(tpath, REPO_ROOT)}}
-    container.create_item(event)                                           # 8 Oct night (Z2): create, never upsert - the ledger is append-only
+    container.create_item(event)                                           # (Z2): create, never upsert - the ledger is append-only
     print(f"event written: {event['id']}  type=MetadataProposed  seq={seq}  -> visible in Data Explorer (museum > events, filter objectId = '{ref}')")
     print("next: python load_events.py --replay   (the object's status becomes PROPOSED)  ·  python project_research.py --ref", ref)
 

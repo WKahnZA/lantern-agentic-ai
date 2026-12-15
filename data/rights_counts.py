@@ -1,25 +1,25 @@
-"""rights_counts.py - Lantern (sample museum: MNAR) - the split of the works' rights, as recorded (13 Oct 2026)
+"""rights_counts.py - Lantern (sample museum: MNAR) - the split of the works' rights, as recorded
 
 The rights of every work as the record view holds them - READ-ONLY, no Azure call, no write. A work's decision in force is its
 latest RightsDetermined event (the view's rights_status and rights); NOT_CLEARED means no decision is recorded (a RightsSeeded
 hint is no decision). The report, over the WORKS: the rights statuses; who decided (the rule; the rule could not decide -
 UNDETERMINED, R6; a person); the rule version in force; a table by museum; the deposits and the donors' loan bans in the record's
-own words - cachet_v0's own tests (deposit_clause, loan_ban_clause - imported, not copied) - with two CHECKs that each decision
+own words - cachet_core's own tests (deposit_clause, loan_ban_clause - imported, not copied) - with two CHECKs that each decision
 carries them; what is public. The museum's practical information (INFO-..., record_type "info", decided LICENSED_PUBLIC by R0)
 is counted apart - an entry, not a work. needs_human is not "the rule could not decide": every public-domain decision carries it
 until a person's first confirmation (CONFIRM_FIRST_PD); the rule cannot decide only when it says UNDETERMINED (R6).
 
-13 Oct 2026: replaces  cachet_v0.py --all --dry-run  in the step list, which skips every work that already has a decision (now
+Replaces cachet_core.py --all --dry-run in the step list, which skips every work that already has a decision (now
 all of them) and so gives no split at all; this script reads the recorded state instead.
 
-13 Oct 2026 (v1.1): the deposits split by WHERE the record states them - cachet_v0.states_deposit on each ';' clause, field by field.
+The deposits split by WHERE the record states them - cachet_core.states_deposit on each ';' clause, field by field.
 The legal status states a deposit the museum HOLDS (another owner's work); the deposit field is Joconde's "Lieu de dépôt" (DEPO):
 where the museum's OWN work has been deposited elsewhere (notice 00000071827: « dépôt ; Toulouse ; chambre de commerce »). The
-rule v0.5.1 (deposit_clause) counts both; every deposit record is listed.
+rule (deposit_clause) counts both; every deposit record is listed.
 
-13 Oct 2026 (v1.2, rule v0.5.2): the split is by PLACE, as the rule now reads it - a deposit RECEIVED (cachet_v0.deposit_clause: the
+The split is by PLACE, as the rule now reads it - a deposit RECEIVED (cachet_core.deposit_clause: the
 legal status states it, or the Lieu de dépôt is the museum itself on another owner's work - 00000083429) against the museum's own
-work PLACED ELSEWHERE (cachet_v0.placed_at - the seven other Augustins records). The CHECKs follow v0.5.2: a deposit received carries
+work PLACED ELSEWHERE (cachet_core.placed_at - the seven other Augustins records). The CHECKs follow a deposit received carries
 the rule's credit (basis.deposit, « Dépôt de l'Etat »); a work placed elsewhere carries its place (basis.placed_at) and no deposit; a
 decision by the rule carries its status's statement (In Copyright, not the EU orphan-work label, for image rights and out of commerce).
 
@@ -33,7 +33,7 @@ from __future__ import annotations
 import argparse, collections, json, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "agents"))
-from cachet_v0 import RS, RULE_VERSION, deposit_clause, loan_ban_clause, placed_at, states_deposit   # noqa: E402  - the rule's own reading (v0.5.2); standard library only, no Azure
+from cachet_core import RS, RULE_VERSION, deposit_clause, loan_ban_clause, placed_at, states_deposit   # noqa: E402  - the rule's own reading (v0.5.2); standard library only, no Azure
 
 VERSION = "rights-counts v1.2 (13 Oct 2026)"
 ABBR = {"PUBLIC_DOMAIN": "PD", "IN_COPYRIGHT": "InC", "UNDETERMINED": "UND", "QUARANTINE_IMAGE_RIGHTS": "IMG",
@@ -53,7 +53,7 @@ def _flat(x) -> str:
 
 
 def states_in(rec: dict, field: str) -> bool:
-    """cachet_v0's deposit test on ONE field of the record: one of its ';' clauses, spaces collapsed, states a deposit."""
+    """cachet_core's deposit test on ONE field of the record: one of its ';' clauses, spaces collapsed, states a deposit."""
     return any(states_deposit(_flat(x)) for x in str(rec.get(field) or "").split(";"))
 
 
@@ -87,14 +87,14 @@ def count(view) -> dict:
             continue
         oid, museum = str(o.get("objectId") or "?"), str(o.get("source_museum") or "").strip() or "(none)"
         rec, p = _d(o.get("record")), _d(o.get("rights"))
-        credit, place = deposit_clause(rec), placed_at(rec)   # v1.2: the rule's own reading (v0.5.2) of the record's words, not the decision
+        credit, place = deposit_clause(rec), placed_at(rec)   # the rule's own reading of the record's words, not the decision
         where = [f for f in ("legal_status", "deposit") if states_in(rec, f)]           # which field states a deposit (the list shows it)
         kind = "received" if credit else "elsewhere" if place else None
         if credit or place or where:
             inv = str(o.get("inventory") or rec.get("inventory") or "").split(";")[0].strip() or "-"
             reading = "received" if credit else "placed elsewhere" if place else "neither"
             c["deposit_records"].append((oid, inv, synthetic, reading, _flat(rec.get("legal_status")), _flat(rec.get("deposit")), credit or place or ""))
-        if _flat(rec.get("deposit")) and "deposit" not in where:                        # v1.2: a Lieu de depot the rule does not read (no « dépôt » clause)
+        if _flat(rec.get("deposit")) and "deposit" not in where:                        # a Lieu de depot the rule does not read (no « dépôt » clause)
             c["depo_unread"].append(oid)
         if synthetic:
             c["fixtures"] += 1
@@ -116,16 +116,16 @@ def count(view) -> dict:
             c["awaiting"] += _yes(p.get("needs_human"))
         c["versions"][f"(a person: {version or 'none'})" if person else str(version or "(none)")] += 1
         basis = _d(p.get("basis"))
-        if credit and basis.get("deposit") != credit:     # v1.2: the rule's credit, in its words (v0.5.1 wrote a bare « Dépôt » on 00000083429)
+        if credit and basis.get("deposit") != credit:     # the rule's credit, in its words (wrote a bare « Dépôt » on 00000083429)
             c["deposit_missing"].append((oid, person))
-        if place and (basis.get("placed_at") != place or basis.get("deposit")):          # v1.2: the place, and no deposit
+        if place and (basis.get("placed_at") != place or basis.get("deposit")):          # the place, and no deposit
             c["placed_missing"].append((oid, person))
         if ban and (not basis.get("loan_prohibited") or p.get("exhibition_code") not in ("EXHIBIT_PROHIBITED", "EXHIBIT_NA")):
             c["ban_missing"].append((oid, person))
         if basis.get("deposit") and not credit:
             c["leftovers"].append(oid)
         uri, want = p.get("rightsstatements_uri"), RS.get(status)
-        if uri and want and uri != want:                  # v1.2: a statement the rule no longer writes for that status (InC-OW-EU before v0.5.2)
+        if uri and want and uri != want:                  # a statement the rule no longer writes for that status (InC-OW-EU)
             c["statement_old"].append((oid, person))
     return c
 
@@ -195,10 +195,10 @@ def render(c: dict, path: str) -> list[str]:
     w(""); w(f"In the record's own words (legal status and Lieu de depot, not the decision) - the rule's reading, {RULE_VERSION}")
     fx = c["fixture_deposits"]
     plus = lambda n: f"  (+ {n} synthetic fixture{'' if n == 1 else 's'})" if n else ""
-    w(f"  deposits received (cachet_v0.deposit_clause: another owner's work the museum holds), real works: {sum(c['received'].values())}{plus(fx['received'])}")
+    w(f"  deposits received (cachet_core.deposit_clause: another owner's work the museum holds), real works: {sum(c['received'].values())}{plus(fx['received'])}")
     w("    the legal status states it, or the Lieu de depot is the museum itself on a work the legal status does not make the museum's own")
     per_museum(c["received"])
-    w(f"  the museum's own works placed elsewhere (cachet_v0.placed_at: the Lieu de depot names another place), real works: "
+    w(f"  the museum's own works placed elsewhere (cachet_core.placed_at: the Lieu de depot names another place), real works: "
       f"{sum(c['elsewhere'].values())}{plus(fx['elsewhere'])}")
     w("    a loan is the museum's own decision once the work is recalled; licences follow copyright; the public record says where it is")
     per_museum(c["elsewhere"])
@@ -214,7 +214,7 @@ def render(c: dict, path: str) -> list[str]:
         w(f"    ... and {len(recs) - 30} more")
     w(f"  records whose Lieu de depot is filled but states no deposit (the rule does not read them), real and synthetic: {len(c['depo_unread'])}"
       + (f" - {_ids(c['depo_unread'])}" if c["depo_unread"] else ""))
-    w(f"  donor's loan bans (cachet_v0.loan_ban_clause), real works: {sum(c['bans'].values())}")
+    w(f"  donor's loan bans (cachet_core.loan_ban_clause), real works: {sum(c['bans'].values())}")
     per_museum(c["bans"])
 
     w(""); w(f"Checks, real works with a decision ({c['decided']})")
@@ -240,7 +240,7 @@ def render(c: dict, path: str) -> list[str]:
 
 
 def selftest() -> int:
-    """Offline: small in-memory views, each count asserted - the deposit, place and ban readings are cachet_v0's own."""
+    """Offline: small in-memory views, each count asserted - the deposit, place and ban readings are cachet_core's own."""
     V, OLD, V051 = RULE_VERSION, "cachet-policy-v0.5-2026-10-13", "cachet-policy-v0.5.1-2026-10-13"
     CONDE = "propriété privée personne morale ; interdiction de prêt et de dépôt ; donation sous réserve d'usufruit ; Chantilly ; musée Condé"
     AUG = "propriété de l'Etat ; dépôt du musée du Louvre ; Toulouse ; musée des Augustins"
@@ -268,14 +268,14 @@ def selftest() -> int:
     fixture = obj("SYN-0001", AUG, dec(), synthetic=True, status="PUBLISHED")
     leftover = obj("L-OLD", CONDE, dec("BLOCKED_DEPOT", "R1", True, "EXHIBIT_NEEDS_DEPOSITOR", OLD, deposit="Interdiction de prêt et de dépôt"))
     outgoing = obj("O-DEPO", TOULOUSE, dec(exhibit="EXHIBIT_NEEDS_DEPOSITOR", version=V051, deposit="Dépôt"), museum="musée des Augustins",
-                   depo=COMMERCE)                                               # v0.5.1's decision on the museum's own work placed elsewhere
+                   depo=COMMERCE)                                               # 's decision on the museum's own work placed elsewhere
     awaiting = obj("W-PD", d=dec(human=True))                                   # the assistant's PD, confirm-first: a person confirms once
     undetermined = obj("U-R6", d=dec("UNDETERMINED", "R6", True, "EXHIBIT_UNDETERMINED"))
     info_rt = obj("X-77", d=dec("LICENSED_PUBLIC", "R0", exhibit="EXHIBIT_NA"), status="PUBLISHED", rtype=" Info ")   # by record_type
     info_id = obj("INFO-0002", CONDE, dec("LICENSED_PUBLIC", "R0", exhibit="EXHIBIT_NA"))   # by id - its Conde text must not reach the works
     odd = [None, "x", {"objectId": "R-NONE", "rights": None, "record": None},
            {"objectId": "B-STR", "rights_status": "IN_COPYRIGHT", "rights": {"basis": "not a dict"}, "record": None}]
-    # v1.2 (rule v0.5.2): the eight Augustins records as the rule now reads them, with the decisions v0.5.1 and v0.5.2 write
+    # the eight Augustins records as the rule now reads them, with the decisions and write
     placed_new = obj("O-NEW", TOULOUSE, dec(exhibit="EXHIBIT_FREE", placed_at="chambre de commerce, Toulouse"), museum="musée des Augustins", depo=COMMERCE)
     brayer_old = obj("B-OLD", STATE, dec("IN_COPYRIGHT", "R3", exhibit="EXHIBIT_NEEDS_DEPOSITOR", version=V051, deposit="Dépôt"), museum="musée des Augustins", depo=HERE)
     brayer_new = obj("B-NEW", STATE, dec("IN_COPYRIGHT", "R3", exhibit="EXHIBIT_NEEDS_DEPOSITOR", deposit="Dépôt de l'Etat"), museum="musée des Augustins", depo=HERE)
@@ -288,7 +288,7 @@ def selftest() -> int:
     ids = lambda pairs: [i for i, _ in pairs]
     lines = lambda c: render(c, "selftest")
     cases = [   # (name, view, test on count(view))
-        ("cachet_v0 on the two legal statuses: Conde a ban not a deposit, Augustins a deposit not a ban", [],
+        ("cachet_core on the two legal statuses: Conde a ban not a deposit, Augustins a deposit not a ban", [],
          lambda c: deposit_clause({"legal_status": CONDE}) is None and loan_ban_clause({"legal_status": CONDE}) == "Interdiction de prêt et de dépôt"
          and deposit_clause({"legal_status": AUG}) == "Dépôt du musée du Louvre" and loan_ban_clause({"legal_status": AUG}) is None),
         ("Conde loan ban carried by its decision: a ban, no deposit, the CHECKs OK", [conde_ok],

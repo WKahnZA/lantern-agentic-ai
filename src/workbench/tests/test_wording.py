@@ -127,7 +127,7 @@ def literal_dicts(path, names=None):
 
 # 11: the guide's fixed sentences (the location lines ON_LOAN and PLACED_AT mirror the records' own text and are left out)
 GUIDE = ("DESK", "DISCLOSURE", "HANDOFF", "SOURCE_OBJECT", "SOURCE_INFO", "SOURCE_SYNTHETIC", "IMAGE_OPEN_LINE", "RESERVES", "ABOUT", "ROOM")
-guide = literal_dicts(os.path.join(ROOT, "src", "agents", "echo_v0.py"), GUIDE)
+guide = literal_dicts(os.path.join(ROOT, "src", "agents", "echo_core.py"), GUIDE)
 bad = scan(guide)
 check(f"the guide's fixed French and English sentences ({len(guide)}, from {len(GUIDE)} names): no mechanical fault",
       not bad and len(guide) >= 2 * len(GUIDE) - 2, bad[:5] or len(guide))
@@ -157,7 +157,7 @@ check("the Import note writes 50,000 / 50 000 with its separator; a year stays a
       and i18n.t("en", "register.showing", n=100, total=9642) == "latest 100 of 9,642 events"
       and "1835 → 1902" in i18n.t("en", "prov.gap.line", a=1835, b=1902, y=67))
 
-# 16: no internal term reaches a person (Alex, 17:19: "Who is the 'technical team' and what is the 'bulk intake job'")
+# 16: no internal term reaches a person
 INTERNAL = re.compile(r"technical team|équipe technique|bulk intake job|tâche d'entrée|intake container|conteneur d'entrée|environment\.md|"
                       r"\.ps1\b|\(Bar v2\)|grille v2|\bdecision 1\d[a-z]\b|\bdécision 1\d[a-z]\b|\bv5\.\d+|\bthe brief\b", re.I)
 leaks = [f"{w} [{l}]" for w, l, t in wb_s + labels + vis + guide + mainpy if t and INTERNAL.search(t)]

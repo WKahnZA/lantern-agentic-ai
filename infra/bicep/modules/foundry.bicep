@@ -47,8 +47,8 @@ resource aif 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   }
 }
 
-// Unit 57: one project per audience - each identity holds its role on its own project only (roles.bicep), and each project gets its
-// own tokens-per-minute limit on the AI Gateway (main.bicep: aiGatewayVisitorTokensPerMinute, aiGatewayStaffTokensPerMinute).
+// One project per audience - each identity holds its role on its own project only (roles.bicep), and each project gets its own
+// tokens-per-minute limit on the AI Gateway (main.bicep: aiGatewayVisitorTokensPerMinute, aiGatewayStaffTokensPerMinute).
 resource projectVisitor 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
   parent: aif
   name: projectNames.visitor
@@ -74,7 +74,7 @@ resource projectStaff 'Microsoft.CognitiveServices/accounts/projects@2025-06-01'
   dependsOn: [projectVisitor]
 }
 
-// Unit 57: the account's capability host for Agent Service (the standard setup; agentservice.bicep declares the staff project's).
+// The account's capability host for Agent Service (the standard setup; agentservice.bicep declares the staff project's).
 // Capability hosts cannot be updated once set, so they are in the templates from the start. [to confirm] With network injection,
 // Microsoft's private-network sample lets the service create the account's own: if the first what-if reports a conflict, drop this one.
 resource capHost 'Microsoft.CognitiveServices/accounts/capabilityHosts@2025-06-01' = {
@@ -180,7 +180,7 @@ resource diagCs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
 output name string = aif.name
 output contentSafetyName string = cs.name
 output openAiEndpoint string = 'https://${name}.openai.azure.com/'
-// unit 57: the two projects (the staff project's endpoint is where the agents are registered and run)
+// the two projects (the staff project's endpoint is where the agents are registered and run)
 output projectEndpoints object = {
   visitor: 'https://${name}.services.ai.azure.com/api/projects/${projectVisitor.name}'
   staff: 'https://${name}.services.ai.azure.com/api/projects/${projectStaff.name}'
@@ -192,7 +192,7 @@ output projects object = {
 output staffProjectPrincipalId string = projectStaff.identity.principalId
 output capabilityHostName string = capHost.name
 output contentSafetyEndpoint string = 'https://${contentSafetyName}.cognitiveservices.azure.com/'
-// unit 69 (26 Oct 2026): the guide's voice - Azure Speech on this account, at its own address (its custom subdomain, reached through the
-// private endpoint) with the visitor identity's Entra token, which names the account by its id
+// the guide's voice - Azure Speech on this account, at its own address (its custom subdomain, reached through the private endpoint) with
+// the visitor identity's Entra token, which names the account by its id
 output id string = aif.id
 output speechEndpoint string = 'https://${name}.cognitiveservices.azure.com'

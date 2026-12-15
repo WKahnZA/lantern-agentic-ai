@@ -22,7 +22,7 @@ On the dev box, from <repo>\eval:
                                         own figure). The paired draw above is unchanged
   python m1_intake.py register <set>    3 events per object (ObjectRegistered, MetadataImported, MediaAttached) and the photograph
                                         copied with its metadata stripped; no assistant is asked; a second run writes nothing
-  python m1_intake.py propose <set>     Folio on the assisted half only (folio_v0.py, photograph read, hold-back on, direct route);
+  python m1_intake.py propose <set>     Folio on the assisted half only (folio_core.py, photograph read, hold-back on, direct route);
                                         Folio's own seconds are printed - they belong to M7, never to M1's timed time. v1.2: they
                                         are kept beside the set (<set>-folio.json) for the score, which shows them beside the review
                                         time and never in it; each line also counts Bar v2's eleven fields
@@ -50,9 +50,9 @@ MUSEUM = "Musée National des Arts Réunis"
 ACTOR = {"type": "system", "id": "m1-intake", "display": "Mise en place du test M1 (m1_intake.py)"}
 # the collection's mix (curation sheet: 200 · 86 · 80 · 80 · 60) - the pairs follow it, so both halves meet the same kinds of object
 GROUPS = (("peinture", 200), ("arts graphiques", 86), ("sculpture", 80), ("arts décoratifs", 80), ("archéologie et antiquités", 60))
-# v1.1 - the archive entry: the object's line in the regulatory inventory (arrêté du 25 mai 2004, annexe 1.a), from the work's own
-# register-type fields, as registered. Field -> the arrêté's heading. Never: description, subject, inscriptions, history, former owners,
-# keywords, school or period indexing, normalised fields, the holder, the depositor, the donor or seller, the work's own inventory number.
+# the archive entry: the object's line in the regulatory inventory (arrêté du 25 mai 2004, annexe 1.a), from the work's own register-type
+# fields, as registered. Field -> the arrêté's heading. Never: description, subject, inscriptions, history, former owners, keywords,
+# school or period indexing, normalised fields, the holder, the depositor, the donor or seller, the work's own inventory number.
 REGISTER_HEADINGS = (("inventory", "Numéro d'inventaire"), ("designation", "Désignation"), ("technique", "Matières ou matériaux ; techniques"),
                      ("dimensions", "Mesures"), ("author", "Auteur"), ("date", "Date ou époque"), ("acquisition_mode", "Mode d'acquisition"),
                      ("acquisition_date", "Date de l'acte d'acquisition"))
@@ -65,7 +65,7 @@ ACQUISITION_MODES = (("achat par préemption", ("preemption",)), ("achat en vent
 INPUTS = ("archive", "photo")
 BAR_PROPOSAL = {"title": "title_display", "author": "author_display", "date": "date_normalised", "technique": "technique",
                 "dimensions": "dimensions", "description": "description", "keywords": "keywords"}
-# v1.2 - Bar v2, the basic catalogue record: Folio's eleven proposal fields (folio_v0.FIELDS_OUT, in its order) under the record's names
+# v1.2 - Bar v2, the basic catalogue record: Folio's eleven proposal fields (folio_core.FIELDS_OUT, in its order) under the record's names
 BAR_V2_PROPOSAL = {"title": "title_display", "author": "author_display", "date": "date_normalised", "technique": "technique",
                    "dimensions": "dimensions", "period": "period", "school": "school", "subject": "subject",
                    "inscription": "inscription", "description": "description", "keywords": "keywords"}
@@ -335,7 +335,7 @@ def draw(by_obj: dict, n: int = 6, spares: int = 2, seed: int = 34, exclude: set
                 got.append(r)
         return got
     short = 0
-    per = 1 if assisted_only else 2                            # v1.2: one work per slot when only the half with Folio is timed
+    per = 1 if assisted_only else 2                            # one work per slot when only the half with Folio is timed
     for g, _w in GROUPS:                                       # a group with too few works passes its pairs to the next one
         want = q[g] + short
         got = take(g, per * want)
@@ -389,7 +389,7 @@ def used_originals(folder: str) -> set:
 
 
 def print_set(s: dict) -> None:
-    alone = s.get("design") == "assisted-only"                  # v1.2: one object per slot, all with Folio
+    alone = s.get("design") == "assisted-only"                  # one object per slot, all with Folio
     if alone:
         print(f"{s['set']} - {s['n']} works with Folio + {s['spares']} spares - seed {s['seed']} - acquisition {s['acquisition']} - {s['version']}")
         print("  design: assisted only - every object gets Folio's proposal and only the person's review is timed; no by-hand half "
@@ -478,7 +478,7 @@ def registration_events(o: dict, set_name: str, photo: dict | None, ts=now_iso, 
         return {"id": f"{ref}:{seq:04d}", "objectId": ref, "seq": seq, "type": etype, "ts": ts(), "actor": ACTOR, "payload": payload, "writtenBy": VERSION}
     record = {"inventory": o["inventory"], "dimensions": o["dimensions"], "has_image": bool(photo), "museum_name": MUSEUM}
     if o.get("archive"):
-        record["register_entry"] = dict(o["archive"])            # v1.1 (b): an archive beside the photograph - never catalogue fields of the record
+        record["register_entry"] = dict(o["archive"])            # (b): an archive beside the photograph - never catalogue fields of the record
     out = [ev(1, "ObjectRegistered", {"ref": ref, "inventory": o["inventory"], "museum": "MNAR", "domain": None, "source": "intake", "isSynthetic": True,
                                       "isStandIn": False, "m1": {"set": set_name, "half": o["half"], "pair": o["pair"], "spare": o["spare"],
                                                                                     "inputs": "archive" if o.get("archive") else "photo",
@@ -545,7 +545,7 @@ def register(a) -> int:
 def folio_env(s: dict, base: dict | None = None) -> dict:
     """Folio's run for the test: the photograph read, every work's own records held back, the direct route (as the M2 runner), UTF-8 output."""
     env = dict(os.environ if base is None else base)
-    env["FOLIO_WITHHOLD"] = ",".join(sorted({o["original"] for o in s["objects"]} | {o["ref"] for o in s["objects"]}))   # v1.1: + the set's own test objects
+    env["FOLIO_WITHHOLD"] = ",".join(sorted({o["original"] for o in s["objects"]} | {o["ref"] for o in s["objects"]}))   # + the set's own test objects
     env["FOLIO_READ_IMAGES"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     for k in ("FOLIO_AGENT_NAME", "FOLIO_AGENT_ID"):
@@ -556,7 +556,7 @@ def folio_env(s: dict, base: dict | None = None) -> dict:
 def run_folio(ref: str, env: dict) -> tuple[int, str, float]:
     t0 = time.monotonic()
     try:
-        p = subprocess.run([sys.executable, "folio_v0.py", "--ref", ref], cwd=AGENTS, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        p = subprocess.run([sys.executable, "folio_core.py", "--ref", ref], cwd=AGENTS, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     except subprocess.TimeoutExpired:
         return 124, "Folio did not answer within 300 s", round(time.monotonic() - t0, 1)
     return p.returncode, (p.stdout or "") + (p.stderr or ""), round(time.monotonic() - t0, 1)
@@ -640,7 +640,7 @@ def propose(a) -> int:
     if s.get("design") == "assisted-only":
         print("  design: assisted only - every test object of the set gets Folio's proposal")
     print(f"  hold-back armed: the {len({o['original'] for o in s['objects']})} works' own records and the set's {len(s['objects'])} test objects are left out of every Folio lookup (FOLIO_WITHHOLD, this process only)")
-    print("  inputs: " + ("(b) the archive entry is read as Folio's notice (folio_v0 v0.6.0 + register entry); the photograph rule 11 unchanged" if s.get("inputs", "archive") == "archive"
+    print("  inputs: " + ("(b) the archive entry is read as Folio's notice (folio_core v0.6.0 + register entry); the photograph rule 11 unchanged" if s.get("inputs", "archive") == "archive"
                           else "(a) the photograph and the measurements only"))
     rows = propose_set(s, get_container(create=False))
     fpath = folio_file(path)
@@ -739,7 +739,7 @@ def _jpeg(text: str) -> bytes:
             + seg(0xC0, b"\x08\x00\x10\x00\x10\x01\x01\x11\x00") + seg(0xDA, b"\x01\x01\x00\x00\x3f\x00") + b"\x12\x34\xff\x00\x56" + b"\xff\xd9")
 
 
-# v1.2 - the paired draw of the self-test's fixture as v1.1 made it (seed 34): original:half+pair:item - the paired draw must not move
+# the paired draw of the self-test's fixture as before made it (seed 34): original:half+pair:item - the paired draw must not move
 PAIRED_V11_FINGERPRINT = ("PEI2:m1:13;PEI3:a1:1;GRA3:m2:14;GRA2:a2:8;SCU3:m3:4;SCU1:a3:9;DEC2:m4:2;DEC3:a4:6;ARC1:m5:7;ARC2:a5:12;"
                           "PEI6:m6:5;PEI7:a6:11;PEI1:m0:10;PEI0:a0:3")
 
@@ -865,7 +865,7 @@ def selftest() -> int:
           copy_flags({"title": "portrait de mademoiselle athenais d albenas"}, held) == ["same title as the held-back record"]
           and copy_flags({"title": "Tableau : portrait de fillette", "description": "ce gracieux portrait fixe les traits de la fille de Jean-Joseph"}, held) == ["8 words in a row from the held-back record"]
           and copy_flags({"title": "Tableau : portrait de fillette en pied", "description": "Fillette debout en robe blanche, tenant une capeline."}, held) == [])
-    # ---------------------------------------------------------------- v1.1: the inputs switch and the archive entry
+    # ---------------------------------------------------------------- the inputs switch and the archive entry
     o1 = s["objects"][0]; e1 = o1["archive"]
     check("v1.1 (b) is the default: the set and every test object say so; the archive entry is in the record, never as its catalogue fields",
           s["inputs"] == "archive" and all(e["payload"]["m1"]["inputs"] == "archive" for e in regs)
@@ -918,7 +918,7 @@ def selftest() -> int:
               and not ({o["original"] for o in draw(by, 3, 0, 7, exclude=used_originals(d) | {"P-POOL"}, name="B")["objects"]} & chosen))
     finally:
         SESSIONS = keep
-    # ---------------------------------------------------------------- v1.2: the assisted-only draw (Alex, 15 Oct 23:39: only the review is timed)
+    # ---------------------------------------------------------------- the assisted-only draw
     sx = draw(by, 6, 2, 34, exclude={"P-POOL"}, name="M1-intake-2026-10-16", assisted_only=True)
     slots = sorted((o for o in sx["objects"] if not o["spare"]), key=lambda o: o["pair"])
     check("v1.2 plan --assisted-only: 6 works in the collection's mix and 2 spares, all with Folio - 8 test objects, not 14; the set says so (and --n 4 is one painting, one drawing or print, one sculpture, one decorative art)",

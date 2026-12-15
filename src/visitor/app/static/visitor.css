@@ -1,23 +1,17 @@
-/* MNAR visitor guide v0.4 (8 Oct 2026) — a front door: the hero carries the question; Explore the collection, Plan your visit, Keep exploring. One page, works without script (the script only shows progress).
+/* MNAR visitor guide — a front door: the hero carries the question; Explore the collection, Plan your visit, Keep exploring. One page, works without script (the script only shows progress).
    Palette shared with the Workbench: deep ink, warm paper, gold rule. Mobile first: a phone in a gallery is the normal case.
-   v0.6.5 (13 Oct 2026) contrast for a projector and for every visitor: every text 7:1 or more on its background in the three looks
-   (paper light, paper dark, night); borders of the box, chips, buttons and tiles and every focus ring 3:1 or more. Gold stays the
-   accent: a fill only under ink dark enough for 7:1; --accent is the gold that reads as text on this look's own paper; --edge the
-   border of a control; --line stays for quiet separators only.
-   v0.6.7 (14 Oct 2026; a colleague's findings on the live page): the lit hero fills the width in every look - the picture covers the
-   hero (object-fit: cover) from the tablet up and stands at its own proportions on a phone, the paper looks get the hero's styles too
-   (they had none: raw images and a bare label); the words keep one left edge with the cards through padding computed from the hero's
-   own width (no 100vw, so no scrollbar overflow); targets 44 px; three footer columns; the in-place answer (visitor.js): the "Based on"
-   line, the waiting card, the focus ring of the answer.
-   v0.6.8 (14 Oct 2026; a second colleague's findings): the words over the hero's picture stand on a translucent panel, its ink at 88 %
-   and its text colours chosen so that every word reads 7:1 or more even over a pure white picture, in the three looks; the page right
-   to left for Arabic; one source entry per record; answers as paragraphs and lists; the unofficial translation under a work's title;
+   contrast for a projector and for every visitor: every text 7:1 or more on its background in the three looks (paper light, paper dark, night); borders of the box, chips, buttons and tiles and every focus
+   ring 3:1 or more. Gold stays the accent: a fill only under ink dark enough for 7:1; --accent is the gold that reads as text on this look's own paper; --edge the border of a control; --line stays for
+   quiet separators only.
+   the lit hero fills the width in every look - the picture covers the hero (object-fit: cover) from the tablet up and stands at its own proportions on a phone, the paper looks get the hero's styles too
+   (they had none: raw images and a bare label); the words keep one left edge with the cards through padding computed from the hero's own width (no 100vw, so no scrollbar overflow); targets 44 px; three
+   footer columns; the in-place answer (visitor.js): the "Based on" line, the waiting card, the focus ring of the answer.
+   the words over the hero's picture stand on a translucent panel, its ink at 88 % and its text colours chosen so that every word reads 7:1 or more even over a pure white picture, in the three looks; the
+   page right to left for Arabic; one source entry per record; answers as paragraphs and lists; the unofficial translation under a work's title;
    the thanks in place of "Was this useful?".
-   v0.6.9 (14 Oct 2026; Alex on the live v0.6.8): the hero's panel fills the column - one left and one right edge with every block, in
-   every look and right to left (it had its own 40rem cap); the waiting line moves inside the bar, so no sideways scrollbar while the
-   guide works.
-   v0.6.10 (16 Oct 2026; decision 9g): one quiet line under the question box (.q-hint) - the page's muted text colour, a size under the
-   box's, close under it; it takes the page's direction. */
+   the hero's panel fills the column - one left and one right edge with every block, in every look and right to left (it had its own 40rem cap); the waiting line moves inside the bar, so no sideways
+   scrollbar while the guide works.
+   one quiet line under the question box (.q-hint) - the page's muted text colour, a size under the box's, close under it; it takes the page's direction. */
 :root{--ink:#14213d;--ink-2:#1f2d4f;--paper:#f6f3ec;--card:#ffffff;--text:#1d1d1b;--muted:#504d46;--line:#e4dfd3;--gold:#d6ad2c;--gold-2:#ddbb50;--ok:#265a34;
       --accent:#5c4a12;--edge:#7e8594;--warn-bg:#fff6e0;--warn-line:#e6cf8f;--shadow:0 10px 30px rgba(20,33,61,.10);--radius:14px;--ink-rgb:20,33,61}
 @media (prefers-color-scheme:dark){:root{--ink:#0e1629;--ink-2:#182440;--paper:#15161a;--card:#1e2027;--text:#f0ede6;--muted:#c5c1ba;--line:#2e313a;--warn-bg:#3a3010;--warn-line:#7a6420;--shadow:0 10px 30px rgba(0,0,0,.45);
@@ -48,7 +42,7 @@ a{color:var(--ink)}@media (prefers-color-scheme:dark){a{color:var(--accent)}}
 .lang-list a[aria-current]{font-weight:600}.lang-list a[aria-current]::before{content:"✓ ";color:var(--accent)}
 .lang-list li:first-child{border-bottom:1px solid var(--line);margin-bottom:.3rem;padding-bottom:.3rem}
 /* the hero - the museum's own colours; the question card lifts into it */
-/* 8 Oct 2026 (seen live): the first shorthand was invalid - a colour in a non-final layer - so the browser dropped the whole
+/* (seen live): the first shorthand was invalid - a colour in a non-final layer - so the browser dropped the whole
    declaration: white title and lead over the paper, and the gold rule hanging in mid-air. Colour and image are set apart now,
    and the rule is gone: the lifted question card is the transition. */
 .hero{background-color:var(--ink);color:#fff;padding:2.6rem 0 4.6rem;position:relative;overflow:hidden}   /* plain ink - the gold glow read as a stain */
@@ -85,7 +79,7 @@ main.lifted{margin-top:-3.1rem;position:relative;z-index:2}
 .tile-cta{margin-top:.5rem;font-size:.86rem;font-weight:600;color:var(--ink)}
 @media (prefers-color-scheme:dark){.tile-cta{color:var(--accent)}}
 .explore{margin-bottom:.5rem}
-/* v0.5 - the work's picture beside its answer; a quiet band for Plan your visit */
+/* the work's picture beside its answer; a quiet band for Plan your visit */
 figure.work{margin:0 0 1rem;display:flex;gap:1rem;align-items:flex-start}
 figure.work img{width:min(40%,220px);height:auto;aspect-ratio:5/3;object-fit:cover;border-radius:10px;background:var(--stone,#e9e4d8);box-shadow:0 4px 14px rgba(20,33,61,.12)}
 figure.work figcaption{font:italic 400 .92rem/1.4 Georgia,"Times New Roman",serif;color:var(--muted);padding-top:.2rem}
@@ -106,9 +100,9 @@ figure.work figcaption{font:italic 400 .92rem/1.4 Georgia,"Times New Roman",seri
 .field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(201,162,39,.22)}
 .field button{font:inherit;font-weight:600;padding:0 1.5rem;min-height:56px;border:0;border-radius:12px;background:var(--gold);color:var(--ink);cursor:pointer;white-space:nowrap}
 .field button:hover{background:var(--gold-2)}.field button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-.field button.busy,.field button:disabled{cursor:progress}   /* v0.6.5: no dimming - "Looking it up…" is read while the guide works */
+.field button.busy,.field button:disabled{cursor:progress}   /* no dimming - "Looking it up…" is read while the guide works */
 .langline{margin:.8rem 0 0;color:var(--muted);font-size:.92rem}
-.q-hint{margin:.5rem 0 0;color:var(--muted);font-size:.88rem}   /* v0.6.10 (decision 9g): the one short hint under the question box */
+.q-hint{margin:.5rem 0 0;color:var(--muted);font-size:.88rem}   /* the one short hint under the question box */
 .examples{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.9rem 0 .2rem;font-size:.9rem;color:var(--muted)}
 .ex-k{margin-right:.2rem}.chipf{display:inline;margin:0}
 /* the chips stand off the paper: white, an ink border, ink text; gold on hover */
@@ -129,12 +123,12 @@ figure.work figcaption{font:italic 400 .92rem/1.4 Georgia,"Times New Roman",seri
 .useful button{font:inherit;min-width:4.2rem;min-height:44px;border:1px solid var(--edge);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer}.useful button:hover{border-color:var(--accent)}
 .thanks{margin-top:.8rem;color:var(--ok);font-weight:600}
 [dir=rtl] .lbl{text-align:right}[dir=rtl].answer-card{border-left:0;border-right:6px solid var(--gold)}
-/* progress: a thin gold line under the bar while the guide works. v0.6.9: the line spans the bar and its gold segment (30 %) is a background
-   that moves inside it - the old one slid to 150 % of the bar's width and a sideways scrollbar flashed; no overflow:hidden on the bar,
-   the language menu opens below it */
+/* progress: a thin gold line under the bar while the guide works. the line spans the bar and its gold segment (30 %) is a background that
+   moves inside it - the old one slid to 150 % of the bar's width and a sideways scrollbar flashed; no overflow:hidden on the bar, the
+   language menu opens below it */
 .waiting .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(var(--gold),var(--gold)) -43% 0/30% 100% no-repeat;animation:slide 1.1s ease-in-out infinite}
 @keyframes slide{0%{background-position:-43% 0}100%{background-position:143% 0}}
-[dir=rtl] .waiting .bar::after{animation-direction:reverse}   /* (v0.6.9): right to left in Arabic, as the page reads */
+[dir=rtl] .waiting .bar::after{animation-direction:reverse}   /* Right to left in Arabic, as the page reads */
 @media (prefers-reduced-motion:reduce){.waiting .bar::after{animation:none;background-size:100% 100%}}
 /* footer */
 footer{margin-top:2rem;padding:1.8rem 0 2.2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
@@ -143,7 +137,7 @@ footer{margin-top:2rem;padding:1.8rem 0 2.2rem;border-top:1px solid var(--line);
 .foot-logo{height:40px;width:auto;vertical-align:middle;margin-right:.6rem;opacity:.9}
 .demo{margin-top:1.4rem;font-size:.8rem}
 
-/* ===== v0.6 (9 Oct 2026) - "museum at night": the look Alex chose from six mockups. One class on <body> (theme-night, the
+/* ===== the look from six mockups. One class on <body> (theme-night, the
    default; VISITOR_THEME=paper restores the cream page). Near-black charcoal, one spotlit work from the public copy in the hero,
    light warm-white type, a film grain, soft vignette; cards translucent on black; chips dark with faint light borders; the gold
    stays as the one accent. Nothing here invents content - the hero is the first explore tile whose photograph the page holds. */
@@ -196,7 +190,7 @@ footer{margin-top:2rem;padding:1.8rem 0 2.2rem;border-top:1px solid var(--line);
 .theme-night figure.work img{box-shadow:0 12px 36px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){.theme-night::after{display:none}}
 
-/* ===== v0.6.7 (14 Oct 2026) - the lit hero in every look, filling the width. The colleague's screenshot (night, about 1,100 px): a pale
+/* ===== the lit hero in every look, filling the width. The colleague's screenshot (night, about 1,100 px): a pale
    strip at the left and a dark band at the right - the picture stood at its own size in the middle of a wider hero. Now from 768 px the
    picture COVERS the hero (cropped, never letterboxed); on a phone it runs the full width at its own proportions above the words (cropped
    only past 60 % of the screen's height). The band behind the words is the text block's own background: full width through padding worked
@@ -208,14 +202,14 @@ footer{margin-top:2rem;padding:1.8rem 0 2.2rem;border-top:1px solid var(--line);
 .hero-art img.hero-picture{position:absolute;left:-3%;top:-3%;width:106%;height:106%;max-width:none;max-height:none;object-fit:cover;object-position:center 40%;display:block;filter:saturate(.95) contrast(1.03)}   /* 3 % past each edge: a scan's own paper margin never draws a pale strip */
 .hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--ink-rgb),.6) 0,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.6) 100%),radial-gradient(ellipse 80% 95% at 50% 30%,rgba(var(--ink-rgb),0) 55%,rgba(var(--ink-rgb),.5) 100%),linear-gradient(180deg,rgba(var(--ink-rgb),.10) 0%,rgba(var(--ink-rgb),0) 30%,rgba(var(--ink-rgb),.55) 62%,rgb(var(--ink-rgb)) 100%)}   /* the spotlight: the edges fall into the dark */
 .hero.hero-lit .wrap{position:relative;z-index:1;max-width:none;margin:calc(min(28vh,12rem) - 3rem) 0 0;padding:3rem max(1.1rem,calc((100% - 46rem) / 2 + 1.1rem)) 4.4rem;
-  background:linear-gradient(180deg,rgba(var(--ink-rgb),0) 0,rgb(var(--ink-rgb)) 3rem)}   /* the words stand on the hero's own ink: the picture fades out just above the eyebrow (v0.6.5 left 12 % of it under the words; the paper looks' gold needs it solid for 7:1) */
+  background:linear-gradient(180deg,rgba(var(--ink-rgb),0) 0,rgb(var(--ink-rgb)) 3rem)}   /* the words stand on the hero's own ink: the picture fades out just above the eyebrow (left 12 % of it under the words; the paper looks' gold needs it solid for 7:1) */
 @media (max-width:767px){.hero.hero-full{min-height:0;justify-content:flex-start}.hero.hero-full .hero-art{position:relative;inset:auto;flex:none}
   .hero.hero-full .hero-art img.hero-picture{position:relative;inset:auto;width:100%;height:auto;max-height:60vh}.hero.hero-full .wrap{margin-top:-3rem}}
 /* the work's label in the hero (was night-only) */
 .hero-cartel{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lbl lbl" "title btn" "sub btn";gap:.1rem .9rem;align-items:center;margin:1.3rem 0 0;padding:.8rem 1rem;max-width:36rem;
   background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.16);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-/* v0.6.3: when the museum's copy of the photograph is small, the sharp picture lives on the label at its own size (a gallery label with
-   its reproduction) and the hero keeps only the blurred wash of its colours - nothing is ever scaled up */
+/* when the museum's copy of the photograph is small, the sharp picture lives on the label at its own size (a gallery label with its
+   reproduction) and the hero keeps only the blurred wash of its colours - nothing is ever scaled up */
 .hero-cartel.with-pic{grid-template-columns:auto 1fr auto;grid-template-areas:"pic lbl lbl" "pic title btn" "pic sub btn";column-gap:1rem}
 .cartel-pic{grid-area:pic;width:auto;height:auto;max-width:9rem;max-height:7.5rem;object-fit:contain;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.55);background:#000}
 .hero-cartel .lbl{grid-area:lbl;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
@@ -232,13 +226,13 @@ footer{margin-top:2rem;padding:1.8rem 0 2.2rem;border-top:1px solid var(--line);
 #answer:focus,.notice:focus,.thanks:focus{outline:none}   /* the answer card is a reading target, not a control: no ring (screen readers are told by the live region) */
 .notice:focus-visible,.thanks:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 
-/* ===== v0.6.8 (14 Oct 2026) - a second colleague: "Text in the header portion of the landing page is a little difficult to read ... one
+/* ===== a second colleague: "Text in the header portion of the landing page is a little difficult to read... one
    option may be to place the text on a partially transparent block". The words over the picture sit on ONE translucent panel: the look's
-   own ink at --panel-a (0.88 - Alex's "88 % behind the words") with a soft blur, and only colours that read 7:1 or more against that
-   panel laid over a pure WHITE picture (the worst case) and over a black one: white headings, --on-panel text, --panel-gold accents (the
-   button keeps its opaque gold). The render test computes these pairs for the three looks. More of the picture shows: the band that hid
-   it is gone - the panel stands in the lower part of the hero, at the cards' left edge. v0.6.9: and at their right edge - no cap of its
-   own (it was 40rem, about 61 px short of the question box at desktop width; in Arabic the gap was on the left); the lead keeps 36rem. */
+   own ink at --panel-a with a soft blur, and only colours that read 7:1 or more against that panel laid over a pure WHITE picture (the
+   worst case) and over a black one: white headings, --on-panel text, --panel-gold accents (the button keeps its opaque gold). The render
+   test computes these pairs for the three looks. More of the picture shows: the band that hid it is gone - the panel stands in the lower
+   part of the hero, at the cards' left edge. and at their right edge - no cap of its own (it was 40rem, about 61 px short of the
+   question box at desktop width; in Arabic the gap was on the left); the lead keeps 36rem. */
 :root{--panel-a:.88;--on-panel:#e7e2d8;--panel-gold:#f2d488}
 .hero.hero-lit .wrap{background:none;padding-top:min(24vh,10rem)}
 @media (max-width:767px){.hero.hero-lit .wrap{padding-top:1.5rem}.hero.hero-lit.hero-full .wrap{padding-top:0}}
@@ -293,8 +287,8 @@ div.answer li::marker{color:var(--accent)}
 :lang(ar).lbl,:lang(ar) .lbl,:lang(ar).eyebrow,:lang(ar) .eyebrow,:lang(ar) .tile-room,:lang(ar) .k,:lang(ar) .hero-cartel .lbl,
 :lang(zh) .lbl,:lang(ja) .lbl,:lang(ko) .lbl,:lang(zh) .eyebrow,:lang(ja) .eyebrow,:lang(ko) .eyebrow,:lang(zh) .k,:lang(ja) .k,:lang(ko) .k{letter-spacing:0}
 
-/* v0.7.0 (26 Oct 2026, unit 69): the guide's voice - the Listen button (an AI voice). v0.7.2 (unit 73): the microphone moves into the
-   question box (below); the language menu beside it and v0.7.1's "Ask again" are gone */
+/* the guide's voice - the Listen button (an AI voice). the microphone moves into the question box (below); the language menu beside
+   it and 's "Ask again" are gone */
 form.voice .ico{width:1.25rem;height:1.25rem;flex:none}
 form.voice .listen:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 @keyframes mnar-rec{50%{opacity:.35}}
@@ -304,14 +298,14 @@ form.voice .listen.playing{border-color:var(--gold)}
 .voice-ai{font-size:.85rem;color:var(--muted)}
 .voice-none{flex-basis:100%;margin:.15rem 0 0;font-size:.95rem;color:var(--muted)}
 .theme-night form.voice .listen{background:rgba(255,255,255,.04)}
-/* v0.7.2 (26 Oct 2026, unit 73; Alex 18:19: "the ask button seems intrusive"): ONE control inside the question box, at its end - the
-   send arrow, and with the voice on the microphone while the box is empty (visitor.js swaps them as the visitor types: the messaging-app
-   pattern). The gold of the Ask button and its focus ring are kept (.field button). While the guide works the arrow opens into the
-   "Looking it up…" pill; while it listens the box says so, a gold line under the words follows the voice's level (--lv, set by
-   visitor.js) and a ring around the microphone with it. The words heard, under the answer, are a quiet button: a tap puts them in the box.
-   v0.7.3 (unit 75, item 3b; Alex 20:41: "if i want to type there's no way to press "enter" there's just the mic button?"): BOTH, always -
-   the send arrow at the end (gold; faded while the box is empty: its placeholder shows, or visitor.js marks it aria-disabled) and, with
-   the voice on, the microphone just before it (a plain icon; gold with a stop square while it listens). Nothing moves when it listens */
+/* "the ask button seems intrusive"): ONE control inside the question box, at its end - the send arrow, and with the voice on the
+   microphone while the box is empty (visitor.js swaps them as the visitor types: the messaging-app pattern). The gold of the Ask button
+   and its focus ring are kept (.field button). While the guide works the arrow opens into the "Looking it up…" pill; while it listens the
+   box says so, a gold line under the words follows the voice's level (--lv, set by visitor.js) and a ring around the microphone with it.
+   The words heard, under the answer, are a quiet button: a tap puts them in the box.
+   BOTH, always - the send arrow at the end (gold; faded while the box is empty: its placeholder shows, or visitor.js marks it
+   aria-disabled), with the voice on, the microphone just before it (a plain icon; gold with a stop square while it listens). Nothing moves
+   when it listens */
 .field{position:relative;flex-direction:row;align-items:center;gap:0}
 .field input{padding-inline-end:4.1rem}
 .field.has-voice input{padding-inline-end:7.2rem;text-overflow:ellipsis}

@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.di
 os.environ.pop("CONTENT_SAFETY_ENDPOINT", None); os.environ.pop("COSMOS_ENDPOINT", None)
 for _k in [k for k in os.environ if k.startswith("ECHO_")] + ["APIM_GATEWAY_URL", "APIM_SUBSCRIPTION_KEY"]:
     os.environ.pop(_k, None)
-import echo_v0 as E  # noqa: E402
+import echo_core as E  # noqa: E402
 
 ok = fail = 0
 def check(name, cond):
@@ -20,7 +20,7 @@ def named(name, cases):
     bad = wrong(cases)
     check(name + (f" [wrong: {bad}]" if bad else ""), not bad)
 
-# 1 - the demo recording of 23 Nov: the question typed, answered in French; the browser in English
+# 1 - the demo recording of: the question typed, answered in French; the browser in English
 named("85 (1) the recording's question - a Spanish question with the French title as the label writes it - is answered in Spanish", [
     ("cuéntame sobre Le Lavement des pieds", "en", "es")])
 named("85 (2) the same with other Spanish openings, with or without the ¿", [

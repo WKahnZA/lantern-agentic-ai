@@ -367,7 +367,7 @@ function wavSeconds(b64) {
   check('a browser that still holds the sound back: no error line, the Listen button is there to tap', f.querySelector('.voice-none').hidden
         && f.querySelector('button.listen').getAttribute('aria-pressed') === 'false', b.log.join(' '));
 
-  // ------------------------------------------------------------ 4 v0.7.2: one control inside the box; the words heard, tapped
+  // ------------------------------------------------------------ one control inside the box; the words heard, tapped
   b = browser(); f = b.answer({ voice: true, parts: 2 });
   const words = b.doc.querySelector('.asked-edit');
   b.form.appendChild(new El('input', { type: 'hidden', name: 'via', value: 'voice' }, b.doc));   /* the voice question's own field, still there */

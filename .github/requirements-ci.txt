@@ -1,0 +1,6 @@
+# What the offline suites need, at exact versions. No Azure SDK: the suites stub every service.
+# Dependabot proposes updates (.github/dependabot.yml).
+jinja2==3.1.6
+openpyxl==3.1.5
+requests==2.32.3
+pyyaml==6.0.2

@@ -19,7 +19,7 @@ _SOCK = []
 def _no_socket(*a, **k):
     _SOCK.append(a[:1]); raise OSError("offline test: no network")
 socket.create_connection = _no_socket
-import echo_v0 as E  # noqa: E402
+import echo_core as E  # noqa: E402
 _LIVE = []
 def _no_live(name):
     def _raise(*a, **k):
@@ -152,7 +152,7 @@ check("the event says so: one AnswerRefused (not_in_records), no_information, th
 check("the refusal keeps every field a refusal has (the disclosure, the answer id), as before",
       r["disclosure"] and r["answer_id"] and r["grounded"] is None and r["score"] is None)
 
-# ---------------------------------------------------------------- 2 Wednesday 28 October
+# ---------------------------------------------------------------- 2 Wednesday
 reset()
 r_w0 = ask(STRIKE["en"], "en", WEDNESDAY, "NOT_IN_RECORDS")
 check("Wednesday 28 October, the model refusing: refused with the hand-off alone, as before (no no_information: the model said NOT_IN_RECORDS)",

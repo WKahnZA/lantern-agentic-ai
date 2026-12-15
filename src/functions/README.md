@@ -1,4 +1,4 @@
-# The publishing sequence (`src/functions`) — tracker E-06 · ADR-004 · ADR-013
+# The publishing sequence (`src/functions`) — · ADR-004 · ADR-013
 The one piece of the solution that may write **Published** and **Unpublished**. Nothing reaches the public without a curator's
 signature, a clearing rights decision, no open provenance flag, no open content flag, and the object still in the collection —
 and when any of those stops being true, the public copy is withdrawn within a minute. It runs as Durable Functions on
@@ -10,14 +10,7 @@ do — **publish · republish · withdraw · nothing** — writes the public cop
 removes the copy, then writes `Unpublished`. If the copy is written but the event cannot be, the copy is removed again
 (compensation): there is never a public document without a `Published` event, and never the other way round.
 
-**The index refills itself (v0.1.15, decisions page 9l).** Once per pass, after the ledger, the timer reads the PUBLIC index's
-ids (the id alone, pages of 1,000). A work the ledger holds public (its latest `Published` newer than any `Unpublished`) whose
-copy is missing is written again by the normal path — `decide()` on its events, told the copy is missing — so it gets one new
-`Published` event with `"refill": true` and `"reason": "refill — missing from the public index"` (no other `Published` carries a
-reason). Withdrawn or blocked works are never re-added: the gate decides, as for any decision. A failed or short id read changes
-nothing. Practical information (`record_type` info) is refilled first, after the fresh decisions and before the schema refreshes,
-and a copy written in the last minute is never judged missing. 337 lost documents come back in about 8½ minutes (20 starts per
-30-second pass) at no extra cost, and no new role is needed: `id-saga` already holds Search Index Data Contributor on PUBLIC.
+**The index refills itself.** Once per pass, after the ledger, the timer reads the PUBLIC index's ids (the id alone, pages of 1,000). A work the ledger holds public (its latest `Published` newer than any `Unpublished`) whose copy is missing is written again by the normal path — `decide` on its events, told the copy is missing — so it gets one new `Published` event with `"refill": true` and `"reason": "refill — missing from the public index"` (no other `Published` carries a reason). Withdrawn or blocked works are never re-added: the gate decides, as for any decision. A failed or short id read changes nothing. Practical information (`record_type` info) is refilled first, after the fresh decisions and before the schema refreshes, and a copy written in the last minute is never judged missing. 337 lost documents come back in about 8½ minutes (20 starts per 30-second pass) at no extra cost, and no new role is needed: `id-saga` already holds Search Index Data Contributor on PUBLIC.
 ## Files
 | File | What |
 |---|---|
@@ -35,10 +28,10 @@ and a copy written in the last minute is never judged missing. 337 lost document
 | Condition | Event that satisfies it | Event that breaks it (→ withdraw) |
 |---|---|---|
 | A curator's signature | the latest `RecordValidated` | `Withdrawn` by a person |
-| Rights clear for the text | the latest `RightsDetermined` with `metadata_licence_code = TEXT_PUBLISHABLE` (v0 events: status public domain / in copyright / image quarantined) | a later `RightsDetermined` that blocks (e.g. the officer overrides to *deposit*); `RightsRevoked` |
+| Rights clear for the text | the latest `RightsDetermined` with `metadata_licence_code = TEXT_PUBLISHABLE` | a later `RightsDetermined` that blocks (e.g. the officer overrides to *deposit*); `RightsRevoked` |
 | No open provenance flag | a watch term read with *no objection* (`ProvenanceReviewed`); no watch term at all | a person's *flag* |
-| No open content flag | no `ContentFlagged`, or a later `ContentCleared` (E-20) | `ContentFlagged` |
-| In the collection | no `ObjectStatusChanged`, or back to *in the collection* | left the collection — unless *stolen* with *keep the public record* (v5.11) |
+| No open content flag | no `ContentFlagged`, or a later `ContentCleared` | `ContentFlagged` |
+| In the collection | no `ObjectStatusChanged`, or back to *in the collection* | left the collection — unless *stolen* with *keep the public record* |
 A `RecordValidated` or `RightsDetermined` **newer than the last `Published`** re-publishes (a correction replaces the public copy).
 The photograph is never public without its own clearing: the public copy carries `has_image = false` until a media licence is
 recorded (target state), so the visitor guide shows no picture.
@@ -50,8 +43,6 @@ The Cosmos DB change feed replaces the timer (seconds instead of a poll); notifi
 mailbox; durable timers carry the statutory out-of-commerce six-month wait; the public copy gains a media licence field and a
 credit line when the visitor guide shows pictures.
 ## History
-- 23 Sept 2026 — D-07: the Function App created (Flex Consumption, identity-based storage); `hello` / `health` deployed with Core Tools.
-- 3 Oct 2026 — E-06: the publishing sequence written and tested offline (built 2 Oct evening, ahead of the 24 Oct slot); first
-  deployment from the dev box to follow — expect a debugging session, not a demo, on the first run.
-- 16 Oct 2026 — v0.1.15 (staged; decisions page 9l): the public index refills itself (above). Deploy with `infra/deploy-saga.ps1`;
-  the health line then reads `publish-saga-v0.1.15-2026-10-16`.
+- The Function App created (Flex Consumption, identity-based storage); `hello` / `health` deployed with Core Tools.
+- The publishing sequence written and tested offline (built, ahead of the slot); first deployment from a workstation to follow — expect a debugging session, not a demo, on the first run.
+- The public index refills itself (above). Deploy with `infra/deploy-saga.ps1`; the health line then reads `publish-saga--`.

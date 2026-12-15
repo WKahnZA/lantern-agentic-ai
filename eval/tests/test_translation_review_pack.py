@@ -18,7 +18,7 @@ check(f"the code's visitor strings are found ({len(rows)})", len(rows) >= 100)
 check("every string has a name of its own (a correction can be traced to one line)", len(ids) == len(set(ids)))
 nofr = [r[0] for r in rows if not r[2].get("fr")]
 check(f"every string has its French source, except the guide's date forms (French keeps the record's wording): {nofr[:4]}",
-      all(i.startswith("echo_v0.py:DATE_FMT.") for i in nofr))
+      all(i.startswith("echo_core.py:DATE_FMT.") for i in nofr))
 check("'s reserves wording is in the pack", any(i.endswith(":RESERVES") for i in ids))
 check("the guide's language-detection vocabulary is not (a visitor never sees it)", not any(i.endswith(":_WORDS") for i in ids))
 gaps = [(r[0], l) for r in rows for l in T.TARGETS if not r[2].get(l) and not T.by_design(r[0], l)]

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ title }} · {{ t('app.title') }}{% endblock %}{% block body %}
-{# v5.36 (16 Oct 2026, L-08): one invoice as it was issued - from its InvoiceIssued event alone (an invoice never changes once issued), in
-   French with English beside it (invoices must be in French); the staff warning while the VAT rate is to be confirmed (decisions page 10a);
+{# one invoice as it was issued - from its InvoiceIssued event alone (an invoice never changes once issued), in French with English beside
+   it (invoices must be in French); the staff warning while the VAT rate is to be confirmed;
    prints without the menu, the warning kept. #}
 {% set s = ev.seller or {} %}{% set b = ev.buyer or {} %}{% set k = ev.bank or {} %}{% set w = ev.work or {} %}{% set vb = ev.vat_basis or {} %}
 <p class="crumbs"><a href="/objects">{{ t('nav.queue') }}</a> <span class="sep">/</span> <a href="/objects/{{ rec.objectId }}#lane-lic">{{ w.title or rec.objectId }}</a> <span class="sep">/</span> {{ ev.invoice_no }}</p>

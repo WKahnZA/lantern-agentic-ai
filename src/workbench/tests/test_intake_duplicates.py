@@ -15,7 +15,7 @@ import datetime, json, os, re, sys, types
 HERE = os.path.dirname(os.path.abspath(__file__)); WB = os.path.dirname(HERE)
 sys.path.insert(0, WB)
 for k in ("CONTENT_SAFETY_ENDPOINT", "INTAKE_SCREEN_THRESHOLDS", "INTAKE_SCREEN_TIMEOUT_S", "MUSEUM_STUDIO_CREDIT", "MUSEUM_PHOTO_POLICY"):
-    os.environ.pop(k, None)                          # the suite sets what it measures (a dev box may carry these)
+    os.environ.pop(k, None)                          # the suite sets what it measures (a workstation may carry these)
 
 ok = 0; fails = []
 def check(name, cond):

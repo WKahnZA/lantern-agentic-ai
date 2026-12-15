@@ -25,7 +25,7 @@ tests/test_maquette.py and tests/test_maquette_model.py.
 from __future__ import annotations
 import datetime, json, os, re, unicodedata
 
-VERSION = "maquette-v0.4.0-2026-10-21"   # v0.4.0 (unit 53, 21 Oct 2026; Alex 11:54: "ok lets do it then it's a proper solution"): groups by MEANING behind the switch MAQUETTE_MODEL (default off) - candidates from the research index's vectors (the embeddings deployment if the index cannot answer), a model proposes up to 4 groups, code keeps only published candidates, the fields the works hold and the quotes their records hold (maquette_model.py); feasibility stays v0.3.0's rules; a group can be taken to the dossier (rows_for_refs)
+VERSION = "maquette-v0.4.0-2026-10-21"   # "ok lets do it then it's a proper solution"): groups by MEANING behind the switch MAQUETTE_MODEL (default off) - candidates from the research index's vectors (the embeddings deployment if the index cannot answer), a model proposes up to 4 groups, code keeps only published candidates, the fields the works hold and the quotes their records hold (maquette_model.py); feasibility stays 's rules; a group can be taken to the dossier (rows_for_refs)
 # v0.3.0 line kept: VERSION = "maquette-v0.3.0-2026-10-20"   # v0.3.0 (unit 45, 20 Oct 2026; Alex, 11:12: "yes apply the above fixes"): a year typed in the theme becomes a period (1600 -> 1575-1625; "1600-1650" -> that range; "1600s" -> 1600-1699), and a search runs on a period or a domain alone; English theme words are mapped to the catalogue's French (landscape -> paysage, still life -> nature morte, Dutch -> Pays-Bas...), the reason saying which; an artist is recognised only by the surname (or a manufactory by its place), so a first name alone ("Henri IV", "Louis") no longer lists every Henri's or Louis's works
 # v0.2.4 line kept: VERSION = "maquette-v0.2.4-2026-10-13"   # v0.2.4: a work the rule places elsewhere (basis.placed_at, rule v0.5.2) is CONDITIONAL - recalled first, the museum's own decision, no owner's agreement; a donor's loan ban stays NO
 # v0.2.3 line kept: VERSION = "maquette-v0.2.3-2026-10-13"   # v0.2.3: EXHIBIT_PROHIBITED (rule v0.5.1) - a donor's loan ban says NO, « Prêt interdit (conditions du don) » / "Loan forbidden (donor's conditions)", with the clause
@@ -77,7 +77,7 @@ def feasibility(rec: dict, destination: str = "eu", today: datetime.date | None 
             add("left_collection", f"Objet hors collection ({coll.lower()}) : ne peut être prêté.", f"Object not in the collection ({coll.lower()}): cannot be lent.", "no")
     rd = rec.get("rights_decision") or {}
     placed = (rd.get("basis") or {}).get("placed_at") if isinstance(rd.get("basis"), dict) else None
-    if placed:  # v0.2.4: the Lieu de dépôt, read by the rule
+    if placed:  # the Lieu de dépôt, read by the rule
         add("placed_elsewhere", f"Œuvre placée hors les murs ({placed}) : à rappeler avant le prêt — décision du musée seul, sans accord d'un propriétaire.",
             f"Placed elsewhere ({placed}): to be recalled before the loan — the museum's own decision, no owner's agreement.", "conditional")
     # 2. the record and the rights
@@ -87,12 +87,12 @@ def feasibility(rec: dict, destination: str = "eu", today: datetime.date | None 
     ex = rd.get("exhibition_code")
     if not rd:
         add("no_rights", "Pas de décision de droits : la permission d'exposition n'est pas établie.", "No rights decision: the exhibition permission is not established.", "conditional")
-    elif ex == "EXHIBIT_PROHIBITED":                                       # v0.2.3 (13 Oct 2026, rule v0.5.1): the donor's conditions
+    elif ex == "EXHIBIT_PROHIBITED":                                       # the donor's conditions
         ban = (rd.get("basis") or {}).get("loan_prohibited")
         fr, en = (f" : « {ban} »", f": « {ban} »") if ban else ("", "")
         add("loan_prohibited", f"Prêt interdit (conditions du don){fr}.", f"Loan forbidden (donor's conditions){en}.", "no")
     elif ex == "EXHIBIT_NEEDS_DEPOSITOR" or rd.get("rights_status") == "BLOCKED_DEPOT":
-        add("deposit", "Œuvre reçue en dépôt : le prêt suppose l'accord du propriétaire (Code du patrimoine L. 451-9 et s.).",   # v0.2.4: the rule's words (v0.5)
+        add("deposit", "Œuvre reçue en dépôt : le prêt suppose l'accord du propriétaire (Code du patrimoine L. 451-9 et s.).",   # the rule's words
             "Work received on deposit: the loan needs the owner's agreement (Heritage Code L. 451-9 ff.).", "conditional")
     elif ex == "EXHIBIT_NEEDS_RIGHTS_HOLDER" or rd.get("rights_status") in ("IN_COPYRIGHT", "PENDING_OOC_6_MONTHS"):
         add("rights_holder", "Œuvre protégée : l'exposition publique et le catalogue supposent l'autorisation de l'ayant droit.", "In copyright: public exhibition and the catalogue need the rights holder's authorisation.", "conditional")
@@ -160,7 +160,7 @@ def surnames_of(author) -> set[str]:
     return out
 
 
-# ----------------------------------------------------------------------------- v0.3.0: the theme, read better
+# ----------------------------------------------------------------------------- the theme, read better
 YEAR_SPAN = 25          # one year typed in the theme searches this many years either side: 1600 -> 1575-1625
 CONNECTORS = set("between entre from until around circa vers about depuis jusqu jusque".split())   # words that only join two years
 _YEAR_RX = re.compile(r"(?<![0-9])(1[0-9]{3}|20[0-9]{2})(s?)(?![0-9])")
@@ -301,9 +301,9 @@ def group(theme: str, recs: list[dict], k: int = 12, period: tuple[int, int] | N
     one artist count once (max_per_title) so a shortlist is not five "Trophée d'armes".
     a period or a domain alone lists its works in date order; an artist is matched by surname only (name_keys)."""
     tn = _theme_norm(theme)
-    concepts = theme_concepts(theme)                                            # v0.3.0: the words, English read in French, the years left out
+    concepts = theme_concepts(theme)                                            # the words, English read in French, the years left out
     if period is None:
-        period = theme_period(theme)                                            # v0.3.0: a year typed in the theme is a period (the year boxes win)
+        period = theme_period(theme)                                            # a year typed in the theme is a period (the year boxes win)
     if not concepts and not score_fn and not period and not domain:
         return []                                                               # nothing asked
     name_words = [c["word"] for c in concepts if not c["en"] and not c["word"].isdigit() and len(c["word"]) > 2]
@@ -329,7 +329,7 @@ def group(theme: str, recs: list[dict], k: int = 12, period: tuple[int, int] | N
         else:
             score, why = 0.0, []
             if f["author"] and name_words:
-                named = [w for w in name_words if w in name_keys(record.get("author"))]   # v0.3.0: the surname, never a first name alone
+                named = [w for w in name_words if w in name_keys(record.get("author"))]   # the surname, never a first name alone
                 if named:
                     in_author = [w for w in name_words if w in f["author_words"]]
                     if f["author"] in tn or len(in_author) == len(name_words):  # the whole name typed is this artist's
@@ -349,7 +349,7 @@ def group(theme: str, recs: list[dict], k: int = 12, period: tuple[int, int] | N
             if period and f["year"]:
                 score += 0.5; why.append(("date", record.get("date")))
             if not concepts and domain and not period:
-                score += 0.5                                                    # v0.3.0: a domain alone lists its works
+                score += 0.5                                                    # a domain alone lists its works
         if score > 0:
             out.append({"ref": rec["objectId"], "title": record.get("title"), "author": record.get("author"), "date": record.get("date"), "domain": record.get("domain"),
                         "score": round(score, 2), "why": why, "status": rec.get("status"), "licensable": rec.get("licensable")})
@@ -357,7 +357,7 @@ def group(theme: str, recs: list[dict], k: int = 12, period: tuple[int, int] | N
         out = [row for row in out if any(k == "author" for k, _ in row["why"])]
     if concepts or score_fn:
         out.sort(key=lambda x: (-x["score"], x["ref"]))
-    else:                                                                       # v0.3.0: a period or a domain alone - in date order
+    else:                                                                       # a period or a domain alone - in date order
         out.sort(key=lambda x: (-x["score"], year_of({"date": x.get("date")}) or 9999, x["ref"]))
     if max_per_title:                                                           # several versions of one title by one artist: at most max_per_title in the list
         seen: dict = {}; kept = []
@@ -386,7 +386,7 @@ def summary(rows: list[dict]) -> dict:
     return {"total": len(rows), **c, "feasible_share": round(100.0 * (c[GO] + c[CONDITIONAL]) / len(rows), 1) if rows else None}
 
 
-# ----------------------------------------------------------------------------- v0.4.0: groups by meaning - the rules around the model
+# ----------------------------------------------------------------------------- groups by meaning - the rules around the model
 GROUP_FIELDS = ("title", "author", "date", "period", "domain", "technique", "school", "subject", "keywords", "description", "denomination")
 MAX_GROUPS = 4
 MAX_PER_GROUP = 8
@@ -543,8 +543,8 @@ def category(record: dict) -> str:
 
 PAPERWORK = {   # the paperwork a reason calls for - plain words, both languages; the order is the order on the page
     "rights_holder": ("Autorisation de l'ayant droit pour l'exposition et le catalogue (ADAGP)", "Rights holder's authorisation for the exhibition and the catalogue (ADAGP)"),
-    "deposit": ("Accord écrit du propriétaire (convention de dépôt)", "The owner's written agreement (deposit agreement)"),   # v0.2.4: the rule's words (v0.5)
-    "placed_elsewhere": ("Rappel de l'œuvre auprès de l'institution où elle est déposée", "Recall of the work from the institution where it is placed"),   # v0.2.4
+    "deposit": ("Accord écrit du propriétaire (convention de dépôt)", "The owner's written agreement (deposit agreement)"),   # the rule's words
+    "placed_elsewhere": ("Rappel de l'œuvre auprès de l'institution où elle est déposée", "Recall of the work from the institution where it is placed"),
     "person_consent": ("Consentement de la personne représentée", "Consent of the person portrayed"),
     "rights_undetermined": ("Recherche diligente des droits", "Diligent search of the rights"),
     "no_rights": ("Décision de droits à prendre", "A rights decision to take"),
@@ -632,7 +632,7 @@ def loans_overview(recs: list[dict], loan_requests_fn, today: datetime.date | No
                         "city": coll.get("city"), "country": coll.get("country"), "until": coll.get("until"), "loan_from": coll.get("loan_from")})
         for q in loan_requests_fn(rec) or []:
             item = {"ref": rec["objectId"], "title": (rec.get("record") or {}).get("title"), **{k: q.get(k) for k in ("seq", "ts", "borrower", "venue", "city", "country", "loan_from", "until", "exhibition")}}
-            if q.get("dossier_id"):                                              # v0.2.2: the request carries its dossier
+            if q.get("dossier_id"):                                              # the request carries its dossier
                 ds = q.get("dossier") or {}
                 item.update({"dossier_id": q.get("dossier_id"), "dossier_n": len(ds.get("works") or []), "dossier_total": (ds.get("totals") or {}).get("total"),
                              "this_total": (q.get("this_work") or {}).get("total")})

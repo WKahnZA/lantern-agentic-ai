@@ -75,7 +75,7 @@ COPY = FRUITS + [AUMALE, BRETON, COINGS, ACCESS, HOUR]
 
 
 def guide_src(r: dict, lang: str, shared=False) -> dict:
-    """A source entry as the guide writes it (echo_v0: objectId, title, kind, line, url, location, inventory, date, shared)."""
+    """A source entry as the guide writes it (echo_core: objectId, title, kind, line, url, location, inventory, date, shared)."""
     info = r["kind"] == "info"
     return {"id": r["objectId"], "objectId": r["objectId"], "title": r["title"], "kind": r["kind"],
             "line": "Informations pratiques MNAR" if info else ("Source : " + ATT if lang == "fr" else "Source: " + ATT),

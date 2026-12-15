@@ -2,9 +2,9 @@
   A  off (the demo): every route exactly as before - {APIM_GATEWAY_URL}/models for the judge, the guide, Folio and Trace; the agents'
      definitions name the deployment; nothing is deleted
   B  APIM_MODELS_URL (the code switch the URL shape needs): the project's AI Gateway URL taken whole, with the project's key, for Loupe's
-     judge (model_route v1.1), the guide (echo v0.1.28: answers and the cache's embeddings), Folio's and Trace's gateway routes
-  C  FOUNDRY_MODEL_CONNECTION at registration: Folio's model '<connection>/<deployment>' (folio_agent v0.6)
-  D  AGENT_DELETE_CONVERSATIONS: Folio's agent run deletes its responses and conversation when the proposal ends (folio_v0.propose),
+     judge, the guide (echo answers and the cache's embeddings), Folio's and Trace's gateway routes
+  C FOUNDRY_MODEL_CONNECTION at registration: Folio's model '<connection>/<deployment>'
+  D  AGENT_DELETE_CONVERSATIONS: Folio's agent run deletes its responses and conversation when the proposal ends (folio_core.propose),
      at once when the run fails; off, nothing is deleted
   E  the agent host v0.8.3; register-agents.ps1 v4 (-Assistant Folio|Trace|Maquette, -Register in the staff project; PowerShell 5.1 rules)
 No network: every client is a fake. Run: python src\\agents\\tests\\test_ai_gateway_routes.py"""
@@ -112,11 +112,11 @@ sys.modules["azure.ai.projects"] = _proj
 _ts = types.ModuleType("trace_sources"); _ts.SOURCES = {}; sys.modules["trace_sources"] = _ts
 os.environ["AUTHORITIES_FILE"] = os.path.join(HERE, "no-such-authorities-file.json")
 os.environ["FOLIO_AGENT_NAME"] = "Folio"                      # Folio's agent route (read at import), as on the agent host
-for _m in ("folio_tools", "folio_v0", "folio_agent"):
+for _m in ("folio_tools", "folio_core", "folio_agent"):
     sys.modules.pop(_m, None)
 import model_route as MR   # noqa: E402
-import echo_v0 as E        # noqa: E402
-import folio_v0 as fv      # noqa: E402
+import echo_core as E        # noqa: E402
+import folio_core as fv      # noqa: E402
 import folio_agent as fa   # noqa: E402
 import trace_model as TM   # noqa: E402
 fv.tools._load_authorities = lambda path=None: []
@@ -262,7 +262,7 @@ _fvsrc = open(fv.__file__, encoding="utf-8").read()
 check("D4 the proposal closes its agent run in a finally - whatever the JSON retry does - in the background (close_later)",
       "    finally:\n        if isinstance(agent, folio_agent.HostedRun):" in _fvsrc and "agent.close_later()" in _fvsrc and "await asyncio.to_thread(agent.close)" not in _fvsrc)
 
-# ---------------------------------------------------------------- E  the agent host v0.8.3 and register-agents.ps1 v4
+# ----------------------------------------------------------------
 import importlib.util   # noqa: E402
 _hsrc = open(os.path.join(AGENTS, "host.py"), encoding="utf-8").read()
 _hv = re.search(r'^HOST_VERSION = "([^"]+)"', _hsrc, re.M).group(1)

@@ -45,21 +45,20 @@ import argparse, csv, datetime, json, os, random, re, statistics, sys, time, uni
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 SESSIONS = os.path.join(HERE, "sessions")
-VERSION = "timed-sessions-v1.3-2026-10-16"   # v1.3 (16 Oct): Bar v2 by default (--bar 7 keeps the uploaded design); the assisted-only
+VERSION = "timed-sessions-v1.3-2026-10-16"
 # design scored against the museum's own figure (MUSEUM_FIGURE), one neutral line per baseline, strict first, --pass-at names the headline;
-# Folio's seconds, end to end and the quality beside the review time; a placeholder (« — ») is never a value; the fewest per half is the set's n
-# v1.2 (16 Oct): M1 = objects that arrive with no record (m1_intake.py's intake pool); the inputs
-# (archive entry or not) read from the set, printed, saved with each row and never mixed in one result; the bar card
-# per object; a flag under a minute; q while an object runs abandons it; "next:" lines that run from the eval folder with bare names; the store
-# check reads the bar field by field and the held-back records (copy check); PASS / NOT MET only for a sound test
-# v1.1 (15 Oct): --manual-pool auto|fresh|carried - the M1 manual half can come from records carried over
-# from the previous catalogue that the rights rule left unpublished, re-catalogued through the Workbench's correction form (v5.34 has no way to
-# validate an object that has no proposal, and the 12 Oct seeding sent every never-catalogued record to the assistants); the evaluation set excluded
+# Folio's seconds, end to end and the quality beside the review time; a placeholder (« — ») is never a value; the fewest per half is the set's n M1
+# = objects that arrive with no record (m1_intake.py's intake pool); the inputs (archive entry or not) read from the set, printed, saved with each
+# row and never mixed in one result; the bar card per object; a flag under a minute; q while an object runs abandons it; "next:" lines that run from
+# the eval folder with bare names; the store check reads the bar field by field and the held-back records (copy check); PASS / NOT MET only for a
+# sound test --manual-pool auto|fresh|carried - the M1 manual half can come from records carried over from the previous catalogue that the rights
+# rule left unpublished, re-catalogued through the Workbench's correction form (has no way to validate an object that has no proposal, and the
+# seeding sent every never-catalogued record to the assistants); the evaluation set excluded
 WORKBENCH = os.environ.get("WORKBENCH_URL", "https://ca-workbench-museum-demo-frc.yourenv-00000000.francecentral.azurecontainerapps.io")
 POOL_FILE = os.path.join(REPO, "data", "demo", "demo-set.json")
 EVAL_FILE = os.path.join(REPO, "data", "eval", "echo_questions.json")
 CATALOGUE_FIELDS = ("title", "author", "date", "technique", "dimensions", "description", "keywords")
-# v1.2 - the M1 bar, the same in both halves (design note m1-no-record-test-2026-10-15.md, section 1), printed with every M1 object
+# the M1 bar, the same in both halves, printed with every M1 object
 BAR_CARD = (("title", "the kind of object, then what the photograph shows; a proper title only if the object carries one"),
             ("author", "the name a signature or mark gives, as it reads - otherwise « anonyme »; a style is not a source"),
             ("date", "a date written on the object - otherwise empty, with the reason (« non daté »)"),
@@ -69,7 +68,7 @@ BAR_CARD = (("title", "the kind of object, then what the photograph shows; a pro
             ("keywords", "three: the kind of object, the subject, one more"))
 RULE_CARD = ("only this page - the photograph, the inventory number, the measurements, and what you know",
              "no searching: not the queue, not the national catalogue, not the web; recognised the work? type r in the note")
-# v1.2 - (b) the same bar when the object arrives with its archive entry (its inventory register line): what the entry gives is a source
+# (b) the same bar when the object arrives with its archive entry (its inventory register line): what the entry gives is a source
 BAR_CARD_ARCHIVE = (("title", "the designation the archive entry gives (kind of object : title); otherwise the kind, then what the photograph shows"),
                     ("author", "the name the archive entry gives, as registered, or a signature or mark as it reads - otherwise « anonyme »"),
                     ("date", "the date the archive entry or the object gives - otherwise empty, with the reason (« non daté »)"),
@@ -81,10 +80,10 @@ RULE_CARD_ARCHIVE = ("only this page - the photograph, the inventory number, the
                      RULE_CARD[1])
 INPUTS = {"archive": "(b) the photograph, the inventory number, the measurements and the archive entry (its inventory register line)",
           "photo": "(a) the photograph, the inventory number and the measurements only"}
-NEW_COLUMNS = ("flag", "pool", "set", "inputs")   # v1.2 - added at the end of the timings file
+NEW_COLUMNS = ("flag", "pool", "set", "inputs")   # added at the end of the timings file
 MEASURES = {"M1": {"name": "cataloguing an object that arrives with no record", "done": "RecordValidated", "target": "assisted <= manual / 5"},
             "M13": {"name": "a graded provenance chain", "done": "ProvenanceReviewed", "target": "assisted <= 40 % of manual (time down >= 60 %)"}}
-# v1.3 - Bar v2, the basic catalogue record (design note m1-bar-v2-2026-10-16.md, 1b.3): Folio's eleven proposal fields (folio_v0.FIELDS_OUT,
+# v1.3 - Bar v2, the basic catalogue record (design note m1-bar-v2-2026-10-16.md, 1b.3): Folio's eleven proposal fields (folio_core.FIELDS_OUT,
 # in its order) under the record's own names (i18n.PROPOSAL_TO_RECORD) - the default bar; --bar 7 keeps the uploaded design (v1.2's card)
 BARS = {"v2": "Bar v2 - the basic catalogue record: Folio's eleven fields in the national catalogue's form",
         "7": "the seven-field bar - the uploaded design (15 Oct), kept runnable with --bar 7"}
@@ -116,10 +115,10 @@ BAR_V2_CARD = (("title", "the kind of object, then what the photograph shows; a 
 DESIGNS = {"paired": "paired - the same person by hand and with Folio, in blocks (by hand, with Folio, with Folio, by hand)",
            "assisted-only": "assisted only - only the person's review and correction of Folio's waiting proposal is timed; no by-hand half "
                             "(the by-hand time is the museum's own figure, read at the score)"}
-NEW_COLUMNS_V13 = ("bar", "design")   # v1.3 - added at the end of the timings file
-# v1.3 - the museum's own figure (Alex, 15 Oct 23:39: "in a real POC the customer would have these timings"): a parameter the customer
-# supplies in a proof of concept (score --baseline-min / --baseline-range / --baseline-label); here the stated working assumption, no source
-# needed. One label, word for word. The tool never chooses the pass line: one neutral line per baseline, strict first.
+NEW_COLUMNS_V13 = ("bar", "design")   # added at the end of the timings file
+# the museum's own figure: a parameter the customer supplies in a proof of concept (score --baseline-min / --baseline-range /
+# --baseline-label); here the stated working assumption, no source needed. One label, word for word. The tool never chooses the pass line:
+# one neutral line per baseline, strict first.
 MUSEUM_LABEL = ("manual time: the museum's own figure (supplied in a proof of concept; here the stated working assumption), "
                 "not measured in this session")
 MUSEUM_FIGURE = {
@@ -148,7 +147,7 @@ def object_state(evs: list[dict]) -> dict:
         t, p = e.get("type"), e.get("payload") or {}
         if t == "ObjectRegistered":
             st["real"] = not (p.get("isSynthetic") or p.get("isDiscovery"))
-            st["m1"] = p.get("m1") or st["m1"]                  # v1.2: a test object of m1_intake.py (set, half, pair, spare)
+            st["m1"] = p.get("m1") or st["m1"]                  # a test object of m1_intake.py (set, half, pair, spare)
         elif t == "AssistantsRequested": st["asked"] = True
         elif t == "MetadataImported":
             st["imported"] = True; st["record"] = p.get("record") or {}
@@ -294,7 +293,7 @@ def make_plan(by_obj: dict, a, exclude: set = frozenset(), log=print) -> dict:
     n = n or 10
     c = candidates(by_obj, a.measure, exclude, pool, set_name)
     if alone:
-        c["manual"] = []                                        # v1.3: no by-hand half is timed
+        c["manual"] = []                                        # no by-hand half is timed
     log(f"{a.measure} candidates: {len(c['manual'])} for the manual half ({pool}), {len(c['assisted'])} for the assisted half (pool, evaluation set and fixtures excluded)")
     if len(c["assisted"]) < n or (not alone and len(c["manual"]) < n):
         log(f"  fewer than {n} {'with the assistant' if alone else 'in a half'} - the plan takes what there is; say so beside the result")
@@ -328,7 +327,7 @@ def pick(a) -> int:
     out = a.out or os.path.join(SESSIONS, f"{a.measure}-plan-{datetime.date.today():%Y-%m-%d}.json")
     json.dump(plan, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for o in plan["objects"]:
-        slot = "slot" if plan.get("design") == "assisted-only" else "pair"     # v1.3: one object per slot in an assisted-only set
+        slot = "slot" if plan.get("design") == "assisted-only" else "pair"     # one object per slot in an assisted-only set
         tag = ("spare" if o.get("spare") else f"{slot} {o['pair']}") if plan["manual_pool"] == "intake" else ("photo" if o["photo"] else "")
         print(f"  {o['order']:2} {o['mode']:8} {o['ref']:18} {tag:7} {o['title'][:60]}")
     print(f"\nplan written: {shown(out)}" + (" (eval\\sessions)" if shown(out) != out else ""))
@@ -343,7 +342,7 @@ FIELDS = FIELDS_V12 + list(NEW_COLUMNS_V13)
 
 
 def in_sessions(path: str) -> str:
-    """v1.1: a bare file name is looked up in eval/sessions when it is not in the folder the command runs in - the plan and the
+    """a bare file name is looked up in eval/sessions when it is not in the folder the command runs in - the plan and the
     timings file can be named without a folder (the operator's chat shows folder\\file as file)."""
     if path and not os.path.exists(path) and os.path.exists(os.path.join(SESSIONS, os.path.basename(path))):
         return os.path.join(SESSIONS, os.path.basename(path))
@@ -404,7 +403,7 @@ def run(a, read=input, clock=time.monotonic) -> int:
     done = set()
     if os.path.exists(out):
         rd = csv.DictReader(open(out, encoding="utf-8"))
-        if list(rd.fieldnames or []) != FIELDS:                     # v1.2: never append new columns under an older header
+        if list(rd.fieldnames or []) != FIELDS:                     # never append new columns under an older header
             print(f"{shown(out)} was written by an older version of this script - name a new timings file with --out")
             return 1
         done = {r["ref"] for r in rd}
@@ -446,7 +445,7 @@ def run(a, read=input, clock=time.monotonic) -> int:
                 continue
             if pause_at is not None: paused += clock() - pause_at; pause_at = None
             active = round(clock() - t0 - paused, 1)
-            outcome = "abandoned" if cmd in ("s", "q") else "done"      # v1.2: q while running abandons the object (v1.1 saved it as done)
+            outcome = "abandoned" if cmd in ("s", "q") else "done"      # q while running abandons the object (saved it as done)
             quit_after = cmd == "q"
             quick = outcome == "done" and active < 60
             if quick:
@@ -495,7 +494,7 @@ def score_rows(rows: list[dict], measure: str, seed: int = 34) -> dict:
             res["pass"] = ratio >= 5
             ins = {r.get("inputs") for r in rows if r.get("outcome") == "done"}
             given = {"archive": " (from its photograph and its inventory register entry)", "photo": " (from its photograph and measurements only)"}.get(ins.pop() if len(ins) == 1 else "", "")
-            bars = {r.get("bar") or "7" for r in rows if r.get("outcome") == "done"}          # v1.3: the sentence names the bar
+            bars = {r.get("bar") or "7" for r in rows if r.get("outcome") == "done"}          # the sentence names the bar
             named = {"v2": " - to the basic catalogue record (Bar v2: 11 fields)", "7": " - to the seven-field bar"}.get(bars.pop() if len(bars) == 1 else "", "")
             res["sentence"] = (f"Cataloguing an object that arrives with no record{given}: {man:.0f} min by hand, {ass:.1f} min with the assistant - {ratio:.1f} times faster "
                                f"(measured, {len(mins['manual'])} + {len(mins['assisted'])} objects{', 90 % interval ' + str(ci[0]) + '-' + str(ci[1]) + 'x' if ci else ''}; target 5x){named}.")
@@ -654,7 +653,7 @@ def noted_gaps(ev: dict, evs: list[dict]) -> set:
     if p.get("proposal_seq"):
         prop = next((e for e in evs if e.get("type") == "MetadataProposed" and int(e.get("seq") or 0) == int(p["proposal_seq"])), None)
         spec = ((prop or {}).get("payload") or {}).get("proposal") or {}
-        noted |= {f for f, pf in PROPOSAL_FIELD_V2.items() if isinstance(spec.get(pf), dict) and spec[pf].get("gap")}   # v1.3: all eleven
+        noted |= {f for f, pf in PROPOSAL_FIELD_V2.items() if isinstance(spec.get(pf), dict) and spec[pf].get("gap")}   # all eleven
     return noted
 
 
@@ -693,7 +692,7 @@ def check_events(rows: list[dict], measure: str, events: list[dict], sealed: dic
             if measure == "M1":
                 rec = (hits[-1].get("payload") or {}).get("record_after") or (hits[-1].get("payload") or {}).get("record") or {}
                 fields[mode].append(sum(1 for k in CATALOGUE_FIELDS if rec.get(k)))
-                bar_id = r.get("bar") or "7"                    # v1.3: each row's own bar; a row with none was written under the seven-field bar
+                bar_id = r.get("bar") or "7"                    # each row's own bar; a row with none was written under the seven-field bar
                 sv = (sealed or {}).get(r["ref"]) or {}
                 bar = bar_check(rec, noted_gaps(hits[-1], by.get(r["ref"], [])), bar_id, sv.get("given"))
                 per[r["ref"]] = {"mode": mode, "bar_id": bar_id, "bar": bar,
@@ -709,7 +708,7 @@ def check_events(rows: list[dict], measure: str, events: list[dict], sealed: dic
         out["objects"] = per
         out["copy_check"] = "on" if sealed and copy_flags else "off (no sealed set found)"
         notices = [o["notice"] for o in per.values() if o.get("notice")]
-        if notices:                                             # v1.3: the museum's own notice, 5 checks an object
+        if notices:                                             # the museum's own notice, 5 checks an object
             out["notice"] = {"agree": sum(v == "agrees" for n in notices for v in n.values()), "checks": sum(len(n) for n in notices)}
     return out
 
@@ -952,7 +951,7 @@ def score(a) -> int:
         if r.get("ref") in excluded: r["outcome"] = "excluded"
     set_name = next((r.get("set") for r in rows if r.get("set")), None)
     designs = sorted({r.get("design") or "paired" for r in rows if r.get("outcome") == "done"})
-    alone = designs == ["assisted-only"]                              # v1.3: the assisted-only design, read against the museum's figure
+    alone = designs == ["assisted-only"]                              # the assisted-only design, read against the museum's figure
     fig, pass_at = None, None
     if alone:
         fig = museum_figure(measure, getattr(a, "baseline_min", None), getattr(a, "baseline_range", "") or "", getattr(a, "baseline_label", "") or "")
@@ -1199,7 +1198,7 @@ def selftest() -> int:
               and in_sessions("nowhere.csv") == "nowhere.csv")
     finally:
         SESSIONS = keep
-    # ---------------------------------------------------------------- v1.2 (16 Oct 2026): an object that arrives with no record
+    # ---------------------------------------------------------------- an object that arrives with no record
     def m1obj(ref, half, pair, spare=False, set_name="M1-intake-2026-10-16", proposed=False, validated=False, asked=False, inputs="archive"):
         rec1 = {"inventory": "MNAR 2026.40." + ref[-2:], "dimensions": "H. 65 ; L. 54,5 cm", "has_image": True}
         if inputs == "archive":
@@ -1363,7 +1362,7 @@ def selftest() -> int:
               any("the inputs are not one set's (archive, photo)" in x for x in verdict(res_m, rows_m, "M1", "read")) and "(from its" not in res_m["sentence"])
     finally:
         SESSIONS = keep3
-    # ---------------------------------------------------------------- v1.3 (16 Oct 2026): Bar v2, and the assisted-only design against the museum's figure
+    # ----------------------------------------------------------------
     v2rec = {"title": "Tableau : Portrait de Mademoiselle Athénaïs d'Albenas", "author": "BOILLY Louis Léopold (1761-1845)", "date": "1807",
              "period": "1er quart 19e siècle", "school": "France", "technique": "peinture à l'huile, toile", "dimensions": "H. 65 ; L. 54,5 cm",
              "subject": "portrait (fillette, en pied, robe, capeline, ruban) ; paysage (colline)", "inscription": "signé et daté en bas à gauche : L.Boilly 1807",

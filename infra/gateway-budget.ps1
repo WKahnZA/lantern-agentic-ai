@@ -82,8 +82,8 @@ $adviceVisitor = 150000          # v1.2 (part J): as measured 21 Oct - 200,000 l
 $adviceStaff = 50000
 function Num([long]$n) { return $n.ToString("N0", [Globalization.CultureInfo]::InvariantCulture) }
 function Get-Caps([string]$text) {
-    # v1.1: the caps in a policy. "per-key": <choose><when condition="...visitor-guide..."> one token limit </when>
-    # <otherwise> one token limit </otherwise></choose>. "one": a single token limit, one counter per key (v1.0).
+    # the caps in a policy. "per-key": <choose><when condition="...visitor-guide..."> one token limit </when>
+    # <otherwise> one token limit </otherwise></choose>. "one": a single token limit, one counter per key.
     $pk = [regex]::Match($text, $script:perKeyPattern)
     if ($pk.Success) {
         $va = [regex]::Match($pk.Groups["vattrs"].Value, 'tokens-per-minute\s*=\s*"(\d+)"')
@@ -102,7 +102,7 @@ function Get-Caps([string]$text) {
     return @{ mode = "unknown"; count = $all.Count }
 }
 function New-Caps([string]$elName, [string]$attrs, [int]$forVisitor, [int]$forStaff) {
-    # v1.1: the two token limits, each a copy of the policy's own element (its other settings kept), in a <choose> on the key
+    # the two token limits, each a copy of the policy's own element (its other settings kept), in a <choose> on the key
     $rest = [regex]::Replace($attrs, '\s+(counter-key|tokens-per-minute)\s*=\s*("[^"]*"|''[^'']*'')', '').TrimEnd()
     if ($script:fmt -eq "rawxml") { $q = '"' } else { $q = '&quot;' }
     $cond = '@(context.Subscription?.Id == ' + $q + $visitorKey + $q + ')'

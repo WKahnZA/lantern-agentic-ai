@@ -1,4 +1,4 @@
-"""Offline tests for Folio in Foundry Agent Service (src/agents/folio_agent.py + folio_v0 v0.6.0) - no Azure, no model, no network.
+"""Offline tests for Folio in Foundry Agent Service (src/agents/folio_agent.py + folio_core v0.6.0) - no Azure, no model, no network.
 Run: python src/agents/tests/test_folio_agent.py
 
 Pins what option B promises:
@@ -21,8 +21,8 @@ AGENTS = os.path.dirname(HERE)
 sys.path.insert(0, AGENTS)
 os.environ.pop("FOLIO_AGENT_ID", None)
 os.environ.pop("APIM_GATEWAY_URL", None)
-# G-36: the checks set what they measure - the machine's own settings never reach them. The dev box carries
-# FOLIO_AGENT_NAME=Folio (register-agents.ps1): 8 checks went red, and with the SDK installed those runs reached the real clients.
+# The checks set what they measure - the machine's own settings never reach them. The workstation carries FOLIO_AGENT_NAME=Folio
+# (register-agents.ps1): 8 checks went red, and with the SDK installed those runs reached the real clients.
 for _k in ("FOLIO_AGENT_NAME", "FOUNDRY_PROJECT_ENDPOINT", "APIM_SUBSCRIPTION_KEY", "FOLIO_READ_IMAGES", "FOLIO_WITHHOLD",
            "SEARCH_RESEARCH_ENDPOINT", "SEARCH_RESEARCH_INDEX", "AUTHORITIES_FILE"):
     os.environ.pop(_k, None)
@@ -85,10 +85,10 @@ def install_fakes(hosted_ok=True, hosted_run_fails=False, azure_classes=("AzureA
     return log
 
 def fresh_modules():
-    for m in ("folio_v0", "folio_agent"):
+    for m in ("folio_core", "folio_agent"):
         sys.modules.pop(m, None)
-    import folio_agent, folio_v0
-    return folio_agent, folio_v0
+    import folio_agent, folio_core
+    return folio_agent, folio_core
 
 NOTICE = {"ref": "T-0001", "title": "Le Radeau de la Méduse", "author": "GÉRICAULT Théodore", "date": "1818", "domain": "peinture",
           "technique": "huile sur toile", "dimensions": "H. 491 ; L. 716", "description": "", "has_image": False}
@@ -169,8 +169,8 @@ os.environ.pop("FOLIO_AGENT_ID")
 install_fakes(); fa, fv = fresh_modules()
 _pc_called = []
 fa._project_client = lambda: _pc_called.append(1) or (_ for _ in ()).throw(AssertionError("no project client in a dry run"))
-# 14 Oct 2026 (the dev box's run): where Folio is really registered (the dev box, 13 Oct) the record file exists already - the dry run
-# must leave it exactly as it was (not written, not removed), so the check compares before and after instead of asking for no file.
+# Where Folio is really registered the record file exists already - the dry run must leave it exactly as it was (not written, not
+# removed), so the check compares before and after instead of asking for no file.
 _rec_state = lambda: open(fa.RECORD_FILE, "rb").read() if os.path.exists(fa.RECORD_FILE) else None
 _rec_before = _rec_state()
 buf = io.StringIO()
@@ -179,7 +179,7 @@ with contextlib.redirect_stdout(buf):
 check("dry run: prints the definition and registers nothing", "dry run - nothing registered" in buf.getvalue() and out["name"] == "Folio" and not _pc_called)
 check("dry run: the record file is left as it was (not written, not removed)", _rec_state() == _rec_before)
 
-# ---------------------------------------------------------------- 6. v0.3 the run path (Responses + agent reference, tools run here)
+# ---------------------------------------------------------------- 6. the run path (Responses + agent reference, tools run here)
 # Microsoft Learn's documented path for azure-ai-projects 2.x - a fake project module stands in (no network on either machine).
 class _Obj:
     def __init__(self, **kw): self.__dict__.update(kw)
@@ -221,7 +221,7 @@ try:
     asyncio.run(_hr.run(object())); _pic = False
 except TypeError:
     _pic = True
-check("v0.3 a picture message is refused (text only) - folio_v0 retries the same route with text", _pic)
+check("v0.3 a picture message is refused (text only) - folio_core retries the same route with text", _pic)
 # the whole route through propose(): a fake azure.ai.projects whose client is the fake OpenAI client
 _fo2 = FakeOpenAI(_replies())
 _proj = types.ModuleType("azure.ai.projects")
@@ -237,7 +237,7 @@ with contextlib.redirect_stdout(buf):
 check("v0.3 through propose(): the hosted route answers by name and the proposal says runtime foundry-agent:Folio; no framework client was built",
       data["runtime"] == "foundry-agent:Folio" and len(_fo2.created) == 2 and all(lbl != "foundry" for lbl, _ in log["clients"])
       and "Responses + agent_reference 'Folio'" in buf.getvalue())
-sys.modules["azure.ai.projects"] = None                       # an image built without the library (requirements-host.txt names it since 13 Oct)
+sys.modules["azure.ai.projects"] = None                       # an image built without the library (requirements-host.txt names it)
 log = install_fakes(); fa, fv = fresh_modules()
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
@@ -246,8 +246,8 @@ check("v0.3 without azure-ai-projects (an image built without it): one line says
       data["runtime"] == "direct" and "azure-ai-projects is not installed here" in buf.getvalue())
 sys.modules.pop("azure.ai.projects", None); os.environ.pop("FOLIO_AGENT_NAME", None)
 
-# ---------------------------------------------------------------- v0.4 (13 Oct 2026): the definition with azure-ai-projects 2.x's strict models
-# The dev box's dry run (13 Oct 16:48) failed: "AzureFunctionDefinition.__init__() got an unexpected keyword argument 'name'".
+# ---------------------------------------------------------------- the definition with azure-ai-projects 2.x's strict models
+# The workstation's dry run failed: "AzureFunctionDefinition.__init__() got an unexpected keyword argument 'name'".
 # These fakes refuse unknown keywords as the real models do, with the fields Microsoft Learn lists for each class.
 class _Strict:
     _fields = ()
@@ -287,7 +287,7 @@ for _k in ("azure.ai.projects", "azure.ai.projects.models"):
 
 # ---------------------------------------------------------------- (night): the live host can take the agent route
 # Static reads of the repo's own files - no pip, no az. The hosted route needs the library IN THE IMAGE and the names the code reads
-# ON THE HOST; v1 of register-agents.ps1 set FOLIO_AGENT_ID while the code had moved to FOLIO_AGENT_NAME (12 Oct) - pinned here.
+# ON THE HOST; v1 of register-agents.ps1 set FOLIO_AGENT_ID while the code had moved to FOLIO_AGENT_NAME - pinned here.
 import re
 REPO = os.path.dirname(os.path.dirname(AGENTS))
 def _read(path):

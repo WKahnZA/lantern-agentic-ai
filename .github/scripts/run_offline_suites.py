@@ -14,9 +14,9 @@ DEVBOX = {"FOLIO_AGENT_NAME": "Folio", "FOLIO_AGENT_ID": "asst_ci_sim", "TRACE_E
           "SEARCH_PUBLIC_ENDPOINT": "https://srch-public-ci.invalid", "SEARCH_RESEARCH_ENDPOINT": "https://srch-research-ci.invalid",
           "IMAGES_ACCOUNT_URL": "https://stci.invalid", "IMAGES_CONTAINER": "images", "APIM_GATEWAY_URL": "https://apim-ci.invalid",
           "CONTENT_SAFETY_ENDPOINT": "https://cs-ci.invalid/", "VISION_ENDPOINT": "https://vision-ci.invalid/",
-          "LOUPE_JUDGE": "1", "MAQUETTE_MODEL": "1"}   # unit 53: the model steps switched on change no result
+          "LOUPE_JUDGE": "1", "MAQUETTE_MODEL": "1"}   # the model steps switched on change no result
 SELFTESTS = [("eval", ["timed_sessions.py", "selftest"]), ("eval", ["m1_intake.py", "selftest"]), ("eval", ["m1_review_list.py", "--selftest"]),
-             ("eval", ["licensing_report.py", "selftest"])]   # unit 42 (19 Oct 2026): the licensing report v1.2
+             ("eval", ["licensing_report.py", "selftest"])]   # the licensing report
 
 def suites():
     files = []

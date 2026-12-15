@@ -3,7 +3,7 @@ design note, section 7).
 
 The design rule for every assistant: a model READS and proposes; rules DECIDE and guard; a person SIGNS. Trace v0.4 gathered the
 texts and decided by rules, but it did not understand a passage, reconcile names, follow a lead or suggest where to look. This
-module adds the reading. Off unless TRACE_MODEL is on (the agent host): off = Trace v0.4 exactly (trace_v0.assess, the same event).
+module adds the reading. Off unless TRACE_MODEL is on (the agent host): off = Trace v0.4 exactly (trace_core.assess, the same event).
 
   1 read      every text Trace gathered - the museum's own fields, each consulted record's - is read once; the model proposes links:
               the holder as written, the role (owner, dealer, sale, gift, bequest, deposit, seizure, restitution), the place, the date
@@ -68,9 +68,9 @@ from __future__ import annotations
 
 import asyncio, contextvars, json, os, re, threading, time, unicodedata
 
-import trace_v0 as T
+import trace_core as T
 
-PROMPT_VERSION = "trace-prompt-v1.2.2-2026-10-22"   # v1.2.2 (52e): a deposit and a restitution say which side the holder is on - received_on_deposit or deposited, returned or received_back - one line each; INPUTS.md's three cases as the examples
+PROMPT_VERSION = "trace-prompt-v1.2.2-2026-10-22"   # (52e): a deposit and a restitution say which side the holder is on - received_on_deposit or deposited, returned or received_back - one line each; INPUTS.md's three cases as the examples
 # v1.2.1 line kept: PROMPT_VERSION = "trace-prompt-v1.2.1-2026-10-22"   # v1.2.1 (52d): the holder copied as the quote writes it, with no leading article; a holder named only by a pronoun is left out
 # v1.2 line kept: PROMPT_VERSION = "trace-prompt-v1.2-2026-10-22"     # v1.2 (52c): the roles from a closed list, each defined in one line; null when the quote does not say it
 # v1.1 line kept: PROMPT_VERSION = "trace-prompt-v1.1-2026-10-21"     # v1.1 (52b): the origin; no Foundry agent
@@ -82,12 +82,12 @@ SUGGESTIONS_MAX = 3             # suggestions per gap or flag
 READ_MIN_S = 15.0               # a reading call starts only with this much of the budget left
 LEAD_MIN_S = 20.0               # a lead search starts only with this much left (an added source may take 15 s)
 TEXT_MAX_CHARS = 8000           # one text, as sent (the quote check reads the whole text)
-# v1.2 (52c): the closed list of roles - v1.0's eight first, as the page (i18n trm.role.*) and the judge read them, then what was missing
-# (a sale names both sides; the MNR attribution and a location apart from a deposit or an ownership; the return to France apart from a
-# restitution - the judge's four of 22 Oct, INPUTS.md; inheritance; the making). One line each, in the prompt (ROLE_LINES).
-# v1.2.2 (52e): a deposit and a restitution say which side the holder is on. The judge of 22 Oct 17:00 read « deposit » given to the
-# institution that received a work as the depositor (twice), and saw no holder in a party named by « restitué par » with no role
-# (INPUTS.md). deposit -> received_on_deposit and deposited; restitution -> returned and received_back; 18 roles, the rest in order.
+# (52c): the closed list of roles - 's eight first, as the page (i18n trm.role.*) and the judge read them, then what was missing (a sale
+# names both sides; the MNR attribution and a location apart from a deposit or an ownership; the return to France apart from a
+# restitution - the judge's four of, INPUTS.md; inheritance; the making). One line each, in the prompt (ROLE_LINES).
+# (52e): a deposit and a restitution say which side the holder is on. The judge of read « deposit » given to the institution that
+# received a work as the depositor (twice), and saw no holder in a party named by « restitué par » with no role (INPUTS.md). deposit ->
+# received_on_deposit and deposited; restitution -> returned and received_back; 18 roles, the rest in order.
 ROLES = ("owner", "dealer", "sale", "gift", "bequest", "received_on_deposit", "deposited", "seizure", "returned", "received_back",
          "seller", "buyer", "inheritance", "mnr_attribution", "location", "recovery", "maker", "commission")
 # v1.2 line kept: ROLES = ("owner", "dealer", "sale", "gift", "bequest", "deposit", "seizure", "restitution", "seller", "buyer", "inheritance", "mnr_attribution", "location", "recovery", "maker", "commission")
@@ -110,7 +110,6 @@ ROLE_LINES = {
                 "work until then (restitué par X, X le restitue, rendu par X; returned by X)",
     "received_back": "received the work back (a restitution): the owner or the owner's heirs to whom it was returned (restitué à Y, "
                      "rendu à Y; returned to Y)",
-    # v1.2 line kept: "restitution": "the work was returned to its owner or the owner's heirs (restitué à, rendu à)",
     "seller": "sold the work or consigned it to a sale: the quote says it was sold by, bought from or acquired from the holder (vendu par, "
               "acquis de, acheté à, acquis chez, la vente X)",
     "buyer": "bought the work: the quote says it was sold to, knocked down to, bought or acquired by the holder (vendu à, adjugé à, acheté par, "
@@ -124,9 +123,9 @@ ROLE_LINES = {
     "maker": "made the work, or held it in the maker's studio (dans l'atelier de)",
     "commission": "commissioned the work (commandé par, commande de)",
 }
-# Old or other names a reader may give, mapped onto the list (a name not here and not on the list is dropped and counted, as in v1.0).
-# v1.2.2 (52e): the old names map onto the new ones - deposit was given to the institution that received the work (INPUTS.md), the
-# restitution role now says the holder returned it (the brief); « deposited » and « returned » are roles of the list now, not aliases.
+# Old or other names a reader may give, mapped onto the list (a name not here and not on the list is dropped and counted, as before).
+# (52e): the old names map onto the new ones - deposit was given to the institution that received the work (INPUTS.md), the
+# restitution role now says the holder returned it; « deposited » and « returned » are roles of the list now, not aliases.
 ROLE_ALIASES = {"deposit": "received_on_deposit", "custody": "received_on_deposit", "custodian": "received_on_deposit",
                 "depositary": "received_on_deposit", "loan": "received_on_deposit", "on deposit": "received_on_deposit",
                 "received on deposit": "received_on_deposit", "deposit received": "received_on_deposit", "depositor": "deposited",
@@ -144,8 +143,8 @@ ROLE_ALIASES = {"deposit": "received_on_deposit", "custody": "received_on_deposi
                 "confiscated": "seizure", "seized": "seizure", "artist": "maker", "studio": "maker", "commissioned": "commission",
                 "commissioner": "commission", "first_owner": "owner", "first owner": "owner", "collector": "owner", "ownership": "owner"}
 ROLE_NONE = ("none", "null", "not stated", "role not stated", "unknown", "unstated", "n/a")
-ORIGIN_KINDS = ("maker", "commission", "first_owner")   # v1.1 (52b): how the object began, when a text states it
-LEAD_ROLES = ("owner", "dealer", "sale", "seller", "buyer", "inheritance", "gift", "bequest")   # v1.2: the parties a lead may name
+ORIGIN_KINDS = ("maker", "commission", "first_owner")   # (52b): how the object began, when a text states it
+LEAD_ROLES = ("owner", "dealer", "sale", "seller", "buyer", "inheritance", "gift", "bequest")   # the parties a lead may name
 OWN_FIELDS = ("history", "former_owners", "acquisition", "inscription")
 RECORD_FIELDS = ("history", "former_owners", "acquisition")
 GRADE_RANK = {"assuré": 0, "probable": 1, "incomplet": 2}
@@ -153,7 +152,7 @@ DEPLOYMENT = os.environ.get("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME", "gpt-5.4")
 AOAI_ENDPOINT = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://aif-museum-demo.openai.azure.com/")
 REASONING_EFFORTS = ("minimal", "low", "medium", "high")
 
-# Where to look next: the fixed list of source kinds (also in docs/design-notes/trace-provenance-research-agent.md, section 7).
+# Where to look next: the fixed list of source kinds.
 SOURCE_KINDS = {
     "recovered_works": {"en": "Recovered-works records (the Rose-Valland base, the MNR files)",
                         "fr": "Archives des œuvres récupérées (base Rose-Valland, dossiers MNR)",
@@ -272,7 +271,7 @@ def _count(acc: dict, why: str, n: int = 1) -> None:
     acc["dropped_why"][why] = acc["dropped_why"].get(why, 0) + n
 
 
-ARTICLE_RE = re.compile(r"(?:le|la|les)\s+(?=\S)|l['\u2019\u02bc]\s*(?=\S)", re.IGNORECASE)   # v1.2.1 (52d): one leading French article
+ARTICLE_RE = re.compile(r"(?:le|la|les)\s+(?=\S)|l['\u2019\u02bc]\s*(?=\S)", re.IGNORECASE)   # (52d): one leading French article
 ARTICLE_ONLY_RE = re.compile(r"(?:le|la|les|l['\u2019\u02bc])", re.IGNORECASE)                     # an article alone is never a holder
 
 
@@ -317,10 +316,10 @@ def keep_link(raw, texts: dict, acc: dict) -> dict | None:
     if not quote or quote not in ws(t["text"]):
         _count(acc, "quote not in its source"); return None
     holder = ws(raw.get("holder"))
-    if not holder or ARTICLE_ONLY_RE.fullmatch(holder):        # v1.2.1 (52d): an article alone is never a holder
+    if not holder or ARTICLE_ONLY_RE.fullmatch(holder):        # (52d): an article alone is never a holder
         _count(acc, "holder not in the quote"); return None
     if fold(holder) not in fold(quote):                       # the holder as written, whole, first: « Le Corbusier » is never cut
-        bare = without_article(holder)                        # v1.2.1 (52d): once more without ONE leading article, nothing more
+        bare = without_article(holder)                        # (52d): once more without ONE leading article, nothing more
         if not bare or fold(bare) not in fold(quote):
             _count(acc, "holder not in the quote"); return None
         holder = quote_form(quote, bare) or bare              # as the quote writes it: still in its quote (rule 1's guarantee)
@@ -333,7 +332,7 @@ def keep_link(raw, texts: dict, acc: dict) -> dict | None:
             "to": ys[-1] if ys else None, "how": None, "quote": quote, "source": dict(t["cite"]), "text_id": sid,
             "found_in": t.get("found_in", "record"), "lead": t.get("lead")}
     role = str(raw.get("role") or "").strip().lower()
-    role = ROLE_ALIASES.get(role, role)                     # v1.2 (52c): an old or other name mapped onto the closed list
+    role = ROLE_ALIASES.get(role, role)                     # (52c): an old or other name mapped onto the closed list
     if role in ROLES:
         link["role"] = role
     elif role and role not in ROLE_NONE:
@@ -355,17 +354,17 @@ def keep_link(raw, texts: dict, acc: dict) -> dict | None:
             _count(acc, "a year that is not a year"); continue
         if y not in ys:
             _count(acc, "year not in the date")
-    check_link_role(link, t["cite"].get("field") if isinstance(t.get("cite"), dict) else None)   # v1.2 (52c): rule 2, the role
+    check_link_role(link, t["cite"].get("field") if isinstance(t.get("cite"), dict) else None)   # (52c): rule 2, the role
     return link
 
 
-# ----------------------------------------------------------------------------- rule 2, in code (v1.2, 52c): the role is the quote's
-# The judge of 22 Oct (judge_trace.py on the provenance set, Trace v1.1 with the model): 4 of 26 kept links not supported, all wrong_role
-# ("a seller given as the buyer, a deposit given as an ownership"), all in the MNR chains. Rule 1 proves a link's holder and date are in
-# its quote; rule 2 proves its ROLE is what the quote's own words say about that holder. The cue is read around each place the holder is
-# named, inside its clause: the preposition just before the holder (à, par, chez, de...) and the nearest cue word before it (vendu,
-# acheté, déposé, attribué...), or the holder itself (a recovery body, a sale room), or the field it was read from (« anciens
-# propriétaires »). An unambiguous cue gives the role; no cue, or cues that disagree, give None: « role not stated in the quote ».
+# ----------------------------------------------------------------------------- rule 2, in code: the role is the quote's
+# The judge of (judge_trace.py on the provenance set, Trace with the model): 4 of 26 kept links not supported, all wrong_role ("a seller
+# given as the buyer, a deposit given as an ownership"), all in the MNR chains. Rule 1 proves a link's holder and date are in its quote;
+# rule 2 proves its ROLE is what the quote's own words say about that holder. The cue is read around each place the holder is named,
+# inside its clause: the preposition just before the holder (à, par, chez, de...) and the nearest cue word before it (vendu, acheté,
+# déposé, attribué...), or the holder itself (a recovery body, a sale room), or the field it was read from (« anciens propriétaires »).
+# An unambiguous cue gives the role; no cue, or cues that disagree, give None: « role not stated in the quote ».
 def plain(s) -> str:
     """For the cue words only: whitespace-normalised, case-folded, accents and the typographic apostrophe taken off (é -> e, ’ -> ')."""
     t = unicodedata.normalize("NFD", ws(s).replace("\u2019", "'").replace("\u02bc", "'"))
@@ -416,9 +415,9 @@ MNR_CONTEXT = re.compile(r"biens\s+et\s+interets\s+prives|\bobip\b|\bmnr\b|recup
 INSTITUTION = re.compile(r"\b(?:musee|musees|museum|louvre|mobilier|fonds|fnac|frac|bibliotheque|archives|departement|chateau|palais|"
                          r"ministere|etat|ville|cathedrale|eglise|abbaye|universite|institut|centre|office|administration)\b")
 # the preposition just before the holder, after the cue word: the holder's part (None = the quote names this holder's part as not ours
-# to state - a seller from whom something was seized - the link keeps no role). v1.2.2 (52e): each side of a deposit and a restitution
-# has its own role - « déposé au X » X received_on_deposit, « déposé par Y » Y deposited; « restitué par X » X returned, « restitué à
-# Y » Y received_back (v1.2 gave deposit to both sides of a deposit, restitution to the receiver and none to the one who returned it)
+# to state - a seller from whom something was seized - the link keeps no role). (52e): each side of a deposit and a restitution has
+# its own role - « déposé au X » X received_on_deposit, « déposé par Y » Y deposited; « restitué par X » X returned, « restitué à Y »
+# Y received_back (gave deposit to both sides of a deposit, restitution to the receiver and none to the one who returned it)
 PREP_ROLE = {
     "sell": {"a": "buyer", "au": "buyer", "aux": "buyer", "to": "buyer", "par": "seller", "by": "seller"},
     "buy": {"par": "buyer", "by": "buyer", "a": "seller", "au": "seller", "aux": "seller", "chez": "seller", "aupres de": "seller",
@@ -426,7 +425,7 @@ PREP_ROLE = {
     "deposit": {"a": "received_on_deposit", "au": "received_on_deposit", "aux": "received_on_deposit", "chez": "received_on_deposit",
                 "dans": "received_on_deposit", "with": "received_on_deposit", "at": "received_on_deposit", "in": "received_on_deposit",
                 "to": "received_on_deposit", "par": "deposited", "by": "deposited", "de": "unstated", "du": "unstated", "des": "unstated",
-                "d'": "unstated", "of": "unstated", "from": "unstated"},      # « déposé par X »: X placed it - the brief's cue « déposé » (22 Oct)
+                "d'": "unstated", "of": "unstated", "from": "unstated"},      # « déposé par X »: X placed it
     "entrust": {"a": "received_on_deposit", "au": "received_on_deposit", "aux": "received_on_deposit", "chez": "received_on_deposit",
                 "dans": "received_on_deposit", "with": "received_on_deposit", "at": "received_on_deposit", "in": "received_on_deposit",
                 "to": "received_on_deposit", "par": "unstated", "by": "unstated", "de": "unstated", "du": "unstated", "des": "unstated",
@@ -438,7 +437,6 @@ PREP_ROLE = {
     "arrive": {"a": "location", "au": "location", "aux": "location", "chez": "location", "dans": "location", "at": "location", "in": "location"},
     "restitute": {"a": "received_back", "au": "received_back", "aux": "received_back", "to": "received_back", "par": "returned",
                   "by": "returned"},
-    # v1.2 line kept: "restitute": {"a": "restitution", "au": "restitution", "aux": "restitution", "to": "restitution", "par": "unstated", "by": "unstated"},
     "seize": {"par": "seizure", "by": "seizure", "chez": "unstated", "a": "unstated", "au": "unstated", "aux": "unstated", "from": "unstated",
               "de": "unstated", "du": "unstated", "des": "unstated"},
     "gift": {p: "gift" for p in ("a", "au", "aux", "par", "de", "du", "des", "d'", "to", "by", "of", "from")},
@@ -518,7 +516,7 @@ def _cue_at(q: str, orig: str, h_at: int, h_len: int, clause_start: int) -> tupl
         return ({"revend": "seller", "vend": "seller", "cede": "seller", "sold": "seller", "resold": "seller", "achete": "buyer",
                  "acquiert": "buyer", "rachete": "buyer", "bought": "buyer", "acquired": "buyer", "purchased": "buyer", "legue": "bequest",
                  "bequeathed": "bequest", "donne": "gift", "offre": "gift", "gave": "gift", "depose": "deposited", "deposited": "deposited",
-                 "restitue": "returned"}.get(v, "unstated"), 1, word)      # v1.2.2 (52e): « Y le dépose » Y deposited, « X le restitue » X returned
+                 "restitue": "returned"}.get(v, "unstated"), 1, word)      # (52e): « Y le dépose » Y deposited, « X le restitue » X returned
     if title in DEALER_TITLES:
         return "dealer", 2, title
     return None, 9, ""
@@ -784,7 +782,7 @@ class Research:
             except TypeError:
                 m = self.best_match(self.title, self.author or None, cs) if self.title else None
             if m and src in stored and not T.years_agree(self.notice, m):
-                m = None                                     # another cast, print or copy: a different object (v0.3's rule)
+                m = None                                     # another cast, print or copy: a different object
             if not m:
                 continue
             k = (src, str(m.get("ref")))
@@ -874,7 +872,7 @@ def lead_names(links: list, gaps: list, exclude) -> list[str]:
     rows = []
     for i, m in enumerate(links):
         key = fold(m.get("holder"))
-        if (m.get("role") not in LEAD_ROLES and m.get("role_model") not in LEAD_ROLES) or not key or key in exclude:   # v1.2: or as read
+        if (m.get("role") not in LEAD_ROLES and m.get("role_model") not in LEAD_ROLES) or not key or key in exclude:   # or as read
             continue
         ys = [y for y in (m.get("from"), m.get("to")) if y]
         pri = 0
@@ -932,7 +930,7 @@ def _keep(R: Research, acc: dict, data: dict, targets: dict) -> list[dict]:
         acc["links"].append(link); new.append(link)
     acc["names"] += keep_names(data.get("names"), R.texts, acc)
     keep_suggestions(data.get("suggestions"), targets, acc["suggestions"], acc)
-    o = keep_origin(data.get("origin"), R.texts, acc)                  # v1.1 (52b): the first origin that passes rule 1 stands
+    o = keep_origin(data.get("origin"), R.texts, acc)                  # (52b): the first origin that passes rule 1 stands
     if o is not None and acc.get("origin") is None:
         o["round"] = R.round
         acc["origin"] = o
@@ -945,7 +943,7 @@ def model_part(notice, payload, fetched, consult, best_match, fetch, reader, dea
     targets = targets_for(payload.get("gaps"), payload.get("watch"))
     R = Research(notice, texts, read_keys, consult, best_match, fetch, deadline, clock, cancel)
     acc = {"links": [], "names": [], "suggestions": {}, "dropped": 0, "dropped_why": {}, "suggestions_dropped": 0, "calls": 0,
-           "holder_article_dropped": 0,                                    # v1.2.1 (52d): holders kept without a leading article
+           "holder_article_dropped": 0,                                    # (52d): holders kept without a leading article
            "routes": [], "runtimes": [], "usage": {"input_tokens": None, "output_tokens": None}, "R": R, "targets": targets,
            "unread_at_end": [], "origin": None}
     if reader is None:
@@ -979,7 +977,7 @@ class ModelReader:
 
     def __init__(self):
         self.routes = []
-        agent = os.environ.get("TRACE_AGENT_NAME", "").strip()           # unit 57: read here, so an unset name never loads trace_agent
+        agent = os.environ.get("TRACE_AGENT_NAME", "").strip()           # read here, so an unset name never loads trace_agent
         if agent:
             self.routes.append(("foundry-agent", f"foundry-agent:{agent}"))
         gw = bool(os.environ.get("APIM_GATEWAY_URL", "").strip())
@@ -1007,12 +1005,12 @@ class ModelReader:
 
 def call_route(route: str, message: str, tools: dict):
     """One call by one route (the agent, the gateway or direct) -> (text, usage). The tests replace it; nothing else calls the network."""
-    if route == "foundry-agent":                                         # unit 57: the registered agent; its two tools run here
+    if route == "foundry-agent":                                         # the registered agent; its two tools run here
         import trace_agent
         run = trace_agent.HostedRun(tools)
         return run.run_sync(message), dict(run.usage)
     agent = build_agent(use_gateway=(route == "gateway"), tools=list((tools or {}).values()))
-    ids = _telemetry.current() if _telemetry is not None else None       # unit 24d: the run's span, read on this thread (the worker's)
+    ids = _telemetry.current() if _telemetry is not None else None       # the run's span, read on this thread (the worker's)
     result = asyncio.run(_run(agent, message, reasoning_effort(), ids, _model_url(route == "gateway")))
     return (getattr(result, "text", None) or str(result)), usage_of(result)
 
@@ -1026,7 +1024,7 @@ def build_agent(use_gateway: bool = True, tools: list | None = None):
         raise RuntimeError("APIM_GATEWAY_URL is not set")
     key = os.environ.get("APIM_SUBSCRIPTION_KEY", "") if use_gateway else ""
     endpoint = f"{gateway}/models" if gateway else AOAI_ENDPOINT
-    if gateway and os.environ.get("APIM_MODELS_URL", "").strip():         # unit 57: the project's AI Gateway URL, taken whole (production)
+    if gateway and os.environ.get("APIM_MODELS_URL", "").strip():         # the project's AI Gateway URL, taken whole (production)
         endpoint = os.environ["APIM_MODELS_URL"].strip().rstrip("/")
     try:
         from agent_framework import Agent
@@ -1052,10 +1050,10 @@ def build_agent(use_gateway: bool = True, tools: list | None = None):
         return client.create_agent(name="Trace", instructions=INSTRUCTIONS)
 
 
-# ---- BEGIN unit 24d (22 Oct 2026): the run's span carried into the model call (tracker F-14, once TRACE_MODEL is on) ----
+# ---- BEGIN: the run's span carried into the model call (once TRACE_MODEL is on)
 import contextlib  # noqa: E402
 
-try:                                                                     # app telemetry v1.2.2 - the image carries it beside this file
+try:                                                                     # app telemetry - the image carries it beside this file
     import app_telemetry as _telemetry  # noqa: E402
 except Exception:                                                        # without it (a tool, a test): exactly as before
     _telemetry = None
@@ -1094,7 +1092,7 @@ async def _run(agent, message, effort, ids=None, url=None):
                 if "extra_headers" not in str(ex):
                     raise
                 _per_request["refused"] = type(ex).__name__
-        if not effort:                                                   # as before (v1.2.1)
+        if not effort:                                                   # as before
             return await agent.run(message)
         for kw in ({"options": {"reasoning_effort": effort}}, {"additional_properties": {"reasoning_effort": effort}}):
             try:
@@ -1180,7 +1178,7 @@ NB = "\u00a0"
 ORIGIN_WORDS = {"maker": ("son auteur", "its maker"), "commission": ("une commande", "a commission"), "first_owner": ("son premier propriétaire", "its first owner")}
 FIELD_WORDS = {"history": ("historique", "history"), "former_owners": ("anciens propriétaires", "former owners"), "acquisition": ("acquisition", "acquisition"),
                "inscription": ("inscriptions", "inscriptions")}
-STD = {   # v1.1 (52b): the fixed words of the standard written form, French and English (the entries keep their sources' own words)
+STD = {   # (52b): the fixed words of the standard written form, French and English (the entries keep their sources' own words)
     "fr": {"origin_none": "Origine non documentée.", "notes": "Notes",
            "key": f"Clé{NB}: du plus ancien au plus récent{NB}; un point-virgule quand la citation de l'entrée nomme le détenteur précédent "
                   f"(la source dit le passage), un point quand le lien n'est pas connu{NB}; marchands et ventes entre parenthèses{NB}; [n]{NB}: la source.",
@@ -1256,7 +1254,7 @@ def standard_text(notice: dict, origin: dict | None, links: list) -> dict:
         body = ""
         for i, e in enumerate(entries):
             name = e["holder"] + (f", {e['place']}" if e.get("place") and fold(e["place"]) not in fold(e["holder"]) else "")
-            if e.get("role") in ("dealer", "sale") or e.get("dealer_named"):       # v1.2 (52c): or the quote names a dealer
+            if e.get("role") in ("dealer", "sale") or e.get("dealer_named"):       # (52c): or the quote names a dealer
                 name = f"({name})"
             txt = name + (f", {e['date']}" if e.get("date") else "") + (f" — {e['how']}" if e.get("how") else "")
             txt += f" [{numbers[_note_key(e.get('source') or {})]}]"
@@ -1285,7 +1283,7 @@ def merge(notice: dict, payload: dict, acc: dict, secs: float) -> dict:
         m["grade"] = "probable" if m["found_in"] == "lead" else (chain[m["reads"]]["grade"] if m["reads"] is not None else "probable")
     lead_links = []
     for m in links:
-        if m["found_in"] == "lead":                                     # only what a lead brought joins the rules (v0.4 read the rest)
+        if m["found_in"] == "lead":                                     # only what a lead brought joins the rules (read the rest)
             x = T.link_from(m["quote"], dict(m["source"]), "probable"); x["by"] = "model"
             lead_links.append(x)
     merged_chain, merged_gaps, merged_watch = T.chain_rules(list(chain) + lead_links, notice)
@@ -1294,11 +1292,11 @@ def merge(notice: dict, payload: dict, acc: dict, secs: float) -> dict:
     gaps = list(payload.get("gaps") or []) + [dict(g, found_with="lead") for g in merged_gaps if key(g) not in old]   # a gap stays a gap
     ext = payload.get("external_status")
     grade_leads = T.grade_of(merged_chain, gaps, ext if not R.deferred else "unavailable")
-    origin = acc.get("origin")                                          # v1.1 (52b): the origin, or an explicit first gap
+    origin = acc.get("origin")                                          # (52b): the origin, or an explicit first gap
     if origin is None:
         making = next((i for i, g in enumerate(gaps) if g.get("note") == "between the making and the first known owner"), None)
         if making is not None:
-            gaps[making] = dict(gaps[making], origin="not documented")   # v0.4's own first gap is the origin's: marked, not doubled
+            gaps[making] = dict(gaps[making], origin="not documented")   # 's own first gap is the origin's: marked, not doubled
         else:
             dated = [l["from"] for l in merged_chain if l.get("from")]
             start = (T.years_in(str(notice.get("date") or "")) or [None])[0]
@@ -1331,11 +1329,11 @@ def merge(notice: dict, payload: dict, acc: dict, secs: float) -> dict:
               "model_status": status, "model_version": f"{DEPLOYMENT} · {PROMPT_VERSION}" if acc["calls"] else None,
               "model_links": links, "name_proposals": acc["names"], "leads": R.leads, "suggestions": suggestions,
               "dropped": acc["dropped"], "dropped_why": acc["dropped_why"], "suggestions_dropped": acc["suggestions_dropped"],
-              "holder_article_dropped": acc.get("holder_article_dropped", 0),                              # v1.2.1 (52d)
+              "holder_article_dropped": acc.get("holder_article_dropped", 0),                              # (52d)
               "rules_only": {"grade": payload.get("grade"), "gaps": len(payload.get("gaps") or []), "watch": list(payload.get("watch") or [])},
-              "origin": origin if origin is not None else {"documented": False},                           # v1.1 (52b)
-              "roles": roles_summary(links),                                                               # v1.2 (52c)
-              "standard_text": standard_text(notice, origin, links),                                       # v1.1 (52b)
+              "origin": origin if origin is not None else {"documented": False},                           # (52b)
+              "roles": roles_summary(links),                                                               # (52c)
+              "standard_text": standard_text(notice, origin, links),                                       # (52b)
               "model_usage": {"calls": acc["calls"], **acc["usage"]}, "model_seconds": secs})
     ne, nf = [], []
     nl, nd = len(links), acc["dropped"]
@@ -1345,7 +1343,7 @@ def merge(notice: dict, payload: dict, acc: dict, secs: float) -> dict:
     nf.append(f"Lu avec le modèle ({runtime}) : {nl} maillon(s) gardé(s), chacun avec sa citation ; {nd} proposition(s) écartée(s) parce "
               f"que leur texte ne les contient pas ; {len(acc['names'])} nom(s) à confirmer ; {len(R.leads)} piste(s) suivie(s) ; "
               f"{len(suggestions)} suggestion(s) de recherche (des conseils, pas des maillons). Les règles décident du degré.")
-    rs = roles_summary(links)                                           # v1.2 (52c): the role of each link, checked against its quote
+    rs = roles_summary(links)                                           # (52c): the role of each link, checked against its quote
     ne.append(f"Roles checked against each quote: {rs['checked']} link(s); {rs['corrected']} role(s) set to what the quote says; "
               f"{rs['not_stated']} role(s) not stated in the quote.")
     nf.append(f"Rôles vérifiés sur chaque citation : {rs['checked']} maillon(s) ; {rs['corrected']} rôle(s) ramené(s) à ce que dit la citation ; "
@@ -1392,7 +1390,7 @@ def add_reading(notice: dict, payload: dict, fetched: list, consult=None, best_m
             box["out"] = model_part(notice, payload, fetched, consult, best_match, fetch, rd, t0 + budget, clock, cancel)
         except BaseException as ex:                                     # anything at all: the rules' result stands
             box["err"] = ex
-    ctx = contextvars.copy_context()                                     # v1.1 (52b): the host's run span stays current in the worker,
+    ctx = contextvars.copy_context()                                     # (52b): the host's run span stays current in the worker,
     th = threading.Thread(target=ctx.run, args=(work,), name="trace-model", daemon=True)   # so its gateway calls carry the traceparent
     th.start()
     th.join(budget)

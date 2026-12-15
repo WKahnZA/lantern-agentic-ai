@@ -1,6 +1,6 @@
-"""probe_framework.py - v2 (5 Oct 2026). Prints how THIS agent_framework build builds a text + picture message. Run 1 showed the
+"""probe_framework.py - v2. Prints how THIS agent_framework build builds a text + picture message. Run 1 showed the
 unified types `Message` and `Content` in agent_framework._types (no ChatMessage / TextContent / DataContent). This run prints
-their constructors, the `Content.from_*` factories and the content types, so Folio v0.4.2 can build the picture message exactly.
+their constructors, the `Content.from_*` factories and the content types, so Folio can build the picture message exactly.
 Dev box:   python src\\agents\\probe_framework.py      - read-only, paste the output.
 """
 import inspect

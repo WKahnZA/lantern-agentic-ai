@@ -1,6 +1,6 @@
-"""gateway_trace_probe.py - unit 24c (22 Oct 2026): does the gateway continue a trace it is given? Tracker F-01, live.
+"""gateway_trace_probe.py: does the gateway continue a trace it is given? Tracker, live.
 
-On 22 Oct (11:28 and 11:34 UTC) eval\\trace_check.py --question found the visitor page, the guide and the event in the question's
+On (11:28 and 11:34 UTC) eval\\trace_check.py --question found the visitor page, the guide and the event in the question's
 trace, and the gateway and the model "logged in the same seconds in 2 other trace(s): not linked". Either the page's calls carried
 no traceparent header, or the gateway did not continue the trace the header named. This probe tells which, as a fact:
 
@@ -12,16 +12,16 @@ no traceparent header, or the gateway did not continue the trace the header name
                                                   the gateway continues a trace it is given: no    (its record of the call is in another trace)
                                                 with the ids it found.
   python eval\\gateway_trace_probe.py --hook     read-only: the header hook's state on the visitor page and the agent host - their
-                                                newest start-up lines in the log workspace (app telemetry v1.2.1 prints "trace header
+                                                newest start-up lines in the log workspace (app telemetry prints "trace header
                                                 on (traceparent to <host>)"), the page's /health (VISITOR_PAGE), and the settings the
                                                 hook reads on both apps (APIM_GATEWAY_URL, APIM_MODELS_URL - their hosts only - and
                                                 whether the telemetry connection string is set, never its value).
   python eval\\gateway_trace_probe.py --local    the page's half on this machine, with the real libraries and no Azure: the guide's
-                                                own model client (echo_v0.default_ask: agent_framework, openai, httpx, on its model
+                                                own model client (echo_core.default_ask: agent_framework, openai, httpx, on its model
                                                 loop) and the answer cache's embeddings call (urllib), each from a page worker
                                                 thread inside a question's span, against a stand-in gateway on 127.0.0.1 - prints
                                                 whether each call carried the traceparent header. No key, no model, no network.
-                                                guide v0.1.28's way, the class hook alone) and with the fix (v0.1.29: the span
+                                                guide 's way, the class hook alone) and with the fix (the span
                                                 carried into the call, the header hook on the client's own HTTP client and the
                                                 header per request); for each, what the hooks did - whether httpx's hooked send
                                                 ran and on which client class, whether a span was current, the thread and the
@@ -29,7 +29,7 @@ no traceparent header, or the gateway did not continue the trace the header name
                                                 verdict reads the run with the fix.
   python eval\\gateway_trace_probe.py --dry-run  what it would send and read; nothing sent, nothing read.
 
-Run on the dev box, in the REPO folder, signed in (az login). Read-only apart from the one small model call (a few tokens; its words
+Read-only apart from the one small model call (a few tokens; its words
 are the probe's own - never a visitor's - and nothing is logged with them: the gateway logs no headers and no bodies). It writes
 one file only, its query (eval\\gateway_trace_probe.kql, read by az). Names come from
 docs\\environment.md (eval\\telemetry_names.py); az and the workspace's answer from eval\\disclosure_count.py. Exit 0 when measured
@@ -43,11 +43,11 @@ sys.path.insert(0, HERE)
 import disclosure_count as dc                      # noqa: E402  az, the workspace's answer, NotMeasured
 import telemetry_names as tn                       # noqa: E402  every name from the repository
 
-VERSION = "gateway-trace-probe-v1.1-2026-10-22"   # v1.1 (22 Oct 2026, unit 24d): --local says why - the guide's model client as before (the class hook alone) and with the fix, each with what the hooks did (app telemetry v1.2.2's watch: the hooked send, its client class, a span current, the thread and the task) and the request body checked for a header field
+VERSION = "gateway-trace-probe-v1.1-2026-10-22"   # local says why - the guide's model client as before (the class hook alone) and with the fix, each with what the hooks did (app telemetry 's watch: the hooked send, its client class, a span current, the thread and the task) and the request body checked for a header field
 # v1.0 line kept: VERSION = "gateway-trace-probe-v1.0-2026-10-22"   # v1.0 (22 Oct 2026, unit 24c): the gateway's half of F-01 as a fact; --hook, the page's half
 MGMT_API = "2022-08-01"                            # the subscription keys' listSecrets, as infra\deploy-visitor.ps1 calls it
 DEPLOYMENT = "gpt-5.4"                             # the guide's (AZURE_OPENAI_CHAT_DEPLOYMENT_NAME on the visitor app)
-API_VERSION = "2024-10-21"                         # the guide's cache calls' (echo_v0.AOAI_API_VERSION)
+API_VERSION = "2024-10-21"                         # the guide's cache calls' (echo_core.AOAI_API_VERSION)
 PROMPT = "Reply with the word ok."                 # the probe's own words - never a visitor's
 WAIT_S, POLL_S, MARGIN_S = 420, 30, 10.0
 LOG_TABLE = "ContainerAppConsoleLogs_CL"
@@ -86,7 +86,7 @@ def key_args(names: dict) -> list:
 
 
 def call_url(names: dict, deployment: str = DEPLOYMENT, api_version: str = API_VERSION) -> str:
-    """The guide's route: {APIM_GATEWAY_URL}/models/openai/deployments/<deployment>/... (echo_v0.models_base)."""
+    """The guide's route: {APIM_GATEWAY_URL}/models/openai/deployments/<deployment>/... (echo_core.models_base)."""
     return f"https://{names['gateway']}.azure-api.net/models/openai/deployments/{deployment}/chat/completions?api-version={api_version}"
 
 
@@ -401,7 +401,7 @@ def _why(obs: list) -> str:
 def local_check(ask=None, embed=None, before=None) -> list:
     """The page's half of F-01, measured on this machine: app_telemetry's hook installed as start() installs it, a question's span
     taken the way the page takes it (the request's context handed to a worker thread, then child()), and inside it the guide's own
-    calls - echo_v0.default_ask (the real model client on the guide's model loop) and echo_v0.default_embed (urllib) - against a
+    calls - echo_core.default_ask (the real model client on the guide's model loop) and echo_core.default_embed (urllib) - against a
     client first as before (`before`: the guide v0.1.28's way, TRACE_CARRY off - the class hook alone), then with the fix (`ask`);
     for each, what the hooks did (app telemetry's watch) and whether the body carries a header field. The verdict reads the fix."""
     import concurrent.futures, contextvars
@@ -424,12 +424,12 @@ def local_check(ask=None, embed=None, before=None) -> list:
         lines.append(f"app telemetry {T.VERSION} · the header hook: {state}")
         obs: list = []
         if hasattr(T, "watch"):
-            T.watch(obs)                                           # v1.1: what the hooks did, call by call (never a header or a body)
+            T.watch(obs)                                           # what the hooks did, call by call (never a header or a body)
         E, own_ask = None, ask is None
         if ask is None or embed is None:
-            import echo_v0 as E
+            import echo_core as E
             if before is None and ask is None and hasattr(E, "TRACE_CARRY"):
-                def before():                                      # v1.1: the guide v0.1.28's way - the class hook alone
+                def before():                                      # the guide 's way - the class hook alone
                     E.TRACE_CARRY = False
                     try:
                         return E.default_ask("Reply with the word ok.", "ok?")
@@ -458,12 +458,12 @@ def local_check(ask=None, embed=None, before=None) -> list:
         with concurrent.futures.ThreadPoolExecutor(1) as ex:
             res = ex.submit(ctx.run, page_worker).result(180)
         verdicts = []
-        lines.append("the guide's model client (echo_v0.default_ask: " + ", ".join(_version_of(*d) for d in (
+        lines.append("the guide's model client (echo_core.default_ask: " + ", ".join(_version_of(*d) for d in (
             ("agent-framework-core", "agent-framework"), ("openai",), ("httpx",))) + "; its model loop)"
             + (f" - the guide {E.VERSION.split('-20')[0]}" if E is not None else ""))
         for name, label in (("before", "  as before (the guide v0.1.28's way - the class hook alone)"),
                             ("ask", "  with the fix (the span carried into the call; the hook on its own HTTP client; the header per request)"),
-                            ("embed", "the answer cache's embeddings call (echo_v0.default_embed: urllib)")):
+                            ("embed", "the answer cache's embeddings call (echo_core.default_embed: urllib)")):
             if name not in res:
                 continue
             how, calls, seen = res[name]

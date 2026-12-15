@@ -97,7 +97,7 @@ Each object gets exactly the events the one-object intake writes, so the assista
 
 **X, a run's size.** A run loads `BULK_BATCH_ROWS` objects at most and says how many are left. The next run carries on. The job also stops starting objects 15 minutes before its window ends (`intakeJobTimeoutHours`, 8 by default).
 ## 5. Production scale: X, time and cost
-Alex, 20 Oct 2026 (13:53): 20,000 is the PoC's number only. Production gets a batch size X that the museum's 600,000 objects can flow through smoothly.
+20,000 is the PoC's number only. Production gets a batch size X that the museum's 600,000 objects can flow through smoothly.
 
 **X = 50,000 objects a run (`bulkBatchRows` in `prod.bicepparam`).** The rule: X is the measured objects a second multiplied by the run's working window (8 h less 15 min), cut to a round number. At an assumed 2 objects a second with photographs, that is 55,800, so the round figure is 50,000.
 - One dry-run report stays readable.
@@ -124,7 +124,7 @@ How each figure was derived:
 
 It skips held and withdrawn objects. At $50 a day that is 1,492 records, about 31.7 % of one agent host's day at the p95 time. One host processes at most 4,695 records a day at p95, and that ceiling is reached at $157.28 a day. A faster pace than that needs a second agent host, not more budget. The Import page has a *Ask for the next ones* button for the demo, which has no jobs.
 
-**A curator's own request goes first (agent host v0.8.5, unit 46b).** Alex, 22 Oct 2026 (14:04), on whether a curator's own request to the assistants goes ahead of the queued bulk proposals: "it probably should". Until v0.8.4 the host served the waiting objects in reference order and ran the whole list before it looked again. A curator's request could wait behind up to 20 bulk objects: about 6 minutes at the p95 time (20 × 18.4 s = 6 min 8 s), longer if it arrived just after the host had read its list. Since v0.8.5:
+**A curator's own request goes first.** (14:04), on whether a curator's own request to the assistants goes ahead of the queued bulk proposals: "it probably should". Until the host served the waiting objects in reference order and ran the whole list before it looked again. A curator's request could wait behind up to 20 bulk objects: about 6 minutes at the p95 time (20 × 18.4 s = 6 min 8 s), longer if it arrived just after the host had read its list. Since
 - **Two lanes, each oldest request first.** Each poll (every 10 s) serves people's own requests first: every `AssistantsRequested` not marked `via: bulk-queue`, for example the one-object intake, *Ask the assistants again*, a proposal sent back with a reason, *Try the research again* or a recorded consent. The bulk queue's requests follow in the order they were asked, no longer by reference.
 - **A look before each bulk object.** Before the next bulk object, the host reads only the requests written since its last look (by the store's own write time, `_ts`) and serves any person's request first. A curator waits at most for the object already in progress: the cataloguing draft's 18.4 s at p95, plus that object's checks.
 - **A bulk object that a curator asks for again** while it still waits moves to the first lane, and is served once.
@@ -170,7 +170,6 @@ These steps assume the resource group and the job names that `main.bicep` gives 
 ## 9. The acceptance sample
 `data/make_intake_sample.py` writes real records from the Joconde open data, as the open export publishes them (`;`, UTF-8 with a BOM, the open-data labels). It reads the dev box's working copy of the Joconde file, picks the records at random with a fixed seed, and adds a few of their photographs from POP, named by inventory number, in `photos.zip`. Every value is the record's own. The tests use their own synthetic export, which lives in the test only.
 ## 10. Duplicates
-* (Workbench v5.42.7).*
 
 An inventory number names one object. Both ways in hold to that, and they compare numbers the same way: letter case and repeated spaces are ignored, so « MNAR 2026.1.3 », « mnar 2026.1.3 » and « MNAR  2026.1.3 » are one number. Both read the collection's numbers from the same map, so they agree.
 | | A number already in the collection | The same number twice in one go |

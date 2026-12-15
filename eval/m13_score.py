@@ -30,14 +30,14 @@ SESSIONS = os.path.join(HERE, "sessions")
 for _p in (os.path.join(REPO, "data"), os.path.join(REPO, "src", "agents"), HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-import trace_v0 as trace                                     # noqa: E402  Trace's own split (stdlib only)
+import trace_core as trace                                     # noqa: E402  Trace's own split (stdlib only)
 import m13_intake as mi                                      # noqa: E402  the owners, the pool name, the set file
 
 VERSION = "m13-score-v1.0-2026-10-16"
 STATED_MIN = 120.0  # "at least 2 h an object" - its strict end, the only figure stated
-TARGET_DOWN = 0.60              # the brief: provenance research time down at least 60 %
+TARGET_DOWN = 0.60
 MIN_N = 4                       # the lean note's 4 objects with Trace (the plan's 3-5); the set's 8 are said beside the result
-AFTER_STOP = datetime.timedelta(minutes=5)                   # timed_sessions v1.2's window: the review lands before the stop + 5 min
+AFTER_STOP = datetime.timedelta(minutes=5)                   # timed_sessions 's window: the review lands before the stop + 5 min
 LABEL = ("manual time: the museum's own figure (supplied in a proof of concept; here the stated working assumption), "
          "not measured in this session")
 SCOPE = "scope: research in the records Trace reads (the national catalogue); external databases are not claimed"
@@ -352,7 +352,7 @@ def score(a) -> int:
 
 # ----------------------------------------------------------------------------- self-test (offline)
 FIELDS = ["measure", "session_date", "person", "order", "ref", "mode", "title", "started_utc", "stopped_utc", "active_seconds", "paused_seconds",
-          "outcome", "note", "flag", "pool", "set", "inputs"]                # timed_sessions.py v1.2's timings file, as it writes it
+          "outcome", "note", "flag", "pool", "set", "inputs"]                # timed_sessions.py 's timings file, as it writes it
 
 
 def fake_sitting(minutes=(3.5, 4.0, 2.5, 5.0, 4.5, 3.0, 6.0, 4.0), person="Alex"):
