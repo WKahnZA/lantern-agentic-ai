@@ -17,6 +17,6 @@ agent-framework==1.20.0
 azure-ai-projects==2.6.1
 azure-identity==1.19.*
 azure-cosmos==4.9.*
-azure-search-documents>=11.4,<13
+azure-search-documents>=12.1.0,<13
 azure-storage-blob==12.*
 azure-monitor-opentelemetry==1.8.11   # the request traces (app_telemetry.py) - imported only when APPLICATIONINSIGHTS_CONNECTION_STRING is set; workstation install and test run before any deploy
